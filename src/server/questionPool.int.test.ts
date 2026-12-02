@@ -1,5 +1,5 @@
 import { and, eq, isNotNull, sql } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, onTestFinished } from "vitest";
 import { cleanup, learnerActor, makeParent, makeStudent, makeTrackWithExam, parentActor } from "../../tests/db-helpers";
 import { rules } from "@/config/rules";
 import { db } from "./db";
@@ -184,6 +184,10 @@ describe("question pool (roadmap 23)", () => {
   });
 
   it("a track set to fresh writes every exam with the AI and never touches the pool; switching back uses the pool again", async () => {
+    // Full 10-question papers throughout: keep end-game papers (rules §4) out of this one.
+    const endGame = rules.exam.endGame as { enabled: boolean };
+    endGame.enabled = false;
+    onTestFinished(() => void (endGame.enabled = true));
     const { parent, student, trackId, examId } = await freshTrack();
     expect(await setQuestionMode(parentActor(parent.id), trackId, "fresh")).toBe(true);
 
