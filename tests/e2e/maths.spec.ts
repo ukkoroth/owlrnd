@@ -43,6 +43,11 @@ async function turn(page: Page, name: "Previous page" | "Next page") {
   }).toPass();
   await settled(page);
 }
+/** Turns to the page that shows question `i`. */
+async function pageWith(page: Page, i: number) {
+  await toFirstPage(page);
+  while (!(await page.locator(`[data-question="${i}"]`).isVisible())) await turn(page, "Next page");
+}
 async function toFirstPage(page: Page) {
   await settled(page);
   while (await page.getByRole("button", { name: "Previous page" }).isVisible()) await turn(page, "Previous page");
@@ -81,13 +86,9 @@ test("a maths paper shows its expressions typeset, still fits the window, and th
     await noPageScrolls(page, "1280-again");
 
     // Typed maths reads back beside the box, on one line (the page doesn't grow).
-    await toFirstPage(page);
-    for (;;) {
-      if (await page.locator('[data-question="6"] input').isVisible()) break;
-      await turn(page, "Next page");
-    }
-    const box = page.locator('[data-question="6"] input');
-    await box.fill("(p + 5)(q - 2)");
+    await pageWith(page, 6);
+    await page.locator('[data-question="6"] input').fill("(p + 5)(q - 2)");
+    await pageWith(page, 8);
     await page.locator('[data-question="8"] input').fill("13x^2y^3");
     await expect(page.locator('[data-question="8"] [data-math-preview] .katex')).toBeVisible();
     // One line, never taller: the preview's line was already there before typing.
