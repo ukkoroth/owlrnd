@@ -222,7 +222,7 @@ export async function addMarkedExam(studentId: string, trackId: string, opts: { 
 }
 
 /** An open missing piece (owner, 2026-12-02) on a track, with its lesson written, as if found after `afterExam`. */
-export async function createMissingPiece(studentId: string, trackId: string, opts: { afterExam?: number; scene?: unknown } = {}) {
+export async function createMissingPiece(studentId: string, trackId: string, opts: { afterExam?: number; scene?: unknown; lesson?: unknown; evidence?: unknown[] } = {}) {
   const { rows: tp } = await pool.query(`select id from topics where track_id = $1 order by position limit 1`, [trackId]);
   const q = (question: string, options: string[], answer: number, why: string[]) => ({ question, options, answer, why });
   const lesson = {
@@ -254,7 +254,7 @@ export async function createMissingPiece(studentId: string, trackId: string, opt
       ] },
     ],
   };
-  const evidence = [
+  const evidence = opts.evidence ?? [
     { exam: 15, question: "The distance from P to C is 16 cm. What is it called?", given: "principle axis", expected: "radius of curvature", fix: "A distance is the radius of curvature." },
     { exam: 23, question: "P and C are 20 cm apart. What is this length called?", given: "principle axis", expected: "radius of curvature" },
   ];
@@ -264,7 +264,7 @@ export async function createMissingPiece(studentId: string, trackId: string, opt
     [
       studentId, trackId, tp[0].id, opts.afterExam ?? 0,
       "Calls the distance from P to C the principal axis.", "The line is the principal axis; the length P to C is R.", "What's the difference?",
-      JSON.stringify(evidence), JSON.stringify(lesson), opts.scene ? JSON.stringify(opts.scene) : null,
+      JSON.stringify(evidence), JSON.stringify(opts.lesson ?? lesson), opts.scene ? JSON.stringify(opts.scene) : null,
       JSON.stringify({ slots: [0, 1, 2, 3].map(() => ({ v: 0, done: false, misses: 0 })) }),
     ],
   );

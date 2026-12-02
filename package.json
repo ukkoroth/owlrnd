@@ -27,6 +27,7 @@
     "ai:usage": "tsx --conditions=react-server scripts/ai-usage.ts",
     "ai:measure-pool": "tsx --conditions=react-server scripts/measure-pool.ts",
     "ai:visuals": "tsx --conditions=react-server scripts/visuals-smoke.ts",
+    "ai:piece": "tsx --conditions=react-server scripts/missing-piece-smoke.ts",
     "s3:check": "tsx --conditions=react-server scripts/s3-check.ts",
     "access": "tsx --conditions=react-server scripts/access.ts",
     "invite": "tsx --conditions=react-server scripts/access.ts invite",

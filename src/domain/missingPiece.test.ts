@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerCheck, checksPassed, currentQuestion, initialCheckState, lessonProblems, nextQuestion, pieceCleared, pieceGates, topicsToCheck, type MissingPieceOptions, type PieceLesson, type TopicAnswers } from "./missingPiece";
+import { usableQuestion, answerCheck, checksPassed, currentQuestion, initialCheckState, lessonProblems, nextQuestion, pieceCleared, pieceGates, topicsToCheck, type MissingPieceOptions, type PieceLesson, type TopicAnswers } from "./missingPiece";
 
 const opts: MissingPieceOptions = { enabled: true, warmupExams: 5, window: 8, minMisses: 2, minMissExams: 2, cooldownExams: 3 };
 
@@ -82,6 +82,9 @@ describe("the lesson's four checks: all four right before the exam opens", () =>
     expect(lessonProblems({ ...lesson, checks: lesson.checks.slice(0, 3) })).toContain("needs 4 checks");
     expect(lessonProblems({ ...lesson, checks: [{ about: "x", variants: [q("x")] }, ...lesson.checks.slice(1)] })).toContain("check 1 needs at least two questions");
     expect(lessonProblems({ ...lesson, checks: [{ about: "x", variants: [{ ...q("x"), answer: 4 }, q("y")] }, ...lesson.checks.slice(1)] })).toContain("check 1: answer out of range");
+    // "f" and "F" are different symbols (focal length, focus): not a repeated option. "R" twice is.
+    expect(usableQuestion({ ...q("s"), options: ["f", "R", "P", "F"] })).toBe(true);
+    expect(usableQuestion({ ...q("s"), options: ["f", "R", "R", "F"] })).toBe(false);
   });
 
   it("stays shut until every slot is right; a miss brings the next question on the same idea", () => {

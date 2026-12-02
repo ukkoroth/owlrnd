@@ -80,6 +80,12 @@ export type CheckState = { slots: { v: number; done: boolean; misses: number; sp
 
 export const LESSON_CHECKS = 4;
 
+/** Options differ. Case counts: "f" and "F" are different symbols (focal length, focus). */
+export const distinctOptions = (q: Pick<CheckQuestion, "options">) => new Set(q.options.map((o) => o.trim())).size === q.options.length;
+
+/** A question that can be shown: four distinct options, a reason for each, one right answer among them. */
+export const usableQuestion = (q: CheckQuestion) => q.options.length === 4 && q.why.length === 4 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer <= 3 && distinctOptions(q);
+
 /** The lesson's problems, empty when it can be shown (the AI's reply is checked before use). */
 export function lessonProblems(l: PieceLesson): string[] {
   const out: string[] = [];
@@ -92,7 +98,7 @@ export function lessonProblems(l: PieceLesson): string[] {
     for (const q of c.variants) {
       if (q.options.length !== 4 || q.why.length !== 4) out.push(`check ${i + 1}: four options, each with a reason`);
       if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer > 3) out.push(`check ${i + 1}: answer out of range`);
-      if (new Set(q.options.map((o) => o.trim().toLowerCase())).size !== q.options.length) out.push(`check ${i + 1}: repeated option`);
+      if (!distinctOptions(q)) out.push(`check ${i + 1}: repeated option`);
     }
   });
   return out;

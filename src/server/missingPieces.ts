@@ -3,7 +3,7 @@ import { and, asc, eq, inArray, isNull, lt, max, sql } from "drizzle-orm";
 import { rules } from "@/config/rules";
 import { holderRef } from "@/domain/accounts";
 import { formatClass } from "@/domain/identity";
-import { answerCheck, checksPassed, currentQuestion, initialCheckState, lessonProblems, nextQuestion, pieceCleared, pieceGates, topicsToCheck, type CheckState, type PieceLesson, type TopicAnswers } from "@/domain/missingPiece";
+import { answerCheck, usableQuestion, checksPassed, currentQuestion, initialCheckState, lessonProblems, nextQuestion, pieceCleared, pieceGates, topicsToCheck, type CheckState, type PieceLesson, type TopicAnswers } from "@/domain/missingPiece";
 import { can, type Actor } from "@/domain/permissions";
 import type { Scene } from "@/domain/visualScene";
 import { ai, AiError } from "./ai";
@@ -160,7 +160,7 @@ async function ensureLesson(piece: Piece, learner: Learner, trackName: string, t
       lead: out.lead.trim(),
       points: out.points.map((p) => p.trim()).filter(Boolean).slice(0, 3),
       keyIdea: { title: out.keyIdea.title.trim(), lead: out.keyIdea.lead.trim() },
-      checks: out.checks.slice(0, 4).map((c) => ({ about: c.about.trim(), variants: c.variants.filter((q) => q.options.length === 4 && q.why.length === 4 && q.answer >= 0 && q.answer <= 3) })),
+      checks: out.checks.slice(0, 4).map((c) => ({ about: c.about.trim(), variants: c.variants.filter(usableQuestion) })), // a faulty question is dropped; each check keeps at least two
     };
     const problems = lessonProblems(lesson);
     if (problems.length) throw new AiError(`Missing piece lesson: ${problems.join("; ")}`, "invalid_output");
