@@ -1,0 +1,1 @@
+ALTER TABLE "exams" ADD COLUMN "end_game" boolean DEFAULT false NOT NULL;

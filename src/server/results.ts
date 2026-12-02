@@ -3,6 +3,7 @@ import type { Scene } from "@/domain/visualScene";
 import { coverageMet } from "@/domain/goals";
 import { and, asc, count, desc, eq, inArray, isNotNull, sum } from "drizzle-orm";
 import { nextExamFocus, nextExamPlan } from "@/domain/examMix";
+import { endGamePlan } from "@/domain/endGame";
 import { examTopicSummary } from "@/domain/topicStrength";
 import type { ExamSpan, ScoredExam } from "@/domain/activity";
 import { db } from "./db";
@@ -59,7 +60,9 @@ export async function getResult(studentId: string, examId: string) {
   let nextFocus: string | null = null;
   if (!goalReachedNow) {
     const mix = strengths.map((t, i) => ({ key: `T${i + 1}`, name: t.name, strength: t.strength }));
-    nextFocus = nextExamFocus(exam.number + 1, nextExamPlan(mix), mix);
+    // The same choice the exam writer makes: an end-game paper on the active topics, else the usual mix.
+    const endGame = endGamePlan(mix.filter((_, i) => !strengths[i]!.revisionOnly), exam.number + 1);
+    nextFocus = endGame ? nextExamFocus(exam.number + 1, endGame, mix, true) : nextExamFocus(exam.number + 1, nextExamPlan(mix), mix);
     // 0.2 (rules §3): the score run is done but some topics aren't strong yet, so the track keeps going for them.
     const toStrengthen = strengths.filter((t) => !t.revisionOnly && t.strength !== "strong").map((t) => t.name);
     if (track.goalProgress >= (track.goalRunLength ?? 3) && toStrengthen.length && !coverageMet(strengths)) {

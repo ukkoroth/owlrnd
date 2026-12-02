@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { examButtonLabel } from "@/domain/endGame";
 import Link from "next/link";
 import { ExamLink } from "@/components/exam/ExamLink";
 import { TopicStrength } from "@/components/TrackBars";
@@ -109,9 +110,10 @@ const examLine = (t: StudentTrack) =>
   `${t.exam?.questionCount ?? 10} questions${t.testDate ? ` · ${t.testLabel ?? "test"} on ${formatTestDate(t.testDate)}` : ""}`;
 
 function StartLink({ t, primary }: { t: StudentTrack; primary: boolean }) {
-  const label = t.exam?.status === "in_progress" ? "Continue" : "Start";
+  const exam = { number: t.exam!.number, started: t.exam!.status === "in_progress", endGame: t.exam!.endGame };
+  const label = examButtonLabel(exam, false);
   return (
-    <ExamLink href={`/exam/${t.exam!.id}`} className={`${primary ? "btn-primary" : "btn-outline border-brand text-brand"} h-[52px] w-full text-base`} aria-label={`${label} exam ${t.exam!.number}: ${t.name}`}>
+    <ExamLink href={`/exam/${t.exam!.id}`} className={`${primary ? "btn-primary" : "btn-outline border-brand text-brand"} h-[52px] w-full text-base`} aria-label={`${examButtonLabel(exam)}: ${t.name}`}>
       {label}
     </ExamLink>
   );
@@ -442,8 +444,8 @@ function AllTracks({ tracks, w, decks }: { tracks: StudentTrack[]; w: Words; dec
                     {t.testDate ? ` · ${t.testLabel ?? "test"} on ${formatTestDate(t.testDate)}` : ""}
                   </span>
                 </span>
-                <ExamLink href={`/exam/${t.exam!.id}`} className="btn-outline border-brand px-6 text-brand" aria-label={`${t.exam!.status === "in_progress" ? "Continue" : "Start"} ${t.name}`}>
-                  {t.exam!.status === "in_progress" ? "Continue" : "Start"}
+                <ExamLink href={`/exam/${t.exam!.id}`} className="btn-outline border-brand px-6 text-brand" aria-label={`${examButtonLabel({ number: t.exam!.number, started: t.exam!.status === "in_progress", endGame: t.exam!.endGame }, false)} ${t.name}`}>
+                  {examButtonLabel({ number: t.exam!.number, started: t.exam!.status === "in_progress", endGame: t.exam!.endGame }, false)}
                 </ExamLink>
               </li>
             ))}

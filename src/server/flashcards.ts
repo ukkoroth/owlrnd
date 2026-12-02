@@ -336,7 +336,7 @@ export type SessionSummary = {
   /** When the next cards are due after the ones still being learnt, and how many. */
   next: { at: Date; count: number } | null;
   /** The track's exam waiting to be taken, for "Start exam N". */
-  readyExam: { id: string; number: number } | null;
+  readyExam: { id: string; number: number; started: boolean; endGame: boolean } | null;
   /** Points this session earned (sessionPoints): 0 if it was short or the day's limit for the track was reached. */
   points: number;
 };
@@ -367,7 +367,7 @@ export async function finishSession(actor: Actor, sessionId: string, now = new D
     .orderBy(asc(flashcards.dueAt));
   const firstDay = later[0] ? later[0].dueAt.toISOString().slice(0, 10) : null;
   const [open] = await db
-    .select({ id: exams.id, number: exams.number })
+    .select({ id: exams.id, number: exams.number, status: exams.status, endGame: exams.endGame })
     .from(exams)
     .where(and(eq(exams.trackId, s.trackId), inArray(exams.status, ["ready", "in_progress"])));
   const gotIt = rows.filter((r) => r.result === "got_it").length;
@@ -378,7 +378,7 @@ export async function finishSession(actor: Actor, sessionId: string, now = new D
     minutes: Math.max(1, Math.round((now.getTime() - s.startedAt.getTime()) / 60_000)),
     byTopic: [...byTopic.entries()].map(([topicName, v]) => ({ topicName, ...v })),
     next: firstDay ? { at: later[0]!.dueAt, count: later.filter((l) => l.dueAt.toISOString().slice(0, 10) === firstDay).length } : null,
-    readyExam: open ?? null,
+    readyExam: open ? { id: open.id, number: open.number, started: open.status === "in_progress", endGame: open.endGame } : null,
     points: award?.points ?? 0,
   };
 }

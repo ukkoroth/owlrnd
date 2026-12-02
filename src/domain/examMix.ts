@@ -89,9 +89,15 @@ const list = (names: string[]) => (names.length <= 1 ? names.join("") : `${names
 /** Topics named one by one in the next-exam sentence; more than this are counted. */
 const NAME_AT_MOST = 4;
 
-export function nextExamFocus(examNumber: number, plan: MixSlot[], topics: MixTopic[]): string {
+export function nextExamFocus(examNumber: number, plan: MixSlot[], topics: MixTopic[], endGame = false): string {
   // In the track's topic order, not the paper's (which puts multiple choice first).
   const names = (focus: Focus) => topics.filter((t) => plan.some((s) => s.focus === focus && s.topicKey === t.key)).map((t) => t.name);
+  if (endGame) {
+    const left = topics.filter((t) => plan.some((s) => s.focus !== "strong" && s.topicKey === t.key)).map((t) => inSentence(t.name));
+    const onLeft = plan.filter((s) => s.focus !== "strong").length;
+    const repeats = plan.length - onLeft;
+    return `Exam ${examNumber} is a short end-game paper: ${plan.length} questions, ${onLeft} on ${list(left)}${repeats ? ` and ${repeats} ${repeats === 1 ? "repeat" : "repeats"} from your strong topics` : ""}.`;
+  }
   const weak = names("needs_work");
   const untested = names("not_tested");
   const hasStrong = plan.some((s) => s.focus === "strong");

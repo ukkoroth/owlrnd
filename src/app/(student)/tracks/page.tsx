@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { examButtonLabel } from "@/domain/endGame";
 import Link from "next/link";
 import { ExamLink } from "@/components/exam/ExamLink";
 import { PageHeader } from "@/components/PageHeader";
@@ -95,7 +96,7 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                         <p className="text-ink-muted">Waiting for new topics from your parent</p>
                       ) : t.exam ? (
                         <ExamLink href={`/exam/${t.exam.id}`} className="btn-primary">
-                          {t.exam.status === "in_progress" ? "Continue" : "Start"} exam {t.exam.number}
+                          {examButtonLabel({ number: t.exam.number, started: t.exam.status === "in_progress", endGame: t.exam.endGame })}
                         </ExamLink>
                       ) : (
                         <Preparing label={`${t.examsTaken === 0 ? "Your first exam" : `Exam ${t.examsTaken + 1}`} is being prepared…`} note="Usually ready within a minute. This page updates by itself." hold={t.hold} viewer="child" />

@@ -414,6 +414,8 @@ export const exams = pgTable(
     overallNumber: integer("overall_number"),
     status: examStatus("status").notNull().default("ready"),
     score: integer("score"),
+    /** A short end-game paper (rules §4, owner 2026-12-02): the learner's button says "Start end-game". */
+    endGame: boolean("end_game").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     startedAt: timestamp("started_at", { withTimezone: true }),
     submittedAt: timestamp("submitted_at", { withTimezone: true }),

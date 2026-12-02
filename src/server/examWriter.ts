@@ -5,6 +5,7 @@ import { learnerConsent } from "./consent";
 import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
 import { firstExamPlan, type PlanSlot, type WrittenQuestion } from "@/domain/examPlan";
 import { planWithRevision } from "@/domain/examMix";
+import { endGamePlan } from "@/domain/endGame";
 import { formatClass } from "@/domain/identity";
 import { rules } from "@/config/rules";
 import { ai } from "./ai";
@@ -48,7 +49,7 @@ export async function trackMaterial(trackId: string): Promise<string> {
  */
 export async function planNextExam(trackId: string, studentId: string, keyed: { key: string; id: string; name: string; revisionOnly?: boolean }[]) {
   const recentExams = await db
-    .select({ id: exams.id, status: exams.status })
+    .select({ id: exams.id, number: exams.number, status: exams.status })
     .from(exams)
     .where(eq(exams.trackId, trackId))
     .orderBy(desc(exams.number))
@@ -65,15 +66,20 @@ export async function planNextExam(trackId: string, studentId: string, keyed: { 
   const avoidByExam = recentExams.map((e) => recentRows.filter((r) => r.examId === e.id).map((r) => r.prompt));
 
   const marked = recentExams.filter((e) => e.status === "marked");
-  if (!marked.length) return { plan: firstExamPlan(keyed.map((t) => t.key)) as PlanSlot[], avoid, avoidByExam };
+  if (!marked.length) return { plan: firstExamPlan(keyed.map((t) => t.key)) as PlanSlot[], avoid, avoidByExam, endGame: false };
 
   const strengths = (await topicStrengths(studentId, [trackId])).get(trackId) ?? [];
   const mixTopics = keyed.map((t) => ({ key: t.key, name: t.name, strength: strengths.find((s) => s.id === t.id)?.strength ?? "not_tested", revision: !!t.revisionOnly }));
-  // Earlier topics kept as revision get about 2 questions; the rest follow the usual mix (rules §3, §4).
-  const plan: PlanSlot[] = planWithRevision(
-    mixTopics.filter((t) => !t.revision),
-    mixTopics.filter((t) => t.revision),
-  );
+  // Near the end of the track, a short end-game paper on the topics left (rules §4, owner 2026-12-02). Otherwise
+  // earlier topics kept as revision get about 2 questions and the rest follow the usual mix (rules §3, §4).
+  const nextNumber = (recentExams[0]?.number ?? 0) + 1;
+  const endGame = endGamePlan(mixTopics.filter((t) => !t.revision), nextNumber);
+  const plan: PlanSlot[] =
+    endGame ??
+    planWithRevision(
+      mixTopics.filter((t) => !t.revision),
+      mixTopics.filter((t) => t.revision),
+    );
 
   // Reworded retries of questions missed in the last marked exam, on topics that still need work.
   const missed = await db
@@ -93,7 +99,7 @@ export async function planNextExam(trackId: string, studentId: string, keyed: { 
       retries++;
     }
   }
-  return { plan, avoid, avoidByExam };
+  return { plan, avoid, avoidByExam, endGame: !!endGame };
 }
 
 /** Job "write_exam": writes the track's next exam and stores it as a fixed paper (status "ready"). */
@@ -128,7 +134,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
     if (!tps.length) return;
     const keyed = tps.map((t, i) => ({ key: `T${i + 1}`, id: t.id, name: t.name, description: t.description, revisionOnly: t.revisionOnly }));
     const topicKeys = keyed.map((t) => t.key);
-    const { plan, avoid, avoidByExam } = await planNextExam(trackId, track.studentId, keyed);
+    const { plan, avoid, avoidByExam, endGame } = await planNextExam(trackId, track.studentId, keyed);
 
     /** AI cost controls before any AI call: over the holder's daily limit or allowance, or the monthly budget, try again later. */
     const holdIfBlocked = async () => {
@@ -225,7 +231,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
           })),
         )
         .returning({ id: questions.id });
-      const [exam] = await tx.insert(exams).values({ studentId: track.studentId, trackId, number: n + 1, status: "ready" }).returning();
+      const [exam] = await tx.insert(exams).values({ studentId: track.studentId, trackId, number: n + 1, status: "ready", endGame }).returning();
       await tx.insert(examQuestions).values(inserted.map((q, i) => ({ examId: exam!.id, questionId: q.id, position: i + 1 })));
       // Pictures for the paper's questions (shown under wrong answers once marked); old pool questions are drawn now.
       if (!sample) {

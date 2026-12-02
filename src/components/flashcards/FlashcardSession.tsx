@@ -1,5 +1,6 @@
 "use client";
 
+import { examButtonLabel } from "@/domain/endGame";
 import Link from "next/link";
 import { ExamLink } from "@/components/exam/ExamLink";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -209,7 +210,7 @@ function Summary({ summary: s, session, back }: { summary: SessionSummary; sessi
         )}
         {s.readyExam && (
           <ExamLink href={`/exam/${s.readyExam.id}`} className="btn-primary h-12">
-            Start exam {s.readyExam.number}
+            {examButtonLabel(s.readyExam)}
           </ExamLink>
         )}
         <Link href={back} className="btn-outline h-12">

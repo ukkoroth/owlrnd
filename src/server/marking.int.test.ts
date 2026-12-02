@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
+import { rules } from "@/config/rules";
 import { cleanup, makeParent, makeStudent, makeTrackWithExam } from "../../tests/db-helpers";
 import * as fake from "./ai/fake";
 import { db } from "./db";
@@ -71,14 +72,17 @@ describe("marking (rules §6) and the next exam (rules §4)", () => {
       ["correct", 2 * (10 - parallelQs)],
     ]);
 
-    // The next exam: queued by marking, written by the job, and mostly on the weak topic.
+    // The next exam: queued by marking, written by the job, and mostly on the weak topic. With 2 of the 3 topics
+    // strong it is a short end-game paper: 4 on the weak topic and 2 strong repeats (rules §4, owner 2026-12-02).
     const [track] = await db.select().from(tracks).where(eq(tracks.id, trackId));
     expect(track).toMatchObject({ nextExam: "writing", status: "active", goalProgress: 0 });
     await writeExamJob({ trackId }, ctx);
     const [exam2] = await db.select().from(exams).where(and(eq(exams.trackId, trackId), eq(exams.number, 2)));
     expect(exam2!.status).toBe("ready");
     const qs2 = await db.select().from(examQuestions).innerJoin(questions, eq(questions.id, examQuestions.questionId)).where(eq(examQuestions.examId, exam2!.id));
-    expect(qs2.filter((r) => r.questions.topicId === parallel.id).length).toBeGreaterThanOrEqual(5);
+    expect(exam2!.endGame).toBe(true);
+    expect(qs2).toHaveLength(rules.exam.endGame.minWeakQuestions + rules.exam.endGame.strongQuestions);
+    expect(qs2.filter((r) => r.questions.topicId === parallel.id)).toHaveLength(rules.exam.endGame.minWeakQuestions);
     // No identical question from the last exam (rules §4).
     const prompts1 = new Set((await db.select().from(examQuestions).innerJoin(questions, eq(questions.id, examQuestions.questionId)).where(eq(examQuestions.examId, examId))).map((r) => r.questions.prompt));
     expect(qs2.filter((r) => prompts1.has(r.questions.prompt))).toHaveLength(0);
@@ -144,6 +148,10 @@ describe("marking (rules §6) and the next exam (rules §4)", () => {
 
 describe("points over several days (rules §8)", () => {
   it("adds the streak bonus on the next day's first exam and improvement within a track", async () => {
+    // Two full papers: keep end-game papers out of this one (they have 6 questions).
+    const endGame = rules.exam.endGame as { enabled: boolean };
+    endGame.enabled = false;
+    onTestFinished(() => void (endGame.enabled = true));
     const { student, trackId, examId } = await family();
     // Day 1: a wrong topic, so 10 − (parallel questions) correct.
     await takeExam(student.id, examId, (topic) => topic !== "Resistors in parallel");

@@ -34,7 +34,7 @@ export type StudentTrack = {
   /** While preparing: why the writing is postponed (e.g. the AI allowance is used up), or null. */
   hold: ExamHold | null;
   /** The next exam to take (ready) or to continue (in progress). overallNumber is set once it has started. */
-  exam: { id: string; number: number; status: "ready" | "in_progress"; questionCount: number; overallNumber: number | null } | null;
+  exam: { id: string; number: number; status: "ready" | "in_progress"; questionCount: number; overallNumber: number | null; endGame: boolean } | null;
 };
 
 /** Everything the student's dashboard (3c–3g) and Your tracks (4.1a) need. Archived tracks are hidden (rules §2). */
@@ -56,6 +56,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
       number: exams.number,
       overallNumber: exams.overallNumber,
       status: exams.status,
+      endGame: exams.endGame,
       submittedAt: exams.submittedAt,
       questionCount: sql<number>`(select count(*)::int from ${examQuestions} where ${examQuestions.examId} = ${exams.id})`,
     })
@@ -87,7 +88,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
       preparing: t.status === "active" && !open && t.nextExam !== "failed",
       hold: t.nextExamHold,
       exam: open
-        ? { id: open.id, number: open.number, status: open.status as "ready" | "in_progress", questionCount: open.questionCount, overallNumber: open.overallNumber }
+        ? { id: open.id, number: open.number, status: open.status as "ready" | "in_progress", questionCount: open.questionCount, overallNumber: open.overallNumber, endGame: open.endGame }
         : null,
     };
   });

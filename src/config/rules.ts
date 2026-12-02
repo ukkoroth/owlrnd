@@ -225,6 +225,14 @@ export const rules = {
     revisionQuestionsPerExam: 2,
     /** No identical question within this many exams, unless it is a deliberate retry of a miss. */
     repeatWindowExams: 3,
+    /**
+     * End-game papers (owner, 2026-12-02): near the end of a track, when only a few active topics aren't strong yet,
+     * the next exam is a short paper on those topics plus `strongQuestions` repeats from strong ones. "A few" grows
+     * with the track: `topicsLeftShare` of its active topics, rounded, and never fewer than `minTopicsLeft` (10 or 12
+     * topics: 2; 13 or 14: 3). The topics left get `questionsPerTopicLeft` each, at least `minWeakQuestions` in all.
+     * The score is out of 10 as usual (rules §6) and counts towards the goal. Not used while coverage is "off".
+     */
+    endGame: { enabled: true, minTopicsLeft: 2, topicsLeftShare: 0.2, minStrongTopics: 2, questionsPerTopicLeft: 2, minWeakQuestions: 4, strongQuestions: 2 },
   },
 
   /** §4 Topic strength */
