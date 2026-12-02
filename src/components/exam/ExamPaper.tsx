@@ -500,7 +500,7 @@ function Question(props: {
             <span className="w-7 shrink-0 font-semibold">{n}.</span>
             <span><MathText text={q.prompt} /></span>
           </p>
-          <div className="mt-3 flex items-center gap-4 pl-10">
+          <div className="mt-3 pl-10">
             <input
               type="text"
               aria-labelledby={promptId}
@@ -514,11 +514,16 @@ function Question(props: {
               tabIndex={measure ? -1 : undefined}
               className="h-11 w-full max-w-[420px] rounded border border-paper-circle bg-white px-3 font-paper text-[17px] text-paper-ink placeholder:text-paper-muted focus:border-paper-select focus:outline focus:outline-1 focus:outline-paper-select"
             />
-            {/* Typed maths, as it reads (owner 2026-12-02): x^2 shows as x². One line beside the box, so the page never grows. */}
-            {!measure && value.text && hasMath(value.text) && (
-              <span aria-hidden="true" data-math-preview className="hidden min-w-0 shrink overflow-hidden whitespace-nowrap font-paper text-[17px] text-paper-muted lg:block">
-                reads as <MathText text={value.text} />
-              </span>
+            {/* Typed maths, as it reads (owner 2026-12-02): x^2 shows as x². A question with maths keeps one line under the
+                box for it, in the measured copy too, so paging counts it and the page never grows while typing. */}
+            {hasMath(q.prompt) && (
+              <p aria-hidden="true" data-math-preview className="math-preview mt-1.5 h-7 max-w-[420px] overflow-hidden text-ellipsis whitespace-nowrap font-paper text-[16px] leading-7 text-paper-muted">
+                {!measure && value.text && hasMath(value.text) ? (
+                  <>
+                    reads as <MathText text={value.text} />
+                  </>
+                ) : null}
+              </p>
             )}
           </div>
         </div>

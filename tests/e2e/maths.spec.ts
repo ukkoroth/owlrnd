@@ -90,6 +90,8 @@ test("a maths paper shows its expressions typeset, still fits the window, and th
     await box.fill("(p + 5)(q - 2)");
     await page.locator('[data-question="8"] input').fill("13x^2y^3");
     await expect(page.locator('[data-question="8"] [data-math-preview] .katex')).toBeVisible();
+    // One line, never taller: the preview's line was already there before typing.
+    expect(await page.locator('[data-question="8"] [data-math-preview]').evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
     expect(await page.evaluate(() => document.scrollingElement!.scrollHeight <= window.innerHeight)).toBe(true);
     if (shots) await page.screenshot({ path: `${shots}/typed-preview.png` });
 

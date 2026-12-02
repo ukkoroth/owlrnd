@@ -28,11 +28,35 @@ export function toTex(s: string): string {
     .replace(/÷/g, "\\div ")
     .replace(/±/g, "\\pm ")
     .replace(/√(\d+|[a-zA-Z])/g, "\\sqrt{$1}")
-    .replace(/\^(\d+)/g, "^{$1}");
+    .replace(/\^(\d+)/g, "^{$1}")
+    // A bracket stays whole: a line may break between groups, never inside (p - 2).
+    .replace(/\(/g, "{(")
+    .replace(/\)/g, ")}");
 }
+
+/** A number with a unit raised to a power ("36 m^2", "8 cm^3"): one piece of maths, the unit upright. */
+const UNIT = /(\d+(?:\.\d+)?)\s?(mm|cm|km|m|in|ft)\^(\d)(?![A-Za-z0-9])/g;
 
 /** The text split into prose and maths (as LaTeX). Text with no maths comes back as one text part. */
 export function mathParts(text: string): MathPart[] {
+  // Units first, so "m^2" isn't read as a variable m.
+  const units = [...text.matchAll(UNIT)];
+  if (units.length) {
+    const out: MathPart[] = [];
+    let last = 0;
+    for (const u of units) {
+      out.push(...mathPartsNoUnits(text.slice(last, u.index)));
+      out.push({ math: `${u[1]}\\,\\mathrm{${u[2]}}^{${u[3]}}` });
+      last = u.index! + u[0].length;
+    }
+    out.push(...mathPartsNoUnits(text.slice(last)));
+    return out.filter((p) => !("text" in p) || p.text !== "");
+  }
+  return mathPartsNoUnits(text);
+}
+
+function mathPartsNoUnits(text: string): MathPart[] {
+  if (!text) return [];
   const out: MathPart[] = [];
   let last = 0;
   for (const m of text.matchAll(CHAIN)) {
