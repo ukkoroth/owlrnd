@@ -1,5 +1,6 @@
 "use client";
 
+import { MathText } from "@/components/MathText";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { answerPieceCheck, nextPieceQuestion } from "@/app/_actions/missingPiece";
@@ -50,13 +51,13 @@ export function PieceLesson({ piece, back }: { piece: PieceView; back: string })
           <section aria-labelledby="s1">
             <Kicker bulb>The missing piece · {piece.topicName}</Kicker>
             <h1 id="s1" className="mb-2.5 mt-1.5 text-[23px] leading-tight md:text-[28px]">
-              {piece.lesson.title}
+              <MathText text={piece.lesson.title} />
             </h1>
-            <p className="text-lg leading-relaxed">{piece.lesson.lead}</p>
+            <p className="text-lg leading-relaxed"><MathText text={piece.lesson.lead} /></p>
             <div className="card mt-5">
               <ol className="list-decimal space-y-1.5 pl-5 text-[17px] leading-relaxed">
                 {piece.lesson.points.map((p, i) => (
-                  <li key={i}>{p}</li>
+                  <li key={i}><MathText text={p} /></li>
                 ))}
               </ol>
             </div>
@@ -76,11 +77,11 @@ export function PieceLesson({ piece, back }: { piece: PieceView; back: string })
                     {piece.evidence.map((e, i) => (
                       <tr key={i} className="align-top">
                         <td className="border-b border-line px-2 py-2.5 font-semibold text-ink-muted">{e.exam}</td>
-                        <td className="border-b border-line px-2 py-2.5">{e.question}</td>
-                        <td className="border-b border-line px-2 py-2.5 text-danger-text">{e.given || "(left blank)"}</td>
+                        <td className="border-b border-line px-2 py-2.5"><MathText text={e.question} /></td>
+                        <td className="border-b border-line px-2 py-2.5 text-danger-text">{e.given ? <MathText text={e.given} /> : "(left blank)"}</td>
                         <td className="border-b border-line px-2 py-2.5">
-                          <span className="font-semibold text-paper-select">{e.expected}</span>
-                          {e.fix && <span className="mt-1 block text-sm text-ink-muted">{e.fix}</span>}
+                          <span className="font-semibold text-paper-select"><MathText text={e.expected} /></span>
+                          {e.fix && <span className="mt-1 block text-sm text-ink-muted"><MathText text={e.fix} /></span>}
                         </td>
                       </tr>
                     ))}
@@ -96,16 +97,16 @@ export function PieceLesson({ piece, back }: { piece: PieceView; back: string })
           <section aria-labelledby="s2">
             <Kicker>The key idea</Kicker>
             <h1 id="s2" className="mb-2.5 mt-1.5 text-[23px] leading-tight md:text-[28px]">
-              {piece.lesson.keyIdea.title}
+              <MathText text={piece.lesson.keyIdea.title} />
             </h1>
-            <p className="text-lg leading-relaxed">{piece.lesson.keyIdea.lead}</p>
+            <p className="text-lg leading-relaxed"><MathText text={piece.lesson.keyIdea.lead} /></p>
             <div className="card mt-5">
               {piece.scene ? (
                 <SceneStepper scene={piece.scene} />
               ) : (
                 <ol className="list-decimal space-y-1.5 pl-5 text-[17px] leading-relaxed">
                   {piece.lesson.points.map((p, i) => (
-                    <li key={i}>{p}</li>
+                    <li key={i}><MathText text={p} /></li>
                   ))}
                 </ol>
               )}
@@ -224,7 +225,7 @@ function Slot({ index, slot, pieceId, onChange }: { index: number; slot: SlotVie
         <span className={`whitespace-nowrap text-[13px] font-bold ${slot.done ? "text-ok-text" : "text-ink-muted"}`}>{slot.done ? "✓ Done" : slot.misses ? `Try ${slot.misses + 1}` : "To do"}</span>
       </div>
       <p id={qid} className="my-1.5 font-paper text-lg">
-        {slot.question}
+        <MathText text={slot.question} />
       </p>
       <div role="group" aria-labelledby={qid}>
         {slot.options.map((o, j) => {
@@ -250,14 +251,14 @@ function Slot({ index, slot, pieceId, onChange }: { index: number; slot: SlotVie
               >
                 {LETTERS[j]}
               </span>
-              <span>{o}</span>
+              <span><MathText text={o} /></span>
             </button>
           );
         })}
       </div>
       {answered && (
         <p className={`mt-2 rounded px-3 py-2.5 text-[15px] ${slot.done ? "bg-ok-fill text-ok-text" : "bg-danger-fill text-danger-text"}`} aria-live="polite">
-          {slot.done ? "✓" : "✗"} {slot.result!.why}
+          {slot.done ? "✓" : "✗"} <MathText text={slot.result!.why} />
         </p>
       )}
       {answered && !slot.done && (

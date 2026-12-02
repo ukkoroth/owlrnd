@@ -1,5 +1,6 @@
 "use client";
 
+import { MathText } from "@/components/MathText";
 import { PieceButton } from "@/components/missingPiece/PieceButton";
 import { examButtonLabel } from "@/domain/endGame";
 import Link from "next/link";
@@ -110,13 +111,13 @@ export function FlashcardSession({ session, back }: { session: Session; back: st
               </p>
               {flipped ? (
                 <div className="my-auto flex min-h-0 flex-col gap-3 overflow-y-auto py-4 text-center">
-                  <p className="font-paper text-lg text-ink-muted md:text-[19px]">{card.front}</p>
-                  <p className="font-paper text-2xl font-semibold md:text-[32px]">{card.answer}</p>
-                  <p className="mx-auto max-w-[520px] text-[15px] leading-relaxed md:text-base">{card.explanation}</p>
+                  <p className="font-paper text-lg text-ink-muted md:text-[19px]"><MathText text={card.front} /></p>
+                  <p className="font-paper text-2xl font-semibold md:text-[32px]"><MathText text={card.answer} /></p>
+                  <p className="mx-auto max-w-[520px] text-[15px] leading-relaxed md:text-base"><MathText text={card.explanation} /></p>
                   {card.visual && <SceneView key={card.id} scene={card.visual} compact className="mt-1 text-left" />}
                 </div>
               ) : (
-                <p className="my-auto py-6 text-center font-paper text-2xl leading-snug md:text-[30px]">{card.front}</p>
+                <p className="my-auto py-6 text-center font-paper text-2xl leading-snug md:text-[30px]"><MathText text={card.front} /></p>
               )}
             </section>
 

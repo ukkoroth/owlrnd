@@ -1,5 +1,6 @@
 "use client";
 
+import { MathText } from "@/components/MathText";
 import { useEffect, useRef, useState } from "react";
 import type { Scene } from "@/domain/visualScene";
 import { SceneEngine } from "./sceneEngine";
@@ -34,7 +35,7 @@ export function SceneStepper({ scene }: { scene: Scene }) {
             <span className="mr-2 text-sm font-semibold text-ink-muted">
               Part {k} of {total}
             </span>
-            {scene.steps[k - 1]?.caption}
+            <MathText text={scene.steps[k - 1]?.caption} />
           </>
         ) : (
           scene.alt

@@ -1,3 +1,4 @@
+import { MathText } from "@/components/MathText";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/Breadcrumb";
@@ -59,9 +60,9 @@ export default async function DeckPage({ params }: { params: Promise<{ trackId: 
               {t.cards.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-start justify-between gap-x-5 gap-y-1.5 px-5 py-3">
                   <span className="min-w-0 flex-1">
-                    <span className="block font-paper text-[17px]">{c.front}</span>
+                    <span className="block font-paper text-[17px]"><MathText text={c.front} /></span>
                     <span className="block text-sm text-ink-muted">
-                      {c.answer}
+                      <MathText text={c.answer} />
                       {c.fromMissed && " · from a missed exam question"}
                     </span>
                   </span>

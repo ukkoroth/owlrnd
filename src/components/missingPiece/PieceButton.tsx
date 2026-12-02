@@ -1,3 +1,4 @@
+import { MathText } from "@/components/MathText";
 import Link from "next/link";
 import { BulbIcon } from "@/components/icons";
 
@@ -13,5 +14,5 @@ export function PieceButton({ pieceId, className = "", label = "The missing piec
 
 /** The amber note on a track card: the slip, in a sentence or two, to the learner. */
 export function PieceNote({ note, className = "" }: { note: string; className?: string }) {
-  return <p className={`border-l-[3px] border-note-line bg-note-fill px-3.5 py-3 text-sm leading-snug text-ink ${className}`}>{note}</p>;
+  return <p className={`border-l-[3px] border-note-line bg-note-fill px-3.5 py-3 text-sm leading-snug text-ink ${className}`}><MathText text={note} /></p>;
 }

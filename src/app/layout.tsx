@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, STIX_Two_Text } from "next/font/google";
 import { connection } from "next/server";
+import "katex/dist/katex.min.css";
 import "./globals.css";
 import { site } from "@/config/site";
 

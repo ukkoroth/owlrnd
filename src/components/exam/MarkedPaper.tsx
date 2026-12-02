@@ -1,5 +1,6 @@
 "use client";
 
+import { MathText } from "@/components/MathText";
 import { useMemo } from "react";
 import type { MarkedQuestion } from "@/server/results";
 import { SceneView } from "@/components/visuals/SceneView";
@@ -98,7 +99,7 @@ function Marked({ index, q, heading, measure }: { index: number; q: MarkedQuesti
         <span className="w-7 shrink-0 font-semibold">{index + 1}.</span>
         <p>
           <span className="sr-only">{q.correct ? "Correct. " : "Wrong. "}</span>
-          {q.prompt}
+          <MathText text={q.prompt} />
         </p>
       </div>
 
@@ -119,7 +120,7 @@ function Marked({ index, q, heading, measure }: { index: number; q: MarkedQuesti
                     {"ABCD"[o]}
                   </span>
                   <span className="sr-only">{isCorrect ? "Correct answer: " : wrongPick ? "Your answer: " : ""}</span>
-                  {opt}
+                  <MathText text={opt} />
                 </li>
               );
             })}
@@ -127,19 +128,19 @@ function Marked({ index, q, heading, measure }: { index: number; q: MarkedQuesti
         ) : (
           <div className="text-[17px]">
             <p className="text-paper-muted">
-              Your answer: <span className={`font-bold ${q.correct ? "text-paper-select" : "text-paper-wrong"}`}>{q.text?.trim() || "(blank)"}</span>
+              Your answer: <span className={`font-bold ${q.correct ? "text-paper-select" : "text-paper-wrong"}`}>{q.text?.trim() ? <MathText text={q.text.trim()} /> : "(blank)"}</span>
             </p>
             {!q.correct && (
               <p className="mt-1 text-paper-muted">
-                Answer: <span className="font-bold text-paper-select">{q.expectedAnswer}</span>
+                Answer: <span className="font-bold text-paper-select"><MathText text={q.expectedAnswer} /></span>
               </p>
             )}
           </div>
         )}
         {!q.correct && (
           <p className="mt-2.5 text-[16px]">
-            <strong>Why:</strong> {q.reason ? `${q.reason} ` : ""}
-            {q.explanation}
+            <strong>Why:</strong> {q.reason ? <><MathText text={q.reason} />{" "}</> : ""}
+            <MathText text={q.explanation} />
           </p>
         )}
         {!q.correct && q.visual && <SceneView scene={q.visual} still={measure} className="mt-3" />}

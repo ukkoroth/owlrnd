@@ -1,5 +1,7 @@
 "use client";
 
+import { MathText } from "@/components/MathText";
+import { hasMath } from "@/domain/mathText";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { saveAnswer, submitExam } from "@/app/(paper)/exam/[id]/actions";
 import { blankQuestions, blankSentence, type AnswerValue } from "@/domain/exam";
@@ -462,7 +464,7 @@ function Question(props: {
         <fieldset>
           <legend className="flex w-full gap-3 text-[17px] leading-snug">
             <span className="w-7 shrink-0 font-semibold">{n}.</span>
-            <span>{q.prompt}</span>
+            <span><MathText text={q.prompt} /></span>
           </legend>
           <div className="mt-3 flex flex-wrap gap-x-7 gap-y-3 pl-10">
             {q.options.map((opt, o) => {
@@ -486,7 +488,7 @@ function Question(props: {
                     {"ABCD"[o]}
                   </span>
                   <span className="sr-only">Option {"ABCD"[o]}: </span>
-                  {opt}
+                  <MathText text={opt} />
                 </label>
               );
             })}
@@ -496,9 +498,9 @@ function Question(props: {
         <div>
           <p id={promptId} className="flex gap-3 text-[17px] leading-snug">
             <span className="w-7 shrink-0 font-semibold">{n}.</span>
-            <span>{q.prompt}</span>
+            <span><MathText text={q.prompt} /></span>
           </p>
-          <div className="mt-3 pl-10">
+          <div className="mt-3 flex items-center gap-4 pl-10">
             <input
               type="text"
               aria-labelledby={promptId}
@@ -512,6 +514,12 @@ function Question(props: {
               tabIndex={measure ? -1 : undefined}
               className="h-11 w-full max-w-[420px] rounded border border-paper-circle bg-white px-3 font-paper text-[17px] text-paper-ink placeholder:text-paper-muted focus:border-paper-select focus:outline focus:outline-1 focus:outline-paper-select"
             />
+            {/* Typed maths, as it reads (owner 2026-12-02): x^2 shows as x². One line beside the box, so the page never grows. */}
+            {!measure && value.text && hasMath(value.text) && (
+              <span aria-hidden="true" data-math-preview className="hidden min-w-0 shrink overflow-hidden whitespace-nowrap font-paper text-[17px] text-paper-muted lg:block">
+                reads as <MathText text={value.text} />
+              </span>
+            )}
           </div>
         </div>
       )}

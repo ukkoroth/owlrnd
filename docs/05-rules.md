@@ -183,7 +183,8 @@ Practice, not assessment: flashcards never change an exam score, topic strength,
 After each marked exam, a topic that keeps slipping is checked for a repeated mistake. Settings in `rules.missingPiece`.
 
 - **When a topic is checked:** the track has had at least 5 marked exams; the topic is active and not strong; the exam just marked missed it; its last 8 answers hold at least 2 misses from at least 2 different exams; and it wasn't checked in the last 3 exams. If several topics qualify, the one with most misses is checked.
-- **The check:** the AI reads those misses (question, the learner's answer, the right answer, the marking reason) and decides whether at least two from different exams share one mistake (AI §9). If not, nothing happens and the topic waits 3 exams.
+- **The check:** the AI reads the topic's last 8 misses that have an answer (blanks carry no mistake to read, so a learner who has stopped answering is judged on what they last wrote; it looks back over up to 30 misses) and decides whether at least two from different exams share one mistake (AI §9). If not, nothing happens and the topic waits 3 exams. Fewer than two answered misses: no check.
+- **Owner tool:** `npm run live:access -- missing-piece <track id> "<topic>"` checks one topic now, after the track's latest exam, without the usual rules (refused while a piece is open).
 - **One open missing piece per track.** It clears when its topic becomes strong (§4).
 - **Emails, always on (no setting):** when a missing piece opens (saying the next exam waits for the lesson's check, when it does) and when it clears. Passing the check sends nothing.
   - Parent-managed learner: to the parent, with one example of the learner's own wrong answer and a link to the track.

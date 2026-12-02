@@ -8,7 +8,7 @@ import { consentRequests, exams, jobs, missingPieces, questions, topics } from "
 import { writeExamJob } from "./examWriter";
 import { getPaper, saveAnswer, startExam, submitExam } from "./exams";
 import { markExamJob } from "./marking";
-import { answerPieceCheck, examGate, getPieceView, missingPiecesJob, nextPieceQuestion, pieceGatesFor, renderPieceFoundEmail, trackPiece, unlockPiece } from "./missingPieces";
+import { answerPieceCheck, checkTopicNow, examGate, getPieceView, missingPiecesJob, nextPieceQuestion, pieceGatesFor, renderPieceFoundEmail, trackPiece, unlockPiece } from "./missingPieces";
 
 beforeAll(() => {
   process.env.OWLRND_FAKE_AI = "1";
@@ -140,7 +140,7 @@ describe("the missing piece: found, emailed, cleared (owner, 2026-12-02)", () =>
     };
     const runs = await blankWeak(8);
     const checks = runs.filter((r) => r.checked);
-    expect(checks.every((r) => r.found === false)).toBe(true);
+    expect(checks.every((r) => "found" in r && r.found === false)).toBe(true);
     // Checked after exam 5 (end of the warm-up), then not again until 3 exams later.
     expect(checks.map((r) => r.number)).toEqual([5, 8]);
     const rows = await pieces(trackId);
@@ -241,5 +241,54 @@ describe("the learner's lesson and the waiting exam (owner, 2026-12-02)", () => 
     expect(await unlockPiece(parentActor(parent.id), piece.id)).toBe(true);
     expect((await trackPiece(piece.trackId))?.waiting).toBe(false);
     expect(await startExam(child.id, next.id)).toBe(true);
+  }, 60_000);
+});
+
+describe("reading past blanks, and the owner's check-now command (owner, 2026-12-02)", () => {
+  /** Exams where the weak topic is left blank (the rest right). */
+  async function blankExams(studentId: string, trackId: string, count: number) {
+    for (let i = 0; i < count; i++) {
+      const [exam] = await db.select().from(exams).where(and(eq(exams.trackId, trackId), eq(exams.status, "ready")));
+      await startExam(studentId, exam!.id);
+      for (const q of (await getPaper(studentId, exam!.id))!.questions) {
+        const [full] = await db.select({ q: questions, t: topics }).from(questions).innerJoin(topics, eq(topics.id, questions.topicId)).where(eq(questions.id, q.id));
+        if (full!.t.name === WEAK) continue;
+        await saveAnswer(studentId, exam!.id, q.id, q.type === "multiple_choice" ? { chosenOption: full!.q.correctOption, text: null } : { chosenOption: null, text: full!.q.expectedAnswer });
+      }
+      await submitExam(studentId, exam!.id);
+      await markExamJob({ examId: exam!.id });
+      await missingPiecesJob({ examId: exam!.id });
+      await writeExamJob({ trackId }, ctx);
+    }
+  }
+
+  it("finds the mistake in what the learner last wrote, even when the recent answers are blank", async () => {
+    const parent = await makeParent();
+    const child = await makeStudent(parent.id, { timeZone: "UTC" });
+    const { trackId } = await makeTrackWithExam(parent.id, child.id);
+    await runExams(child.id, trackId, 3, (t) => t !== WEAK); // the same wrong answers, exams 1–3
+    await blankExams(child.id, trackId, 3); // then nothing, exams 4–6
+    const [piece] = await pieces(trackId);
+    expect(piece).toMatchObject({ status: "active", examNumber: 5 });
+    expect(piece!.evidence.every((e) => e.exam <= 3 && e.given)).toBe(true);
+  }, 60_000);
+
+  it("checks a chosen topic at once, before the warm-up, and refuses while a piece is open", async () => {
+    const parent = await makeParent();
+    const child = await makeStudent(parent.id, { timeZone: "UTC" });
+    const { trackId } = await makeTrackWithExam(parent.id, child.id);
+    await runExams(child.id, trackId, 2, (t) => t !== WEAK);
+    expect(await pieces(trackId)).toHaveLength(0); // the job waits for exam 5
+    expect(await checkTopicNow(trackId, "no such topic")).toMatchObject({ error: expect.stringContaining("no topic") });
+
+    const res = await checkTopicNow(trackId, WEAK.toLowerCase());
+    expect(res).toMatchObject({ checked: true, found: true });
+    const [piece] = await pieces(trackId);
+    expect(piece).toMatchObject({ status: "active", examNumber: 2 });
+    expect(piece!.lesson).not.toBeNull();
+    const [next] = await db.select().from(exams).where(and(eq(exams.trackId, trackId), eq(exams.status, "ready")));
+    expect(await examGate(child.id, next!.id)).toBe(piece!.id);
+    expect((await subjects(parent.email))[0]).toContain("has one missing piece");
+    expect(await checkTopicNow(trackId, WEAK)).toEqual({ error: "the track already has an open missing piece" });
   }, 60_000);
 });

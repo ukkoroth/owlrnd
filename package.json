@@ -39,6 +39,7 @@
     "@node-rs/argon2": "^2.2.2",
     "drizzle-orm": "^0.45.4",
     "heic-decode": "2.1.0",
+    "katex": "0.16.9",
     "next": "^15.5.29",
     "nodemailer": "^10.5.0",
     "pg": "^8.23.1",
@@ -52,6 +53,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@playwright/test": "^1.65.1",
+    "@types/katex": "0.16.7",
     "@types/node": "^26.6.6",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",

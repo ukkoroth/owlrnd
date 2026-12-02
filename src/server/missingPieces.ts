@@ -253,11 +253,24 @@ export async function missingPiecesJob(payload: unknown, ctx: JobContext = { att
   const [topicId] = topicsToCheck({ examNumber: exam.number, hasActive: !!open, topics: topicAnswers, lastChecked: new Map(checked.map((c) => [c.topicId, c.last ?? 0])) });
   if (!topicId) return { checked: false };
 
+  return checkTopic({ exam, track, learner, topicId, ctx });
+}
+
+/**
+ * Asks the AI whether a topic's misses share one mistake and, if so, opens the missing piece: the lesson, then the
+ * parent's email. Shared by the job and the owner's one-off command. The misses sent are the topic's last
+ * `maxMisses` answered ones: blanks and empty choices carry no mistake to read, so a learner who has stopped
+ * answering is judged on what they last wrote (owner, 2026-12-02).
+ */
+async function checkTopic(a: { exam: { number: number }; track: typeof tracks.$inferSelect; learner: Learner; topicId: string; ctx: JobContext }) {
+  const { exam, track, learner, topicId, ctx } = a;
+  const trackName = track.name ?? "";
   // A check is a small extra; it waits for the next fresh miss rather than spend past a limit.
   if (!(await budgetLeft())) return { postponed: "budget" };
   if ((await allowanceOf(learner.holder)).usedUp) return { postponed: "allowance" };
 
-  const rows = (byTopic.get(topicId) ?? []).slice(-rules.missingPiece.window).filter((r) => !r.correct).slice(-rules.missingPiece.maxMisses);
+  const byTopic = await answersByTopic(learner.student.id, track.id);
+  const rows = (byTopic.get(topicId) ?? []).filter((r) => !r.correct).slice(-rules.missingPiece.recentMissesRead);
   const details = rows.length
     ? await db
         .select({ examId: marks.examId, q: questions, chosen: answers.chosenOption, text: answers.text, reason: marks.reason })
@@ -266,23 +279,22 @@ export async function missingPiecesJob(payload: unknown, ctx: JobContext = { att
         .leftJoin(answers, and(eq(answers.examId, marks.examId), eq(answers.questionId, marks.questionId)))
         .where(and(inArray(marks.examId, rows.map((r) => r.examId)), inArray(marks.questionId, rows.map((r) => r.questionId))))
     : [];
-  const misses = rows.flatMap((r, i) => {
-    const d = details.find((x) => x.examId === r.examId && x.q.id === r.questionId);
-    if (!d) return [];
-    const mc = d.q.type === "multiple_choice";
-    return [{
-      key: `M${i + 1}`,
-      exam: r.number,
-      question: d.q.prompt,
-      options: mc ? d.q.options : [],
-      expected: mc ? (d.q.options[d.q.correctOption ?? 0] ?? "") : (d.q.expectedAnswer ?? ""),
-      given: mc ? (d.chosen === null || d.chosen === undefined ? "" : (d.q.options[d.chosen] ?? "")) : (d.text ?? "").trim(),
-      reason: d.reason ?? "",
-    }];
-  });
-  const topic = tps.find((t) => t.id === topicId)!;
+  const misses = rows
+    .flatMap((r) => {
+      const d = details.find((x) => x.examId === r.examId && x.q.id === r.questionId);
+      if (!d) return [];
+      const mc = d.q.type === "multiple_choice";
+      const given = mc ? (d.chosen === null || d.chosen === undefined ? "" : (d.q.options[d.chosen] ?? "")) : (d.text ?? "").trim();
+      return given
+        ? [{ exam: r.number, question: d.q.prompt, options: mc ? d.q.options : [], expected: mc ? (d.q.options[d.q.correctOption ?? 0] ?? "") : (d.q.expectedAnswer ?? ""), given, reason: d.reason ?? "" }]
+        : [];
+    })
+    .slice(-rules.missingPiece.maxMisses)
+    .map((m, i) => ({ key: `M${i + 1}`, ...m }));
+  if (misses.length < rules.missingPiece.minMisses) return { checked: false };
+  const [topic] = await db.select().from(topics).where(eq(topics.id, topicId));
   const found = await withAiContext({ purpose: "find_missing_piece", holder: holderRef(learner.holder), studentId: learner.student.id }, () =>
-    ai().findMissingPiece({ trackName, level: levelOf(learner, trackName), topic: { name: topic.name, description: topic.description ?? "" }, misses }),
+    ai().findMissingPiece({ trackName, level: levelOf(learner, trackName), topic: { name: topic!.name, description: topic!.description ?? "" }, misses }),
   );
 
   const base = { studentId: learner.student.id, trackId: track.id, topicId, examNumber: exam.number };
@@ -299,8 +311,26 @@ export async function missingPiecesJob(payload: unknown, ctx: JobContext = { att
     .values({ ...base, status: "active", mistake: found.mistake, idea: found.idea, askParent: found.askParent, evidence })
     .onConflictDoNothing()
     .returning();
-  if (piece) await sendFound(await ensureLesson(piece, learner, trackName, { name: topic.name, description: topic.description }, ctx), learner, trackName, topic.name);
-  return { checked: true, found: !!piece };
+  if (piece) await sendFound(await ensureLesson(piece, learner, trackName, { name: topic!.name, description: topic!.description }, ctx), learner, trackName, topic!.name);
+  return { checked: true, found: !!piece, pieceId: piece?.id };
+}
+
+/**
+ * Owner tool (scripts/access.ts, owner 2026-12-02): check one topic of a track now, after its latest marked exam,
+ * without waiting for the next exam or the usual rules. Refuses while the track has an open missing piece.
+ */
+export async function checkTopicNow(trackId: string, topicName: string) {
+  const [track] = await db.select().from(tracks).where(eq(tracks.id, trackId));
+  if (!track) return { error: "no such track" };
+  const [open] = await db.select({ id: missingPieces.id }).from(missingPieces).where(and(eq(missingPieces.trackId, trackId), eq(missingPieces.status, "active")));
+  if (open) return { error: "the track already has an open missing piece" };
+  const [topic] = await db.select().from(topics).where(and(eq(topics.trackId, trackId), sql`lower(${topics.name}) = lower(${topicName})`));
+  if (!topic) return { error: `no topic "${topicName}" on this track` };
+  const [exam] = await db.select({ number: exams.number }).from(exams).where(and(eq(exams.trackId, trackId), eq(exams.status, "marked"))).orderBy(sql`${exams.number} desc`).limit(1);
+  if (!exam) return { error: "no marked exam yet" };
+  const learner = await loadLearner(track.studentId);
+  if (!learner) return { error: "no learner" };
+  return checkTopic({ exam, track, learner, topicId: topic.id, ctx: { attempt: 1, isLastAttempt: true } });
 }
 
 // ── The learner's side (owner, 2026-12-02) ─────────────────────────────────

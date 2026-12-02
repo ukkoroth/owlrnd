@@ -11,6 +11,8 @@
  *   npm run ai:allowance -- a@x.com default    back to the default (rules.aiLimits.perAccountUsd)
  *   npm run ai:allowance -- list               accounts with their own limit
  *
+ *   npm run access -- missing-piece <track id> "<topic name>"   check one topic for a missing piece now (owner, 2026-12-02)
+ *
  * On the live server, the same commands run with: npm run live:access -- allowance a@x.com 25
  *
  * Emails go through the app's email settings in .env.local (Mailpit in development). APP_URL sets the link's address.
@@ -23,6 +25,7 @@ const { announceOpenSignUp, invite, listAccessRequests } = await import("@/serve
 const { customAllowances, holderByEmail, setAllowanceLimit } = await import("@/server/allowances");
 const { allowanceOf } = await import("@/server/ai/usage");
 const { formatUsd } = await import("@/domain/allowance");
+const { checkTopicNow } = await import("@/server/missingPieces");
 
 const date = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
 
@@ -107,12 +110,26 @@ async function allowance(args: string[]) {
   if (res.resumed) console.log(`Postponed exams and flashcards started now: ${res.resumed}.`);
 }
 
+/** Checks one topic of a track for a missing piece now: the AI reads the learner's misses, and if it finds a shared mistake the lesson is written, the next exam waits and the parent is emailed. */
+async function missingPiece(args: string[]) {
+  const [trackId, topic] = args;
+  if (!trackId || !topic) return console.log('Usage: npm run access -- missing-piece <track id> "<topic name>"');
+  const res = await checkTopicNow(trackId, topic);
+  if ("error" in res) {
+    console.log(`Not checked: ${res.error}.`);
+    process.exitCode = 1;
+  } else if ("postponed" in res) console.log(`Not checked: the AI ${res.postponed === "budget" ? "budget" : "allowance"} is used up.`);
+  else if (!res.checked) console.log("Not checked: fewer than two answered misses on this topic.");
+  else console.log(res.found ? `Missing piece opened (${res.pieceId}). The lesson is written, the next exam waits, and the parent has been emailed.` : "No shared mistake found in these misses.");
+}
+
 async function main() {
   const [command, ...args] = process.argv.slice(2);
   if (command === "list") await list(args.includes("--pending"));
   else if (command === "invite") await sendInvites(args);
   else if (command === "allowance") await allowance(args);
   else if (command === "announce") await announce(args.includes("--dry-run"));
+  else if (command === "missing-piece") await missingPiece(args);
   else {
     console.log("Usage: npm run access -- list [--pending]\n       npm run invite -- <email> [<email> …] | --pending\n       npm run ai:allowance -- <email> [<usd> | default] | list");
     process.exitCode = 1;

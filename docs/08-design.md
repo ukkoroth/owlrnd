@@ -75,3 +75,9 @@ Activity grid shades, fewest to most: `#E3ECFB`, `#BBD2FB`, `#7FA9F5`, `#3F7CEB`
 - Real buttons, links and labelled inputs; icon-only buttons have labels.
 - Text contrast at least 4.5:1.
 - Colours that carry meaning also differ in shape or label (ticks and crosses, "Needs work" text), not colour alone.
+
+## Maths *(owner, 2026-12-02)*
+
+- Maths in questions, options, answers, explanations, flashcards and the missing piece's lesson is typeset with KaTeX, like an exam sheet: italic letters, real powers, a true minus sign. The text is stored as the AI writes it (`12x^2y^3z`) and converted when shown (`src/domain/mathText.ts`); words, lone numbers and letters, and chemical formulas (H2O) stay text. KaTeX also writes MathML for screen readers.
+- A typed answer with maths reads back beside the box on wide screens ("reads as x²"), on one line so the paper never grows.
+

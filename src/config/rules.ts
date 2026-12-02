@@ -263,6 +263,8 @@ export const rules = {
     minMissExams: 2,
     cooldownExams: 3,
     maxMisses: 8,
+    /** The AI reads the topic's last `maxMisses` misses that have an answer, looking back over this many misses. */
+    recentMissesRead: 30,
   },
 
   /** §5 Paper layout */
