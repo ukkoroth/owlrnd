@@ -2,6 +2,7 @@ import "server-only";
 import { writeExamJob } from "../examWriter";
 import { consentOverdueJob, consentReminderJob } from "../consent";
 import { markExamJob } from "../marking";
+import { missingPiecesJob } from "../missingPieces";
 import { writeFlashcardsJob } from "../flashcards";
 import { writePoolJob } from "../questionPool";
 import { drawVisualsJob } from "../visuals";
@@ -18,4 +19,5 @@ export function registerAllHandlers() {
   registerHandler("draw_visuals", drawVisualsJob);
   registerHandler("consent_reminder", (payload) => consentReminderJob(payload));
   registerHandler("consent_overdue", (payload) => consentOverdueJob(payload));
+  registerHandler("missing_pieces", async (payload) => void (await missingPiecesJob(payload)));
 }

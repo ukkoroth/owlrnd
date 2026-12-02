@@ -247,6 +247,24 @@ export const rules = {
     keepStrongShare: 0.6,
   },
 
+  /**
+   * The missing piece (owner, 2026-12-02): after each marked exam, a topic that keeps slipping is checked for a
+   * repeated mistake, and the parent is emailed when one is found and again when the topic turns strong. A topic is
+   * checked when the track has had `warmupExams` marked exams, the topic isn't strong, the newest exam missed it,
+   * and its last `window` answers hold at least `minMisses` misses from at least `minMissExams` different exams.
+   * The AI then decides whether those misses share one mistake. A topic checked with no shared mistake isn't checked
+   * again for `cooldownExams` exams. One open missing piece per track at a time; up to `maxMisses` misses are sent.
+   */
+  missingPiece: {
+    enabled: true,
+    warmupExams: 5,
+    window: 8,
+    minMisses: 2,
+    minMissExams: 2,
+    cooldownExams: 3,
+    maxMisses: 8,
+  },
+
   /** §5 Paper layout */
   paper: {
     minFontPx: 16,

@@ -169,7 +169,7 @@ export const signInFailures = pgTable(
 
 // ── AI cost controls ────────────────────────────────────────────────────────
 
-export const aiPurpose = pgEnum("ai_purpose", ["track_chat", "track_update", "write_exam", "mark_answers", "write_flashcards", "write_pool", "draw_visuals"]);
+export const aiPurpose = pgEnum("ai_purpose", ["track_chat", "track_update", "write_exam", "mark_answers", "write_flashcards", "write_pool", "draw_visuals", "find_missing_piece"]);
 
 /**
  * One row per Claude call, with its estimated cost. The family link is cleared if the account is deleted, so the
@@ -678,4 +678,51 @@ export const flashcardReviews = pgTable(
     at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.sessionId, t.cardId] })],
+);
+
+// ── The missing piece (owner, 2026-12-02) ─────────────────────────────────────
+
+export const missingPieceStatus = pgEnum("missing_piece_status", ["none_found", "active", "cleared"]);
+
+/** One piece of a learner's missed answers on a topic, quoted to the parent (question, what they wrote, the answer). */
+export type MissingPieceEvidence = { exam: number; question: string; given: string; expected: string };
+
+/**
+ * A check of a slipping topic for a repeated mistake (rules.missingPiece). "none_found" rows keep the check from
+ * running again too soon; "active" is an open missing piece (one per track); "cleared" once the topic is strong.
+ * The parent is emailed when one opens and when it clears.
+ */
+export const missingPieces = pgTable(
+  "missing_pieces",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    trackId: uuid("track_id")
+      .notNull()
+      .references(() => tracks.id, { onDelete: "cascade" }),
+    topicId: uuid("topic_id")
+      .notNull()
+      .references(() => topics.id, { onDelete: "cascade" }),
+    status: missingPieceStatus("status").notNull(),
+    /** The exam after which the topic was checked. */
+    examNumber: integer("exam_number").notNull(),
+    /** The repeated mistake, in one sentence about the learner (for the parent). */
+    mistake: text("mistake"),
+    /** The right idea, in one sentence. */
+    idea: text("idea"),
+    /** A question the parent can ask to talk it through. */
+    askParent: text("ask_parent"),
+    evidence: jsonb("evidence").$type<MissingPieceEvidence[]>().notNull().default([]),
+    clearedAt: timestamp("cleared_at", { withTimezone: true }),
+    clearedExamNumber: integer("cleared_exam_number"),
+    parentEmailedAt: timestamp("parent_emailed_at", { withTimezone: true }),
+    clearedEmailedAt: timestamp("cleared_emailed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("missing_pieces_topic_idx").on(t.topicId, t.examNumber),
+    uniqueIndex("missing_pieces_one_active").on(t.trackId).where(sql`status = 'active'`),
+  ],
 );

@@ -10,6 +10,7 @@ import type { AnswerToMark, MarkedAnswer } from "./markAnswers";
 import type { TrackUpdateInput } from "./trackUpdate";
 import type { TrackUpdateOutput } from "./schemas";
 import type { DrawVisualsInput, DrawnVisuals } from "./drawVisuals";
+import type { FindMissingPieceInput, FoundMissingPiece } from "./findMissingPiece";
 import { sampleVisuals } from "@/content/visuals/samples";
 
 /**
@@ -152,4 +153,26 @@ export async function fakeWriteFlashcards(input: WriteFlashcardsInput): Promise<
 /** A picture for items mentioning an angle or a mirror (the sample scene), none for the rest. */
 export async function fakeDrawVisuals(input: DrawVisualsInput): Promise<DrawnVisuals> {
   return new Map(input.items.map((i) => [i.key, /angle|mirror|°/i.test(`${i.prompt} ${i.answer}`) ? sampleVisuals[0]!.scene : null]));
+}
+
+/**
+ * The missing piece: the misses are "repeated" when at least two answers from different exams are the same wrong
+ * answer (ignoring case), like "principle axis" twice. That answer becomes the mistake.
+ */
+export async function fakeFindMissingPiece(input: FindMissingPieceInput): Promise<FoundMissingPiece> {
+  const norm = (t: string) => t.trim().toLowerCase();
+  for (const m of input.misses) {
+    if (!m.given.trim()) continue;
+    const same = input.misses.filter((x) => norm(x.given) === norm(m.given));
+    if (new Set(same.map((x) => x.exam)).size >= 2) {
+      return {
+        repeated: true,
+        mistake: `Answers "${m.given.trim()}" when the question asks for "${m.expected}".`,
+        idea: `${input.topic.name}: ${m.expected}.`,
+        askParent: `What is the difference between "${m.given.trim()}" and "${m.expected}"?`,
+        evidenceKeys: same.map((x) => x.key),
+      };
+    }
+  }
+  return { repeated: false };
 }

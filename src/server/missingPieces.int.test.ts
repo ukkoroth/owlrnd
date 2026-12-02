@@ -1,0 +1,177 @@
+import { randomUUID } from "node:crypto";
+import { and, eq, inArray } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { cleanup, learnerActor, makeParent, makeSelfLearner, makeStudent, makeTrackWithExam } from "../../tests/db-helpers";
+import { latestText, subjects } from "../../tests/mailpit";
+import { db } from "./db";
+import { consentRequests, exams, jobs, missingPieces, questions, topics } from "./db/schema";
+import { writeExamJob } from "./examWriter";
+import { getPaper, saveAnswer, startExam, submitExam } from "./exams";
+import { markExamJob } from "./marking";
+import { missingPiecesJob, renderPieceFoundEmail } from "./missingPieces";
+
+beforeAll(() => {
+  process.env.OWLRND_FAKE_AI = "1";
+  process.env.STORAGE_DIR = "./storage/test";
+});
+afterAll(async () => {
+  await db.delete(jobs).where(inArray(jobs.type, ["write_exam", "mark_exam", "missing_pieces", "write_flashcards", "write_pool", "draw_visuals"]));
+  await cleanup();
+});
+const ctx = { attempt: 1, isLastAttempt: true };
+const WEAK = "Resistors in parallel";
+
+/** Takes the track's ready exam: `right(topic)` decides each answer; wrong ones repeat the same mistake. */
+async function takeExam(studentId: string, examId: string, right: (topic: string) => boolean) {
+  await startExam(studentId, examId);
+  const paper = (await getPaper(studentId, examId))!;
+  for (const q of paper.questions) {
+    const [full] = await db.select({ q: questions, t: topics }).from(questions).innerJoin(topics, eq(topics.id, questions.topicId)).where(eq(questions.id, q.id));
+    const ok = right(full!.t.name);
+    if (q.type === "multiple_choice") await saveAnswer(studentId, examId, q.id, { chosenOption: ok ? full!.q.correctOption : 3, text: null });
+    else await saveAnswer(studentId, examId, q.id, { chosenOption: null, text: ok ? full!.q.expectedAnswer : "principle axis" });
+  }
+  await submitExam(studentId, examId);
+}
+
+/** Exams in a row: take, mark, run the missing-piece job, write the next. Returns each exam's job result. */
+async function runExams(studentId: string, trackId: string, count: number, right: (topic: string) => boolean) {
+  const results = [];
+  for (let i = 0; i < count; i++) {
+    const [exam] = await db.select().from(exams).where(and(eq(exams.trackId, trackId), eq(exams.status, "ready")));
+    if (!exam) break;
+    await takeExam(studentId, exam.id, right);
+    await markExamJob({ examId: exam.id });
+    results.push({ number: exam.number, examId: exam.id, ...(await missingPiecesJob({ examId: exam.id })) });
+    await writeExamJob({ trackId }, ctx);
+  }
+  return results;
+}
+const pieces = (trackId: string) => db.select().from(missingPieces).where(eq(missingPieces.trackId, trackId));
+
+describe("the missing piece: found, emailed, cleared (owner, 2026-12-02)", () => {
+  it("emails the parent once when a repeated mistake is found, with an example answer, and again when the topic turns strong", async () => {
+    const parent = await makeParent({ name: "Atticus Finch" });
+    const child = await makeStudent(parent.id, { name: "Scout", timeZone: "UTC" });
+    const { trackId } = await makeTrackWithExam(parent.id, child.id);
+
+    // Warm-up: nothing is checked before exam 5, however often the topic is missed.
+    const early = await runExams(child.id, trackId, 4, (t) => t !== WEAK);
+    expect(early.every((r) => !r.checked)).toBe(true);
+    expect(await pieces(trackId)).toHaveLength(0);
+
+    const [fifth] = await runExams(child.id, trackId, 1, (t) => t !== WEAK);
+    expect(fifth).toMatchObject({ number: 5, checked: true, found: true });
+    const [piece] = await pieces(trackId);
+    expect(piece).toMatchObject({ status: "active", examNumber: 5 });
+    expect(piece!.parentEmailedAt).not.toBeNull();
+    expect(piece!.evidence.length).toBeGreaterThanOrEqual(2);
+
+    const subs = await subjects(parent.email);
+    expect(subs.filter((s) => s.includes("missing piece"))).toEqual(["Scout has one missing piece in Physics: Ohm's law"]);
+    const text = await latestText(parent.email);
+    expect(text).toContain("Hi Atticus,");
+    expect(text).toContain(`one topic in Physics: Ohm's law: ${WEAK}`);
+    expect(text).toMatch(/Scout wrote "(principle axis|An unrelated statement)"/);
+    expect(text).toContain(`/students/${child.id}/tracks/${trackId}`);
+
+    // Running the job again for the same exam sends nothing new; no second piece opens while one is open.
+    await missingPiecesJob({ examId: fifth!.examId });
+    await runExams(child.id, trackId, 1, (t) => t !== WEAK);
+    expect((await subjects(parent.email)).filter((s) => s.includes("missing piece"))).toHaveLength(1);
+    expect((await pieces(trackId)).filter((p) => p.status === "active")).toHaveLength(1);
+
+    // All right from now on: once the topic is strong the piece clears and the parent hears so.
+    const later = await runExams(child.id, trackId, 4, () => true);
+    const [after] = await pieces(trackId);
+    expect(after).toMatchObject({ status: "cleared" });
+    expect(after!.clearedExamNumber).toBeGreaterThan(6);
+    expect(after!.clearedEmailedAt).not.toBeNull();
+    expect(later.length).toBeGreaterThan(0);
+    expect((await subjects(parent.email))[0]).toBe("Scout found the missing piece in Physics: Ohm's law");
+    expect(await latestText(parent.email)).toContain(`Good news: ${WEAK} in Physics: Ohm's law is now strong.`);
+  }, 60_000);
+
+  it("records a check with no shared mistake, and waits 3 exams before checking that topic again", async () => {
+    const parent = await makeParent();
+    const child = await makeStudent(parent.id, { timeZone: "UTC" });
+    const { trackId } = await makeTrackWithExam(parent.id, child.id);
+    // Wrong in a different way each time (blank multiple choice, a new wrong short answer): nothing repeated to find.
+    let n = 0;
+    const blankWeak = async (count: number) => {
+      const out = [];
+      for (let i = 0; i < count; i++) {
+        const [exam] = await db.select().from(exams).where(and(eq(exams.trackId, trackId), eq(exams.status, "ready")));
+        await startExam(child.id, exam!.id);
+        const paper = (await getPaper(child.id, exam!.id))!;
+        for (const q of paper.questions) {
+          const [full] = await db.select({ q: questions, t: topics }).from(questions).innerJoin(topics, eq(topics.id, questions.topicId)).where(eq(questions.id, q.id));
+          const weak = full!.t.name === WEAK;
+          if (q.type === "multiple_choice") { if (!weak) await saveAnswer(child.id, exam!.id, q.id, { chosenOption: full!.q.correctOption, text: null }); }
+          else await saveAnswer(child.id, exam!.id, q.id, { chosenOption: null, text: weak ? `wrong ${n++}` : full!.q.expectedAnswer });
+        }
+        await submitExam(child.id, exam!.id);
+        await markExamJob({ examId: exam!.id });
+        out.push({ number: exam!.number, ...(await missingPiecesJob({ examId: exam!.id })) });
+        await writeExamJob({ trackId }, ctx);
+      }
+      return out;
+    };
+    const runs = await blankWeak(8);
+    const checks = runs.filter((r) => r.checked);
+    expect(checks.every((r) => r.found === false)).toBe(true);
+    // Checked after exam 5 (end of the warm-up), then not again until 3 exams later.
+    expect(checks.map((r) => r.number)).toEqual([5, 8]);
+    const rows = await pieces(trackId);
+    expect(rows.map((r) => [r.status, r.examNumber])).toEqual([["none_found", 5], ["none_found", 8]]);
+    expect((await subjects(parent.email)).some((s) => s.includes("missing piece"))).toBe(false);
+  }, 60_000);
+
+  it("emails nobody for a self-managed adult, but still records the piece", async () => {
+    const learner = await makeSelfLearner({ timeZone: "UTC" });
+    const { trackId } = await makeTrackWithExam(learnerActor(learner), learner.id);
+    await runExams(learner.id, trackId, 5, (t) => t !== WEAK);
+    const [piece] = await pieces(trackId);
+    expect(piece).toMatchObject({ status: "active" });
+    expect((await subjects(learner.email!)).some((s) => s.includes("missing piece"))).toBe(false);
+  }, 60_000);
+
+  it("emails the parent of an under-18 learner who asked to follow progress, without quoting answers", async () => {
+    const learner = await makeSelfLearner({ timeZone: "UTC", dateOfBirth: "2011-06-01" });
+    const parentEmail = `consent-${randomUUID().slice(0, 8)}@test.owlrnd`;
+    await db.insert(consentRequests).values({
+      studentId: learner.id,
+      parentName: "Maudie Atkinson",
+      parentEmail,
+      tokenHash: randomUUID(),
+      linkExpiresAt: new Date(Date.now() + 86_400_000),
+      status: "agreed",
+      progressView: true,
+      answeredAt: new Date(),
+    });
+    const { trackId } = await makeTrackWithExam(learnerActor(learner), learner.id);
+    await runExams(learner.id, trackId, 5, (t) => t !== WEAK);
+    expect(await pieces(trackId)).toHaveLength(1);
+    const text = await latestText(parentEmail);
+    expect(text).toContain("Hi Maudie,");
+    expect(text).toContain("The mistake:");
+    expect(text).not.toContain(" wrote ");
+    expect(text).not.toContain("/tracks/");
+    expect(text).toContain("you asked to follow Test Learner's progress");
+  }, 60_000);
+});
+
+describe("the email text", () => {
+  const to = { email: "a@b.c", name: "Atticus Finch", withAnswers: true, trackUrl: "https://owlrnd.com/x", because: "you manage Scout's owlrnd account" };
+  const base = { learner: "Scout", track: "Physics: Light", topic: "Spherical mirror terms", mistake: "Calls the distance P to C the principal axis.", idea: "The line is the principal axis; the length P to C is R.", askParent: "What's the difference?" };
+  const example = { exam: 15, question: "What is the 16 cm from P to C called?", given: "principle axis", expected: "radius of curvature" };
+
+  it("quotes one example only when answers may be shown", () => {
+    expect(renderPieceFoundEmail({ ...base, to, example }).text).toContain('Scout wrote "principle axis". The answer is "radius of curvature".');
+    expect(renderPieceFoundEmail({ ...base, to: { ...to, withAnswers: false }, example }).text).not.toContain("principle axis");
+  });
+
+  it("leaves out the track link when the parent has no owlrnd account", () => {
+    expect(renderPieceFoundEmail({ ...base, to: { ...to, trackUrl: null }, example: null }).text).not.toContain("See the track");
+  });
+});

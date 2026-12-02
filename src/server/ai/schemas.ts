@@ -102,3 +102,14 @@ export const drawVisualsSchema = z.object({
   ),
 });
 export type DrawVisualsOutput = z.infer<typeof drawVisualsSchema>;
+
+export const missingPieceSchema = z.object({
+  repeated: z.boolean().describe("True only if at least two of the misses, from different exams, show the same mistake or misunderstanding."),
+  mistake: z
+    .string()
+    .describe('If repeated: one sentence about the learner, naming the mistake plainly, e.g. "Gives the focal length when the question asks for the radius of curvature." Otherwise empty.'),
+  idea: z.string().describe('If repeated: the right idea in one sentence, e.g. "The bright sun spot is at F, and C is twice as far: R = 2 × f." Otherwise empty.'),
+  askParent: z.string().describe("If repeated: one short question a parent could ask to talk the idea through. Otherwise empty."),
+  evidenceKeys: z.array(z.string()).describe("If repeated: the keys of the misses that show this mistake, most telling first. Otherwise empty."),
+});
+export type MissingPieceOutput = z.infer<typeof missingPieceSchema>;

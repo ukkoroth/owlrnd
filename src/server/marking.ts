@@ -140,6 +140,8 @@ export async function markExamJob(payload: unknown) {
       .where(eq(tracks.id, exam.trackId));
     // Queued in the same transaction: a restart right after marking can't leave the track "writing" with no job.
     if (writeNext) await enqueue("write_exam", { trackId: exam.trackId }, { tx });
+    // The missing piece (owner, 2026-12-02): look for a repeated mistake, or clear an open one, and email the parent.
+    await enqueue("missing_pieces", { examId }, { tx });
   });
 
   // 0.3: questions missed on topics that need work become flashcards.

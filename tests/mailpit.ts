@@ -62,3 +62,11 @@ export async function subjects(to: string): Promise<string[]> {
   const { messages } = (await res.json()) as { messages: Summary[] };
   return messages.map((m) => m.Subject);
 }
+
+/** The text of the newest email to `to` (empty if none). */
+export async function latestText(to: string): Promise<string> {
+  const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}&limit=1`);
+  const { messages } = (await res.json()) as { messages: Summary[] };
+  if (!messages[0]) return "";
+  return ((await (await fetch(`${MAILPIT}/api/v1/message/${messages[0].ID}`)).json()) as { Text: string }).Text;
+}

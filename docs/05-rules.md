@@ -178,6 +178,19 @@ Practice, not assessment: flashcards never change an exam score, topic strength,
 - **Points:** see §8.
 - **The parent sees** a child's flashcard activity, not the cards: sessions in the last 7 days and cards known, on 2k and per track.
 
+## §9b The missing piece *(owner, 2026-12-02)*
+
+After each marked exam, a topic that keeps slipping is checked for a repeated mistake. Settings in `rules.missingPiece`.
+
+- **When a topic is checked:** the track has had at least 5 marked exams; the topic is active and not strong; the exam just marked missed it; its last 8 answers hold at least 2 misses from at least 2 different exams; and it wasn't checked in the last 3 exams. If several topics qualify, the one with most misses is checked.
+- **The check:** the AI reads those misses (question, the learner's answer, the right answer, the marking reason) and decides whether at least two from different exams share one mistake (AI §9). If not, nothing happens and the topic waits 3 exams.
+- **One open missing piece per track.** It clears when its topic becomes strong (§4).
+- **Emails, always on (no setting):** when a missing piece opens and when it clears.
+  - Parent-managed learner: to the parent, with one example of the learner's own wrong answer and a link to the track.
+  - Self-managed learner under 18 whose parent agreed and asked to follow progress: to that parent, without quoting answers (the consent email promised the parent would not see them) and without a link.
+  - Anyone else: no email.
+- Learners see nothing of this yet: the lesson screen and exam gate come later (previews in `tmp/idea-to-fix/`).
+
 ## §10 Permissions
 
 From 0.2 the full table, with self-managed learners, is editions §2.3, enforced by one policy (`src/domain/permissions.ts`). For a parent and a parent-managed student it matches the table below.
