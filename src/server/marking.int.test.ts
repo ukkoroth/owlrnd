@@ -144,6 +144,34 @@ describe("marking (rules §6) and the next exam (rules §4)", () => {
     await writeExamJob({ trackId }, ctx); // exam 1 is still ready
     expect(await db.select().from(exams).where(eq(exams.trackId, trackId))).toHaveLength(1);
   });
+
+  it("reads one exam's answers in paper order, not row-id order, when working out topic strength", async () => {
+    const { student, trackId, examId } = await family();
+    await takeExam(student.id, examId, () => true);
+    await markExamJob({ examId });
+    // A topic with 3+ questions on the paper, its results in paper order.
+    const rows = (
+      await db
+        .select({ id: topicResults.id, topicId: topicResults.topicId, position: examQuestions.position })
+        .from(topicResults)
+        .innerJoin(examQuestions, and(eq(examQuestions.examId, topicResults.examId), eq(examQuestions.questionId, topicResults.questionId)))
+        .where(eq(topicResults.examId, examId))
+    ).sort((a, b) => a.position - b.position);
+    const topicId = rows.find((r) => rows.filter((x) => x.topicId === r.topicId).length >= 3)!.topicId;
+    const mine = rows.filter((r) => r.topicId === topicId);
+    // Paper order: missed first, then right. Row ids run the other way, so id order would put the miss last.
+    for (const [i, r] of mine.entries()) {
+      const id = `${String(9 - i).repeat(8)}-0000-4000-8000-000000000000`;
+      await db.update(topicResults).set({ id, correct: i > 0 }).where(eq(topicResults.id, r.id));
+    }
+    const { topicStrength } = rules;
+    const was = { window: topicStrength.window, minAnswered: topicStrength.minAnswered };
+    Object.assign(topicStrength, { window: 2, minAnswered: 2 }); // the last 2 answers decide
+    onTestFinished(() => void Object.assign(topicStrength, was));
+
+    const strength = (await topicStrengths(student.id, [trackId])).get(trackId)!;
+    expect(strength.find((t) => t.id === topicId)!.strength).toBe("strong"); // ✗✓✓ in paper order: last 2 right
+  });
 });
 
 describe("points over several days (rules §8)", () => {
