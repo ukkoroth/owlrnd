@@ -169,6 +169,13 @@
       "when": 1796230342158,
       "tag": "0023_missing_pieces",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796231006785,
+      "tag": "0024_missing_piece_lesson",
+      "breakpoints": true
     }
   ]
 }

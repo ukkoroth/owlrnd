@@ -1,3 +1,4 @@
+import { PieceButton, PieceNote } from "@/components/missingPiece/PieceButton";
 import type { Metadata } from "next";
 import { examButtonLabel } from "@/domain/endGame";
 import Link from "next/link";
@@ -94,6 +95,11 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                         <p className="text-ink-muted">No new exams while paused</p>
                       ) : t.status === "goal_reached" ? (
                         <p className="text-ink-muted">Waiting for new topics from your parent</p>
+                      ) : t.piece ? (
+                        <>
+                          <PieceNote note={t.piece.note} />
+                          <PieceButton pieceId={t.piece.pieceId} from="tracks" ariaLabel={`The missing piece: ${t.name}`} />
+                        </>
                       ) : t.exam ? (
                         <ExamLink href={`/exam/${t.exam.id}`} className="btn-primary">
                           {examButtonLabel({ number: t.exam.number, started: t.exam.status === "in_progress", endGame: t.exam.endGame })}

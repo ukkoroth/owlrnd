@@ -1,4 +1,5 @@
 import "server-only";
+import { examGate, pieceGatesFor } from "./missingPieces";
 import { and, asc, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { rules } from "@/config/rules";
 import { submitBlock, type RushGuard, type SubmitBlock } from "@/domain/rushGuard";
@@ -35,6 +36,8 @@ export type StudentTrack = {
   hold: ExamHold | null;
   /** The next exam to take (ready) or to continue (in progress). overallNumber is set once it has started. */
   exam: { id: string; number: number; status: "ready" | "in_progress"; questionCount: number; overallNumber: number | null; endGame: boolean } | null;
+  /** The missing piece the ready exam waits for (owner, 2026-12-02): its button and card note replace Start exam. */
+  piece: { pieceId: string; note: string } | null;
 };
 
 /** Everything the student's dashboard (3c–3g) and Your tracks (4.1a) need. Archived tracks are hidden (rules §2). */
@@ -49,6 +52,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
   const tps = await db.select().from(topics).where(inArray(topics.trackId, ids)).orderBy(asc(topics.position));
   const strengths = await topicStrengths(studentId, ids);
   const scores = await recentScores(ids);
+  const gates = await pieceGatesFor(studentId, ids);
   const exs = await db
     .select({
       id: exams.id,
@@ -90,6 +94,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
       exam: open
         ? { id: open.id, number: open.number, status: open.status as "ready" | "in_progress", questionCount: open.questionCount, overallNumber: open.overallNumber, endGame: open.endGame }
         : null,
+      piece: open?.status === "ready" ? (gates.get(t.id) ?? null) : null,
     };
   });
 }
@@ -212,6 +217,8 @@ export async function startExam(studentId: string, examId: string) {
   if (!row) return false;
   if (row.status === "ready") {
     if (row.trackStatus !== "active") return false;
+    // The missing piece (owner, 2026-12-02): the exam waits until the lesson's four checks are right.
+    if (await examGate(studentId, examId)) return false;
     // Starting fixes the exam's overall number: the learner's nth exam on owlrnd (owner, 2026-11-16). One start at
     // a time per learner, so two exams can't get the same number.
     await db.transaction(async (tx) => {

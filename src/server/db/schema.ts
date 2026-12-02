@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 import type { StoredPreview, StoredUpdate } from "@/domain/tracks";
 import type { Scene } from "@/domain/visualScene";
+import type { CheckState, PieceLesson } from "@/domain/missingPiece";
 
 // Tables from docs/06-data.md, added milestone by milestone.
 
@@ -685,7 +686,7 @@ export const flashcardReviews = pgTable(
 export const missingPieceStatus = pgEnum("missing_piece_status", ["none_found", "active", "cleared"]);
 
 /** One piece of a learner's missed answers on a topic, quoted to the parent (question, what they wrote, the answer). */
-export type MissingPieceEvidence = { exam: number; question: string; given: string; expected: string };
+export type MissingPieceEvidence = { exam: number; question: string; given: string; expected: string; /** One line on what went wrong (from the lesson). */ fix?: string };
 
 /**
  * A check of a slipping topic for a repeated mistake (rules.missingPiece). "none_found" rows keep the check from
@@ -715,6 +716,16 @@ export const missingPieces = pgTable(
     /** A question the parent can ask to talk it through. */
     askParent: text("ask_parent"),
     evidence: jsonb("evidence").$type<MissingPieceEvidence[]>().notNull().default([]),
+    /** The learner's lesson (written when the piece opens); null until written, and then the next exam waits for it. */
+    lesson: jsonb("lesson").$type<PieceLesson>(),
+    /** Step 2's picture, or null when none helps. */
+    scene: jsonb("scene").$type<Scene>(),
+    /** Where the learner is in the four check questions. */
+    checkState: jsonb("check_state").$type<CheckState>(),
+    /** All four check questions right: the next exam opens. */
+    passedAt: timestamp("passed_at", { withTimezone: true }),
+    /** The parent opened the next exam without the check. */
+    unlockedAt: timestamp("unlocked_at", { withTimezone: true }),
     clearedAt: timestamp("cleared_at", { withTimezone: true }),
     clearedExamNumber: integer("cleared_exam_number"),
     parentEmailedAt: timestamp("parent_emailed_at", { withTimezone: true }),

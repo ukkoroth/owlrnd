@@ -1,4 +1,5 @@
 import "server-only";
+import { pieceGatesFor } from "./missingPieces";
 import type { Scene } from "@/domain/visualScene";
 import { and, asc, count, desc, eq, gt, inArray, isNotNull, lte, sql } from "drizzle-orm";
 import { rules } from "@/config/rules";
@@ -336,7 +337,7 @@ export type SessionSummary = {
   /** When the next cards are due after the ones still being learnt, and how many. */
   next: { at: Date; count: number } | null;
   /** The track's exam waiting to be taken, for "Start exam N". */
-  readyExam: { id: string; number: number; started: boolean; endGame: boolean } | null;
+  readyExam: { id: string; number: number; started: boolean; endGame: boolean; pieceId: string | null } | null;
   /** Points this session earned (sessionPoints): 0 if it was short or the day's limit for the track was reached. */
   points: number;
 };
@@ -378,7 +379,7 @@ export async function finishSession(actor: Actor, sessionId: string, now = new D
     minutes: Math.max(1, Math.round((now.getTime() - s.startedAt.getTime()) / 60_000)),
     byTopic: [...byTopic.entries()].map(([topicName, v]) => ({ topicName, ...v })),
     next: firstDay ? { at: later[0]!.dueAt, count: later.filter((l) => l.dueAt.toISOString().slice(0, 10) === firstDay).length } : null,
-    readyExam: open ? { id: open.id, number: open.number, started: open.status === "in_progress", endGame: open.endGame } : null,
+    readyExam: open ? { id: open.id, number: open.number, started: open.status === "in_progress", endGame: open.endGame, pieceId: open.status === "ready" ? (await pieceGatesFor(s.studentId, [s.trackId])).get(s.trackId)?.pieceId ?? null : null } : null,
     points: award?.points ?? 0,
   };
 }

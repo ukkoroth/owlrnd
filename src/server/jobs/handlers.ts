@@ -19,5 +19,5 @@ export function registerAllHandlers() {
   registerHandler("draw_visuals", drawVisualsJob);
   registerHandler("consent_reminder", (payload) => consentReminderJob(payload));
   registerHandler("consent_overdue", (payload) => consentOverdueJob(payload));
-  registerHandler("missing_pieces", async (payload) => void (await missingPiecesJob(payload)));
+  registerHandler("missing_pieces", async (payload, ctx) => void (await missingPiecesJob(payload, ctx)));
 }

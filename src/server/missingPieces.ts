@@ -1,17 +1,20 @@
 import "server-only";
-import { and, asc, eq, inArray, isNull, max, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lt, max, sql } from "drizzle-orm";
 import { rules } from "@/config/rules";
 import { holderRef } from "@/domain/accounts";
 import { formatClass } from "@/domain/identity";
-import { pieceCleared, topicsToCheck, type TopicAnswers } from "@/domain/missingPiece";
-import { ai } from "./ai";
+import { answerCheck, checksPassed, currentQuestion, initialCheckState, lessonProblems, nextQuestion, pieceCleared, pieceGates, topicsToCheck, type CheckState, type PieceLesson, type TopicAnswers } from "@/domain/missingPiece";
+import { can, type Actor } from "@/domain/permissions";
+import type { Scene } from "@/domain/visualScene";
+import { ai, AiError } from "./ai";
+import type { JobContext } from "./jobs/worker";
 import { allowanceOf, budgetLeft, withAiContext } from "./ai/usage";
 import { learnerConsent } from "./consent";
 import { db } from "./db";
 import { answers, examQuestions, exams, marks, missingPieces, questions, topicResults, topics, tracks, type MissingPieceEvidence } from "./db/schema";
 import { emailSender } from "./email";
 import { env } from "./env";
-import { loadLearner } from "./learners";
+import { authorizeLearner, loadLearner } from "./learners";
 import { topicStrengths } from "./progress";
 
 type Learner = NonNullable<Awaited<ReturnType<typeof loadLearner>>>;
@@ -49,6 +52,8 @@ export function renderPieceFoundEmail(p: {
   idea: string;
   askParent: string;
   example: MissingPieceEvidence | null;
+  /** The learner has a lesson and the next exam waits for its four check questions. */
+  gated?: boolean;
 }) {
   const ex = p.to.withAnswers ? p.example : null;
   return {
@@ -63,6 +68,12 @@ export function renderPieceFoundEmail(p: {
       ...(ex ? ["", `For example, exam ${ex.exam} asked:`, `    ${ex.question}`, `${p.learner} wrote "${ex.given || "(nothing)"}". The answer is "${ex.expected}".`] : []),
       ...(p.askParent ? ["", `To help, you could ask ${p.learner}: "${p.askParent}"`] : []),
       "",
+      ...(p.gated
+        ? [
+            `Before the next exam, ${p.learner} gets a short lesson on this: the idea, their own answers, and four check questions. The exam opens once all four are right.${p.to.trackUrl ? " You can also open it yourself from the track page." : ""}`,
+            "",
+          ]
+        : []),
       `owlrnd keeps giving ${p.learner} practice on this topic. We'll email you again when it's strong.`,
       ...(p.to.trackUrl ? ["", `See the track: ${p.to.trackUrl}`] : []),
       "",
@@ -112,7 +123,7 @@ async function answersByTopic(studentId: string, trackId: string) {
 async function sendFound(piece: Piece, learner: Learner, trackName: string, topicName: string) {
   const to = await pieceRecipient(learner, piece.trackId);
   if (to) {
-    const mail = renderPieceFoundEmail({ to, learner: learner.student.name, track: trackName, topic: topicName, mistake: piece.mistake ?? "", idea: piece.idea ?? "", askParent: piece.askParent ?? "", example: piece.evidence[0] ?? null });
+    const mail = renderPieceFoundEmail({ to, learner: learner.student.name, track: trackName, topic: topicName, mistake: piece.mistake ?? "", idea: piece.idea ?? "", askParent: piece.askParent ?? "", example: piece.evidence[0] ?? null, gated: !!piece.lesson });
     await emailSender().send({ to: to.email, ...mail });
   }
   await db.update(missingPieces).set({ parentEmailedAt: new Date() }).where(eq(missingPieces.id, piece.id));
@@ -131,12 +142,64 @@ const levelOf = (learner: Learner, trackName: string) =>
   learner.student.type === "self_managed" ? `a learner preparing on their own for the exam in "${trackName}"` : formatClass(learner.student.className);
 
 /**
+ * Writes the learner's lesson for an open piece (owner, 2026-12-02): the idea, a line on each of their misses, the
+ * key idea with a picture where one helps, and four checks. Until it's written the next exam doesn't wait. A failed
+ * write is retried with the job; on its last attempt the piece goes on without a lesson (and so without a gate).
+ */
+async function ensureLesson(piece: Piece, learner: Learner, trackName: string, topic: { name: string; description: string }, ctx: JobContext): Promise<Piece> {
+  if (piece.lesson || piece.status !== "active") return piece;
+  if (!(await budgetLeft()) || (await allowanceOf(learner.holder)).usedUp) return piece;
+  const level = levelOf(learner, trackName);
+  const misses = piece.evidence.map((e, i) => ({ key: `E${i + 1}`, exam: e.exam, question: e.question, options: [], expected: e.expected, given: e.given, reason: "" }));
+  const ctxAi = { purpose: "find_missing_piece" as const, holder: holderRef(learner.holder), studentId: learner.student.id };
+  try {
+    const out = await withAiContext(ctxAi, () => ai().writePieceLesson({ trackName, level, topic, mistake: piece.mistake ?? "", idea: piece.idea ?? "", misses }));
+    const lesson: PieceLesson = {
+      cardNote: out.cardNote.trim(),
+      title: out.title.trim(),
+      lead: out.lead.trim(),
+      points: out.points.map((p) => p.trim()).filter(Boolean).slice(0, 3),
+      keyIdea: { title: out.keyIdea.title.trim(), lead: out.keyIdea.lead.trim() },
+      checks: out.checks.slice(0, 4).map((c) => ({ about: c.about.trim(), variants: c.variants.filter((q) => q.options.length === 4 && q.why.length === 4 && q.answer >= 0 && q.answer <= 3) })),
+    };
+    const problems = lessonProblems(lesson);
+    if (problems.length) throw new AiError(`Missing piece lesson: ${problems.join("; ")}`, "invalid_output");
+    let scene: Scene | null = null;
+    if (out.keyIdea.picture.trim()) {
+      try {
+        const drawn = await withAiContext({ ...ctxAi, purpose: "draw_visuals" }, () =>
+          ai().drawVisuals({
+            audience: learner.holder.kind === "parent" ? "parent" : "learner",
+            trackName,
+            level,
+            items: [{ key: "K1", kind: "question", prompt: `${lesson.keyIdea.title} Picture: ${out.keyIdea.picture.trim()}`, options: [], answer: piece.idea ?? "", explanation: lesson.points.join(" ") }],
+          }),
+        );
+        scene = drawn.get("K1") ?? null;
+      } catch {
+        scene = null; // the picture is a bonus: the lesson goes on without it
+      }
+    }
+    const evidence = piece.evidence.map((e, i) => ({ ...e, fix: out.fixes.find((f) => f.key === `E${i + 1}`)?.fix.trim() || undefined }));
+    const [saved] = await db
+      .update(missingPieces)
+      .set({ lesson, scene, evidence, checkState: initialCheckState(lesson) })
+      .where(and(eq(missingPieces.id, piece.id), isNull(missingPieces.lesson)))
+      .returning();
+    return saved ?? piece;
+  } catch (e) {
+    if (!ctx.isLastAttempt) throw e;
+    return piece;
+  }
+}
+
+/**
  * Job "missing_pieces" (owner, 2026-12-02), queued after every marked exam. In order: send any email a failed run
  * left unsent; clear the track's open missing piece if its topic is now strong (and email); then, on an active
  * track with none open, check the slipping topic with most misses (rules.missingPiece) and email if the AI finds a
  * repeated mistake. Idempotent: emails are sent once, and one piece is open per track at most.
  */
-export async function missingPiecesJob(payload: unknown) {
+export async function missingPiecesJob(payload: unknown, ctx: JobContext = { attempt: 1, isLastAttempt: true }) {
   const { examId } = payload as { examId: string };
   const [exam] = await db.select().from(exams).where(eq(exams.id, examId));
   if (!exam || exam.status !== "marked") return { skipped: "not marked" };
@@ -153,8 +216,9 @@ export async function missingPiecesJob(payload: unknown) {
     .select()
     .from(missingPieces)
     .where(and(eq(missingPieces.trackId, track.id), sql`((${missingPieces.status} = 'active' and ${missingPieces.parentEmailedAt} is null) or (${missingPieces.status} = 'cleared' and ${missingPieces.clearedEmailedAt} is null))`));
+  const topicOf = (id: string) => ({ name: nameOf(id), description: tps.find((t) => t.id === id)?.description ?? "" });
   for (const p of owed) {
-    if (p.status === "active") await sendFound(p, learner, trackName, nameOf(p.topicId));
+    if (p.status === "active") await sendFound(await ensureLesson(p, learner, trackName, topicOf(p.topicId), ctx), learner, trackName, nameOf(p.topicId));
     else {
       if (!p.parentEmailedAt) await sendFound(p, learner, trackName, nameOf(p.topicId));
       await sendCleared(p, learner, trackName, nameOf(p.topicId));
@@ -235,6 +299,154 @@ export async function missingPiecesJob(payload: unknown) {
     .values({ ...base, status: "active", mistake: found.mistake, idea: found.idea, askParent: found.askParent, evidence })
     .onConflictDoNothing()
     .returning();
-  if (piece) await sendFound(piece, learner, trackName, topic.name);
+  if (piece) await sendFound(await ensureLesson(piece, learner, trackName, { name: topic.name, description: topic.description }, ctx), learner, trackName, topic.name);
   return { checked: true, found: !!piece };
+}
+
+// ── The learner's side (owner, 2026-12-02) ─────────────────────────────────
+
+/** A check question as the learner sees it: no right answer or reasons until they choose. */
+export type SlotView = {
+  about: string;
+  question: string;
+  options: string[];
+  done: boolean;
+  misses: number;
+  /** After a miss or a right answer: what they chose, the right option and the reason. */
+  result: { chose: number; rightIndex: number; why: string } | null;
+};
+export type PieceView = {
+  id: string;
+  trackId: string;
+  trackName: string;
+  topicName: string;
+  lesson: Omit<PieceLesson, "checks">;
+  scene: Scene | null;
+  evidence: MissingPieceEvidence[];
+  slots: SlotView[];
+  passed: boolean;
+  /** The exam waiting behind it. */
+  exam: { id: string; number: number } | null;
+};
+
+function slotView(l: PieceLesson, s: CheckState, i: number): SlotView {
+  const q = currentQuestion(l, s, i);
+  const st = s.slots[i]!;
+  const answered = st.chose !== undefined && (st.done || st.spent);
+  return {
+    about: l.checks[i]!.about,
+    question: q.question,
+    options: q.options,
+    done: st.done,
+    misses: st.misses,
+    result: answered ? { chose: st.chose!, rightIndex: q.answer, why: q.why[st.chose!] ?? "" } : null,
+  };
+}
+
+async function openExam(trackId: string) {
+  const [e] = await db
+    .select({ id: exams.id, number: exams.number })
+    .from(exams)
+    .where(and(eq(exams.trackId, trackId), inArray(exams.status, ["ready", "in_progress"])))
+    .limit(1);
+  return e ?? null;
+}
+
+/** The piece with its lesson, if `actor` may practise as its learner and it has a lesson; otherwise null. */
+async function authorizedPiece(actor: Actor, pieceId: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(pieceId)) return null;
+  const [p] = await db.select().from(missingPieces).where(eq(missingPieces.id, pieceId));
+  if (!p?.lesson || !p.checkState) return null;
+  return (await authorizeLearner(actor, "practise", p.studentId)) ? p : null;
+}
+
+export async function getPieceView(actor: Actor, pieceId: string): Promise<PieceView | null> {
+  const p = await authorizedPiece(actor, pieceId);
+  if (!p) return null;
+  const [t] = await db.select({ name: tracks.name }).from(tracks).where(eq(tracks.id, p.trackId));
+  const [tp] = await db.select({ name: topics.name }).from(topics).where(eq(topics.id, p.topicId));
+  const { checks, ...lesson } = p.lesson!;
+  return {
+    id: p.id,
+    trackId: p.trackId,
+    trackName: t?.name ?? "",
+    topicName: tp?.name ?? "",
+    lesson,
+    scene: p.scene,
+    evidence: p.evidence,
+    slots: checks.map((_, i) => slotView(p.lesson!, p.checkState!, i)),
+    passed: !pieceGates(p),
+    exam: await openExam(p.trackId),
+  };
+}
+
+/** Step 3: answers a check question on the server. The fourth right answer opens the exam. */
+export async function answerPieceCheck(actor: Actor, pieceId: string, slot: number, choice: number) {
+  const p = await authorizedPiece(actor, pieceId);
+  if (!p) return null;
+  return db.transaction(async (tx) => {
+    const [row] = await tx.select().from(missingPieces).where(eq(missingPieces.id, pieceId)).for("update");
+    const res = answerCheck(row!.lesson!, row!.checkState!, slot, choice);
+    if (!res) return { slot: slotView(row!.lesson!, row!.checkState!, slot), passed: !pieceGates(row!) };
+    const passed = checksPassed(res.state);
+    await tx
+      .update(missingPieces)
+      .set({ checkState: res.state, ...(passed && !row!.passedAt ? { passedAt: new Date() } : {}) })
+      .where(eq(missingPieces.id, pieceId));
+    return { slot: slotView(row!.lesson!, res.state, slot), passed: passed || !pieceGates(row!) };
+  });
+}
+
+/** After a miss: a new question on the same idea. */
+export async function nextPieceQuestion(actor: Actor, pieceId: string, slot: number) {
+  const p = await authorizedPiece(actor, pieceId);
+  if (!p) return null;
+  return db.transaction(async (tx) => {
+    const [row] = await tx.select().from(missingPieces).where(eq(missingPieces.id, pieceId)).for("update");
+    const state = nextQuestion(row!.checkState!, slot);
+    await tx.update(missingPieces).set({ checkState: state }).where(eq(missingPieces.id, pieceId));
+    return { slot: slotView(row!.lesson!, state, slot) };
+  });
+}
+
+/** Per track: the open missing piece the next exam waits for, with the note for the track card. */
+export async function pieceGatesFor(studentId: string, trackIds: string[]): Promise<Map<string, { pieceId: string; note: string }>> {
+  if (!trackIds.length) return new Map();
+  const rows = await db
+    .select()
+    .from(missingPieces)
+    .where(and(eq(missingPieces.studentId, studentId), inArray(missingPieces.trackId, trackIds), eq(missingPieces.status, "active")));
+  return new Map(rows.filter(pieceGates).map((p) => [p.trackId, { pieceId: p.id, note: p.lesson!.cardNote }]));
+}
+
+/**
+ * The missing piece a ready exam waits for, or null: an open piece with a lesson, found after an earlier exam of the
+ * same track, not yet passed or unlocked. An exam already started is never held.
+ */
+export async function examGate(studentId: string, examId: string): Promise<string | null> {
+  const [e] = await db.select({ trackId: exams.trackId, status: exams.status, number: exams.number }).from(exams).where(and(eq(exams.id, examId), eq(exams.studentId, studentId)));
+  if (!e || e.status !== "ready") return null;
+  const [p] = await db
+    .select()
+    .from(missingPieces)
+    .where(and(eq(missingPieces.trackId, e.trackId), eq(missingPieces.status, "active"), lt(missingPieces.examNumber, e.number)));
+  return p && pieceGates(p) ? p.id : null;
+}
+
+/** For the parent's track page: the open missing piece, if any. */
+export async function trackPiece(trackId: string) {
+  const [p] = await db.select().from(missingPieces).where(and(eq(missingPieces.trackId, trackId), eq(missingPieces.status, "active")));
+  if (!p) return null;
+  const [tp] = await db.select({ name: topics.name }).from(topics).where(eq(topics.id, p.topicId));
+  return { id: p.id, topicName: tp?.name ?? "", mistake: p.mistake ?? "", idea: p.idea ?? "", examNumber: p.examNumber, waiting: pieceGates(p), passedAt: p.passedAt, unlockedAt: p.unlockedAt };
+}
+
+/** A parent opens the next exam without the check. */
+export async function unlockPiece(actor: Actor, pieceId: string): Promise<boolean> {
+  const [p] = await db.select().from(missingPieces).where(eq(missingPieces.id, pieceId));
+  if (!p) return false;
+  const found = await loadLearner(p.studentId);
+  if (!found || !can(actor, "unlockMissingPiece", found.student)) return false;
+  await db.update(missingPieces).set({ unlockedAt: new Date() }).where(and(eq(missingPieces.id, pieceId), isNull(missingPieces.unlockedAt)));
+  return true;
 }

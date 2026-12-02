@@ -1,3 +1,4 @@
+import { PieceButton, PieceNote } from "@/components/missingPiece/PieceButton";
 import type { Metadata } from "next";
 import { examButtonLabel } from "@/domain/endGame";
 import Link from "next/link";
@@ -110,6 +111,13 @@ const examLine = (t: StudentTrack) =>
   `${t.exam?.questionCount ?? 10} questions${t.testDate ? ` · ${t.testLabel ?? "test"} on ${formatTestDate(t.testDate)}` : ""}`;
 
 function StartLink({ t, primary }: { t: StudentTrack; primary: boolean }) {
+  if (t.piece)
+    return (
+      <>
+        <PieceNote note={t.piece.note} />
+        <PieceButton pieceId={t.piece.pieceId} className="h-[52px] w-full text-base" ariaLabel={`The missing piece: ${t.name}`} />
+      </>
+    );
   const exam = { number: t.exam!.number, started: t.exam!.status === "in_progress", endGame: t.exam!.endGame };
   const label = examButtonLabel(exam, false);
   return (
@@ -444,9 +452,13 @@ function AllTracks({ tracks, w, decks }: { tracks: StudentTrack[]; w: Words; dec
                     {t.testDate ? ` · ${t.testLabel ?? "test"} on ${formatTestDate(t.testDate)}` : ""}
                   </span>
                 </span>
+                {t.piece ? (
+                  <PieceButton pieceId={t.piece.pieceId} className="px-6" ariaLabel={`The missing piece: ${t.name}`} />
+                ) : (
                 <ExamLink href={`/exam/${t.exam!.id}`} className="btn-outline border-brand px-6 text-brand" aria-label={`${examButtonLabel({ number: t.exam!.number, started: t.exam!.status === "in_progress", endGame: t.exam!.endGame }, false)} ${t.name}`}>
                   {examButtonLabel({ number: t.exam!.number, started: t.exam!.status === "in_progress", endGame: t.exam!.endGame }, false)}
                 </ExamLink>
+                )}
               </li>
             ))}
           </ul>

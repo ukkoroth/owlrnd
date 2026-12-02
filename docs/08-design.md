@@ -31,6 +31,8 @@ Never shrink exam text below 16px to fit (rules §5).
 | Input borders | `#A9BCE0` |
 | Pale fills (tags, untested topics) | `#DCE9FF`, `#E3ECFB` |
 | Needs work, errors, delete | `#B3261E` border, `#FBEAE8` fill, `#8C1D18` text |
+| The missing piece button (white text and bulb icon) | `#6D28D9`, hover `#5B21B6` |
+| The missing piece card note | `#FFF8EE` fill, `#B86E12` left border |
 
 Activity grid shades, fewest to most: `#E3ECFB`, `#BBD2FB`, `#7FA9F5`, `#3F7CEB`, `#1E40AF`.
 

@@ -15,6 +15,7 @@
   .btn-outline { @apply btn border border-ink bg-card text-ink hover:bg-pale-2 disabled:border-line disabled:text-ink-muted; }
   /* Practise · N flashcards (fc-1, fc-5): secondary to Start, dashed. */
   .btn-practise { @apply btn border-[1.5px] border-dashed border-[#A9BCE0] bg-transparent text-brand hover:border-brand hover:bg-pale-2; }
+  .btn-piece { @apply btn gap-2.5 bg-piece text-white hover:bg-piece-hover focus-visible:outline-piece-ring; }
   .btn-danger { @apply btn border border-danger bg-card text-danger-text hover:bg-danger-fill; }
   .card { @apply rounded border border-line bg-card p-5 md:p-6; }
   .input { @apply min-h-touch w-full rounded border border-line-input bg-card px-3 text-[16px] text-ink placeholder:text-ink-muted; }

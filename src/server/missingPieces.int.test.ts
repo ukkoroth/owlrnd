@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { cleanup, learnerActor, makeParent, makeSelfLearner, makeStudent, makeTrackWithExam } from "../../tests/db-helpers";
+import { cleanup, learnerActor, makeParent, makeSelfLearner, makeStudent, makeTrackWithExam, parentActor } from "../../tests/db-helpers";
 import { latestText, subjects } from "../../tests/mailpit";
 import { db } from "./db";
 import { consentRequests, exams, jobs, missingPieces, questions, topics } from "./db/schema";
 import { writeExamJob } from "./examWriter";
 import { getPaper, saveAnswer, startExam, submitExam } from "./exams";
 import { markExamJob } from "./marking";
-import { missingPiecesJob, renderPieceFoundEmail } from "./missingPieces";
+import { answerPieceCheck, examGate, getPieceView, missingPiecesJob, nextPieceQuestion, pieceGatesFor, renderPieceFoundEmail, trackPiece, unlockPiece } from "./missingPieces";
 
 beforeAll(() => {
   process.env.OWLRND_FAKE_AI = "1";
@@ -48,6 +48,22 @@ async function runExams(studentId: string, trackId: string, count: number, right
   return results;
 }
 const pieces = (trackId: string) => db.select().from(missingPieces).where(eq(missingPieces.trackId, trackId));
+type Kid = { id: string; type: "self_managed" | "parent_managed"; parentId: string | null };
+/** Answers all four checks right (the fake lesson's right option is always the first). */
+async function passLesson(kid: Kid, pieceId: string) {
+  for (let i = 0; i < 4; i++) await answerPieceCheck(learnerActor(kid), pieceId, i, 0);
+}
+/** A parent-managed child with an open missing piece after exam 5. */
+async function childWithPiece() {
+  const parent = await makeParent();
+  const child = await makeStudent(parent.id, { timeZone: "UTC" });
+  const { trackId } = await makeTrackWithExam(parent.id, child.id);
+  await runExams(child.id, trackId, 5, (t) => t !== WEAK);
+  const [piece] = await pieces(trackId);
+  const [next] = await db.select().from(exams).where(and(eq(exams.trackId, trackId), eq(exams.status, "ready")));
+  return { parent, child, trackId, piece: piece!, next: next! };
+}
+
 
 describe("the missing piece: found, emailed, cleared (owner, 2026-12-02)", () => {
   it("emails the parent once when a repeated mistake is found, with an example answer, and again when the topic turns strong", async () => {
@@ -74,6 +90,11 @@ describe("the missing piece: found, emailed, cleared (owner, 2026-12-02)", () =>
     expect(text).toContain(`one topic in Physics: Ohm's law: ${WEAK}`);
     expect(text).toMatch(/Scout wrote "(principle axis|An unrelated statement)"/);
     expect(text).toContain(`/students/${child.id}/tracks/${trackId}`);
+
+    // The lesson is written; the next exam waits for its four check questions.
+    expect(piece!.lesson?.checks).toHaveLength(4);
+    expect(text).toContain("The exam opens once all four are right.");
+    await passLesson(child, piece!.id);
 
     // Running the job again for the same exam sends nothing new; no second piece opens while one is open.
     await missingPiecesJob({ examId: fifth!.examId });
@@ -174,4 +195,51 @@ describe("the email text", () => {
   it("leaves out the track link when the parent has no owlrnd account", () => {
     expect(renderPieceFoundEmail({ ...base, to: { ...to, trackUrl: null }, example: null }).text).not.toContain("See the track");
   });
+});
+
+describe("the learner's lesson and the waiting exam (owner, 2026-12-02)", () => {
+  it("holds the next exam until all four checks are right; a miss brings a new question; the answers stay on the server", async () => {
+    const { child, trackId, piece, next } = await childWithPiece();
+    const me = learnerActor(child);
+    expect(piece.scene).not.toBeNull(); // the key idea's picture
+    expect(await examGate(child.id, next.id)).toBe(piece.id);
+    expect(await startExam(child.id, next.id)).toBe(false);
+    expect((await pieceGatesFor(child.id, [trackId])).get(trackId)?.pieceId).toBe(piece.id);
+
+    const view = (await getPieceView(me, piece.id))!;
+    expect(view.slots).toHaveLength(4);
+    expect(view.exam).toEqual({ id: next.id, number: next.number });
+    expect(JSON.stringify(view)).not.toMatch(/"answer"|"why"/); // nothing that gives the answer away
+    expect(view.evidence[0]?.fix).toBeTruthy();
+
+    // A miss: the reason and the right option come back; the same question can't be answered again.
+    const miss = (await answerPieceCheck(me, piece.id, 0, 2))!;
+    expect(miss.slot).toMatchObject({ done: false, misses: 1, result: { chose: 2, rightIndex: 0 } });
+    const again = (await answerPieceCheck(me, piece.id, 0, 0))!;
+    expect(again.slot.done).toBe(false);
+    const fresh = (await nextPieceQuestion(me, piece.id, 0))!;
+    expect(fresh.slot.question).not.toBe(miss.slot.question);
+    expect(fresh.slot.result).toBeNull();
+
+    for (const i of [0, 1, 2]) expect((await answerPieceCheck(me, piece.id, i, 0))!.passed).toBe(false);
+    expect(await startExam(child.id, next.id)).toBe(false);
+    expect((await answerPieceCheck(me, piece.id, 3, 0))!.passed).toBe(true);
+    expect(await examGate(child.id, next.id)).toBeNull();
+    expect(await startExam(child.id, next.id)).toBe(true);
+    expect((await getPieceView(me, piece.id))!.passed).toBe(true);
+  }, 60_000);
+
+  it("lets the parent open the exam without the check, but not the child, and keeps other learners out", async () => {
+    const { parent, child, piece, next } = await childWithPiece();
+    const other = await makeSelfLearner();
+    expect(await getPieceView(learnerActor(other), piece.id)).toBeNull();
+    expect(await answerPieceCheck(learnerActor(other), piece.id, 0, 0)).toBeNull();
+    expect(await unlockPiece(learnerActor(child), piece.id)).toBe(false);
+    expect(await unlockPiece(parentActor((await makeParent()).id), piece.id)).toBe(false);
+    expect((await trackPiece(piece.trackId))?.waiting).toBe(true);
+
+    expect(await unlockPiece(parentActor(parent.id), piece.id)).toBe(true);
+    expect((await trackPiece(piece.trackId))?.waiting).toBe(false);
+    expect(await startExam(child.id, next.id)).toBe(true);
+  }, 60_000);
 });

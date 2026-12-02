@@ -220,3 +220,53 @@ export async function addMarkedExam(studentId: string, trackId: string, opts: { 
     [studentId, trackId, opts.number, opts.score ?? 7, opts.startedAt, opts.submittedAt],
   );
 }
+
+/** An open missing piece (owner, 2026-12-02) on a track, with its lesson written, as if found after `afterExam`. */
+export async function createMissingPiece(studentId: string, trackId: string, opts: { afterExam?: number; scene?: unknown } = {}) {
+  const { rows: tp } = await pool.query(`select id from topics where track_id = $1 order by position limit 1`, [trackId]);
+  const q = (question: string, options: string[], answer: number, why: string[]) => ({ question, options, answer, why });
+  const lesson = {
+    cardNote: 'When a question asks for the distance from P to C, you\'ve answered "principal axis". That distance has its own name.',
+    title: "P to C is both a line and a length, and each has its own name.",
+    lead: "The line through P and C is the principal axis. The length from P to C is the radius of curvature, R.",
+    points: [
+      "The principal axis is a line: it runs on through P and C and has no length.",
+      "The radius of curvature (R) is a length in cm, from P to C.",
+      "The focal length is half of it: f = R ÷ 2.",
+    ],
+    keyIdea: { title: "A line has no length; a distance does.", lead: "Step through the picture to see which is which." },
+    checks: [
+      { about: "Line or length", variants: [
+        q("P and C are 18 cm apart. What is this 18 cm called?", ["The principal axis", "The radius of curvature", "The focal length", "The centre of curvature"], 1, ["That's the line.", "Right: the length P to C.", "That's P to F.", "That's the point C."]),
+        q("What is the line through P and C called?", ["The radius of curvature", "The principal axis", "The normal", "The focal length"], 1, ["That's a length.", "Right: the line.", "A normal joins C to the mirror.", "That's a length."]),
+      ] },
+      { about: "R = 2 × f", variants: [
+        q("R = 40 cm. What is f?", ["80 cm", "40 cm", "20 cm", "10 cm"], 2, ["Doubled.", "That's R.", "Right: half of R.", "Halved twice."]),
+        q("f = 6 cm. What is R?", ["3 cm", "6 cm", "12 cm", "18 cm"], 2, ["Halved.", "That's f.", "Right: twice f.", "Three times."]),
+      ] },
+      { about: "Name the point", variants: [
+        q("The centre of the sphere the mirror was cut from is called", ["the pole", "the focus", "the centre of curvature", "the principal axis"], 2, ["That's on the mirror.", "That's halfway.", "Right.", "That's a line."]),
+        q("The middle of the mirror's surface is called", ["the pole", "the focus", "the centre of curvature", "the principal axis"], 0, ["Right.", "That's in front.", "That's the sphere's centre.", "That's a line."]),
+      ] },
+      { about: "The sphere", variants: [
+        q("A mirror is cut from a sphere of radius 25 cm. Its R is", ["12.5 cm", "25 cm", "50 cm", "75 cm"], 1, ["Half.", "Right.", "Diameter.", "Too big."]),
+        q("A mirror is cut from a sphere 30 cm across. Its R is", ["15 cm", "30 cm", "60 cm", "7.5 cm"], 0, ["Right: half the diameter.", "That's the diameter.", "Doubled.", "Halved twice."]),
+      ] },
+    ],
+  };
+  const evidence = [
+    { exam: 15, question: "The distance from P to C is 16 cm. What is it called?", given: "principle axis", expected: "radius of curvature", fix: "A distance is the radius of curvature." },
+    { exam: 23, question: "P and C are 20 cm apart. What is this length called?", given: "principle axis", expected: "radius of curvature" },
+  ];
+  const { rows } = await pool.query(
+    `insert into missing_pieces (student_id, track_id, topic_id, status, exam_number, mistake, idea, ask_parent, evidence, lesson, scene, check_state, parent_emailed_at)
+     values ($1, $2, $3, 'active', $4, $5, $6, $7, $8, $9, $10, $11, now()) returning id`,
+    [
+      studentId, trackId, tp[0].id, opts.afterExam ?? 0,
+      "Calls the distance from P to C the principal axis.", "The line is the principal axis; the length P to C is R.", "What's the difference?",
+      JSON.stringify(evidence), JSON.stringify(lesson), opts.scene ? JSON.stringify(opts.scene) : null,
+      JSON.stringify({ slots: [0, 1, 2, 3].map(() => ({ v: 0, done: false, misses: 0 })) }),
+    ],
+  );
+  return rows[0].id as string;
+}

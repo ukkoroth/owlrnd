@@ -1,3 +1,4 @@
+import { PieceButton } from "@/components/missingPiece/PieceButton";
 import { trackDays, trackDaysLabel, trackStatusLine } from "@/domain/tracks";
 import { examButtonLabel } from "@/domain/endGame";
 import { GoalProgress, NeedsWork, ScoreBars, TopicStrength } from "./TrackBars";
@@ -121,7 +122,8 @@ export function TrackCard({
 
       {(start || practise) && (
         <div className="mt-5 flex flex-col gap-2.5 border-t border-line pt-4">
-          {start && t.readyExam && (
+          {start && t.readyExam?.pieceId && <PieceButton pieceId={t.readyExam.pieceId} from="tracks" className="h-12 px-5" ariaLabel={`The missing piece: ${t.name}`} />}
+          {start && t.readyExam && !t.readyExam.pieceId && (
             <ExamLink href={`/exam/${t.readyExam.id}`} className="btn-primary h-12 px-5" aria-label={`${examButtonLabel(t.readyExam)} in ${t.name}`}>
               {examButtonLabel(t.readyExam)}
             </ExamLink>

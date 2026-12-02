@@ -5,6 +5,8 @@ import { TrackHistory } from "@/components/tracks/TrackHistory";
 import { requireShell } from "@/server/auth/current";
 import { topicStrengths } from "@/server/progress";
 import { examHistory } from "@/server/trackUpdates";
+import { trackPiece } from "@/server/missingPieces";
+import { ParentPieceNote } from "@/components/missingPiece/ParentPieceNote";
 
 export const metadata: Metadata = { title: "Exam history · owlrnd" };
 export const dynamic = "force-dynamic";
@@ -17,10 +19,12 @@ export default async function ExamHistoryPage({ params }: { params: Promise<{ id
   if (!h || h.student.id !== id) notFound();
   const { track, student, exams } = h;
   const strengths = (await topicStrengths(student.id, [trackId])).get(trackId) ?? [];
+  const piece = await trackPiece(trackId);
 
   return (
     <>
       <Breadcrumb items={[{ label: "Students", href: "/students" }, { label: student.name }, { label: "Tracks", href: `/students/${id}/tracks` }, { label: track.name ?? "" }]} />
+      {piece && <ParentPieceNote piece={piece} studentName={student.name} path={`/students/${id}/tracks/${trackId}`} />}
       <TrackHistory
         audience={{ kind: "parent", studentId: id, studentName: student.name }}
         studentId={id}

@@ -113,3 +113,26 @@ export const missingPieceSchema = z.object({
   evidenceKeys: z.array(z.string()).describe("If repeated: the keys of the misses that show this mistake, most telling first. Otherwise empty."),
 });
 export type MissingPieceOutput = z.infer<typeof missingPieceSchema>;
+
+const checkQuestion = z.object({
+  question: z.string(),
+  options: z.array(z.string()).describe("Exactly 4 options."),
+  answer: z.number().int().describe("Index of the right option, 0–3."),
+  why: z.array(z.string()).describe("Exactly 4 short reasons, one per option: why it's right, or what that wrong option mixes up."),
+});
+export const pieceLessonSchema = z.object({
+  cardNote: z.string().describe("One or two sentences to the student for their track card: the slip, named plainly and kindly."),
+  title: z.string().describe("Step 1 headline: the idea to fix, in one sentence."),
+  lead: z.string().describe("One or two sentences under the headline."),
+  points: z.array(z.string()).describe("Exactly 3 short points that explain the idea."),
+  fixes: z.array(z.object({ key: z.string(), fix: z.string() })).describe("For each miss key given: one short line on what went wrong in that answer."),
+  keyIdea: z.object({
+    title: z.string().describe("Step 2 headline: the key idea in one sentence."),
+    lead: z.string().describe("One or two sentences under it."),
+    picture: z.string().describe("If a picture would make the key idea clearly easier to see (geometry, diagrams, positions, motion, processes in stages, comparisons, timelines): one or two sentences saying what it should show. Otherwise empty."),
+  }),
+  checks: z
+    .array(z.object({ about: z.string().describe("2–4 words: the part of the idea this checks."), variants: z.array(checkQuestion).describe("Exactly 3 different questions on this same part.") }))
+    .describe("Exactly 4 checks, each on a different part of the idea."),
+});
+export type PieceLessonOutput = z.infer<typeof pieceLessonSchema>;

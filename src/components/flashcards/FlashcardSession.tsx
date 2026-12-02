@@ -1,5 +1,6 @@
 "use client";
 
+import { PieceButton } from "@/components/missingPiece/PieceButton";
 import { examButtonLabel } from "@/domain/endGame";
 import Link from "next/link";
 import { ExamLink } from "@/components/exam/ExamLink";
@@ -208,7 +209,8 @@ function Summary({ summary: s, session, back }: { summary: SessionSummary; sessi
             Practise these {s.notYet} again
           </Link>
         )}
-        {s.readyExam && (
+        {s.readyExam?.pieceId && <PieceButton pieceId={s.readyExam.pieceId} className="h-12" />}
+        {s.readyExam && !s.readyExam.pieceId && (
           <ExamLink href={`/exam/${s.readyExam.id}`} className="btn-primary h-12">
             {examButtonLabel(s.readyExam)}
           </ExamLink>

@@ -79,6 +79,27 @@ export class SceneEngine {
     this.run++;
   }
 
+  /**
+   * Steps 1..k shown, the last of them animated (the missing piece's step-through picture, owner 2026-12-02).
+   * k = 0 shows only the base drawing.
+   */
+  async goTo(k: number) {
+    const run = ++this.run;
+    this.reset();
+    const steps = this.scene.steps;
+    const n = Math.max(0, Math.min(k, steps.length));
+    for (const s of steps.slice(0, Math.max(0, n - 1))) for (const it of s.add) this.add(it, false);
+    if (n === 0) return this.onStep(0, false);
+    this.onStep(n - 1, true);
+    const animate = !prefersReducedMotion();
+    for (const it of steps[n - 1]!.add) {
+      if (run !== this.run) return;
+      const wait = this.add(it, animate);
+      if (animate) await sleep(wait);
+    }
+    if (run === this.run) this.onStep(n - 1, false);
+  }
+
   async play() {
     if (prefersReducedMotion()) return this.showAll();
     const run = ++this.run;

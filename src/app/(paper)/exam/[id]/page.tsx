@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ExamPaper } from "@/components/exam/ExamPaper";
 import { requirePractice } from "@/server/auth/current";
 import { getPaper, rushGuard, startExam } from "@/server/exams";
+import { examGate } from "@/server/missingPieces";
 
 export const metadata: Metadata = { title: "Exam · owlrnd" };
 export const dynamic = "force-dynamic";
@@ -15,6 +16,9 @@ export default async function ExamPage({ params }: { params: Promise<{ id: strin
   if (!paper) notFound();
   if (paper.status === "marked") redirect(`/exam/${id}/result`);
   if (paper.status !== "ready" && paper.status !== "in_progress") redirect(`/exam/${id}/marking`);
+  // The missing piece (owner, 2026-12-02): a waiting exam opens the lesson instead.
+  const gate = await examGate(student.id, id);
+  if (gate) redirect(`/missing-piece/${gate}`);
   if (!(await startExam(student.id, id))) redirect("/today");
   // Just started: it started now (rules §5a times the paper from its start).
   return <ExamPaper paper={{ ...paper, status: "in_progress", startedAt: paper.startedAt ?? Date.now() }} rushGuard={rushGuard()} />;

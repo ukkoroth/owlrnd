@@ -11,18 +11,18 @@ const self: LearnerRef = { id: "s1", type: "self_managed", parentId: null };
 const selfActor: Actor = { kind: "learner", studentId: "s1", type: "self_managed", parentId: null };
 const otherSelf: LearnerRef = { id: "s2", type: "self_managed", parentId: null };
 
-const learnerActions: Action[] = ["practise", "manageTracks", "addPackage", "addTopics", "viewProgress", "manageChildren"];
+const learnerActions: Action[] = ["practise", "manageTracks", "addPackage", "addTopics", "viewProgress", "manageChildren", "unlockMissingPiece"];
 
 describe("can: on a learner (§2.3)", () => {
-  //                         practise manageTracks addPackage addTopics viewProgress manageChildren
+  //                         practise manageTracks addPackage addTopics viewProgress manageChildren unlockMissingPiece
   const table: [string, Actor, LearnerRef, boolean[]][] = [
-    ["self-managed, own", selfActor, self, [true, true, true, true, true, false]],
-    ["self-managed, someone else", selfActor, otherSelf, [false, false, false, false, false, false]],
-    ["parent-managed, own", childActor, child, [true, false, false, false, true, false]],
-    ["parent-managed, sibling", childActor, sibling, [false, false, false, false, false, false]],
-    ["parent, own child", parent, child, [false, true, true, true, true, true]],
-    ["parent, another family's child", otherParent, child, [false, false, false, false, false, false]],
-    ["parent, a self-managed learner", parent, self, [false, false, false, false, false, false]],
+    ["self-managed, own", selfActor, self, [true, true, true, true, true, false, false]],
+    ["self-managed, someone else", selfActor, otherSelf, [false, false, false, false, false, false, false]],
+    ["parent-managed, own", childActor, child, [true, false, false, false, true, false, false]],
+    ["parent-managed, sibling", childActor, sibling, [false, false, false, false, false, false, false]],
+    ["parent, own child", parent, child, [false, true, true, true, true, true, true]],
+    ["parent, another family's child", otherParent, child, [false, false, false, false, false, false, false]],
+    ["parent, a self-managed learner", parent, self, [false, false, false, false, false, false, false]],
   ];
   for (const [name, actor, target, expected] of table) {
     it(name, () => {

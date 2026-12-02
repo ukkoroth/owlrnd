@@ -1,4 +1,5 @@
 import "server-only";
+import { pieceGatesFor } from "./missingPieces";
 import { and, asc, count, desc, eq, inArray, ne } from "drizzle-orm";
 import { rules } from "@/config/rules";
 import { formatClass } from "@/domain/identity";
@@ -329,7 +330,7 @@ export type TrackSummary = Track & {
   examsTaken: number;
   examReady: boolean;
   /** The exam waiting to be taken (ready, or started and left), for the learner's "Start exam N" (sm-4.1a). */
-  readyExam: { id: string; number: number; started: boolean; endGame: boolean } | null;
+  readyExam: { id: string; number: number; started: boolean; endGame: boolean; pieceId: string | null } | null;
   /** When the learner started the track's first exam, for the card's day count; null before any exam is started. */
   firstExamAt: Date | null;
 };
@@ -347,6 +348,7 @@ export async function listTracks(actor: Actor, studentId: string): Promise<Track
   const ex = await db.select({ id: exams.id, number: exams.number, trackId: exams.trackId, status: exams.status, startedAt: exams.startedAt, endGame: exams.endGame }).from(exams).where(inArray(exams.trackId, ids));
   const strengths = await topicStrengths(studentId, ids);
   const scores = await recentScores(ids);
+  const gates = await pieceGatesFor(studentId, ids);
   return rows.map((t) => ({
     ...t,
     topicNames: tps.filter((x) => x.trackId === t.id).map((x) => x.name),
@@ -356,7 +358,7 @@ export async function listTracks(actor: Actor, studentId: string): Promise<Track
     examReady: ex.some((e) => e.trackId === t.id && e.status === "ready"),
     readyExam: (() => {
       const open = ex.find((e) => e.trackId === t.id && (e.status === "ready" || e.status === "in_progress"));
-      return open ? { id: open.id, number: open.number, started: open.status === "in_progress", endGame: open.endGame } : null;
+      return open ? { id: open.id, number: open.number, started: open.status === "in_progress", endGame: open.endGame, pieceId: open.status === "ready" ? (gates.get(t.id)?.pieceId ?? null) : null } : null;
     })(),
     firstExamAt: ex
       .filter((e) => e.trackId === t.id && e.startedAt)

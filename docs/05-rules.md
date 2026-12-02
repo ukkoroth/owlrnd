@@ -185,11 +185,17 @@ After each marked exam, a topic that keeps slipping is checked for a repeated mi
 - **When a topic is checked:** the track has had at least 5 marked exams; the topic is active and not strong; the exam just marked missed it; its last 8 answers hold at least 2 misses from at least 2 different exams; and it wasn't checked in the last 3 exams. If several topics qualify, the one with most misses is checked.
 - **The check:** the AI reads those misses (question, the learner's answer, the right answer, the marking reason) and decides whether at least two from different exams share one mistake (AI §9). If not, nothing happens and the topic waits 3 exams.
 - **One open missing piece per track.** It clears when its topic becomes strong (§4).
-- **Emails, always on (no setting):** when a missing piece opens and when it clears.
+- **Emails, always on (no setting):** when a missing piece opens (saying the next exam waits for the lesson's check, when it does) and when it clears. Passing the check sends nothing.
   - Parent-managed learner: to the parent, with one example of the learner's own wrong answer and a link to the track.
   - Self-managed learner under 18 whose parent agreed and asked to follow progress: to that parent, without quoting answers (the consent email promised the parent would not see them) and without a link.
   - Anyone else: no email.
-- Learners see nothing of this yet: the lesson screen and exam gate come later (previews in `tmp/idea-to-fix/`).
+- **The lesson and the waiting exam:** when a piece opens, the AI writes a four-step lesson (AI §10). Until it's passed, the next ready exam waits: every Start button becomes the violet "The missing piece" button with a note on the card, and opening the exam goes to the lesson. An exam already started is never held.
+  1. The idea: headline, lead, three points, and the learner's own wrong answers, each with a line on what went wrong.
+  2. The key idea, with a step-through animated picture where one helps (Back, Next, From the start); otherwise the three points again.
+  3. Check it: four questions, each on a different part of the idea, marked on the server. A miss shows the reason and the right option, and that question is spent: the learner asks for a new question on the same idea (the slot's next one, round again after the last). The exam opens only when all four are right.
+  4. The exam is open, with Start exam.
+- A parent can open the exam without the check from the track page ("Open the next exam now"); the learner can't (permission `unlockMissingPiece`, parent only).
+- If the lesson can't be written, the piece goes on without one: the parent is still emailed and the exam doesn't wait.
 
 ## §10 Permissions
 

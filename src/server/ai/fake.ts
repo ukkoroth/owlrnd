@@ -10,7 +10,7 @@ import type { AnswerToMark, MarkedAnswer } from "./markAnswers";
 import type { TrackUpdateInput } from "./trackUpdate";
 import type { TrackUpdateOutput } from "./schemas";
 import type { DrawVisualsInput, DrawnVisuals } from "./drawVisuals";
-import type { FindMissingPieceInput, FoundMissingPiece } from "./findMissingPiece";
+import type { FindMissingPieceInput, FoundMissingPiece, WritePieceLessonInput, WrittenPieceLesson } from "./findMissingPiece";
 import { sampleVisuals } from "@/content/visuals/samples";
 
 /**
@@ -175,4 +175,26 @@ export async function fakeFindMissingPiece(input: FindMissingPieceInput): Promis
     }
   }
   return { repeated: false };
+}
+
+/** The missing piece's lesson: four checks of three questions; the right option is always the first. */
+export async function fakeWritePieceLesson(input: WritePieceLessonInput): Promise<WrittenPieceLesson> {
+  const t = input.topic.name;
+  return {
+    cardNote: `${input.mistake} Fix it first.`,
+    title: input.idea,
+    lead: `Here is the idea behind ${t}.`,
+    points: [`The first point about ${t}.`, `The second point about ${t}.`, `The third point about ${t}.`],
+    fixes: input.misses.map((m) => ({ key: m.key, fix: `The answer was ${m.expected}.` })),
+    keyIdea: { title: `The key idea of ${t}.`, lead: "Step through the picture.", picture: `A diagram showing the angle in ${t}.` },
+    checks: [1, 2, 3, 4].map((c) => ({
+      about: `Part ${c}`,
+      variants: [1, 2, 3].map((v) => ({
+        question: `Check ${c}, question ${v} on ${t}?`,
+        options: [`Right ${c}.${v}`, `Wrong A ${c}.${v}`, `Wrong B ${c}.${v}`, `Wrong C ${c}.${v}`],
+        answer: 0,
+        why: ["Right.", "Mixes it up.", "Mixes it up.", "Mixes it up."],
+      })),
+    })),
+  };
 }
