@@ -18,10 +18,35 @@ export function strengthOf(resultsOldestFirst: boolean[]): Strength {
   return "not_tested";
 }
 
+/**
+ * Strength with memory (owner, 2026-12-02): replays the topic's answers exam by exam (oldest first). A topic becomes
+ * strong as in `strengthOf`; once strong it stays strong while at least `keepStrongShare` of its last `window`
+ * answers are right (3 of 5), so a single miss no longer sends it back to needs work.
+ */
+export function strengthOverTime(examsOldestFirst: boolean[][]): Strength {
+  const { window, minAnswered, keepStrongShare } = rules.topicStrength;
+  const all: boolean[] = [];
+  let strong = false;
+  for (const exam of examsOldestFirst) {
+    all.push(...exam);
+    if (strong) {
+      const recent = all.slice(-window);
+      strong = recent.length >= minAnswered && recent.filter(Boolean).length / recent.length >= keepStrongShare - 1e-9;
+    } else strong = strengthOf(all) === "strong";
+  }
+  return strong ? "strong" : strengthOf(all);
+}
+
 /** "4 of its last 5 questions right." in words, from the rule's settings (for learners). */
 export function strongRuleWords(): string {
   const { window, strongShare } = rules.topicStrength;
   return `at least ${Math.ceil(window * strongShare - 1e-9)} of its last ${window} questions right.`;
+}
+
+/** "It stays strong until fewer than 3 of its last 5 are right." in words, from the rule's settings. */
+export function keepStrongWords(): string {
+  const { window, keepStrongShare } = rules.topicStrength;
+  return `It stays strong until fewer than ${Math.ceil(window * keepStrongShare - 1e-9)} of its last ${window} are right.`;
 }
 
 export type TopicTally = { topicId: string; name: string; right: number; total: number };

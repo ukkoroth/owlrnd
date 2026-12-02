@@ -240,6 +240,11 @@ export const rules = {
     window: 5, // last N questions on the topic
     minAnswered: 3,
     strongShare: 0.8,
+    /**
+     * Once strong, a topic stays strong until its share of the last `window` falls below this (owner, 2026-12-02):
+     * one miss (3 of 5) no longer undoes it, only a second (2 of 5). Checked after each exam, as marking does.
+     */
+    keepStrongShare: 0.6,
   },
 
   /** §5 Paper layout */

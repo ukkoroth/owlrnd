@@ -7,7 +7,7 @@ import { getPaper } from "@/server/exams";
 import { getResult } from "@/server/results";
 import type { TopicTally } from "@/domain/topicStrength";
 import { inSentence } from "@/domain/examMix";
-import { strongRuleWords } from "@/domain/topicStrength";
+import { keepStrongWords, strongRuleWords } from "@/domain/topicStrength";
 
 export const metadata: Metadata = { title: "Exam result · owlrnd" };
 export const dynamic = "force-dynamic";
@@ -129,7 +129,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
       {/* The bars are this exam only; "strong" is the track's measure (rules §4), shown here so the two never look
           like they disagree (owner, 2026-11-18). */}
       <p className="mt-5 max-w-[760px] text-[15px] text-ink-muted">
-        A topic becomes strong once you get {strongRuleWords()} {r.strongCount} of the {r.topicCount} topics in this track{" "}
+        A topic becomes strong once you get {strongRuleWords()} {keepStrongWords()} {r.strongCount} of the {r.topicCount} topics in this track{" "}
         {r.strongCount === 1 ? "is" : "are"} strong so far.
       </p>
 
