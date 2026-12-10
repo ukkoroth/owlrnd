@@ -53,7 +53,8 @@ export default async function TestPrepPage({ params }: { params: Promise<{ track
           </form>
         </section>
       ) : (
-        <div className="mt-7 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+        // On paper the rounds are left off, so the sheet takes the whole page instead of the first grid column.
+        <div className="mt-7 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] print:mt-4 print:block">
           <Rounds trackId={track.id} prep={prep} canStartNew={view.canStartNew} goalScore={track.goalScore} />
           <Sheet prep={prep} />
         </div>

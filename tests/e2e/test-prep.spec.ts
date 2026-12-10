@@ -49,6 +49,12 @@ test("test prep: starts only from the button, practises until topics are cleared
   await expect(start1).toBeVisible({ timeout: 30_000 });
   // Nothing was ever missed, so there is no sheet to write.
   await expect(page.getByText("No sheet this time")).toBeVisible({ timeout: 30_000 });
+  // On paper the sheet takes the whole page width, not the grid's first column (owner, 2026-12-10).
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ media: "print" });
+  const sheetBox = (await page.getByRole("region", { name: "Before your test" }).boundingBox())!;
+  expect(sheetBox.width).toBeGreaterThan(1280 * 0.9);
+  await page.emulateMedia({ media: "screen" });
 
   await start1.click();
   await takeAll(page, false);

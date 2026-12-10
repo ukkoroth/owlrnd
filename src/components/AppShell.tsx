@@ -45,8 +45,8 @@ export function AppShell({ user, nav, points, allowance, children }: Props) {
           />
         </div>
       </aside>
-      <main className="flex-1 px-4 py-8 md:px-16 md:py-12">
-        <div className="mx-auto max-w-app">{children}</div>
+      <main className="flex-1 px-4 py-8 md:px-16 md:py-12 print:p-0">
+        <div className="mx-auto max-w-app print:max-w-none">{children}</div>
       </main>
     </div>
   );
