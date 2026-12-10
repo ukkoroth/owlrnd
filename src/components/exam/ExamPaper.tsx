@@ -460,6 +460,16 @@ function Question(props: {
           {heading}
         </h2>
       )}
+      {/* Test prep, a topic missed round after round (owner, 2026-12-10): a short note first. It sits inside the
+          measured block, so paging counts it and the page still never scrolls. */}
+      {q.howItWorks && (
+        <aside aria-label="How it works" className="mb-3 ml-10 rounded border border-paper-circle bg-white px-3.5 py-2.5 text-paper-ink">
+          <p className="font-sans text-[12px] font-bold uppercase tracking-wider">How it works</p>
+          <p className="mt-1 whitespace-pre-line text-[16px] leading-snug">
+            <MathText text={q.howItWorks} />
+          </p>
+        </aside>
+      )}
       {q.type === "multiple_choice" ? (
         <fieldset>
           <legend className="flex w-full gap-3 text-[17px] leading-snug">

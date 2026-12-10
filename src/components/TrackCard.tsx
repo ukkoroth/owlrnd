@@ -67,7 +67,7 @@ export function TrackCard({
       aria-labelledby={`track-${t.id}`}
     >
       <TrackEdge colorIndex={t.colorIndex} completion={trackCompletion({ progress: t.goalProgress, runLength, topics: t.topics, reached: t.status === "goal_reached" })} />
-      {ready && <ReadyStamp />}
+      {ready && <ReadyStamp score={ready.score} />}
       <div className={`mb-2 flex flex-wrap items-center gap-2 ${ready ? "pr-16" : ""}`}>
         <TrackTag name={t.name ?? ""} colorIndex={t.colorIndex} />
         {t.sampleKey && <span className="rounded border border-line-input px-2 py-0.5 text-[13px] font-semibold leading-5 text-ink-muted">Sample</span>}

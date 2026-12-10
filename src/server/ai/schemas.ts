@@ -40,6 +40,7 @@ export const writtenExamSchema = z.object({
       expectedAnswer: z.string().nullable().describe("Short answers: a word or one sentence. Null for multiple choice."),
       explanation: z.string().describe("One line shown on the marked paper."),
       difficulty: z.number().int().describe("1 (easy) to 5 (hard), for this class level."),
+      howItWorks: z.string().nullable().optional().describe('Only for a plan line marked "explain": the idea in 2-3 short lines and a tiny worked example. Null otherwise.'),
     }),
   ),
 });

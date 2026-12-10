@@ -143,11 +143,13 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
               Test prep
             </h2>
             <p className="mt-2 max-w-[760px] text-[16px] leading-relaxed">
-              {r.right === r.questionCount
-                ? "Nothing missed. You're ready for your test!"
-                : r.testPrep.round < rules.testPrep.maxRounds
-                  ? `Round ${r.testPrep.round + 1} asks again only what you missed, in new words. Your goal stays reached whatever you score.`
-                  : "That was the last round. Look over what you missed in the marked paper, and read your sheet once more."}
+              {r.testPrep.kind === "mock"
+                ? r.right === r.questionCount
+                  ? "Full marks on the mock test. You're ready for your test!"
+                  : r.exam.score >= r.track.goalThreshold
+                    ? `Mock test ${r.exam.score} / 10: you're ready for your test. Practise what you missed, then try another mock test for full marks.`
+                    : `Mock test ${r.exam.score} / 10. Practise what you missed, then another mock test. Your goal stays reached whatever you score.`
+                : `Next on the test prep page: practice on the topics not cleared yet (each needs ${rules.testPrep.clearStreak} right in a row), then a mock test. Your goal stays reached whatever you score.`}
             </p>
           </>
         ) : r.goalReached ? (

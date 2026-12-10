@@ -39,12 +39,12 @@ export type StudentTrack = {
   exam: { id: string; number: number; status: "ready" | "in_progress"; questionCount: number; overallNumber: number | null; endGame: boolean } | null;
   /** The missing piece the ready exam waits for (owner, 2026-12-02): its button and card note replace Start exam. */
   piece: { pieceId: string; note: string } | null;
-  /** Test prep ended with nothing missed (owner, 2026-12-10): the card shows "Ready for your test". */
+  /** A mock test reached the goal (owner, 2026-12-10): the card shows "Ready for your test" with the mark. */
   testPrepReady: TestPrepReady | null;
   /** A test prep round to take or continue (owner, 2026-12-10): shown with the other exams on Today. */
-  testPrepPaper: { id: string; round: number; status: "ready" | "in_progress"; questionCount: number } | null;
+  testPrepPaper: { id: string; round: number; kind: "practice" | "mock"; status: "ready" | "in_progress"; questionCount: number } | null;
   /** A test prep round being written (not failed): a "being prepared" card on Today. */
-  testPrepWriting: { round: number; hold: ExamHold | null } | null;
+  testPrepWriting: { round: number; kind: "practice" | "mock"; hold: ExamHold | null } | null;
   /** Where the latest test prep stands, for the Completed row's line and button. */
   testPrepState: TestPrepState | null;
 };
@@ -73,6 +73,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
       endGame: exams.endGame,
       testPrepId: exams.testPrepId,
       testPrepRound: exams.testPrepRound,
+      testPrepKind: exams.testPrepKind,
       submittedAt: exams.submittedAt,
       questionCount: sql<number>`(select count(*)::int from ${examQuestions} where ${examQuestions.examId} = ${exams.id})`,
     })
@@ -112,11 +113,11 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
         ? { id: open.id, number: open.number, status: open.status as "ready" | "in_progress", questionCount: open.questionCount, overallNumber: open.overallNumber, endGame: open.endGame }
         : null,
       piece: open?.status === "ready" ? (gates.get(t.id) ?? null) : null,
-      testPrepReady: prep?.step === "ready" ? { round: prep.round, day: prep.day } : null,
+      testPrepReady: prep?.ready ?? null,
       testPrepPaper: prepOpen
-        ? { id: prepOpen.id, round: prepOpen.testPrepRound ?? 1, status: prepOpen.status as "ready" | "in_progress", questionCount: prepOpen.questionCount }
+        ? { id: prepOpen.id, round: prepOpen.testPrepRound ?? 1, kind: prepOpen.testPrepKind ?? "practice", status: prepOpen.status as "ready" | "in_progress", questionCount: prepOpen.questionCount }
         : null,
-      testPrepWriting: prep?.step === "writing" ? { round: prep.round, hold: prep.hold } : null,
+      testPrepWriting: prep?.step === "writing" ? { round: prep.round, kind: prep.kind, hold: prep.hold } : null,
       testPrepState: prep,
     };
   });
@@ -127,6 +128,8 @@ export type RecentExam = {
   number: number;
   /** A test prep paper's round (owner, 2026-12-10), or null for one of the track's exams. */
   testPrepRound: number | null;
+  /** Practice round or mock test (null for older test prep papers and the track's exams). */
+  testPrepKind: "practice" | "mock" | null;
   overallNumber: number | null;
   trackId: string;
   trackName: string;
@@ -144,6 +147,7 @@ export async function recentExams(studentId: string, limit = 30, trackId?: strin
       id: exams.id,
       number: exams.number,
       testPrepRound: exams.testPrepRound,
+      testPrepKind: exams.testPrepKind,
       overallNumber: exams.overallNumber,
       trackId: exams.trackId,
       trackName: tracks.name,
@@ -189,6 +193,8 @@ export type PaperQuestion = {
   prompt: string;
   options: string[];
   marks: number;
+  /** Test prep, a stuck topic (owner, 2026-12-10): a short "How it works" note shown above the question. */
+  howItWorks: string | null;
 };
 
 export type Paper = {
@@ -217,7 +223,7 @@ export async function getPaper(studentId: string, examId: string): Promise<Paper
     .where(and(eq(exams.id, examId), eq(exams.studentId, studentId)));
   if (!exam) return null;
   const qs = await db
-    .select({ id: questions.id, type: questions.type, prompt: questions.prompt, options: questions.options, marks: questions.marks })
+    .select({ id: questions.id, type: questions.type, prompt: questions.prompt, options: questions.options, marks: questions.marks, howItWorks: examQuestions.howItWorks })
     .from(examQuestions)
     .innerJoin(questions, eq(questions.id, examQuestions.questionId))
     .where(eq(examQuestions.examId, examId))

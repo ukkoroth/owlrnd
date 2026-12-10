@@ -17,8 +17,9 @@ export const dynamic = "force-dynamic";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-// Test prep (owner, 2026-12-10; docs/plan-test-prep.md): papers on a finished track's hardest topics, round after
-// round on what was missed, and "Before your test", one page of the points most often got wrong.
+// Test prep (owner, 2026-12-10; docs/plan-test-prep.md): papers on a finished track's hardest topics, practice rounds
+// until every weak topic is cleared, then mock tests until one gets full marks, and "Before your test", one page of
+// the points most often got wrong.
 export default async function TestPrepPage({ params }: { params: Promise<{ trackId: string }> }) {
   const { actor } = await requirePractice();
   const { trackId } = await params;
@@ -35,15 +36,16 @@ export default async function TestPrepPage({ params }: { params: Promise<{ track
       </div>
       <h1 className="text-[32px] leading-tight">Test prep</h1>
       <p className="mt-1 max-w-[760px] text-[17px] text-ink-muted print:hidden">
-        {track.name}. A paper on the topics you found hardest in this track, then shorter rounds on anything you miss, and a sheet to read before
-        your test. Your goal stays reached whatever you score.
+        {track.name}. Practice on the topics you found hardest until each one is cleared, then a mock test like the real one, and a sheet to read
+        before your test. Your goal stays reached whatever you score.
       </p>
 
       {!prep ? (
         <section className="card mt-6 max-w-[640px]" aria-label="Start test prep">
           <ul className="list-disc space-y-1.5 pl-5 text-[16px]">
             <li>Round 1: {rules.testPrep.questions} questions, most on the topics you missed most often</li>
-            <li>Then up to {rules.testPrep.maxRounds - 1} more short rounds on just what you missed</li>
+            <li>Then short rounds until each of those topics is right {rules.testPrep.clearStreak} times in a row</li>
+            <li>Then a mock test on all your topics: {track.goalScore} / 10 or more and you&apos;re ready</li>
             <li>Before your test: the points you most often get wrong, on one page</li>
           </ul>
           <form action={startTestPrep.bind(null, track.id)} className="mt-5">
@@ -52,7 +54,7 @@ export default async function TestPrepPage({ params }: { params: Promise<{ track
         </section>
       ) : (
         <div className="mt-7 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-          <Rounds trackId={track.id} prep={prep} canStartNew={view.canStartNew} />
+          <Rounds trackId={track.id} prep={prep} canStartNew={view.canStartNew} goalScore={track.goalScore} />
           <Sheet prep={prep} />
         </div>
       )}
@@ -60,83 +62,138 @@ export default async function TestPrepPage({ params }: { params: Promise<{ track
   );
 }
 
-function Rounds({ trackId, prep, canStartNew }: { trackId: string; prep: NonNullable<TestPrepView["prep"]>; canStartNew: boolean }) {
+function Rounds({ trackId, prep, canStartNew, goalScore }: { trackId: string; prep: NonNullable<TestPrepView["prep"]>; canStartNew: boolean; goalScore: number }) {
   const last = prep.rounds[prep.rounds.length - 1];
+  const next = (last?.round ?? 0) + 1;
+  const need = rules.testPrep.clearStreak;
+  const open = prep.topics.filter((t) => !t.cleared);
+  const roundName = (r: { round: number; kind: string }) => (r.kind === "mock" ? `Round ${r.round} · mock test` : `Round ${r.round}`);
   return (
-    <section aria-labelledby="rounds-h" className="print:hidden">
-      <h2 id="rounds-h" className="mb-3 text-xl">
-        Your papers
-      </h2>
-      <ol className="divide-y divide-line rounded border border-line bg-card">
-        {prep.rounds.map((r) => (
-          <li key={r.id} className="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-4">
-            <span className="min-w-[200px] flex-1">
-              <span className="block font-semibold">Round {r.round}</span>
-              <span className="block text-sm text-ink-muted">
-                {r.round === 1 ? `${plural(r.questionCount, "question")} on your hardest topics` : `${plural(r.questionCount, "question")} on what you missed`}
-              </span>
-            </span>
-            {r.status === "marked" ? (
-              <span className="flex flex-wrap items-center gap-x-4">
-                <span className="text-xl font-semibold">{r.score} / 10</span>
-                <Link href={`/exam/${r.id}/result`} className="link flex min-h-touch items-center text-sm font-semibold" aria-label={`Result of round ${r.round}`}>
-                  Result
-                </Link>
-                <a href={`/exam/${r.id}/marked`} className="link flex min-h-touch items-center text-sm font-semibold" aria-label={`Marked paper of round ${r.round}`}>
-                  Marked paper
-                </a>
-              </span>
-            ) : r.status === "ready" || r.status === "in_progress" ? (
-              <ExamLink href={`/exam/${r.id}`} className="btn-primary h-12 px-6">
-                {r.status === "in_progress" ? `Continue round ${r.round}` : `Start round ${r.round}`}
-              </ExamLink>
-            ) : (
-              <span className="text-sm text-ink-muted">Marking…</span>
-            )}
-          </li>
-        ))}
-        {prep.writingRound !== null && (
-          <li className="px-5 py-4">
-            {prep.writeFailed ? (
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="font-semibold">Round {prep.writingRound} couldn&apos;t be written.</p>
-                <form action={retryTestPrep.bind(null, trackId, prep.id)}>
-                  <button className="link min-h-touch font-semibold">Try again</button>
-                </form>
-              </div>
-            ) : (
-              <Preparing label={`Round ${prep.writingRound} being prepared…`} note="Usually under a minute. This page updates by itself." hold={prep.hold} viewer="child" />
-            )}
-          </li>
-        )}
-      </ol>
-
-      {prep.step === "next_round" && last && (
-        <div className="mt-5">
-          <p className="mb-3 text-[16px]">
-            You missed {plural(last.missed, "question")} in round {last.round}. The next round asks the same ideas again in new words.
-          </p>
-          <form action={startNextRound.bind(null, trackId, prep.id)}>
-            <button className="btn-primary min-h-[48px] px-6 py-2 text-left leading-snug">
-              Round {last.round + 1}: only what you missed · {plural(prep.nextRoundSize, "question")}
-            </button>
-          </form>
-        </div>
-      )}
-      {prep.step === "ready" && last && (
-        <p className="mt-5 rounded border-2 border-brand bg-pale-2 px-4 py-3 text-[16px] font-semibold text-brand" role="status">
-          Ready for your test: nothing missed in round {last.round}. Well done!
+    <div className="flex flex-col gap-8 print:hidden">
+      {prep.ready && (
+        <p className="rounded border-2 border-brand bg-pale-2 px-4 py-3 text-[16px] font-semibold text-brand" role="status">
+          {prep.step === "full_marks"
+            ? `Ready for your test: full marks on the mock test. Well done!`
+            : `Ready for your test: mock test ${prep.ready.score} / 10. Keep going for full marks.`}
         </p>
       )}
-      {prep.step === "all_rounds" && (
-        <p className="mt-5 text-[16px]">That&apos;s all {rules.testPrep.maxRounds} rounds. Read the sheet once more and look over what you missed in the marked papers.</p>
+
+      {prep.topics.length > 0 && (
+        <section aria-labelledby="topics-h">
+          <h2 id="topics-h" className="mb-1 text-xl">
+            Your topics to clear
+          </h2>
+          <p className="mb-3 text-[15px] text-ink-muted">Each one is cleared when you get it right {need} times in a row. A miss starts it again.</p>
+          <ul className="divide-y divide-line rounded border border-line bg-card">
+            {prep.topics.map((t) => (
+              <li key={t.name} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
+                <span className="min-w-[180px] flex-1 font-semibold">{t.name}</span>
+                {t.cleared ? (
+                  <span className="text-sm font-semibold text-brand">✓ Cleared</span>
+                ) : (
+                  <span className="flex items-center gap-2 text-sm text-ink-muted">
+                    <span aria-hidden="true" className="flex gap-1">
+                      {Array.from({ length: need }, (_, i) => (
+                        <span key={i} className={`h-3 w-3 rounded-full border-[1.5px] border-brand ${i < t.streak ? "bg-brand" : "bg-card"}`} />
+                      ))}
+                    </span>
+                    <span>
+                      {t.streak} of {need} right in a row{t.stuck ? " · with a How it works note next" : ""}
+                    </span>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
-      {canStartNew && (
-        <form action={startTestPrep.bind(null, trackId)} className="mt-5">
-          <button className="btn-outline">Start a new test prep</button>
-        </form>
-      )}
-    </section>
+
+      <section aria-labelledby="rounds-h">
+        <h2 id="rounds-h" className="mb-3 text-xl">
+          Your papers
+        </h2>
+        <ol className="divide-y divide-line rounded border border-line bg-card">
+          {prep.rounds.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-4">
+              <span className="min-w-[200px] flex-1">
+                <span className="block font-semibold">{roundName(r)}</span>
+                <span className="block text-sm text-ink-muted">
+                  {plural(r.questionCount, "question")} {r.kind === "mock" ? "on all your topics" : r.round === 1 ? "on your hardest topics" : "on topics not cleared yet"}
+                </span>
+              </span>
+              {r.status === "marked" ? (
+                <span className="flex flex-wrap items-center gap-x-4">
+                  <span className="text-xl font-semibold">{r.score} / 10</span>
+                  <Link href={`/exam/${r.id}/result`} className="link flex min-h-touch items-center text-sm font-semibold" aria-label={`Result of ${roundName(r).toLowerCase()}`}>
+                    Result
+                  </Link>
+                  <a href={`/exam/${r.id}/marked`} className="link flex min-h-touch items-center text-sm font-semibold" aria-label={`Marked paper of ${roundName(r).toLowerCase()}`}>
+                    Marked paper
+                  </a>
+                </span>
+              ) : r.status === "ready" || r.status === "in_progress" ? (
+                <ExamLink href={`/exam/${r.id}`} className="btn-primary h-12 px-6">
+                  {`${r.status === "in_progress" ? "Continue" : "Start"} ${r.kind === "mock" ? "mock test" : `round ${r.round}`}`}
+                </ExamLink>
+              ) : (
+                <span className="text-sm text-ink-muted">Marking…</span>
+              )}
+            </li>
+          ))}
+          {prep.writingRound !== null && (
+            <li className="px-5 py-4">
+              {prep.writeFailed ? (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="font-semibold">{roundName({ round: prep.writingRound, kind: prep.writingKind })} couldn&apos;t be written.</p>
+                  <form action={retryTestPrep.bind(null, trackId, prep.id)}>
+                    <button className="link min-h-touch font-semibold">Try again</button>
+                  </form>
+                </div>
+              ) : (
+                <Preparing
+                  label={`${roundName({ round: prep.writingRound, kind: prep.writingKind })} being prepared…`}
+                  note="Usually under a minute. This page updates by itself."
+                  hold={prep.hold}
+                  viewer="child"
+                />
+              )}
+            </li>
+          )}
+        </ol>
+
+        {prep.step === "practice" && (
+          <div className="mt-5">
+            <p className="mb-3 text-[16px]">
+              {open.length === 1 ? "1 topic is" : `${open.length} topics are`} not cleared yet. The next round asks {open.length === 1 ? "it" : "them"} again in new words.
+            </p>
+            <form action={startNextRound.bind(null, trackId, prep.id)}>
+              <button className="btn-primary min-h-[48px] px-6 py-2 text-left leading-snug">
+                Round {next}: topics not cleared yet · {plural(prep.nextRoundSize, "question")}
+              </button>
+            </form>
+          </div>
+        )}
+        {prep.step === "mock" && (
+          <div className="mt-5">
+            <p className="mb-3 text-[16px]">
+              {prep.ready
+                ? "Try another mock test: aim for full marks."
+                : `Every topic is cleared. Now a mock test on all your topics, like the real test: ${goalScore} / 10 or more and you're ready.`}
+            </p>
+            <form action={startNextRound.bind(null, trackId, prep.id)}>
+              <button className="btn-primary min-h-[48px] px-6 py-2 text-left leading-snug">
+                Round {next}: mock test · {plural(prep.nextRoundSize, "question")}
+              </button>
+            </form>
+          </div>
+        )}
+        {canStartNew && (
+          <form action={startTestPrep.bind(null, trackId)} className="mt-5">
+            <button className="btn-outline">Start a new test prep</button>
+          </form>
+        )}
+      </section>
+    </div>
   );
 }
 
@@ -149,10 +206,15 @@ function Sheet({ prep }: { prep: NonNullable<TestPrepView["prep"]> }) {
         </h2>
         {prep.sheetState === "ready" && <PrintButton />}
       </div>
-      {prep.sheetState === "writing" && <Preparing label="Your sheet is being written…" note="Usually about a minute." />}
+      {prep.sheetState === "writing" &&
+        (prep.sheet ? (
+          <p className="mb-3 text-sm text-ink-muted">Being updated with your latest misses…</p>
+        ) : (
+          <Preparing label="Your sheet is being written…" note="Usually about a minute." />
+        ))}
       {prep.sheetState === "none" && <p className="text-ink-muted">No sheet this time: there are no missed questions in this track to build it from.</p>}
       {prep.sheetState === "failed" && <p className="text-ink-muted">Your sheet couldn&apos;t be written this time. The papers work as usual.</p>}
-      {prep.sheetState === "ready" && prep.sheet && (
+      {(prep.sheetState === "ready" || prep.sheetState === "writing") && prep.sheet && (
         <>
           <p className="text-[16px] leading-relaxed">{prep.sheet.intro}</p>
           <ol className="mt-4 flex flex-col gap-4">

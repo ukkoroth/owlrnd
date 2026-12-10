@@ -260,26 +260,30 @@ function Today({
 function TestPrepCard({ t, primary, selfManaged }: { t: StudentTrack; primary: boolean; selfManaged: boolean }) {
   const paper = t.testPrepPaper;
   const round = paper?.round ?? t.testPrepWriting!.round;
+  const mock = (paper?.kind ?? t.testPrepWriting!.kind) === "mock";
+  // "round 3" or "the mock test", in buttons and labels.
+  const name = mock ? "mock test" : `round ${round}`;
+  const Name = mock ? "Mock test" : `Round ${round}`;
   return (
     <li className={`card relative flex flex-col overflow-hidden ${paper ? "" : "border-dashed"}`} style={{ background: trackTint(t.colorIndex) }}>
       <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
       <div>
         <TrackTag name={t.name} colorIndex={t.colorIndex} />
       </div>
-      <p className="mt-4 text-sm text-ink-muted">{testPrepLabel(round)}</p>
+      <p className="mt-4 text-sm text-ink-muted">{testPrepLabel(round, mock ? "mock" : "practice")}</p>
       <h3 className="text-[21px] leading-snug">{t.name}</h3>
       {paper ? (
         <>
           <p className="mb-5 mt-1 text-ink-muted">
-            {paper.questionCount} {paper.questionCount === 1 ? "question" : "questions"} · {round === 1 ? "your hardest topics" : "what you missed"}
+            {paper.questionCount} {paper.questionCount === 1 ? "question" : "questions"} · {mock ? "all your topics, like the real test" : round === 1 ? "your hardest topics" : "topics not cleared yet"}
           </p>
           <div className="mt-auto flex flex-col gap-2.5">
             <ExamLink
               href={`/exam/${paper.id}`}
               className={`${primary ? "btn-primary" : "btn-outline border-brand bg-card text-brand"} h-[52px] w-full text-base`}
-              aria-label={`${paper.status === "in_progress" ? "Continue" : "Start"} test prep round ${round}: ${t.name}`}
+              aria-label={`${paper.status === "in_progress" ? "Continue" : "Start"} test prep ${name}: ${t.name}`}
             >
-              {paper.status === "in_progress" ? `Continue round ${round}` : `Start round ${round}`}
+              {paper.status === "in_progress" ? `Continue ${name}` : `Start ${name}`}
             </ExamLink>
             <Link href={`/tracks/${t.id}/test-prep`} className="link flex min-h-touch items-center justify-center font-semibold" aria-label={`Test prep page: ${t.name}`}>
               Rounds and Before your test
@@ -287,7 +291,7 @@ function TestPrepCard({ t, primary, selfManaged }: { t: StudentTrack; primary: b
           </div>
         </>
       ) : (
-        <Preparing className="mt-auto pt-5" label={`Round ${round} being prepared`} note="Usually ready within a minute. It appears here by itself." hold={t.testPrepWriting!.hold} viewer={selfManaged ? "holder" : "child"} />
+        <Preparing className="mt-auto pt-5" label={`${Name} being prepared`} note="Usually ready within a minute. It appears here by itself." hold={t.testPrepWriting!.hold} viewer={selfManaged ? "holder" : "child"} />
       )}
     </li>
   );
@@ -590,7 +594,7 @@ function Completed({ tracks, decks, className = "mt-8" }: { tracks: StudentTrack
             <TrackEdge colorIndex={t.colorIndex} completion={1} />
             <span className="flex-1">
               <span className="font-semibold">{t.name}</span>
-              {t.testPrepReady && <span className="ml-2 whitespace-nowrap rounded border-[1.5px] border-brand bg-card px-1.5 py-0.5 text-[13px] font-semibold text-brand">Ready for your test</span>}
+              {t.testPrepReady && <span className="ml-2 whitespace-nowrap rounded border-[1.5px] border-brand bg-card px-1.5 py-0.5 text-[13px] font-semibold text-brand">Ready for your test · {t.testPrepReady.score}/10</span>}
               <span className="block text-sm text-ink-muted">
                 Goal reached · {t.examsTaken} {t.examsTaken === 1 ? "exam" : "exams"}
                 {t.scores.length ? ` · last score ${t.scores[t.scores.length - 1]} / 10` : ""}

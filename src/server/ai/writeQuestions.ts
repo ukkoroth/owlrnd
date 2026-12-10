@@ -42,6 +42,8 @@ Rules:
 - Never repeat a prompt from the "avoid" list.
 - The student practises the cards in the "flashcards" list. Avoid wording a question like one of them: test the same idea another way (another value, another context, or asking why).
 - A plan line marked "harder" needs a question a step harder than usual for this class (more steps, less familiar context), still within the topic.
+- A plan line marked "easier" needs a question a step easier than usual (one step, familiar context), still within the topic: the student keeps getting this topic wrong.
+- A plan line marked "explain" also needs "howItWorks": a short note shown on the paper just above the question, teaching the idea the question tests in 2-3 short lines plus a tiny worked example, written to the student. It must not give away the answer to this question. For every other line, howItWorks is null.
 - A plan line marked "retry" gives a question the student got wrong recently: ask the same idea again in new words and with different numbers, so it is not the identical question.`;
 
 /** For a self-managed learner: their own material, at the level of the exam they are preparing for. */
@@ -66,7 +68,7 @@ function prompt(input: WriteQuestionsInput, previousErrors: string[] = []) {
     input.avoid.length ? `<avoid>\n${input.avoid.join("\n")}\n</avoid>` : "",
     input.deckFronts.length ? `<flashcards>\n${input.deckFronts.join("\n")}\n</flashcards>` : "",
     `<plan>`,
-    ...input.plan.map((s, i) => `${i + 1}. ${s.topicKey} ${s.type}${s.harder ? " harder" : ""}${s.retryOf ? ` retry of: "${s.retryOf}"` : ""}`),
+    ...input.plan.map((s, i) => `${i + 1}. ${s.topicKey} ${s.type}${s.harder ? " harder" : ""}${s.easier ? " easier" : ""}${s.explain ? " explain" : ""}${s.retryOf ? ` retry of: "${s.retryOf}"` : ""}`),
     `</plan>`,
     input.bank
       ? `These questions go into a bank that several exams will be picked from, not one paper. Spread the difficulty across 1–5 (mostly 2–3 on topics not tested yet). Write exactly ${input.plan.length} questions, in plan order, using the topic keys above.`

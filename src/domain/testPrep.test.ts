@@ -1,7 +1,35 @@
 import { describe, expect, it } from "vitest";
-import { examLabel, followUpPlan, testPrepButtonLabel, testPrepStatus, type TestPrepState, nextStep, offersTestPrep, rankTopics, testPrepPlan, type HistoryAnswer } from "./testPrep";
+import {
+  examLabel,
+  mockPlan,
+  nextStep,
+  offersTestPrep,
+  practicePlan,
+  rankTopics,
+  readiness,
+  testPrepButtonLabel,
+  testPrepPlan,
+  testPrepStatus,
+  topicProgress,
+  type HistoryAnswer,
+  type PrepAnswer,
+  type RoundState,
+  type TestPrepState,
+} from "./testPrep";
 
-const opts = { questions: 10, retries: 2, maxPerTopic: 4, harderShare: 0.1, recencyDecay: 0.85, maxRounds: 3, followUp: { min: 4, max: 6 }, sheet: { minPoints: 3, maxPoints: 8, missesRead: 24 } };
+const opts = {
+  questions: 10,
+  retries: 2,
+  maxPerTopic: 4,
+  harderShare: 0.1,
+  recencyDecay: 0.85,
+  clearStreak: 2,
+  perTopic: 2,
+  round: { min: 4, max: 10 },
+  stuckAfter: 2,
+  mock: { questions: 10 },
+  sheet: { minPoints: 3, maxPoints: 8, missesRead: 24 },
+};
 const topics = (n: number) => Array.from({ length: n }, (_, i) => ({ key: `T${i + 1}`, name: `Topic ${i + 1}` }));
 const a = (topicKey: string, exam: number, correct: boolean, prompt = `${topicKey} q${exam}`, type: HistoryAnswer["type"] = "short"): HistoryAnswer => ({ topicKey, exam, correct, prompt, type });
 const count = (plan: { topicKey: string }[], key: string) => plan.filter((s) => s.topicKey === key).length;
@@ -77,33 +105,129 @@ describe("test prep: round 1", () => {
   });
 });
 
-describe("test prep: later rounds", () => {
-  const ranks = rankTopics(topics(3), [a("T1", 1, false), a("T2", 1, false), a("T3", 1, true)], opts);
+describe("test prep: clearing topics (owner, 2026-12-10)", () => {
+  const p = (topicKey: string, round: number, correct: boolean, easier = false): PrepAnswer => ({ topicKey, round, correct, easier, prompt: `${topicKey} r${round}`, type: "short" });
+  const before = [a("T1", 1, false), a("T2", 1, true), a("T3", 1, true)];
+  const of = (prep: PrepAnswer[], key: string) => topicProgress(topics(3), before, prep, opts).find((t) => t.key === key)!;
 
-  it("rewords each miss, and tops up to 4 on the same topics", () => {
-    const plan = followUpPlan([{ topicKey: "T2", type: "short", prompt: "p1" }], ranks, opts);
+  it("needs every topic ever missed, or never answered, to be right 2 times in a row", () => {
+    expect(of([], "T1")).toMatchObject({ weak: true, streak: 0, cleared: false });
+    expect(of([], "T2")).toMatchObject({ weak: false });
+    expect(topicProgress(topics(4), before, [], opts)[3]).toMatchObject({ key: "T4", weak: true }); // never answered
+    expect(of([p("T1", 1, true)], "T1").cleared).toBe(false);
+    expect(of([p("T1", 1, true), p("T1", 2, true)], "T1").cleared).toBe(true);
+  });
+
+  it("starts again after a miss, in a mock test too", () => {
+    expect(of([p("T1", 1, true), p("T1", 1, false), p("T1", 2, true)], "T1")).toMatchObject({ streak: 1, cleared: false });
+    expect(of([p("T1", 1, true), p("T1", 2, true), p("T1", 3, false)], "T1").cleared).toBe(false);
+  });
+
+  it("makes a clean topic weak once it is missed in test prep", () => {
+    expect(of([p("T2", 1, false)], "T2")).toMatchObject({ weak: true, cleared: false });
+  });
+
+  it("doesn't count easier questions towards clearing", () => {
+    expect(of([p("T1", 1, true, true), p("T1", 1, true)], "T1")).toMatchObject({ streak: 1, cleared: false });
+    expect(of([p("T1", 1, true, true), p("T1", 1, true), p("T1", 2, true)], "T1").cleared).toBe(true);
+  });
+
+  it("calls a topic stuck when it was missed in 2 rounds in a row", () => {
+    expect(of([p("T1", 1, false)], "T1").stuck).toBe(false);
+    expect(of([p("T1", 1, false), p("T1", 2, true), p("T1", 2, false)], "T1").stuck).toBe(true);
+    expect(of([p("T1", 1, false), p("T1", 2, true), p("T1", 2, true)], "T1").stuck).toBe(false);
+  });
+});
+
+describe("test prep: practice rounds", () => {
+  const p = (topicKey: string, round: number, correct: boolean): PrepAnswer => ({ topicKey, round, correct, easier: false, prompt: `${topicKey} r${round}`, type: "short" });
+  const miss = (key: string) => ({ prompt: `last miss on ${key}`, type: "multiple_choice" as const });
+
+  it("asks 2 on each topic not cleared, starting with a new wording of its latest miss, and tops up with cleared ones", () => {
+    const before = [a("T1", 1, false), a("T2", 1, false), a("T3", 1, true)];
+    const progress = topicProgress(topics(3), before, [p("T2", 1, true), p("T2", 1, true)], opts);
+    const plan = practicePlan(progress, miss, opts);
     expect(plan).toHaveLength(4);
-    expect(plan.every((s) => s.topicKey === "T2")).toBe(true);
-    expect(plan.filter((s) => s.retryOf)).toEqual([{ topicKey: "T2", type: "short", retryOf: "p1" }]);
+    expect(count(plan, "T1")).toBe(3); // 2, then the top-up goes round the open topics after the cleared one
+    expect(count(plan, "T2")).toBe(1); // cleared: one question to keep it fresh
+    expect(count(plan, "T3")).toBe(0); // never missed
+    expect(plan.filter((s) => s.retryOf)).toEqual([{ topicKey: "T1", type: "multiple_choice", retryOf: "last miss on T1" }]);
   });
 
-  it("asks at most 6, hardest topics first", () => {
-    const missed = Array.from({ length: 8 }, (_, i) => ({ topicKey: i < 4 ? "T2" : "T1", type: "short" as const, prompt: `p${i}` }));
-    const plan = followUpPlan(missed, ranks, opts);
+  it("takes at most 10 questions, hardest topics first", () => {
+    const progress = topicProgress(topics(7), [], [], opts); // nothing answered yet: all weak
+    const plan = practicePlan(progress, () => null, opts);
+    expect(plan).toHaveLength(10);
+    expect(new Set(plan.map((s) => s.topicKey))).toEqual(new Set(["T1", "T2", "T3", "T4", "T5"]));
+  });
+
+  it("explains a stuck topic first, with a question a level easier", () => {
+    const before = [a("T1", 1, false), a("T2", 1, true)];
+    const progress = topicProgress(topics(2), before, [p("T1", 1, false), p("T1", 2, false)], opts);
+    const plan = practicePlan(progress, miss, opts);
+    const t1 = plan.filter((s) => s.topicKey === "T1");
+    expect(t1[0]).toEqual({ topicKey: "T1", type: "multiple_choice", easier: true, explain: true });
+    expect(t1[1]).toMatchObject({ retryOf: "last miss on T1" });
+    expect(t1.filter((s) => s.easier)).toHaveLength(1);
+  });
+
+  it("has no practice round when every weak topic is cleared", () => {
+    const progress = topicProgress(topics(1), [a("T1", 1, false)], [p("T1", 1, true), p("T1", 2, true)], opts);
+    expect(practicePlan(progress, miss, opts)).toEqual([]);
+  });
+
+  it("replays Agni's Hydrogen test prep: 2 of the 3 topics stuck, nothing cleared, a practice round with notes next", () => {
+    // T1 Bosch process, T2 Physical properties, T3 reducing agent (each missed once before), T4 never missed.
+    const before = [a("T1", 3, false), a("T1", 4, true), a("T2", 2, false), a("T2", 5, true), a("T3", 6, false), a("T3", 7, true), a("T4", 1, true)];
+    const r = (round: number, list: [string, boolean][]) => list.map(([k, ok]) => p(k, round, ok));
+    const prep = [
+      ...r(1, [["T3", true], ["T3", true], ["T1", true], ["T1", false], ["T4", true], ["T3", false], ["T3", false], ["T1", false], ["T1", true], ["T2", false]]),
+      ...r(2, [["T1", true], ["T3", false], ["T3", true], ["T1", false], ["T2", true]]),
+      ...r(3, [["T3", false], ["T1", false], ["T3", false], ["T1", true]]),
+    ];
+    const progress = topicProgress(topics(4), before, prep, opts);
+    expect(progress.filter((t) => t.weak).map((t) => t.key)).toEqual(["T1", "T2", "T3"]);
+    expect(progress.filter((t) => t.cleared)).toEqual([]);
+    expect(progress.filter((t) => t.stuck).map((t) => t.key)).toEqual(["T1", "T3"]);
+    const rounds: RoundState[] = [1, 2, 3].map((round) => ({ round, kind: "practice", status: "marked", missed: 1, score: 5, markedAt: null }));
+    expect(nextStep(rounds, progress)).toBe("practice");
+    const plan = practicePlan(progress, miss, opts);
     expect(plan).toHaveLength(6);
-    expect(count(plan, "T1")).toBe(4);
+    expect(plan.filter((s) => s.explain).map((s) => s.topicKey).sort()).toEqual(["T1", "T3"]);
+  });
+});
+
+describe("test prep: mock tests and ready", () => {
+  const round = (n: number, kind: RoundState["kind"], missed: number, score = 10 - missed, status: RoundState["status"] = "marked"): RoundState => ({ round: n, kind, status, missed, score, markedAt: new Date(`2026-12-1${n}T10:00:00Z`) });
+  const cleared = topicProgress(topics(1), [a("T1", 1, false)], [{ topicKey: "T1", round: 1, correct: true, easier: false, prompt: "x", type: "short" }, { topicKey: "T1", round: 2, correct: true, easier: false, prompt: "y", type: "short" }], opts);
+  const open = topicProgress(topics(1), [a("T1", 1, false)], [], opts);
+
+  it("covers every topic, hardest first, at the normal level", () => {
+    const ranks = rankTopics(topics(12), [a("T12", 1, false)], opts);
+    const plan = mockPlan(ranks, opts);
+    expect(plan).toHaveLength(10);
+    expect(plan.some((s) => s.topicKey === "T12")).toBe(true);
+    expect(plan.some((s) => s.harder || s.easier || s.retryOf)).toBe(false);
+    expect(mockPlan(rankTopics(topics(3), [], opts), opts).map((s) => s.topicKey).sort()).toEqual(["T1", "T1", "T1", "T1", "T2", "T2", "T2", "T3", "T3", "T3"]);
   });
 
-  it("has no round when nothing was missed", () => {
-    expect(followUpPlan([], ranks, opts)).toEqual([]);
+  it("has no round limit: practice while a topic is open, then a mock test, until full marks", () => {
+    expect(nextStep([], open)).toBe("first_round");
+    expect(nextStep([round(1, "practice", 2, 8, "in_progress")], open)).toBe("wait");
+    const many = Array.from({ length: 12 }, (_, i) => round(i + 1, "practice", 1));
+    expect(nextStep(many, open)).toBe("practice");
+    expect(nextStep([round(1, "practice", 0)], cleared)).toBe("mock");
+    expect(nextStep([round(1, "practice", 0), round(2, "mock", 1)], open)).toBe("practice"); // the mock's miss reopened a topic
+    expect(nextStep([round(1, "practice", 0), round(2, "mock", 1), round(3, "practice", 0)], cleared)).toBe("mock");
+    expect(nextStep([round(1, "practice", 0), round(2, "mock", 0)], cleared)).toBe("full_marks");
   });
 
-  it("says what comes next", () => {
-    expect(nextStep([], opts)).toBe("first_round");
-    expect(nextStep([{ round: 1, status: "in_progress", missed: 0 }], opts)).toBe("wait");
-    expect(nextStep([{ round: 1, status: "marked", missed: 3 }], opts)).toBe("next_round");
-    expect(nextStep([{ round: 1, status: "marked", missed: 3 }, { round: 2, status: "marked", missed: 0 }], opts)).toBe("ready");
-    expect(nextStep([1, 2, 3].map((round) => ({ round, status: "marked" as const, missed: 1 })), opts)).toBe("all_rounds");
+  it("is ready once the latest mock test reaches the goal, with that mark", () => {
+    expect(readiness([round(1, "practice", 0)], 8)).toBeNull();
+    expect(readiness([round(1, "mock", 3)], 8)).toBeNull();
+    expect(readiness([round(1, "mock", 2), round(2, "practice", 0)], 8)).toMatchObject({ score: 8 });
+    expect(readiness([round(1, "mock", 1), round(2, "practice", 0), round(3, "mock", 4)], 8)).toBeNull(); // the latest one counts
+    expect(readiness([round(1, "mock", 0)], 8)).toMatchObject({ score: 10 });
   });
 });
 
@@ -111,6 +235,7 @@ describe("test prep: labels and availability", () => {
   it("names a test prep paper by its round", () => {
     expect(examLabel({ number: 7, testPrepRound: null })).toBe("Exam 7");
     expect(examLabel({ number: 38, testPrepRound: 2 })).toBe("Test prep · round 2");
+    expect(examLabel({ number: 41, testPrepRound: 5, testPrepKind: "mock" })).toBe("Test prep · round 5 · mock test");
   });
   it("is offered on finished tracks only", () => {
     expect(["active", "paused", "goal_reached", "archived"].filter(offersTestPrep)).toEqual(["goal_reached"]);
@@ -118,19 +243,21 @@ describe("test prep: labels and availability", () => {
 });
 
 describe("test prep status on a finished track (owner, 2026-12-10)", () => {
-  const at = (step: TestPrepState["step"], round = 2, hold: TestPrepState["hold"] = null): TestPrepState => ({ step, round, day: "2026-12-10", hold });
-  it("says where it stands and continues while it is under way", () => {
+  const at = (step: TestPrepState["step"], round = 2, more: Partial<TestPrepState> = {}): TestPrepState => ({ step, round, kind: "practice", cleared: 1, weak: 3, ready: null, hold: null, ...more });
+  it("says where it stands and continues until a mock test gets full marks", () => {
     expect(testPrepStatus(at("take"))).toBe("Test prep · round 2 to take");
+    expect(testPrepStatus(at("take", 5, { kind: "mock" }))).toBe("Test prep · mock test to take");
     expect(testPrepStatus(at("writing"))).toBe("Test prep · round 2 being prepared");
-    expect(testPrepStatus(at("writing", 2, "allowance"))).toBe("Test prep · round 2 on hold");
+    expect(testPrepStatus(at("writing", 2, { hold: "allowance" }))).toBe("Test prep · round 2 on hold");
     expect(testPrepStatus(at("marking"))).toBe("Test prep · round 2 being marked");
-    expect(testPrepStatus(at("next_round", 1))).toBe("Test prep · round 2 to start");
-    expect(testPrepStatus(at("all_rounds", 3))).toBe("Test prep · all 3 rounds taken");
-    expect(testPrepStatus(at("ready"))).toBeNull();
+    expect(testPrepStatus(at("practice"))).toBe("Test prep · 1 of 3 topics cleared");
+    expect(testPrepStatus(at("mock", 4, { kind: "mock" }))).toBe("Test prep · mock test to start");
+    expect(testPrepStatus(at("mock", 6, { kind: "mock", ready: { score: 9, at: new Date() } }))).toBe("Test prep · mock test again, for full marks");
+    expect(testPrepStatus(at("full_marks"))).toBeNull();
     expect(testPrepStatus(null)).toBeNull();
     expect(testPrepButtonLabel(at("take"))).toBe("Continue test prep");
-    expect(testPrepButtonLabel(at("next_round"))).toBe("Continue test prep");
-    expect(testPrepButtonLabel(at("ready"))).toBe("Test prep");
+    expect(testPrepButtonLabel(at("practice"))).toBe("Continue test prep");
+    expect(testPrepButtonLabel(at("full_marks"))).toBe("Test prep");
     expect(testPrepButtonLabel(null)).toBe("Test prep");
   });
 });

@@ -75,7 +75,8 @@ export async function fakeWriteQuestions(input: WriteQuestionsInput): Promise<Wr
           correctIndex: 0,
           expectedAnswer: null,
           explanation: `This is the key fact about ${topic.name}.`,
-          difficulty: 2,
+          difficulty: slot.easier ? 1 : 2,
+          howItWorks: slot.explain ? `How ${topic.name} works: the key fact, and a tiny example.` : null,
         }
       : {
           topicKey: slot.topicKey,
@@ -85,7 +86,8 @@ export async function fakeWriteQuestions(input: WriteQuestionsInput): Promise<Wr
           correctIndex: null,
           expectedAnswer: `An idea from ${topic.name}`,
           explanation: `Any key idea from ${topic.name}.`,
-          difficulty: 2,
+          difficulty: slot.easier ? 1 : 2,
+          howItWorks: slot.explain ? `How ${topic.name} works: the key idea, and a tiny example.` : null,
         };
   });
 }

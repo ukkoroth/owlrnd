@@ -72,6 +72,12 @@ describe("validateWrittenExam (AI §3 checks)", () => {
     expect(validateWrittenExam(plan, [mcq, short])).toEqual([]);
   });
 
+  it("needs a How it works note on a test prep line marked explain (owner, 2026-12-10)", () => {
+    const explained: PlanSlot[] = [{ ...plan[0]!, easier: true, explain: true }, plan[1]!];
+    expect(validateWrittenExam(explained, [mcq, short])).toEqual([expect.stringMatching(/Question 1: .*howItWorks/)]);
+    expect(validateWrittenExam(explained, [{ ...mcq, howItWorks: "Resistance says how hard it is for current to flow. Example: 2 Ω." }, short])).toEqual([]);
+  });
+
   it("catches bad options, unknown topics, wrong mix and missing answers", () => {
     expect(validateWrittenExam(plan, [{ ...mcq, options: ["Ohm", "Volt", "Ampere"] }, short]).join(" ")).toContain("exactly 4");
     expect(validateWrittenExam(plan, [{ ...mcq, options: ["Ohm", "ohm", "Volt", "Watt"] }, short]).join(" ")).toContain("different");

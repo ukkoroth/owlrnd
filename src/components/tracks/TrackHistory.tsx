@@ -16,7 +16,7 @@ type Props = {
   audience: TrackAudience;
   studentId: string;
   track: Track;
-  exams: { id: string; number: number; testPrepRound: number | null; score: number; submittedAt: Date; strong: string[]; needsWork: string[] }[];
+  exams: { id: string; number: number; testPrepRound: number | null; testPrepKind?: "practice" | "mock" | null; score: number; submittedAt: Date; strong: string[]; needsWork: string[] }[];
   strengths: TopicWithStrength[];
   timeZone: string;
 };

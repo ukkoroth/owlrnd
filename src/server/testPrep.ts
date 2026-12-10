@@ -7,8 +7,24 @@ import type { PlanSlot, WrittenQuestion } from "@/domain/examPlan";
 import { formatClass } from "@/domain/identity";
 import { pickFromBank } from "@/domain/sampleBank";
 import { todayIn } from "@/domain/tracks";
-import { followUpPlan, nextStep, offersTestPrep, rankTopics, testPrepPlan, type HistoryAnswer, type RoundState, type TestPrepState, type TestSheet } from "@/domain/testPrep";
-export type { TestPrepState } from "@/domain/testPrep";
+import {
+  mockPlan,
+  nextStep,
+  offersTestPrep,
+  practicePlan,
+  rankTopics,
+  readiness,
+  testPrepPlan,
+  topicProgress,
+  type HistoryAnswer,
+  type PrepAnswer,
+  type PrepKind,
+  type RoundState,
+  type TestPrepReady,
+  type TestPrepState,
+  type TestSheet,
+} from "@/domain/testPrep";
+export type { TestPrepReady, TestPrepState } from "@/domain/testPrep";
 import { rules } from "@/config/rules";
 import { sampleTrack } from "@/content/samples";
 import { ai } from "./ai";
@@ -23,8 +39,9 @@ import { queueVisuals, unskipVisuals } from "./visuals";
 
 /**
  * Test prep (owner, 2026-12-10; docs/plan-test-prep.md). On a track that reached its goal the learner presses Test
- * prep: round 1 is written from the track's whole history, later rounds from what the round before missed, and the
- * "Before your test" sheet from the misses. Nothing starts until the button is pressed, and none of it changes the goal.
+ * prep: round 1 is written from the track's whole history, then practice rounds until every weak topic is cleared,
+ * then mock tests until one gets full marks; no limit on rounds. The "Before your test" sheet is written from the
+ * misses. Nothing starts until the button is pressed, and none of it changes the goal.
  */
 
 const AVOID_LAST_EXAMS = 3;
@@ -36,13 +53,34 @@ async function keyedTopics(trackId: string): Promise<Keyed[]> {
   return tps.map((t, i) => ({ key: `T${i + 1}`, id: t.id, name: t.name, description: t.description }));
 }
 
-type HistoryRow = HistoryAnswer & { questionId: string; options: string[]; expected: string; given: string; explanation: string; topicName: string };
+type HistoryRow = HistoryAnswer & {
+  questionId: string;
+  options: string[];
+  expected: string;
+  given: string;
+  explanation: string;
+  topicName: string;
+  /** The test prep the answer was given in, its round, and whether it was asked a level easier. */
+  prepId: string | null;
+  round: number | null;
+  easier: boolean;
+};
 
 /** Every marked answer on the track, oldest first (exam number, then paper order), with what was asked and given. */
 async function trackHistory(studentId: string, keyed: Keyed[]): Promise<HistoryRow[]> {
   if (!keyed.length) return [];
   const rows = await db
-    .select({ topicId: topicResults.topicId, number: exams.number, correct: topicResults.correct, q: questions, chosen: answers.chosenOption, text: answers.text })
+    .select({
+      topicId: topicResults.topicId,
+      number: exams.number,
+      prepId: exams.testPrepId,
+      round: exams.testPrepRound,
+      easier: examQuestions.easier,
+      correct: topicResults.correct,
+      q: questions,
+      chosen: answers.chosenOption,
+      text: answers.text,
+    })
     .from(topicResults)
     .innerJoin(exams, eq(exams.id, topicResults.examId))
     .innerJoin(questions, eq(questions.id, topicResults.questionId))
@@ -65,6 +103,9 @@ async function trackHistory(studentId: string, keyed: Keyed[]): Promise<HistoryR
       expected: r.q.type === "multiple_choice" ? opt(r.q.correctOption) : (r.q.expectedAnswer ?? ""),
       given: r.q.type === "multiple_choice" ? opt(r.chosen) : (r.text ?? ""),
       explanation: r.q.explanation,
+      prepId: r.prepId,
+      round: r.round,
+      easier: r.easier ?? false,
     };
   });
 }
@@ -77,22 +118,78 @@ async function roundsOf(testPrepId: string) {
     .select({
       id: exams.id,
       round: exams.testPrepRound,
+      kind: exams.testPrepKind,
       status: exams.status,
       score: exams.score,
+      markedAt: exams.markedAt,
       questionCount: sql<number>`(select count(*)::int from ${examQuestions} where ${examQuestions.examId} = ${exams.id})`,
       missed: sql<number>`(select count(*)::int from ${marks} where ${marks.examId} = ${exams.id} and ${marks.verdict} = 'missed')`,
     })
     .from(exams)
     .where(eq(exams.testPrepId, testPrepId))
     .orderBy(asc(exams.testPrepRound));
-  return rows.map((r) => ({ ...r, round: r.round ?? 1 }));
+  return rows.map((r) => ({ ...r, round: r.round ?? 1, kind: (r.kind ?? "practice") as PrepKind }));
+}
+
+type Round = Awaited<ReturnType<typeof roundsOf>>[number];
+
+const toRoundState = (r: Round): RoundState => ({ round: r.round, kind: r.kind, status: r.status, missed: r.missed, score: r.score, markedAt: r.markedAt });
+
+/**
+ * Everything a test prep's next step depends on: the track's topics and history, each topic's progress in this
+ * test prep (hardest first), its rounds, what comes next and whether a mock test made it ready.
+ */
+async function prepContext(prep: { id: string; writingRound: number | null }, track: { id: string; studentId: string; goalThreshold: number | null }) {
+  const keyed = await keyedTopics(track.id);
+  const history = await trackHistory(track.studentId, keyed);
+  const ranks = rankTopics(keyed, history);
+  const before = history.filter((h) => h.prepId !== prep.id);
+  const mine: PrepAnswer[] = history
+    .filter((h) => h.prepId === prep.id)
+    .map((h) => ({ topicKey: h.topicKey, round: h.round ?? 1, correct: h.correct, easier: h.easier, prompt: h.prompt, type: h.type }))
+    .sort((a, b) => a.round - b.round); // stable: paper order within a round
+  const byRank = ranks.map((r) => keyed.find((k) => k.key === r.key)!);
+  const progress = topicProgress(byRank, before, mine);
+  const rounds = await roundsOf(prep.id);
+  const states = rounds.map(toRoundState);
+  const step = prep.writingRound !== null ? ("wait" as const) : nextStep(states, progress);
+  const ready = readiness(states, track.goalThreshold ?? rules.goal.defaultThreshold);
+  return { keyed, history, ranks, progress, mine, rounds, step, ready };
+}
+type PrepContext = Awaited<ReturnType<typeof prepContext>>;
+
+/** The latest miss on a topic, in this test prep first, else before it: the next round asks it again in new words. */
+function latestMissOf(ctx: PrepContext) {
+  return (key: string) => {
+    const inPrep = [...ctx.mine].reverse().find((a) => a.topicKey === key && !a.correct && a.prompt.trim());
+    if (inPrep) return { prompt: inPrep.prompt, type: inPrep.type };
+    const older = [...ctx.history].reverse().find((h) => h.topicKey === key && !h.correct && h.prompt.trim());
+    return older ? { prompt: older.prompt, type: older.type } : null;
+  };
+}
+
+/** The plan for a round: round 1 from the whole history, then practice rounds or a mock test. */
+function planFor(ctx: PrepContext, round: number, kind: PrepKind): PlanSlot[] {
+  if (round === 1) return testPrepPlan(ctx.ranks, ctx.history);
+  if (kind === "mock") return mockPlan(ctx.ranks);
+  return practicePlan(ctx.progress, latestMissOf(ctx));
 }
 
 const isOpen = (status: string) => status === "ready" || status === "in_progress" || status === "submitted" || status === "marking";
 
+/** A test prep from before the track last reached its goal (new topics were added since): a new one starts instead. */
+const staleFor = (prep: { createdAt: Date }, track: { goalReachedAt: Date | null }) => !!track.goalReachedAt && prep.createdAt < track.goalReachedAt;
+
+/** The last round was a mock test with nothing missed: this test prep is done, and a new one may start. */
+const fullMarks = (rounds: Round[]) => {
+  const last = rounds.reduce<Round | null>((a, b) => (!a || b.round > a.round ? b : a), null);
+  return !!last && last.kind === "mock" && last.status === "marked" && last.missed === 0;
+};
+
 /**
- * The Test prep button. Opens the track's latest test prep if it is from today or still has a round open or being
- * written; otherwise starts a new one, with round 1 and the sheet written in the background. Null if refused.
+ * The Test prep button. Opens the track's latest test prep while it is going (it carries on across days until a
+ * mock test gets full marks); otherwise starts a new one, with round 1 and the sheet written in the background.
+ * Null if refused.
  */
 export async function startTestPrep(actor: Actor, trackId: string, now = new Date()): Promise<string | null> {
   const own = await authorizeTrack(actor, "practise", trackId);
@@ -102,38 +199,45 @@ export async function startTestPrep(actor: Actor, trackId: string, now = new Dat
     // One press at a time per track, so a double click can't start two.
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`test-prep:${trackId}`}))`);
     const [latest] = await tx.select().from(testPreps).where(eq(testPreps.trackId, trackId)).orderBy(desc(testPreps.createdAt)).limit(1);
-    if (latest) {
-      const open = await tx.select({ id: exams.id }).from(exams).where(and(eq(exams.testPrepId, latest.id), inArray(exams.status, ["ready", "in_progress", "submitted", "marking"])));
-      if (latest.day === today || open.length || latest.writingRound !== null) return latest.id;
+    if (latest && !staleFor(latest, own.track)) {
+      const rounds = await roundsOf(latest.id);
+      if (latest.writingRound !== null || rounds.some((r) => isOpen(r.status)) || !fullMarks(rounds)) return latest.id;
     }
     const sample = !!sampleTrack(own.track.sampleKey);
     const [tp] = await tx
       .insert(testPreps)
-      .values({ studentId: own.student.id, trackId, day: today, writingRound: 1, sheetState: sample ? "none" : "writing" })
+      .values({ studentId: own.student.id, trackId, day: today, writingRound: 1, writingKind: "practice", sheetState: sample ? "none" : "writing" })
       .returning({ id: testPreps.id });
-    await enqueue("write_test_prep", { testPrepId: tp!.id, round: 1 }, { tx });
+    await enqueue("write_test_prep", { testPrepId: tp!.id, round: 1, kind: "practice" }, { tx });
     if (!sample) await enqueue("write_test_sheet", { testPrepId: tp!.id }, { tx });
     return tp!.id;
   });
 }
 
-/** "Round 2: only what you missed": asks for the next round when the last one is marked with misses. */
+/**
+ * The next round, once the last one is marked: a practice round while a weak topic isn't cleared, else a mock test.
+ * The first mock test also has the sheet written again, from the latest misses.
+ */
 export async function startNextRound(actor: Actor, testPrepId: string): Promise<boolean> {
   const tp = await authorizedTestPrep(actor, testPrepId);
   if (!tp) return false;
-  const rounds = await roundsOf(tp.prep.id);
-  if (nextStep(rounds.map(toRoundState)) !== "next_round") return false;
-  const round = Math.max(...rounds.map((r) => r.round)) + 1;
-  const moved = await db.transaction(async (tx) => {
+  const ctx = await prepContext(tp.prep, tp.track);
+  if (ctx.step !== "practice" && ctx.step !== "mock") return false;
+  const kind: PrepKind = ctx.step;
+  const round = Math.max(...ctx.rounds.map((r) => r.round)) + 1;
+  const firstMock = kind === "mock" && !ctx.rounds.some((r) => r.kind === "mock");
+  const rewriteSheet = firstMock && !sampleTrack(tp.track.sampleKey) && tp.prep.sheetState !== "writing";
+  return db.transaction(async (tx) => {
     const done = await tx
       .update(testPreps)
-      .set({ writingRound: round, writeFailed: false, hold: null })
+      .set({ writingRound: round, writingKind: kind, writeFailed: false, hold: null, ...(rewriteSheet ? { sheetState: "writing" as const } : {}) })
       .where(and(eq(testPreps.id, tp.prep.id), isNull(testPreps.writingRound)))
       .returning({ id: testPreps.id });
-    if (done.length) await enqueue("write_test_prep", { testPrepId: tp.prep.id, round }, { tx });
-    return done.length > 0;
+    if (!done.length) return false;
+    await enqueue("write_test_prep", { testPrepId: tp.prep.id, round, kind }, { tx });
+    if (rewriteSheet) await enqueue("write_test_sheet", { testPrepId: tp.prep.id }, { tx });
+    return true;
   });
-  return moved;
 }
 
 /** Try again after a round couldn't be written. */
@@ -142,67 +246,72 @@ export async function retryTestPrep(actor: Actor, testPrepId: string): Promise<b
   if (!tp || !tp.prep.writeFailed || tp.prep.writingRound === null) return false;
   await db.transaction(async (tx) => {
     await tx.update(testPreps).set({ writeFailed: false, hold: null }).where(eq(testPreps.id, tp.prep.id));
-    await enqueue("write_test_prep", { testPrepId: tp.prep.id, round: tp.prep.writingRound }, { tx });
+    await enqueue("write_test_prep", { testPrepId: tp.prep.id, round: tp.prep.writingRound, kind: tp.prep.writingKind ?? "practice" }, { tx });
   });
   return true;
 }
-
-const toRoundState = (r: Awaited<ReturnType<typeof roundsOf>>[number]): RoundState => ({ round: r.round, status: r.status, missed: r.missed });
 
 async function authorizedTestPrep(actor: Actor, testPrepId: string) {
   if (!/^[0-9a-f-]{36}$/i.test(testPrepId)) return null;
   const [prep] = await db.select().from(testPreps).where(eq(testPreps.id, testPrepId));
   if (!prep) return null;
   const own = await authorizeTrack(actor, "practise", prep.trackId);
-  if (!own || !offersTestPrep(own.track.status)) return null;
+  if (!own || !offersTestPrep(own.track.status) || staleFor(prep, own.track)) return null;
   return { prep, ...own };
 }
 
 export type TestPrepView = {
-  track: { id: string; name: string; goalReachedAt: Date | null };
+  track: { id: string; name: string; goalReachedAt: Date | null; goalScore: number };
   prep: {
     id: string;
     day: string;
     writingRound: number | null;
+    writingKind: PrepKind;
     hold: ExamHold | null;
     writeFailed: boolean;
     sheet: TestSheet | null;
     sheetState: "writing" | "ready" | "none" | "failed";
-    rounds: { id: string; round: number; status: string; score: number | null; questionCount: number; missed: number }[];
+    rounds: { id: string; round: number; kind: PrepKind; status: string; score: number | null; questionCount: number; missed: number }[];
     step: ReturnType<typeof nextStep>;
-    /** Questions the next round will have (one per miss, between followUp.min and followUp.max). */
+    /** The weak topics, hardest first, and how far each is from cleared. */
+    topics: { name: string; streak: number; cleared: boolean; stuck: boolean }[];
+    /** The latest mock test reached the goal: its mark goes on the certificate. */
+    ready: TestPrepReady | null;
+    /** Questions the next round will have. */
     nextRoundSize: number;
   } | null;
-  /** A new test prep can be started (none today, nothing open). */
+  /** A new test prep can be started (the latest got full marks). */
   canStartNew: boolean;
 };
 
 /** Everything the test prep page shows: the track's latest test prep, or null before the first press. */
-export async function getTestPrepView(actor: Actor, trackId: string, now = new Date()): Promise<TestPrepView | null> {
+export async function getTestPrepView(actor: Actor, trackId: string): Promise<TestPrepView | null> {
   const own = await authorizeTrack(actor, "practise", trackId);
   if (!own || !offersTestPrep(own.track.status)) return null;
-  const track = { id: own.track.id, name: own.track.name ?? "", goalReachedAt: own.track.goalReachedAt };
+  const goalScore = own.track.goalThreshold ?? rules.goal.defaultThreshold;
+  const track = { id: own.track.id, name: own.track.name ?? "", goalReachedAt: own.track.goalReachedAt, goalScore };
   const latest = await latestOf(trackId);
-  if (!latest) return { track, prep: null, canStartNew: true };
-  const rounds = await roundsOf(latest.id);
-  const step = latest.writingRound !== null ? "wait" : nextStep(rounds.map(toRoundState));
-  const lastMissed = rounds.length ? rounds[rounds.length - 1]!.missed : 0;
-  const { min, max } = rules.testPrep.followUp;
+  if (!latest || staleFor(latest, own.track)) return { track, prep: null, canStartNew: true };
+  const ctx = await prepContext(latest, own.track);
+  const next = ctx.step === "practice" ? planFor(ctx, 2, "practice").length : ctx.step === "mock" ? rules.testPrep.mock.questions : 0;
   return {
     track,
     prep: {
       id: latest.id,
       day: latest.day,
       writingRound: latest.writingRound,
+      writingKind: latest.writingKind ?? "practice",
       hold: latest.hold,
       writeFailed: latest.writeFailed,
       sheet: latest.sheet,
       sheetState: latest.sheetState,
-      rounds,
-      step,
-      nextRoundSize: Math.min(max, Math.max(min, lastMissed)),
+      rounds: ctx.rounds,
+      step: ctx.step,
+      topics: ctx.progress.filter((t) => t.weak).map((t) => ({ name: t.name, streak: Math.min(t.streak, rules.testPrep.clearStreak), cleared: t.cleared, stuck: t.stuck })),
+      ready: ctx.ready,
+      nextRoundSize: next,
     },
-    canStartNew: latest.day !== todayIn(own.student.timeZone, now) && latest.writingRound === null && !rounds.some((r) => isOpen(r.status)),
+    canStartNew: ctx.step === "full_marks",
   };
 }
 
@@ -210,28 +319,6 @@ export async function getTestPrepView(actor: Actor, trackId: string, now = new D
 
 async function levelOf(learner: AuthorizedLearner, trackName: string) {
   return learner.student.type === "self_managed" ? `a learner preparing on their own for the exam in "${trackName}"` : formatClass(learner.student.className);
-}
-
-/** The plan for a round: round 1 from the whole history, later rounds from the round before's misses. */
-async function planRound(prepId: string, round: number, keyed: Keyed[], history: HistoryRow[]): Promise<PlanSlot[]> {
-  const ranks = rankTopics(keyed, history);
-  if (round === 1) return testPrepPlan(ranks, history);
-  const [prev] = await db.select({ id: exams.id }).from(exams).where(and(eq(exams.testPrepId, prepId), eq(exams.testPrepRound, round - 1)));
-  if (!prev) return [];
-  const missed = await db
-    .select({ topicId: questions.topicId, type: questions.type, prompt: questions.prompt })
-    .from(marks)
-    .innerJoin(questions, eq(questions.id, marks.questionId))
-    .innerJoin(examQuestions, and(eq(examQuestions.examId, marks.examId), eq(examQuestions.questionId, marks.questionId)))
-    .where(and(eq(marks.examId, prev.id), eq(marks.verdict, "missed")))
-    .orderBy(asc(examQuestions.position));
-  return followUpPlan(
-    missed.flatMap((m) => {
-      const key = keyed.find((k) => k.id === m.topicId)?.key;
-      return key ? [{ topicKey: key, type: m.type, prompt: m.prompt }] : [];
-    }),
-    ranks,
-  );
 }
 
 /** Prompts not to repeat: this test prep's earlier rounds and the track's last exams. */
@@ -253,9 +340,10 @@ async function avoidFor(prepId: string, trackId: string): Promise<string[][]> {
   return ids.map((id) => rows.filter((r) => r.examId === id).map((r) => r.prompt));
 }
 
-/** Job "write_test_prep" {testPrepId, round}: writes the round's paper as a ready exam on the track. Idempotent. */
+/** Job "write_test_prep" {testPrepId, round, kind}: writes the round's paper as a ready exam on the track. Idempotent. */
 export async function writeTestPrepJob(payload: unknown, ctx: JobContext) {
-  const { testPrepId, round } = payload as { testPrepId: string; round: number };
+  const { testPrepId, round, kind: asked } = payload as { testPrepId: string; round: number; kind?: PrepKind };
+  const kind: PrepKind = asked ?? "practice";
   const [prep] = await db.select().from(testPreps).where(eq(testPreps.id, testPrepId));
   if (!prep || prep.writingRound !== round) return; // gone, or another round asked for meanwhile
   const done = () => db.update(testPreps).set({ writingRound: null, hold: null, writeFailed: false }).where(eq(testPreps.id, testPrepId));
@@ -266,10 +354,10 @@ export async function writeTestPrepJob(payload: unknown, ctx: JobContext) {
     if (existing) return void (await done());
     const learner = await loadLearner(track.studentId);
     if (!learner) return;
-    const keyed = await keyedTopics(track.id);
+    const pc = await prepContext({ id: prep.id, writingRound: null }, track);
+    const keyed = pc.keyed;
     if (!keyed.length) return void (await done());
-    const history = await trackHistory(track.studentId, keyed);
-    const plan = await planRound(testPrepId, round, keyed, history);
+    const plan = planFor(pc, round, kind);
     if (!plan.length) return void (await done());
     const avoidByExam = await avoidFor(testPrepId, track.id);
     const topicKeys = keyed.map((k) => k.key);
@@ -327,9 +415,18 @@ export async function writeTestPrepJob(payload: unknown, ctx: JobContext) {
       const [{ n } = { n: 0 }] = await tx.select({ n: sql<number>`coalesce(max(${exams.number}), 0)::int` }).from(exams).where(eq(exams.trackId, track.id));
       const [exam] = await tx
         .insert(exams)
-        .values({ studentId: track.studentId, trackId: track.id, number: n + 1, status: "ready", testPrepId, testPrepRound: round })
+        .values({ studentId: track.studentId, trackId: track.id, number: n + 1, status: "ready", testPrepId, testPrepRound: round, testPrepKind: kind })
         .returning({ id: exams.id });
-      await tx.insert(examQuestions).values(inserted.map((q, i) => ({ examId: exam!.id, questionId: q.id, position: i + 1 })));
+      // The written questions follow the plan's order (validated), so slot i carries question i's easier level and note.
+      await tx.insert(examQuestions).values(
+        inserted.map((q, i) => ({
+          examId: exam!.id,
+          questionId: q.id,
+          position: i + 1,
+          easier: !!plan[i]?.easier,
+          howItWorks: plan[i]?.explain ? written[i]?.howItWorks?.trim() || null : null,
+        })),
+      );
       if (!sample) {
         await unskipVisuals("questions", inserted.map((q) => q.id), tx);
         await queueVisuals(track.id, tx);
@@ -384,57 +481,48 @@ export async function writeTestSheetJob(payload: unknown, ctx: JobContext) {
 }
 
 
-export type TestPrepReady = { round: number; day: string };
-
-/** The latest test prep of each finished track that has one. No permission check: callers pass their own tracks. */
+/**
+ * The latest test prep of each finished track that has one, for its cards and Completed row. No permission check:
+ * callers pass their own tracks.
+ */
 export async function testPrepStates(trackIds: string[]): Promise<Map<string, TestPrepState>> {
   const out = new Map<string, TestPrepState>();
   if (!trackIds.length) return out;
   const preps = await db
-    .selectDistinctOn([testPreps.trackId], {
-      id: testPreps.id,
-      trackId: testPreps.trackId,
-      day: testPreps.day,
-      writingRound: testPreps.writingRound,
-      writeFailed: testPreps.writeFailed,
-      hold: testPreps.hold,
-    })
+    .selectDistinctOn([testPreps.trackId], { prep: testPreps, track: tracks })
     .from(testPreps)
     .innerJoin(tracks, eq(tracks.id, testPreps.trackId))
     .where(and(inArray(testPreps.trackId, trackIds), eq(tracks.status, "goal_reached")))
     .orderBy(testPreps.trackId, desc(testPreps.createdAt));
-  if (!preps.length) return out;
-  const rows = await db
-    .select({
-      prep: exams.testPrepId,
-      round: exams.testPrepRound,
-      status: exams.status,
-      missed: sql<number>`(select count(*)::int from ${marks} where ${marks.examId} = ${exams.id} and ${marks.verdict} = 'missed')`,
-    })
-    .from(exams)
-    .where(inArray(exams.testPrepId, preps.map((p) => p.id)));
-  for (const p of preps) {
-    const rounds = rows.filter((r) => r.prep === p.id).map((r) => ({ round: r.round ?? 1, status: r.status, missed: r.missed }) as RoundState);
-    const base = { day: p.day, hold: null };
-    if (p.writingRound !== null) {
-      out.set(p.trackId, { ...base, step: p.writeFailed ? "write_failed" : "writing", round: p.writingRound, hold: p.writeFailed ? null : p.hold });
+  for (const { prep, track } of preps) {
+    if (staleFor(prep, track)) continue;
+    const ctx = await prepContext(prep, track);
+    const weak = ctx.progress.filter((t) => t.weak);
+    const base = { cleared: weak.filter((t) => t.cleared).length, weak: weak.length, ready: ctx.ready, hold: null };
+    if (prep.writingRound !== null) {
+      out.set(track.id, {
+        ...base,
+        step: prep.writeFailed ? "write_failed" : "writing",
+        round: prep.writingRound,
+        kind: prep.writingKind ?? "practice",
+        hold: prep.writeFailed ? null : prep.hold,
+      });
       continue;
     }
-    if (!rounds.length) continue;
-    const last = rounds.reduce((a, b) => (b.round > a.round ? b : a));
-    const step = nextStep(rounds);
-    if (step === "wait") out.set(p.trackId, { ...base, step: last.status === "ready" || last.status === "in_progress" ? "take" : "marking", round: last.round });
-    else if (step === "next_round" || step === "ready" || step === "all_rounds") out.set(p.trackId, { ...base, step, round: last.round });
+    if (!ctx.rounds.length) continue;
+    const last = ctx.rounds.reduce((a, b) => (b.round > a.round ? b : a));
+    if (ctx.step === "wait") out.set(track.id, { ...base, step: last.status === "ready" || last.status === "in_progress" ? "take" : "marking", round: last.round, kind: last.kind });
+    else if (ctx.step === "practice" || ctx.step === "mock" || ctx.step === "full_marks") out.set(track.id, { ...base, step: ctx.step, round: last.round, kind: ctx.step === "full_marks" ? "mock" : ctx.step });
   }
   return out;
 }
 
 /**
- * Finished tracks whose latest test prep ended with nothing missed (owner, 2026-12-10): their cards show "Ready for
- * your test" in the certificate style until the next test prep.
+ * Finished tracks whose latest mock test reached the goal (owner, 2026-12-10): their cards show "Ready for your
+ * test" in the certificate style, with the mark.
  */
 export async function testPrepReady(trackIds: string[]): Promise<Map<string, TestPrepReady>> {
   const out = new Map<string, TestPrepReady>();
-  for (const [id, s] of await testPrepStates(trackIds)) if (s.step === "ready") out.set(id, { round: s.round, day: s.day });
+  for (const [id, s] of await testPrepStates(trackIds)) if (s.ready) out.set(id, s.ready);
   return out;
 }

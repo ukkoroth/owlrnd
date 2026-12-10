@@ -78,7 +78,7 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                     {t.testPrepReady && (
                       <>
                         <TrackEdge colorIndex={t.colorIndex} completion={1} />
-                        <ReadyStamp />
+                        <ReadyStamp score={t.testPrepReady.score} />
                       </>
                     )}
                     <p className={`text-sm ${t.status === "goal_reached" ? "font-semibold text-brand" : "text-ink-muted"} ${t.testPrepReady ? "pr-16" : ""}`}>{statusLine(t)}</p>

@@ -332,7 +332,7 @@ export async function examHistory(actor: Actor, trackId: string) {
   const own = await ownLiveTrack(actor, trackId, "viewProgress");
   if (!own) return null;
   const rows = await db
-    .select({ id: exams.id, number: exams.number, testPrepRound: exams.testPrepRound, score: exams.score, submittedAt: exams.submittedAt })
+    .select({ id: exams.id, number: exams.number, testPrepRound: exams.testPrepRound, testPrepKind: exams.testPrepKind, score: exams.score, submittedAt: exams.submittedAt })
     .from(exams)
     .where(and(eq(exams.trackId, trackId), eq(exams.status, "marked")))
     .orderBy(desc(exams.number));

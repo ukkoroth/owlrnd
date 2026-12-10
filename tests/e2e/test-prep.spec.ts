@@ -17,7 +17,8 @@ async function takeAll(page: Page, right: boolean) {
     for (const i of await page.locator("[data-question]").evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-question"))))) {
       const q = page.locator(`[data-question="${i}"]`);
       if (await q.getByRole("radio").count()) await q.locator("label", { hasText: right ? "Option A:" : "Option B:" }).click();
-      else await q.getByRole("textbox").fill(right ? "ohms law" : "no idea");
+      // Right for the fixture paper ("Ohm's law") and for the fake AI's papers ("An idea from <topic>").
+      else await q.getByRole("textbox").fill(right ? "ohms law, an idea from resistors" : "dont know");
     }
     const next = page.getByRole("button", { name: "Next page" });
     if (!(await next.isVisible())) break;
@@ -27,7 +28,7 @@ async function takeAll(page: Page, right: boolean) {
   await expect(page).toHaveURL(/\/result$/, { timeout: 20_000 });
 }
 
-test("test prep: a finished track's papers start only from the button, and a round on what was missed follows", async ({ page }) => {
+test("test prep: starts only from the button, practises until topics are cleared, then a mock test makes the learner ready", async ({ page }) => {
   const { parent, student, studentId } = await createFamily();
   const trackName = "Physics: Current electricity";
   await createTrackWithExam(studentId, { name: trackName, questions: paper, topicNames: topics, goal: { threshold: 8, runLength: 1 } });
@@ -55,7 +56,10 @@ test("test prep: a finished track's papers start only from the button, and a rou
   await expect(page.getByText(/Test prep · round 1/)).toBeVisible();
   await page.getByRole("link", { name: "Back to test prep" }).click();
 
-  await page.getByRole("button", { name: /Round 2: only what you missed/ }).click();
+  // Every topic was missed in round 1: all three must be cleared now.
+  await expect(page.getByRole("heading", { name: "Your topics to clear" })).toBeVisible();
+  await expect(page.getByText("0 of 2 right in a row")).toHaveCount(3);
+  await page.getByRole("button", { name: /Round 2: topics not cleared yet · 6 questions/ }).click();
   await expect(page.getByRole("link", { name: "Start round 2" })).toBeVisible({ timeout: 30_000 });
 
   // Today lists the round with the other exams (owner, 2026-12-10), not only under Completed.
@@ -72,4 +76,19 @@ test("test prep: a finished track's papers start only from the button, and a rou
   await expect(page.getByText("· Test prep · round 1")).toBeVisible();
   await page.goto("/tracks");
   await expect(page.getByText("Goal reached. Well done!")).toBeVisible();
+
+  // Round 2 all right clears every topic; then the mock test, and full marks makes the learner ready, with the mark.
+  await page.goto("/today");
+  await page.getByRole("link", { name: `Start test prep round 2: ${trackName}` }).click();
+  await takeAll(page, true);
+  await page.getByRole("link", { name: "Back to test prep" }).click();
+  await expect(page.getByText("✓ Cleared")).toHaveCount(3);
+  await page.getByRole("button", { name: /Round 3: mock test · 10 questions/ }).click();
+  const startMock = page.getByRole("link", { name: "Start mock test" });
+  await expect(startMock).toBeVisible({ timeout: 30_000 });
+  await startMock.click();
+  await takeAll(page, true);
+  await expect(page.getByText("Full marks on the mock test. You're ready for your test!")).toBeVisible();
+  await page.goto("/tracks");
+  await expect(page.getByText(/Ready for your test\. Mock test 10 \/ 10 today: full marks\./)).toBeVisible();
 });

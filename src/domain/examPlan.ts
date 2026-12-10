@@ -8,6 +8,10 @@ export type PlanSlot = {
   harder?: boolean;
   /** Reword this recently missed question (rules §4: a missed question may come back, reworded). */
   retryOf?: string;
+  /** Test prep, a stuck topic (owner, 2026-12-10): a step easier than usual. */
+  easier?: boolean;
+  /** Test prep, a stuck topic: the question comes with a short "How it works" note on the topic. */
+  explain?: boolean;
 };
 
 /**
@@ -46,6 +50,8 @@ export type WrittenQuestion = {
   expectedAnswer: string | null;
   explanation: string;
   difficulty: number;
+  /** Test prep: the "How it works" note for a plan line marked `explain` (2–3 lines and a tiny example), else null. */
+  howItWorks?: string | null;
   /** Picked from the track's question pool: the existing question's id (no new row is written). */
   sourceId?: string;
 };
@@ -85,6 +91,13 @@ export function validateWrittenExam(plan: PlanSlot[], questions: WrittenQuestion
     }
     const key = `${q.topicKey}|${q.type}`;
     want.set(key, (want.get(key) ?? 0) - 1);
+  });
+
+  // Test prep (owner, 2026-12-10): a stuck topic's question carries a short "How it works" note.
+  plan.forEach((s, i) => {
+    if (!s.explain || !questions[i]) return;
+    const note = questions[i]!.howItWorks?.trim() ?? "";
+    if (!note || note.length > 500) errors.push(`Question ${i + 1}: the plan line is marked "explain", so give a howItWorks note of 1–500 characters.`);
   });
 
   for (const [key, left] of want) {

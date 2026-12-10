@@ -334,7 +334,7 @@ export type TrackSummary = Track & {
   readyExam: { id: string; number: number; started: boolean; endGame: boolean; pieceId: string | null } | null;
   /** When the learner started the track's first exam, for the card's day count; null before any exam is started. */
   firstExamAt: Date | null;
-  /** Test prep ended with nothing missed (owner, 2026-12-10): the card shows "Ready for your test". */
+  /** A mock test reached the goal (owner, 2026-12-10): the card shows "Ready for your test" with the mark. */
   testPrepReady: TestPrepReady | null;
   /** Where the latest test prep stands (finished tracks only). */
   testPrepState: TestPrepState | null;
@@ -358,10 +358,7 @@ export async function listTracks(actor: Actor, studentId: string): Promise<Track
   return rows.map((t) => ({
     ...t,
     testPrepState: prepStates.get(t.id) ?? null,
-    testPrepReady: (() => {
-      const s = prepStates.get(t.id);
-      return s?.step === "ready" ? { round: s.round, day: s.day } : null;
-    })(),
+    testPrepReady: prepStates.get(t.id)?.ready ?? null,
     topicNames: tps.filter((x) => x.trackId === t.id).map((x) => x.name),
     topics: strengths.get(t.id) ?? [],
     scores: scores.get(t.id) ?? [],

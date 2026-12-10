@@ -413,10 +413,12 @@ export const testPreps = pgTable(
     trackId: uuid("track_id")
       .notNull()
       .references(() => tracks.id, { onDelete: "cascade" }),
-    /** The learner's day it was started on (their time zone): one new test prep per track per day. */
+    /** The learner's day it was started on (their time zone). */
     day: date("day", { mode: "string" }).notNull(),
     /** The round being written now, or null. */
     writingRound: integer("writing_round"),
+    /** What that round is (owner, 2026-12-10): a practice round or a mock test. Null for round 1 and older rows (practice). */
+    writingKind: text("writing_kind").$type<"practice" | "mock">(),
     /** Why writing is postponed (as tracks.next_exam_hold), or null. */
     hold: text("hold").$type<"allowance" | "daily_limit" | "budget" | "consent">(),
     writeFailed: boolean("write_failed").notNull().default(false),
@@ -450,6 +452,8 @@ export const exams = pgTable(
     /** A test prep paper (owner, 2026-12-10): never counts towards the goal or the track's exam list. */
     testPrepId: uuid("test_prep_id").references((): AnyPgColumn => testPreps.id, { onDelete: "cascade" }),
     testPrepRound: integer("test_prep_round"),
+    /** Practice round or mock test (owner, 2026-12-10); null on older test prep papers (practice). */
+    testPrepKind: text("test_prep_kind").$type<"practice" | "mock">(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     startedAt: timestamp("started_at", { withTimezone: true }),
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
@@ -472,6 +476,10 @@ export const examQuestions = pgTable(
       .notNull()
       .references(() => questions.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
+    /** Test prep, a stuck topic (owner, 2026-12-10): asked a level easier; a right answer doesn't count towards clearing it. */
+    easier: boolean("easier").notNull().default(false),
+    /** Test prep, a stuck topic: the "How it works" note shown above the question. */
+    howItWorks: text("how_it_works"),
   },
   (t) => [primaryKey({ columns: [t.examId, t.position] })],
 );

@@ -73,8 +73,8 @@ export async function getResult(studentId: string, examId: string) {
   const strongCount = strengths.filter((t) => t.strength === "strong").length;
 
   return {
-    exam: { id: exam.id, number: exam.number, overallNumber: exam.overallNumber, score: exam.score ?? 0, submittedAt: exam.submittedAt!, testPrepRound: exam.testPrepRound },
-    testPrep: exam.testPrepId ? { id: exam.testPrepId, round: exam.testPrepRound ?? 1 } : null,
+    exam: { id: exam.id, number: exam.number, overallNumber: exam.overallNumber, score: exam.score ?? 0, submittedAt: exam.submittedAt!, testPrepRound: exam.testPrepRound, testPrepKind: exam.testPrepKind },
+    testPrep: exam.testPrepId ? { id: exam.testPrepId, round: exam.testPrepRound ?? 1, kind: exam.testPrepKind ?? "practice" } : null,
     track: { id: track.id, name: track.name ?? "", status: track.status, goalThreshold: track.goalThreshold ?? 8, goalRunLength: track.goalRunLength ?? 3, goalProgress: track.goalProgress },
     questionCount,
     right,
@@ -128,6 +128,7 @@ export async function getMarkedPaper(studentId: string, examId: string) {
     id: row.exam.id,
     number: row.exam.number,
     testPrepRound: row.exam.testPrepRound,
+    testPrepKind: row.exam.testPrepKind,
     score: row.exam.score ?? 0,
     trackName: row.trackName ?? "",
     questions: qs.map(

@@ -65,13 +65,13 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
     const id = (await startTestPrep(actor, trackId))!;
     expect(id).toBeTruthy();
     // Today shows round 1 on its way with the other exams.
-    expect((await getStudentTracks(learner.id)).find((t) => t.id === trackId)!.testPrepWriting).toEqual({ round: 1, hold: null });
-    // Pressing again the same day opens the same one.
+    expect((await getStudentTracks(learner.id)).find((t) => t.id === trackId)!.testPrepWriting).toEqual({ round: 1, kind: "practice", hold: null });
+    // Pressing again opens the same one.
     expect(await startTestPrep(actor, trackId)).toBe(id);
     const queued = await db.select().from(jobs).where(inArray(jobs.type, ["write_test_prep", "write_test_sheet"]));
     expect(queued.filter((j) => (j.payload as { testPrepId: string }).testPrepId === id).map((j) => j.type).sort()).toEqual(["write_test_prep", "write_test_sheet"]);
 
-    await writeTestPrepJob({ testPrepId: id, round: 1 }, ctx);
+    await writeTestPrepJob({ testPrepId: id, round: 1, kind: "practice" }, ctx);
     const [round1] = await db.select().from(exams).where(eq(exams.testPrepId, id));
     expect(round1).toMatchObject({ status: "ready", testPrepRound: 1 });
     const paper = (await getPaper(learner.id, round1!.id))!;
@@ -103,44 +103,98 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
     // The card's score bars and the result page leave it out of the track's exams.
     expect((await recentScores([trackId])).get(trackId)).toHaveLength(3);
     const result = (await getResult(learner.id, round1!.id))!;
-    expect(result.testPrep).toEqual({ id, round: 1 });
+    expect(result.testPrep).toEqual({ id, round: 1, kind: "practice" });
     expect(result.nextFocus).toBeNull();
   });
 
-  it("asks again only what was missed, then says ready", async () => {
+  it("practises until every weak topic is cleared, explains a stuck one, then mock tests until full marks (owner, 2026-12-10)", async () => {
     const { learner, trackId } = await finishedTrack();
     const actor = learnerActor(learner);
     const id = (await startTestPrep(actor, trackId))!;
-    await writeTestPrepJob({ testPrepId: id, round: 1 }, ctx);
-    const [round1] = await db.select().from(exams).where(eq(exams.testPrepId, id));
-    await takeExam(learner.id, round1!.id, (t) => t !== WEAK);
+    await writeTestPrepJob({ testPrepId: id, round: 1, kind: "practice" }, ctx);
+    const paperOf = async (round: number) => {
+      const [e] = await db.select().from(exams).where(and(eq(exams.testPrepId, id), eq(exams.testPrepRound, round)));
+      return e!;
+    };
+    /** Asks for the next round and writes it. */
+    const nextRound = async (round: number, kind: "practice" | "mock") => {
+      expect(await startNextRound(actor, id)).toBe(true);
+      expect(await startNextRound(actor, id)).toBe(false); // already asked for
+      expect((await getStudentTracks(learner.id)).find((t) => t.id === trackId)!.testPrepWriting).toMatchObject({ round, kind });
+      await writeTestPrepJob({ testPrepId: id, round, kind }, ctx);
+      const e = await paperOf(round);
+      expect(e).toMatchObject({ status: "ready", testPrepKind: kind });
+      return e;
+    };
+    const stateOf = async () => (await getStudentTracks(learner.id)).find((t) => t.id === trackId)!.testPrepState;
 
+    // Round 1: the weak topic missed again, everything else right.
+    await takeExam(learner.id, (await paperOf(1)).id, (t) => t !== WEAK);
     let view = (await getTestPrepView(actor, trackId))!;
-    expect(view.prep!.step).toBe("next_round");
-    expect((await getStudentTracks(learner.id)).find((t) => t.id === trackId)!.testPrepState).toMatchObject({ step: "next_round", round: 1 });
+    expect(view.prep!.step).toBe("practice");
+    expect(view.prep!.topics).toEqual([{ name: WEAK, streak: 0, cleared: false, stuck: false }]);
+    expect(await stateOf()).toMatchObject({ step: "practice", cleared: 0, weak: 1, ready: null });
     expect((await testPrepReady([trackId])).size).toBe(0);
-    expect(await startNextRound(actor, id)).toBe(true);
-    expect(await startNextRound(actor, id)).toBe(false); // already asked for
-    await writeTestPrepJob({ testPrepId: id, round: 2 }, ctx);
-    const [round2] = await db.select().from(exams).where(and(eq(exams.testPrepId, id), eq(exams.testPrepRound, 2)));
-    const paper = (await getPaper(learner.id, round2!.id))!;
-    expect(paper.questions.length).toBeGreaterThanOrEqual(4);
-    expect(paper.questions.length).toBeLessThanOrEqual(6);
+    // Pressing Test prep again, even on another day, opens the same one.
+    expect(await startTestPrep(actor, trackId, new Date(Date.now() + 3 * 86_400_000))).toBe(id);
+
+    // Round 2: only the topic not cleared, starting with a new wording of its miss. Missed again: now it's stuck.
+    const round2 = await nextRound(2, "practice");
+    let paper = (await getPaper(learner.id, round2.id))!;
+    expect(paper.questions).toHaveLength(4);
     expect(new Set(await Promise.all(paper.questions.map((q) => topicOf(q.id))))).toEqual(new Set([WEAK]));
     expect(paper.questions.some((q) => q.prompt.startsWith("In other words:"))).toBe(true);
-
-    await takeExam(learner.id, round2!.id, () => true);
+    expect(paper.questions.every((q) => q.howItWorks === null)).toBe(true);
+    await takeExam(learner.id, round2.id, () => false);
     view = (await getTestPrepView(actor, trackId))!;
-    expect(view.prep!.step).toBe("ready");
+    expect(view.prep!.topics[0]).toMatchObject({ stuck: true, streak: 0 });
+
+    // Round 3: a "How it works" note on the first question, a level easier. All right: the topic is cleared.
+    const round3 = await nextRound(3, "practice");
+    paper = (await getPaper(learner.id, round3.id))!;
+    expect(paper.questions[0]!.howItWorks).toMatch(/works/);
+    expect(paper.questions.filter((q) => q.howItWorks)).toHaveLength(1);
+    await takeExam(learner.id, round3.id, () => true);
+    view = (await getTestPrepView(actor, trackId))!;
+    expect(view.prep!.topics[0]).toMatchObject({ cleared: true });
+    expect(view.prep!.step).toBe("mock");
+    expect(await stateOf()).toMatchObject({ step: "mock", cleared: 1, weak: 1 });
+
+    // The first mock test, on all topics; it has the sheet written again.
+    const mock1 = await nextRound(4, "mock");
+    expect((await db.select().from(testPreps).where(eq(testPreps.id, id)))[0]!.sheetState).toBe("writing");
+    paper = (await getPaper(learner.id, mock1.id))!;
+    expect(paper.questions).toHaveLength(10);
+    expect(new Set(await Promise.all(paper.questions.map((q) => topicOf(q.id)))).size).toBeGreaterThan(1);
+    // A miss in the mock test opens the topic again: practice first, not ready.
+    await takeExam(learner.id, mock1.id, (t) => t !== WEAK);
+    view = (await getTestPrepView(actor, trackId))!;
+    expect(view.prep!.step).toBe("practice");
+    const missedScore = (await paperOf(4)).score!;
+    expect(view.prep!.ready).toEqual(missedScore >= 8 ? expect.objectContaining({ score: missedScore }) : null);
+
+    const round5 = await nextRound(5, "practice");
+    await takeExam(learner.id, round5.id, () => true);
+    const mock2 = await nextRound(6, "mock");
+    await takeExam(learner.id, mock2.id, () => true);
+
+    // Full marks: done, ready with the mark, and a new test prep may start.
+    view = (await getTestPrepView(actor, trackId))!;
+    expect(view.prep!.step).toBe("full_marks");
+    expect(view.prep!.ready).toMatchObject({ score: 10 });
+    expect(view.canStartNew).toBe(true);
+    expect(await stateOf()).toMatchObject({ step: "full_marks", ready: { score: 10 } });
+    expect((await testPrepReady([trackId])).get(trackId)).toMatchObject({ score: 10 });
+    expect((await getStudentTracks(learner.id)).find((t) => t.id === trackId)!.testPrepReady).toMatchObject({ score: 10 });
     expect((await getStudentTracks(learner.id)).find((t) => t.id === trackId)!.testPrepPaper).toBeNull();
-    expect(view.canStartNew).toBe(false); // one per day
-    // The card turns to "Ready for your test".
-    expect((await testPrepReady([trackId])).get(trackId)).toMatchObject({ round: 2 });
-    expect((await getStudentTracks(learner.id)).find((t) => t.id === trackId)!.testPrepReady).toMatchObject({ round: 2 });
+    expect(await startNextRound(actor, id)).toBe(false);
+    const fresh = await startTestPrep(actor, trackId);
+    expect(fresh).not.toBe(id);
 
     // The track's history names the rounds.
     const h = (await examHistory(parentActor(learner.parentId!), trackId))!;
-    expect(h.exams.filter((e) => e.testPrepRound).map((e) => e.testPrepRound).sort()).toEqual([1, 2]);
+    expect(h.exams.filter((e) => e.testPrepRound).map((e) => e.testPrepRound).sort()).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(h.exams.filter((e) => e.testPrepKind === "mock").map((e) => e.testPrepRound).sort()).toEqual([4, 6]);
   });
 
   it("writes the sheet from the misses, on the track's topics only", async () => {
@@ -159,7 +213,7 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
     const { parent, learner, trackId } = await finishedTrack();
     expect(await startTestPrep(parentActor(parent!.id), trackId)).toBeNull();
     const id = (await startTestPrep(learnerActor(learner), trackId))!;
-    await writeTestPrepJob({ testPrepId: id, round: 1 }, ctx);
+    await writeTestPrepJob({ testPrepId: id, round: 1, kind: "practice" }, ctx);
 
     await db.update(tracks).set({ status: "active" }).where(eq(tracks.id, trackId));
     expect(await startTestPrep(learnerActor(learner), trackId)).toBeNull();

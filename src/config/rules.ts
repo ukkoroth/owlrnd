@@ -240,10 +240,16 @@ export const rules = {
    * Test prep before a real test. Round 1 is a paper on the topics hardest over the track's whole history (every
    * miss counts, recent ones more: each exam back weighs `recencyDecay` as much), with up to `retries` new wordings
    * of questions missed before and `harderShare` of harder questions on topics never missed (more when the hard topics
-   * are few: none gets over `maxPerTopic`). Later rounds ask only
-   * what the last round missed (`followUp` questions), up to `maxRounds`. One new test prep per track per day.
-   * Never changes the goal; answers count for topic strength and points as usual. The sheet lists the points most
-   * often got wrong, from the latest `sheet.missesRead` misses.
+   * are few: none gets over `maxPerTopic`).
+   *
+   * Then practice rounds until ready, with no limit on rounds (owner, 2026-12-10): every weak topic (ever missed, or
+   * never answered) must be answered right `clearStreak` times in a row; each round asks `perTopic` questions on each
+   * topic not yet cleared (`round.min` to `round.max` questions, topped up with cleared topics). A topic missed in
+   * `stuckAfter` rounds in a row gets a "How it works" note and one question a level easier (easier questions don't
+   * count towards clearing). When every weak topic is cleared, a mock test of `mock.questions` on all topics: at the
+   * track's goal score or above the learner is ready; mock tests keep coming (practice on what they missed first)
+   * until one gets full marks. The sheet lists the points most often got wrong, from the latest `sheet.missesRead`
+   * misses; it is written again when the first mock test opens.
    */
   testPrep: {
     questions: 10,
@@ -252,8 +258,11 @@ export const rules = {
     maxPerTopic: 4,
     harderShare: 0.1,
     recencyDecay: 0.85,
-    maxRounds: 3,
-    followUp: { min: 4, max: 6 },
+    clearStreak: 2,
+    perTopic: 2,
+    round: { min: 4, max: 10 },
+    stuckAfter: 2,
+    mock: { questions: 10 },
     sheet: { minPoints: 3, maxPoints: 8, missesRead: 24 },
   },
 
