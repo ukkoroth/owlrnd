@@ -415,3 +415,19 @@ export async function testPrepReady(trackIds: string[]): Promise<Map<string, Tes
   }
   return out;
 }
+
+/**
+ * Finished tracks whose latest test prep has a round being written (not failed): Today shows it as an exam on its way.
+ * No permission check: callers pass their own tracks.
+ */
+export async function testPrepWriting(trackIds: string[]): Promise<Map<string, { round: number; hold: ExamHold | null }>> {
+  const out = new Map<string, { round: number; hold: ExamHold | null }>();
+  if (!trackIds.length) return out;
+  const preps = await db
+    .selectDistinctOn([testPreps.trackId], { trackId: testPreps.trackId, writingRound: testPreps.writingRound, hold: testPreps.hold, writeFailed: testPreps.writeFailed })
+    .from(testPreps)
+    .where(inArray(testPreps.trackId, trackIds))
+    .orderBy(testPreps.trackId, desc(testPreps.createdAt));
+  for (const p of preps) if (p.writingRound !== null && !p.writeFailed) out.set(p.trackId, { round: p.writingRound, hold: p.hold });
+  return out;
+}

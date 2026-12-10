@@ -19,7 +19,8 @@ import { ExamScoresChart } from "@/components/charts/ExamScoresChart";
 import { ActivityCharts } from "@/components/charts/ActivityCharts";
 import { PractiseButton } from "@/components/flashcards/Practise";
 import { TestPrepButton } from "@/components/testPrep/TestPrepButton";
-import { examLabel } from "@/domain/testPrep";
+import { examLabel, testPrepLabel } from "@/domain/testPrep";
+import { trackTint } from "@/domain/trackColors";
 import { RefreshWhileWaiting } from "@/components/RefreshWhileWaiting";
 import { Preparing } from "@/components/Preparing";
 import { PRACTISE_STATUSES } from "@/domain/flashcards";
@@ -53,7 +54,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const cardTimes = (await flashcardActivity(student.id)).times;
   // A track's exam is being written: the page updates itself when it's ready.
   // Not while it's on hold: that waits hours (allowance, daily limit), so polling would only add load.
-  const writing = dash.tracks.filter((t) => t.preparing && !t.hold);
+  const writing = dash.tracks.filter((t) => (t.preparing && !t.hold) || (t.testPrepWriting && !t.testPrepWriting.hold));
 
   return (
     <>
@@ -195,7 +196,9 @@ function Today({
       </section>
     );
   }
-  if (suggestions.length === 0) return <CaughtUp tracks={tracks} selfManaged={selfManaged} w={w} decks={decks} />;
+  // Test prep rounds (owner, 2026-12-10) sit with the other exams, open or on their way.
+  const preps = tracks.filter((t) => t.testPrepPaper || t.testPrepWriting);
+  if (suggestions.length === 0 && preps.length === 0) return <CaughtUp tracks={tracks} selfManaged={selfManaged} w={w} decks={decks} />;
   return (
     <section aria-labelledby="suggested">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
@@ -228,6 +231,9 @@ function Today({
             </div>
           </li>
         ))}
+        {preps.map((t) => (
+          <TestPrepCard key={`prep-${t.id}`} t={t} primary={suggestions.length === 0 && t === preps[0]} selfManaged={selfManaged} />
+        ))}
         {tracks
           .filter((t) => t.preparing)
           .map((t) => (
@@ -247,6 +253,43 @@ function Today({
         {suggestions.some((t) => decks.get(t.id)?.practise) && " Flashcards are quick practice: no marks, no effect on your goal."}
       </p>
     </section>
+  );
+}
+
+/** A test prep round on Today, tinted in the track's colour (owner, 2026-12-10) so it reads apart from the track's exams. */
+function TestPrepCard({ t, primary, selfManaged }: { t: StudentTrack; primary: boolean; selfManaged: boolean }) {
+  const paper = t.testPrepPaper;
+  const round = paper?.round ?? t.testPrepWriting!.round;
+  return (
+    <li className={`card relative flex flex-col overflow-hidden ${paper ? "" : "border-dashed"}`} style={{ background: trackTint(t.colorIndex) }}>
+      <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
+      <div>
+        <TrackTag name={t.name} colorIndex={t.colorIndex} />
+      </div>
+      <p className="mt-4 text-sm text-ink-muted">{testPrepLabel(round)}</p>
+      <h3 className="text-[21px] leading-snug">{t.name}</h3>
+      {paper ? (
+        <>
+          <p className="mb-5 mt-1 text-ink-muted">
+            {paper.questionCount} {paper.questionCount === 1 ? "question" : "questions"} · {round === 1 ? "your hardest topics" : "what you missed"}
+          </p>
+          <div className="mt-auto flex flex-col gap-2.5">
+            <ExamLink
+              href={`/exam/${paper.id}`}
+              className={`${primary ? "btn-primary" : "btn-outline border-brand bg-card text-brand"} h-[52px] w-full text-base`}
+              aria-label={`${paper.status === "in_progress" ? "Continue" : "Start"} test prep round ${round}: ${t.name}`}
+            >
+              {paper.status === "in_progress" ? `Continue round ${round}` : `Start round ${round}`}
+            </ExamLink>
+            <Link href={`/tracks/${t.id}/test-prep`} className="link flex min-h-touch items-center justify-center font-semibold" aria-label={`Test prep page: ${t.name}`}>
+              Rounds and Before your test
+            </Link>
+          </div>
+        </>
+      ) : (
+        <Preparing className="mt-auto pt-5" label={`Round ${round} being prepared`} note="Usually ready within a minute. It appears here by itself." hold={t.testPrepWriting!.hold} viewer={selfManaged ? "holder" : "child"} />
+      )}
+    </li>
   );
 }
 

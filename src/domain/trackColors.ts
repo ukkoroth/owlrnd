@@ -19,6 +19,12 @@ export const TRACK_COLORS: readonly TrackColor[] = [
 
 export const trackColor = (index: number): TrackColor => TRACK_COLORS[((index % TRACK_COLORS.length) + TRACK_COLORS.length) % TRACK_COLORS.length]!;
 
+/**
+ * A card's background in a lighter shade of the track's colour (owner, 2026-12-10: test prep papers on Today), half
+ * way from the tag's fill to white so the tag still stands out and muted text keeps 4.5:1.
+ */
+export const trackTint = (index: number) => `color-mix(in srgb, ${trackColor(index).fill} 50%, #fff)`;
+
 /** For a new track: the colour the learner's current tracks use least (the earliest of those on a tie). */
 export function pickTrackColor(usedIndexes: number[]): number {
   const counts = TRACK_COLORS.map((_, i) => usedIndexes.filter((u) => u % TRACK_COLORS.length === i).length);

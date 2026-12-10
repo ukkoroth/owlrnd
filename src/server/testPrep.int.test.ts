@@ -64,6 +64,8 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
     expect((await getTestPrepView(actor, trackId))!.prep).toBeNull();
     const id = (await startTestPrep(actor, trackId))!;
     expect(id).toBeTruthy();
+    // Today shows round 1 on its way with the other exams.
+    expect((await getStudentTracks(learner.id)).find((t) => t.id === trackId)!.testPrepWriting).toEqual({ round: 1, hold: null });
     // Pressing again the same day opens the same one.
     expect(await startTestPrep(actor, trackId)).toBe(id);
     const queued = await db.select().from(jobs).where(inArray(jobs.type, ["write_test_prep", "write_test_sheet"]));
@@ -81,6 +83,9 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
     // It isn't the track's next exam, and no missing piece holds it.
     const card = (await getStudentTracks(learner.id)).find((t) => t.id === trackId)!;
     expect(card.exam).toBeNull();
+    // Today shows it as a paper to take instead (owner, 2026-12-10).
+    expect(card.testPrepPaper).toMatchObject({ id: round1!.id, round: 1, status: "ready", questionCount: 10 });
+    expect(card.testPrepWriting).toBeNull();
     expect(await examGate(learner.id, round1!.id)).toBeNull();
 
     const before = (await db.select().from(tracks).where(eq(tracks.id, trackId)))[0]!;
@@ -125,6 +130,7 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
     await takeExam(learner.id, round2!.id, () => true);
     view = (await getTestPrepView(actor, trackId))!;
     expect(view.prep!.step).toBe("ready");
+    expect((await getStudentTracks(learner.id)).find((t) => t.id === trackId)!.testPrepPaper).toBeNull();
     expect(view.canStartNew).toBe(false); // one per day
     // The card turns to "Ready for your test".
     expect((await testPrepReady([trackId])).get(trackId)).toMatchObject({ round: 2 });

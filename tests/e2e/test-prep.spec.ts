@@ -58,6 +58,11 @@ test("test prep: a finished track's papers start only from the button, and a rou
   await page.getByRole("button", { name: /Round 2: only what you missed/ }).click();
   await expect(page.getByRole("link", { name: "Start round 2" })).toBeVisible({ timeout: 30_000 });
 
+  // Today lists the round with the other exams (owner, 2026-12-10), not only under Completed.
+  await page.goto("/today");
+  const suggested = page.getByRole("region", { name: "Suggested practice exams" });
+  await expect(suggested.getByRole("link", { name: `Start test prep round 2: ${trackName}` })).toBeVisible();
+
   // The rounds show in past exams by name, and the goal stays reached.
   await page.goto("/today?tab=recent");
   await expect(page.getByText("· Test prep · round 1")).toBeVisible();
