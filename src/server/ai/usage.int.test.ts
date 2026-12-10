@@ -4,7 +4,7 @@ import { rules } from "@/config/rules";
 import { holderForParent } from "@/domain/accounts";
 import { cleanup, makeParent, makeStudent, makeTrackWithExam, parentActor } from "../../../tests/db-helpers";
 import { db } from "../db";
-import { aiBudgetAlerts, aiUsage, exams, jobs, parents, trackMessages, tracks } from "../db/schema";
+import { aiBudgetAlerts, aiUsage, examQuestions, exams, jobs, parents, testPreps, trackMessages, tracks } from "../db/schema";
 import { setAllowanceLimit } from "../allowances";
 import { env } from "../env";
 import { writeExamJob } from "../examWriter";
@@ -121,6 +121,17 @@ describe("daily limits per family", () => {
     const retry = queued.find((j) => (j.payload as { trackId: string }).trackId === trackId && j.runAt.getTime() > Date.now() + 60_000);
     expect(retry?.runAt.toISOString()).toBe(blocked!.retryAt.toISOString());
     await db.delete(jobs).where(inArray(jobs.id, queued.map((j) => j.id)));
+  });
+
+  it("counts a short test prep round by its size against a full paper", async () => {
+    const parent = await makeParent({ timeZone: "Asia/Kolkata" });
+    const student = await makeStudent(parent.id);
+    const { trackId, examId } = await makeTrackWithExam(parent.id, student.id);
+    const [prep] = await db.insert(testPreps).values({ studentId: student.id, trackId, day: "2026-12-10", sheetState: "none" }).returning();
+    const [round] = await db.insert(exams).values({ studentId: student.id, trackId, number: 2, testPrepId: prep!.id, testPrepRound: 1 }).returning();
+    const four = (await db.select().from(examQuestions).where(eq(examQuestions.examId, examId))).slice(0, 4);
+    await db.insert(examQuestions).values(four.map((q) => ({ ...q, examId: round!.id })));
+    expect(await examsWrittenToday(holderForParent(parent))).toBeCloseTo(1.4, 6);
   });
 
   it("marks the track on hold while the allowance is used up, and writes the exam as soon as it's raised", async () => {

@@ -370,7 +370,7 @@ export async function writeTestPrepJob(payload: unknown, ctx: JobContext) {
       const blocked = await examWriteBlocked(learner.holder);
       if (blocked) {
         await db.update(testPreps).set({ hold: blocked.reason }).where(eq(testPreps.id, testPrepId));
-        await enqueue("write_test_prep", { testPrepId, round }, { runAt: blocked.retryAt });
+        await enqueue("write_test_prep", { testPrepId, round, kind }, { runAt: blocked.retryAt });
         return;
       }
       const material = await trackMaterial(track.id);

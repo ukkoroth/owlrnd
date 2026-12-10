@@ -46,9 +46,10 @@ async function finishedTrack(kind: "child" | "self" = "child") {
     await takeExam(learner.id, exam!.id, (t) => i >= 2 || t !== WEAK);
     await writeExamJob({ trackId }, ctx);
   }
-  // Finish the track by hand: the goal itself is tested elsewhere.
+  // Finish the track by hand: the goal itself is tested elsewhere. A minute ago, so a database clock a little behind
+  // this one never makes the new prep look older than the goal.
   await db.delete(exams).where(and(eq(exams.trackId, trackId), inArray(exams.status, ["ready", "in_progress"])));
-  await db.update(tracks).set({ status: "goal_reached", goalReachedAt: new Date(), goalProgress: 3, nextExam: "none" }).where(eq(tracks.id, trackId));
+  await db.update(tracks).set({ status: "goal_reached", goalReachedAt: new Date(Date.now() - 60_000), goalProgress: 3, nextExam: "none" }).where(eq(tracks.id, trackId));
   return { parent, learner, trackId };
 }
 

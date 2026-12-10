@@ -150,9 +150,16 @@ export async function chatTurnsToday(h: Holder) {
   return row?.n ?? 0;
 }
 
+/**
+ * Exams written today, towards the daily limit. A test prep round counts by its size against a full paper (a
+ * 4-question round counts 0.4), since practice continues in short rounds until the learner is ready (owner,
+ * 2026-12-10: a learner's short rounds hit the limit of 20 the evening v0.3.24 went live).
+ */
 export async function examsWrittenToday(h: Holder) {
+  const full = rules.testPrep.questions;
+  const weight = sql<number>`coalesce(sum(case when "exams"."test_prep_id" is null then 1 else least(1, (select count(*) from exam_questions q where q.exam_id = "exams"."id")::numeric / ${full}) end), 0)::float8`;
   const [row] = await db
-    .select({ n: count() })
+    .select({ n: weight })
     .from(exams)
     .innerJoin(students, eq(students.id, exams.studentId))
     // Sample tracks' exams come from a stored bank, not the AI, so they don't count (owner, 2026-11-18).
