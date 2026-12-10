@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { examLabel, followUpPlan, nextStep, offersTestPrep, rankTopics, testPrepPlan, type HistoryAnswer } from "./testPrep";
+import { examLabel, followUpPlan, testPrepButtonLabel, testPrepStatus, type TestPrepState, nextStep, offersTestPrep, rankTopics, testPrepPlan, type HistoryAnswer } from "./testPrep";
 
 const opts = { questions: 10, retries: 2, maxPerTopic: 4, harderShare: 0.1, recencyDecay: 0.85, maxRounds: 3, followUp: { min: 4, max: 6 }, sheet: { minPoints: 3, maxPoints: 8, missesRead: 24 } };
 const topics = (n: number) => Array.from({ length: n }, (_, i) => ({ key: `T${i + 1}`, name: `Topic ${i + 1}` }));
@@ -114,5 +114,23 @@ describe("test prep: labels and availability", () => {
   });
   it("is offered on finished tracks only", () => {
     expect(["active", "paused", "goal_reached", "archived"].filter(offersTestPrep)).toEqual(["goal_reached"]);
+  });
+});
+
+describe("test prep status on a finished track (owner, 2026-12-10)", () => {
+  const at = (step: TestPrepState["step"], round = 2, hold: TestPrepState["hold"] = null): TestPrepState => ({ step, round, day: "2026-12-10", hold });
+  it("says where it stands and continues while it is under way", () => {
+    expect(testPrepStatus(at("take"))).toBe("Test prep · round 2 to take");
+    expect(testPrepStatus(at("writing"))).toBe("Test prep · round 2 being prepared");
+    expect(testPrepStatus(at("writing", 2, "allowance"))).toBe("Test prep · round 2 on hold");
+    expect(testPrepStatus(at("marking"))).toBe("Test prep · round 2 being marked");
+    expect(testPrepStatus(at("next_round", 1))).toBe("Test prep · round 2 to start");
+    expect(testPrepStatus(at("all_rounds", 3))).toBe("Test prep · all 3 rounds taken");
+    expect(testPrepStatus(at("ready"))).toBeNull();
+    expect(testPrepStatus(null)).toBeNull();
+    expect(testPrepButtonLabel(at("take"))).toBe("Continue test prep");
+    expect(testPrepButtonLabel(at("next_round"))).toBe("Continue test prep");
+    expect(testPrepButtonLabel(at("ready"))).toBe("Test prep");
+    expect(testPrepButtonLabel(null)).toBe("Test prep");
   });
 });

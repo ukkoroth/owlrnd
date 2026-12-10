@@ -1,3 +1,4 @@
+import type { ExamHold } from "./examHold";
 import { rules } from "@/config/rules";
 import { assignTypes, type PlanSlot, type QuestionType } from "./examPlan";
 
@@ -175,6 +176,46 @@ export const testPrepLabel = (round: number) => `Test prep · round ${round}`;
 
 /** "Exam 7", or "Test prep · round 2" for a test prep paper. */
 export const examLabel = (e: { number: number; testPrepRound: number | null }) => (e.testPrepRound ? testPrepLabel(e.testPrepRound) : `Exam ${e.number}`);
+
+/**
+ * Where a finished track's latest test prep stands (owner, 2026-12-10), so its cards and Completed row say so and
+ * tracks with test prep going stand apart from those without. `round` is the round being written, taken or marked,
+ * or the last one taken.
+ */
+export type TestPrepState = {
+  step: "writing" | "write_failed" | "take" | "marking" | "next_round" | "ready" | "all_rounds";
+  round: number;
+  day: string;
+  /** While writing: why it is postponed (the AI allowance is used up), or null. */
+  hold: ExamHold | null;
+};
+
+/** Test prep under way: a round being written, to take or being marked, or the next round to ask for. */
+export const testPrepGoing = (s: TestPrepState | null | undefined): s is TestPrepState => !!s && s.step !== "ready" && s.step !== "all_rounds";
+
+/** The line under a finished track's name while test prep is under way or after all rounds; null when ready or none. */
+export function testPrepStatus(s: TestPrepState | null | undefined): string | null {
+  if (!s) return null;
+  switch (s.step) {
+    case "writing":
+      return `Test prep · round ${s.round} ${s.hold ? "on hold" : "being prepared"}`;
+    case "write_failed":
+      return `Test prep · round ${s.round} couldn't be written`;
+    case "take":
+      return `Test prep · round ${s.round} to take`;
+    case "marking":
+      return `Test prep · round ${s.round} being marked`;
+    case "next_round":
+      return `Test prep · round ${s.round + 1} to start`;
+    case "all_rounds":
+      return `Test prep · all ${s.round} rounds taken`;
+    default:
+      return null;
+  }
+}
+
+/** The Test prep button's words: "Continue test prep" while one is under way. */
+export const testPrepButtonLabel = (s: TestPrepState | null | undefined) => (testPrepGoing(s) ? "Continue test prep" : "Test prep");
 
 /** Only a track that reached its goal offers Test prep: a running track already adapts, and has its end-game. */
 export const offersTestPrep = (status: string) => status === "goal_reached";

@@ -86,6 +86,7 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
     // Today shows it as a paper to take instead (owner, 2026-12-10).
     expect(card.testPrepPaper).toMatchObject({ id: round1!.id, round: 1, status: "ready", questionCount: 10 });
     expect(card.testPrepWriting).toBeNull();
+    expect(card.testPrepState).toMatchObject({ step: "take", round: 1 });
     expect(await examGate(learner.id, round1!.id)).toBeNull();
 
     const before = (await db.select().from(tracks).where(eq(tracks.id, trackId)))[0]!;
@@ -116,6 +117,7 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
 
     let view = (await getTestPrepView(actor, trackId))!;
     expect(view.prep!.step).toBe("next_round");
+    expect((await getStudentTracks(learner.id)).find((t) => t.id === trackId)!.testPrepState).toMatchObject({ step: "next_round", round: 1 });
     expect((await testPrepReady([trackId])).size).toBe(0);
     expect(await startNextRound(actor, id)).toBe(true);
     expect(await startNextRound(actor, id)).toBe(false); // already asked for

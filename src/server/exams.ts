@@ -9,7 +9,7 @@ import { todayIn } from "@/domain/tracks";
 import { db } from "./db";
 import { enqueue } from "./jobs/queue";
 import { topicStrengths, type TopicWithStrength } from "./progress";
-import { testPrepReady, testPrepWriting, type TestPrepReady } from "./testPrep";
+import { testPrepStates, type TestPrepReady, type TestPrepState } from "./testPrep";
 import { recentScores } from "./results";
 import { answers, examQuestions, exams, questions, students, topics, tracks } from "./db/schema";
 
@@ -45,6 +45,8 @@ export type StudentTrack = {
   testPrepPaper: { id: string; round: number; status: "ready" | "in_progress"; questionCount: number } | null;
   /** A test prep round being written (not failed): a "being prepared" card on Today. */
   testPrepWriting: { round: number; hold: ExamHold | null } | null;
+  /** Where the latest test prep stands, for the Completed row's line and button. */
+  testPrepState: TestPrepState | null;
 };
 
 /** Everything the student's dashboard (3c–3g) and Your tracks (4.1a) need. Archived tracks are hidden (rules §2). */
@@ -60,8 +62,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
   const strengths = await topicStrengths(studentId, ids);
   const scores = await recentScores(ids);
   const gates = await pieceGatesFor(studentId, ids);
-  const ready = await testPrepReady(ids);
-  const writingPreps = await testPrepWriting(ids);
+  const prepStates = await testPrepStates(ids);
   const exs = await db
     .select({
       id: exams.id,
@@ -88,6 +89,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
     // An open test prep round (only on a finished track; a new test prep starts only once none is open).
     const preps = t.status === "goal_reached" ? exs.filter((e) => e.trackId === t.id && e.testPrepId) : [];
     const prepOpen = preps.find((e) => e.status === "in_progress") ?? preps.find((e) => e.status === "ready");
+    const prep = prepStates.get(t.id) ?? null;
     return {
       id: t.id,
       name: t.name ?? "",
@@ -110,11 +112,12 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
         ? { id: open.id, number: open.number, status: open.status as "ready" | "in_progress", questionCount: open.questionCount, overallNumber: open.overallNumber, endGame: open.endGame }
         : null,
       piece: open?.status === "ready" ? (gates.get(t.id) ?? null) : null,
-      testPrepReady: ready.get(t.id) ?? null,
+      testPrepReady: prep?.step === "ready" ? { round: prep.round, day: prep.day } : null,
       testPrepPaper: prepOpen
         ? { id: prepOpen.id, round: prepOpen.testPrepRound ?? 1, status: prepOpen.status as "ready" | "in_progress", questionCount: prepOpen.questionCount }
         : null,
-      testPrepWriting: t.status === "goal_reached" ? (writingPreps.get(t.id) ?? null) : null,
+      testPrepWriting: prep?.step === "writing" ? { round: prep.round, hold: prep.hold } : null,
+      testPrepState: prep,
     };
   });
 }

@@ -7,7 +7,8 @@ import type { PlanSlot, WrittenQuestion } from "@/domain/examPlan";
 import { formatClass } from "@/domain/identity";
 import { pickFromBank } from "@/domain/sampleBank";
 import { todayIn } from "@/domain/tracks";
-import { followUpPlan, nextStep, offersTestPrep, rankTopics, testPrepPlan, type HistoryAnswer, type RoundState, type TestSheet } from "@/domain/testPrep";
+import { followUpPlan, nextStep, offersTestPrep, rankTopics, testPrepPlan, type HistoryAnswer, type RoundState, type TestPrepState, type TestSheet } from "@/domain/testPrep";
+export type { TestPrepState } from "@/domain/testPrep";
 import { rules } from "@/config/rules";
 import { sampleTrack } from "@/content/samples";
 import { ai } from "./ai";
@@ -385,21 +386,24 @@ export async function writeTestSheetJob(payload: unknown, ctx: JobContext) {
 
 export type TestPrepReady = { round: number; day: string };
 
-/**
- * Finished tracks whose latest test prep ended with nothing missed (owner, 2026-12-10): their cards show "Ready for
- * your test" in the certificate style until the next test prep. No permission check: callers pass their own tracks.
- */
-export async function testPrepReady(trackIds: string[]): Promise<Map<string, TestPrepReady>> {
-  const out = new Map<string, TestPrepReady>();
+/** The latest test prep of each finished track that has one. No permission check: callers pass their own tracks. */
+export async function testPrepStates(trackIds: string[]): Promise<Map<string, TestPrepState>> {
+  const out = new Map<string, TestPrepState>();
   if (!trackIds.length) return out;
   const preps = await db
-    .selectDistinctOn([testPreps.trackId], { id: testPreps.id, trackId: testPreps.trackId, day: testPreps.day, writingRound: testPreps.writingRound })
+    .selectDistinctOn([testPreps.trackId], {
+      id: testPreps.id,
+      trackId: testPreps.trackId,
+      day: testPreps.day,
+      writingRound: testPreps.writingRound,
+      writeFailed: testPreps.writeFailed,
+      hold: testPreps.hold,
+    })
     .from(testPreps)
     .innerJoin(tracks, eq(tracks.id, testPreps.trackId))
     .where(and(inArray(testPreps.trackId, trackIds), eq(tracks.status, "goal_reached")))
     .orderBy(testPreps.trackId, desc(testPreps.createdAt));
-  const live = preps.filter((p) => p.writingRound === null);
-  if (!live.length) return out;
+  if (!preps.length) return out;
   const rows = await db
     .select({
       prep: exams.testPrepId,
@@ -408,26 +412,29 @@ export async function testPrepReady(trackIds: string[]): Promise<Map<string, Tes
       missed: sql<number>`(select count(*)::int from ${marks} where ${marks.examId} = ${exams.id} and ${marks.verdict} = 'missed')`,
     })
     .from(exams)
-    .where(inArray(exams.testPrepId, live.map((p) => p.id)));
-  for (const p of live) {
-    const rounds = rows.filter((r) => r.prep === p.id).map((r) => ({ round: r.round ?? 1, status: r.status, missed: r.missed }));
-    if (nextStep(rounds) === "ready") out.set(p.trackId, { round: Math.max(...rounds.map((r) => r.round)), day: p.day });
+    .where(inArray(exams.testPrepId, preps.map((p) => p.id)));
+  for (const p of preps) {
+    const rounds = rows.filter((r) => r.prep === p.id).map((r) => ({ round: r.round ?? 1, status: r.status, missed: r.missed }) as RoundState);
+    const base = { day: p.day, hold: null };
+    if (p.writingRound !== null) {
+      out.set(p.trackId, { ...base, step: p.writeFailed ? "write_failed" : "writing", round: p.writingRound, hold: p.writeFailed ? null : p.hold });
+      continue;
+    }
+    if (!rounds.length) continue;
+    const last = rounds.reduce((a, b) => (b.round > a.round ? b : a));
+    const step = nextStep(rounds);
+    if (step === "wait") out.set(p.trackId, { ...base, step: last.status === "ready" || last.status === "in_progress" ? "take" : "marking", round: last.round });
+    else if (step === "next_round" || step === "ready" || step === "all_rounds") out.set(p.trackId, { ...base, step, round: last.round });
   }
   return out;
 }
 
 /**
- * Finished tracks whose latest test prep has a round being written (not failed): Today shows it as an exam on its way.
- * No permission check: callers pass their own tracks.
+ * Finished tracks whose latest test prep ended with nothing missed (owner, 2026-12-10): their cards show "Ready for
+ * your test" in the certificate style until the next test prep.
  */
-export async function testPrepWriting(trackIds: string[]): Promise<Map<string, { round: number; hold: ExamHold | null }>> {
-  const out = new Map<string, { round: number; hold: ExamHold | null }>();
-  if (!trackIds.length) return out;
-  const preps = await db
-    .selectDistinctOn([testPreps.trackId], { trackId: testPreps.trackId, writingRound: testPreps.writingRound, hold: testPreps.hold, writeFailed: testPreps.writeFailed })
-    .from(testPreps)
-    .where(inArray(testPreps.trackId, trackIds))
-    .orderBy(testPreps.trackId, desc(testPreps.createdAt));
-  for (const p of preps) if (p.writingRound !== null && !p.writeFailed) out.set(p.trackId, { round: p.writingRound, hold: p.hold });
+export async function testPrepReady(trackIds: string[]): Promise<Map<string, TestPrepReady>> {
+  const out = new Map<string, TestPrepReady>();
+  for (const [id, s] of await testPrepStates(trackIds)) if (s.step === "ready") out.set(id, { round: s.round, day: s.day });
   return out;
 }

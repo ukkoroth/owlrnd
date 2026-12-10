@@ -19,7 +19,7 @@ import { recentScores } from "./results";
 import type { Actor } from "@/domain/permissions";
 import { holderRef } from "@/domain/accounts";
 import { authorizeLearner, authorizeTrack } from "./learners";
-import { testPrepReady, type TestPrepReady } from "./testPrep";
+import { testPrepStates, type TestPrepReady, type TestPrepState } from "./testPrep";
 
 export type Track = typeof tracks.$inferSelect;
 export type ChatMessage = {
@@ -336,6 +336,8 @@ export type TrackSummary = Track & {
   firstExamAt: Date | null;
   /** Test prep ended with nothing missed (owner, 2026-12-10): the card shows "Ready for your test". */
   testPrepReady: TestPrepReady | null;
+  /** Where the latest test prep stands (finished tracks only). */
+  testPrepState: TestPrepState | null;
 };
 
 export async function listTracks(actor: Actor, studentId: string): Promise<TrackSummary[] | null> {
@@ -352,10 +354,14 @@ export async function listTracks(actor: Actor, studentId: string): Promise<Track
   const strengths = await topicStrengths(studentId, ids);
   const scores = await recentScores(ids);
   const gates = await pieceGatesFor(studentId, ids);
-  const ready = await testPrepReady(ids);
+  const prepStates = await testPrepStates(ids);
   return rows.map((t) => ({
     ...t,
-    testPrepReady: ready.get(t.id) ?? null,
+    testPrepState: prepStates.get(t.id) ?? null,
+    testPrepReady: (() => {
+      const s = prepStates.get(t.id);
+      return s?.step === "ready" ? { round: s.round, day: s.day } : null;
+    })(),
     topicNames: tps.filter((x) => x.trackId === t.id).map((x) => x.name),
     topics: strengths.get(t.id) ?? [],
     scores: scores.get(t.id) ?? [],

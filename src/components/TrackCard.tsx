@@ -16,6 +16,7 @@ import { cardsLine } from "@/domain/flashcards";
 import { Preparing } from "./Preparing";
 import { TestPrepButton } from "./testPrep/TestPrepButton";
 import { ReadyLine, ReadyStamp } from "./testPrep/Ready";
+import { testPrepButtonLabel, testPrepGoing, testPrepStatus } from "@/domain/testPrep";
 
 /**
  * A track on the parent's tracks page (2g) or the learner's Your tracks (sm-4.1a). A self-managed learner also gets
@@ -123,6 +124,9 @@ export function TrackCard({
       )}
 
       {ready && <ReadyLine ready={ready} timeZone={timeZone} parent={audience.kind === "parent"} className="mt-4" />}
+      {t.status === "goal_reached" && testPrepStatus(t.testPrepState) && (
+        <p className={`mt-4 rounded bg-page px-3.5 py-3 text-sm ${testPrepGoing(t.testPrepState) ? "font-semibold" : "text-ink-muted"}`}>{testPrepStatus(t.testPrepState)}</p>
+      )}
       {flashcards && <DeckLine deck={deck} timeZone={timeZone} reached={t.status === "goal_reached"} />}
       {audience.kind === "parent" && cardsActivity && cardsActivity.total > 0 && (
         <p className="mt-4 rounded bg-page px-3.5 py-3 text-sm">
@@ -132,7 +136,7 @@ export function TrackCard({
 
       {(start || practise || testPrep) && (
         <div className="mt-5 flex flex-col gap-2.5 border-t border-line pt-4">
-          {testPrep && <TestPrepButton trackId={t.id} trackName={t.name ?? ""} className="h-12 px-5" />}
+          {testPrep && <TestPrepButton trackId={t.id} trackName={t.name ?? ""} label={testPrepButtonLabel(t.testPrepState)} className="h-12 px-5" />}
           {start && t.readyExam?.pieceId && <PieceButton pieceId={t.readyExam.pieceId} from="tracks" className="h-12 px-5" ariaLabel={`The missing piece: ${t.name}`} />}
           {start && t.readyExam && !t.readyExam.pieceId && (
             <ExamLink href={`/exam/${t.readyExam.id}`} className="btn-primary h-12 px-5" aria-label={`${examButtonLabel(t.readyExam)} in ${t.name}`}>

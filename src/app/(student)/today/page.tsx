@@ -19,7 +19,7 @@ import { ExamScoresChart } from "@/components/charts/ExamScoresChart";
 import { ActivityCharts } from "@/components/charts/ActivityCharts";
 import { PractiseButton } from "@/components/flashcards/Practise";
 import { TestPrepButton } from "@/components/testPrep/TestPrepButton";
-import { examLabel, testPrepLabel } from "@/domain/testPrep";
+import { examLabel, testPrepButtonLabel, testPrepGoing, testPrepLabel, testPrepStatus } from "@/domain/testPrep";
 import { trackTint } from "@/domain/trackColors";
 import { RefreshWhileWaiting } from "@/components/RefreshWhileWaiting";
 import { Preparing } from "@/components/Preparing";
@@ -581,7 +581,13 @@ function Completed({ tracks, decks, className = "mt-8" }: { tracks: StudentTrack
       </h2>
       <ul className="divide-y divide-line rounded border border-line bg-card">
         {done.map((t) => (
-          <li key={t.id} className={`flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-3 ${t.testPrepReady ? "card-ready" : ""}`}>
+          <li
+            key={t.id}
+            className={`relative flex flex-wrap items-center gap-x-5 gap-y-2 overflow-hidden py-3 pl-6 pr-5 ${t.testPrepReady ? "card-ready" : ""}`}
+            style={testPrepGoing(t.testPrepState) ? { background: trackTint(t.colorIndex) } : undefined}
+          >
+            {/* The track's colour on the left, as on its exam cards, so rows are told apart at a glance. */}
+            <TrackEdge colorIndex={t.colorIndex} completion={1} />
             <span className="flex-1">
               <span className="font-semibold">{t.name}</span>
               {t.testPrepReady && <span className="ml-2 whitespace-nowrap rounded border-[1.5px] border-brand bg-card px-1.5 py-0.5 text-[13px] font-semibold text-brand">Ready for your test</span>}
@@ -589,6 +595,9 @@ function Completed({ tracks, decks, className = "mt-8" }: { tracks: StudentTrack
                 Goal reached · {t.examsTaken} {t.examsTaken === 1 ? "exam" : "exams"}
                 {t.scores.length ? ` · last score ${t.scores[t.scores.length - 1]} / 10` : ""}
               </span>
+              {testPrepStatus(t.testPrepState) && (
+                <span className={`block text-sm ${testPrepGoing(t.testPrepState) ? "font-semibold text-ink" : "text-ink-muted"}`}>{testPrepStatus(t.testPrepState)}</span>
+              )}
             </span>
             {t.examsTaken > 0 && (
               <Link href={`/today?tab=recent&track=${t.id}`} className="link flex min-h-touch items-center text-sm font-semibold" aria-label={`Past exams in ${t.name}`}>
@@ -596,7 +605,7 @@ function Completed({ tracks, decks, className = "mt-8" }: { tracks: StudentTrack
               </Link>
             )}
             <PractiseButton trackId={t.id} trackName={t.name} deck={decks.get(t.id)} className="h-11 px-4 text-[15px]" />
-            <TestPrepButton trackId={t.id} trackName={t.name} className="h-11 px-4 text-[15px]" />
+            <TestPrepButton trackId={t.id} trackName={t.name} label={testPrepButtonLabel(t.testPrepState)} className="h-11 px-4 text-[15px]" />
           </li>
         ))}
       </ul>

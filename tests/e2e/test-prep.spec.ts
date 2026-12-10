@@ -62,6 +62,10 @@ test("test prep: a finished track's papers start only from the button, and a rou
   await page.goto("/today");
   const suggested = page.getByRole("region", { name: "Suggested practice exams" });
   await expect(suggested.getByRole("link", { name: `Start test prep round 2: ${trackName}` })).toBeVisible();
+  // Its Completed row says test prep is under way, apart from finished tracks without one.
+  const row = page.getByRole("region", { name: "Completed" });
+  await expect(row.getByText("Test prep · round 2 to take")).toBeVisible();
+  await expect(row.getByRole("button", { name: `Continue test prep: ${trackName}` })).toBeVisible();
 
   // The rounds show in past exams by name, and the goal stays reached.
   await page.goto("/today?tab=recent");
