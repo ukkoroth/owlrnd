@@ -241,8 +241,8 @@ export const rules = {
    * of questions missed before and `harderShare` of harder questions on topics never missed (more when the hard topics
    * are few: none gets over `maxPerTopic`).
    *
-   * Then practice rounds until ready, with no limit on rounds (owner, 2026-12-10): every weak topic (ever missed, or
-   * never answered) must be answered right `clearStreak` times in a row; each round asks `perTopic` questions on each
+   * Then practice rounds until ready, with no limit on rounds (owner, 2026-12-10): every weak topic (missed in its last
+   * `weakWindow` answers, or never answered) must be answered right `clearStreak` times in a row; each round asks `perTopic` questions on each
    * topic not yet cleared (`round.min` to `round.max` questions, topped up with cleared topics). A topic missed in
    * `stuckAfter` rounds in a row gets a "How it works" note and one question a level easier (easier questions don't
    * count towards clearing). When every weak topic is cleared, a mock test of `mock.questions` on all topics: at the
@@ -258,6 +258,8 @@ export const rules = {
     harderShare: 0.1,
     recencyDecay: 0.85,
     clearStreak: 2,
+    /** A topic is weak when missed in its last this-many answers before test prep (owner, 2026-12-10; was: ever missed). */
+    weakWindow: 5,
     perTopic: 2,
     round: { min: 4, max: 10 },
     stuckAfter: 2,

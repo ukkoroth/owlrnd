@@ -24,6 +24,7 @@ const opts = {
   harderShare: 0.1,
   recencyDecay: 0.85,
   clearStreak: 2,
+  weakWindow: 5,
   perTopic: 2,
   round: { min: 4, max: 10 },
   stuckAfter: 2,
@@ -110,7 +111,19 @@ describe("test prep: clearing topics (owner, 2026-12-10)", () => {
   const before = [a("T1", 1, false), a("T2", 1, true), a("T3", 1, true)];
   const of = (prep: PrepAnswer[], key: string) => topicProgress(topics(3), before, prep, opts).find((t) => t.key === key)!;
 
-  it("needs every topic ever missed, or never answered, to be right 2 times in a row", () => {
+  it("counts a topic as weak only when missed in its last 5 answers before test prep (owner, 2026-12-10)", () => {
+    // Chemical reactions, the real pattern: Direct combination missed often early, then right for 30 answers.
+    const seq = (key: string, s: string) => [...s].map((c, i) => a(key, i + 1, c === "✓"));
+    const before = [
+      ...seq("T1", "✗✓✗✗✓✗✓✗✗✗✓✗✓✓✓✓✓✓✓✓✓✓✓✓✓✓✓✓✓✓✓"), // Direct combination: cleared
+      ...seq("T2", "✓✓✗✓✗✓✗✓✗✓✓✗✓✓✓✓✗✓✓✓✓✓✗✓✓"), // Reactivity series: last 5 ✓✓✗✓✓, weak
+      ...seq("T3", "✓✓✓✓✗"), // missed on the latest answer: weak
+      ...seq("T4", "✗✓✓✓✓✓"), // the miss is 6 answers back: not weak
+    ];
+    expect(topicProgress(topics(4), before, [], opts).map((t) => t.weak)).toEqual([false, true, true, false]);
+  });
+
+  it("needs every recently missed topic, or one never answered, to be right 2 times in a row", () => {
     expect(of([], "T1")).toMatchObject({ weak: true, streak: 0, cleared: false });
     expect(of([], "T2")).toMatchObject({ weak: false });
     expect(topicProgress(topics(4), before, [], opts)[3]).toMatchObject({ key: "T4", weak: true }); // never answered

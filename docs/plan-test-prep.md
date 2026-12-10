@@ -15,6 +15,8 @@ Rules: `docs/05-rules.md` §9c. Defaults: `rules.testPrep` in `src/config/rules.
 
 **Until ready (owner, 2026-12-10, v0.3.24).** The first version stopped after 3 rounds or one clean round. Agni's Hydrogen test prep ended at round 3 still missing 3 of 4 on Bosch process and Hydrogen as a reducing agent, so: no round cap; a weak topic must be right 2 times in a row (owner: yes); a stuck topic gets a "How it works" note and an easier question that doesn't count towards clearing (owner: yes); then a mock test, ready at the track's goal score, and mock tests again until full marks, with the mark shown on the certificate (owner). One test prep at a time per track, across days (the one-per-day rule is gone). Existing test preps carry on under the new rules.
 
+**Weak means recently missed (owner, 2026-12-10, v0.3.26).** "Ever missed" made all 11 topics of Agni's Chemical reactions weak. A topic is now weak when missed in its last 5 answers before test prep (`weakWindow`), missed in test prep, or never answered: 5 of 11 there. Applies to test preps already open (it is worked out from the answers each time).
+
 **Build.**
 - `src/domain/testPrep.ts`: ranking, round 1, topic progress (weak, streak, cleared, stuck), practice and mock plans, next step, readiness, sheet validation (unit tests, including a replay of Agni's rounds).
 - `src/server/testPrep.ts`: start, next round, retry, page view, jobs `write_test_prep` and `write_test_sheet` (integration tests).

@@ -16,6 +16,7 @@ export type TestPrepOptions = {
   harderShare: number;
   recencyDecay: number;
   clearStreak: number;
+  weakWindow: number;
   perTopic: number;
   round: { min: number; max: number };
   stuckAfter: number;
@@ -70,7 +71,7 @@ export function rankTopics(topics: { key: string; name: string }[], history: His
     .map((r) => r.rank);
 }
 
-/** Topics a test prep paper works on: ever missed, or never answered. The rest are "clean". */
+/** Round 1's topics: ever missed, or never answered. The rest are "clean". (Practice rounds use `topicProgress`.) */
 export const isHard = (t: TopicRank) => t.missed > 0 || t.answered === 0;
 
 /**
@@ -174,7 +175,7 @@ export type PrepAnswer = { topicKey: string; round: number; correct: boolean; ea
 export type TopicProgress = {
   key: string;
   name: string;
-  /** Missed at any point in the track (before or during this test prep), or never answered before it: it must be cleared. */
+  /** Missed in its last `weakWindow` answers before this test prep, or in this test prep, or never answered before it: it must be cleared. */
   weak: boolean;
   /** Right answers in a row in this test prep at the normal level or harder; easier ones don't count, a miss resets it. */
   streak: number;
@@ -184,7 +185,7 @@ export type TopicProgress = {
   stuck: boolean;
 };
 
-/** Where each topic stands in this test prep, in the order given. `before`: the track's answers outside this test prep. */
+/** Where each topic stands in this test prep, in the order given. `before`: the track's answers outside this test prep, oldest first. */
 export function topicProgress(topics: { key: string; name: string }[], before: HistoryAnswer[], prep: PrepAnswer[], opts: TestPrepOptions = defaults()): TopicProgress[] {
   return topics.map((t) => {
     const old = before.filter((h) => h.topicKey === t.key);
@@ -198,7 +199,8 @@ export function topicProgress(topics: { key: string; name: string }[], before: H
     return {
       key: t.key,
       name: t.name,
-      weak: old.length === 0 || old.some((h) => !h.correct) || mine.some((a) => !a.correct),
+      // Recent answers only (owner, 2026-12-10): on a long track nearly every topic was missed once, long ago.
+      weak: old.length === 0 || old.slice(-opts.weakWindow).some((h) => !h.correct) || mine.some((a) => !a.correct),
       streak,
       cleared: streak >= opts.clearStreak,
       stuck: opts.stuckAfter > 0 && rounds.length >= opts.stuckAfter && rounds.every((r) => mine.some((a) => a.round === r && !a.correct)),
