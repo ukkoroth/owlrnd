@@ -15,6 +15,7 @@ import { DeckLine, PractiseButton } from "./flashcards/Practise";
 import { cardsLine } from "@/domain/flashcards";
 import { Preparing } from "./Preparing";
 import { TestPrepButton } from "./testPrep/TestPrepButton";
+import { ReadyLine, ReadyStamp } from "./testPrep/Ready";
 
 /**
  * A track on the parent's tracks page (2g) or the learner's Your tracks (sm-4.1a). A self-managed learner also gets
@@ -43,6 +44,7 @@ export function TrackCard({
   const practise = flashcards && deck.practise;
   // Test prep (owner, 2026-12-10): a learner's finished track, started only by pressing it.
   const testPrep = audience.kind === "learner" && t.status === "goal_reached";
+  const ready = t.status === "goal_reached" ? t.testPrepReady : null;
   // The next exam is being written in the background (owner, 2026-11-16: show it's on its way).
   const preparing = t.status === "active" && !t.readyExam && t.nextExam !== "failed";
   const reached = t.status === "goal_reached";
@@ -59,19 +61,23 @@ export function TrackCard({
           : "";
 
   return (
-    <article className={`card relative flex flex-col overflow-hidden ${highlight || t.status === "goal_reached" ? "border-2 border-brand" : ""}`} aria-labelledby={`track-${t.id}`}>
+    <article
+      className={`card relative flex flex-col overflow-hidden ${highlight || t.status === "goal_reached" ? "border-2 border-brand" : ""} ${ready ? "card-ready" : ""}`}
+      aria-labelledby={`track-${t.id}`}
+    >
       <TrackEdge colorIndex={t.colorIndex} completion={trackCompletion({ progress: t.goalProgress, runLength, topics: t.topics, reached: t.status === "goal_reached" })} />
-      <div className="mb-2 flex flex-wrap items-center gap-2">
+      {ready && <ReadyStamp />}
+      <div className={`mb-2 flex flex-wrap items-center gap-2 ${ready ? "pr-16" : ""}`}>
         <TrackTag name={t.name ?? ""} colorIndex={t.colorIndex} />
         {t.sampleKey && <span className="rounded border border-line-input px-2 py-0.5 text-[13px] font-semibold leading-5 text-ink-muted">Sample</span>}
       </div>
-      <p className={`text-sm ${t.status === "goal_reached" ? "font-semibold text-brand" : "text-ink-muted"}`}>
+      <p className={`text-sm ${t.status === "goal_reached" ? "font-semibold text-brand" : "text-ink-muted"} ${ready ? "pr-16" : ""}`}>
         {t.status === "goal_reached" && t.goalReachedAt
           ? `Goal reached on ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone }).format(t.goalReachedAt)} · stopped`
           : trackStatusLine({ status: t.status, examsTaken: t.examsTaken, testDate: t.testDate, testLabel: t.testLabel })}
         {days && ` · ${days}`}
       </p>
-      <h2 id={`track-${t.id}`} className="text-[22px] leading-snug">
+      <h2 id={`track-${t.id}`} className={`text-[22px] leading-snug ${ready ? "pr-16" : ""}`}>
         {t.name}
       </h2>
 
@@ -116,6 +122,7 @@ export function TrackCard({
         </div>
       )}
 
+      {ready && <ReadyLine ready={ready} timeZone={timeZone} parent={audience.kind === "parent"} className="mt-4" />}
       {flashcards && <DeckLine deck={deck} timeZone={timeZone} reached={t.status === "goal_reached"} />}
       {audience.kind === "parent" && cardsActivity && cardsActivity.total > 0 && (
         <p className="mt-4 rounded bg-page px-3.5 py-3 text-sm">

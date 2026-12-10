@@ -19,6 +19,7 @@ import { recentScores } from "./results";
 import type { Actor } from "@/domain/permissions";
 import { holderRef } from "@/domain/accounts";
 import { authorizeLearner, authorizeTrack } from "./learners";
+import { testPrepReady, type TestPrepReady } from "./testPrep";
 
 export type Track = typeof tracks.$inferSelect;
 export type ChatMessage = {
@@ -333,6 +334,8 @@ export type TrackSummary = Track & {
   readyExam: { id: string; number: number; started: boolean; endGame: boolean; pieceId: string | null } | null;
   /** When the learner started the track's first exam, for the card's day count; null before any exam is started. */
   firstExamAt: Date | null;
+  /** Test prep ended with nothing missed (owner, 2026-12-10): the card shows "Ready for your test". */
+  testPrepReady: TestPrepReady | null;
 };
 
 export async function listTracks(actor: Actor, studentId: string): Promise<TrackSummary[] | null> {
@@ -349,8 +352,10 @@ export async function listTracks(actor: Actor, studentId: string): Promise<Track
   const strengths = await topicStrengths(studentId, ids);
   const scores = await recentScores(ids);
   const gates = await pieceGatesFor(studentId, ids);
+  const ready = await testPrepReady(ids);
   return rows.map((t) => ({
     ...t,
+    testPrepReady: ready.get(t.id) ?? null,
     topicNames: tps.filter((x) => x.trackId === t.id).map((x) => x.name),
     topics: strengths.get(t.id) ?? [],
     scores: scores.get(t.id) ?? [],

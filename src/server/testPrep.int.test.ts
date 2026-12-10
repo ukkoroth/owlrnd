@@ -8,7 +8,7 @@ import { getPaper, getStudentTracks, saveAnswer, startExam, submitExam } from ".
 import { markExamJob } from "./marking";
 import { examGate } from "./missingPieces";
 import { getResult, recentScores } from "./results";
-import { getTestPrepView, startNextRound, startTestPrep, writeTestPrepJob, writeTestSheetJob } from "./testPrep";
+import { getTestPrepView, startNextRound, startTestPrep, testPrepReady, writeTestPrepJob, writeTestSheetJob } from "./testPrep";
 import { examHistory } from "./trackUpdates";
 
 beforeAll(() => {
@@ -111,6 +111,7 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
 
     let view = (await getTestPrepView(actor, trackId))!;
     expect(view.prep!.step).toBe("next_round");
+    expect((await testPrepReady([trackId])).size).toBe(0);
     expect(await startNextRound(actor, id)).toBe(true);
     expect(await startNextRound(actor, id)).toBe(false); // already asked for
     await writeTestPrepJob({ testPrepId: id, round: 2 }, ctx);
@@ -125,6 +126,9 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
     view = (await getTestPrepView(actor, trackId))!;
     expect(view.prep!.step).toBe("ready");
     expect(view.canStartNew).toBe(false); // one per day
+    // The card turns to "Ready for your test".
+    expect((await testPrepReady([trackId])).get(trackId)).toMatchObject({ round: 2 });
+    expect((await getStudentTracks(learner.id)).find((t) => t.id === trackId)!.testPrepReady).toMatchObject({ round: 2 });
 
     // The track's history names the rounds.
     const h = (await examHistory(parentActor(learner.parentId!), trackId))!;

@@ -9,6 +9,7 @@ import { todayIn } from "@/domain/tracks";
 import { db } from "./db";
 import { enqueue } from "./jobs/queue";
 import { topicStrengths, type TopicWithStrength } from "./progress";
+import { testPrepReady, type TestPrepReady } from "./testPrep";
 import { recentScores } from "./results";
 import { answers, examQuestions, exams, questions, students, topics, tracks } from "./db/schema";
 
@@ -38,6 +39,8 @@ export type StudentTrack = {
   exam: { id: string; number: number; status: "ready" | "in_progress"; questionCount: number; overallNumber: number | null; endGame: boolean } | null;
   /** The missing piece the ready exam waits for (owner, 2026-12-02): its button and card note replace Start exam. */
   piece: { pieceId: string; note: string } | null;
+  /** Test prep ended with nothing missed (owner, 2026-12-10): the card shows "Ready for your test". */
+  testPrepReady: TestPrepReady | null;
 };
 
 /** Everything the student's dashboard (3c–3g) and Your tracks (4.1a) need. Archived tracks are hidden (rules §2). */
@@ -53,6 +56,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
   const strengths = await topicStrengths(studentId, ids);
   const scores = await recentScores(ids);
   const gates = await pieceGatesFor(studentId, ids);
+  const ready = await testPrepReady(ids);
   const exs = await db
     .select({
       id: exams.id,
@@ -97,6 +101,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
         ? { id: open.id, number: open.number, status: open.status as "ready" | "in_progress", questionCount: open.questionCount, overallNumber: open.overallNumber, endGame: open.endGame }
         : null,
       piece: open?.status === "ready" ? (gates.get(t.id) ?? null) : null,
+      testPrepReady: ready.get(t.id) ?? null,
     };
   });
 }

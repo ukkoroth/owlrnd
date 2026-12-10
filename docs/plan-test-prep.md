@@ -19,4 +19,4 @@ Rules: `docs/05-rules.md` §9c. Defaults: `rules.testPrep` in `src/config/rules.
 - Test prep papers are exams on the track, left out of the goal, the next-exam logic, score bars, missing pieces and improvement points.
 - Cost: one paper write per round (~$0.06, the same as an exam) and one sheet (~$0.05), within the holder's AI allowance (held like exams when it's used up).
 
-**Open.** The card's look once test prep ends with "Ready for your test" (previews A–D, owner to pick).
+**Ready for your test (owner chose preview D, 2026-12-10).** When the latest test prep's last round has nothing missed, the track's cards get fine pale stripes, a "Ready for the test" stamp and a "Ready for your test" line, until the next test prep or new topics. The left strip keeps the track's colour (the child's Tracks card gets the strip for this). On Today › Completed the row gets the stripes and a "Ready for your test" tag. The parent's card says "Ready for the test".

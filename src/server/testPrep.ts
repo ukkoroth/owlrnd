@@ -382,3 +382,36 @@ export async function writeTestSheetJob(payload: unknown, ctx: JobContext) {
   }
 }
 
+
+export type TestPrepReady = { round: number; day: string };
+
+/**
+ * Finished tracks whose latest test prep ended with nothing missed (owner, 2026-12-10): their cards show "Ready for
+ * your test" in the certificate style until the next test prep. No permission check: callers pass their own tracks.
+ */
+export async function testPrepReady(trackIds: string[]): Promise<Map<string, TestPrepReady>> {
+  const out = new Map<string, TestPrepReady>();
+  if (!trackIds.length) return out;
+  const preps = await db
+    .selectDistinctOn([testPreps.trackId], { id: testPreps.id, trackId: testPreps.trackId, day: testPreps.day, writingRound: testPreps.writingRound })
+    .from(testPreps)
+    .innerJoin(tracks, eq(tracks.id, testPreps.trackId))
+    .where(and(inArray(testPreps.trackId, trackIds), eq(tracks.status, "goal_reached")))
+    .orderBy(testPreps.trackId, desc(testPreps.createdAt));
+  const live = preps.filter((p) => p.writingRound === null);
+  if (!live.length) return out;
+  const rows = await db
+    .select({
+      prep: exams.testPrepId,
+      round: exams.testPrepRound,
+      status: exams.status,
+      missed: sql<number>`(select count(*)::int from ${marks} where ${marks.examId} = ${exams.id} and ${marks.verdict} = 'missed')`,
+    })
+    .from(exams)
+    .where(inArray(exams.testPrepId, live.map((p) => p.id)));
+  for (const p of live) {
+    const rounds = rows.filter((r) => r.prep === p.id).map((r) => ({ round: r.round ?? 1, status: r.status, missed: r.missed }));
+    if (nextStep(rounds) === "ready") out.set(p.trackId, { round: Math.max(...rounds.map((r) => r.round)), day: p.day });
+  }
+  return out;
+}

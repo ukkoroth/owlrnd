@@ -22,6 +22,9 @@
   .label { @apply mb-1 block text-sm font-semibold text-ink; }
   .link { @apply text-brand underline underline-offset-2 hover:text-sidebar; }
 
+  /* "Ready for your test" (owner, 2026-12-10, style D): fine pale stripes, like a certificate. Text stays on white-ish ground (contrast unchanged). */
+  .card-ready { background-image: repeating-linear-gradient(135deg, #FFFFFF 0 14px, #F3F7FF 14px 28px); }
+
   /* Landing hero: faint ruled lines every 40px, like an exercise page. */
   .landing-hero {
     background-color: #1E40AF;

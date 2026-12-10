@@ -100,8 +100,9 @@ describe("pictures for questions and cards", () => {
     await db.delete(flashcards).where(eq(flashcards.trackId, trackId));
     const [topic] = await db.select().from(topics).where(eq(topics.trackId, trackId));
     await db.insert(flashcards).values([
-      { trackId, topicId: topic!.id, front: "Old card about a mirror", answer: "36°", explanation: "From the normal.", visualDrawnAt: VISUAL_SKIPPED },
-      { trackId, topicId: topic!.id, front: "Drawn card", answer: "x", explanation: "y", visual: sampleVisuals[2]!.scene, visualDrawnAt: new Date() },
+      // Due a minute ago, set here: the database's own now() can run a few ms ahead of the app's clock.
+      { trackId, topicId: topic!.id, front: "Old card about a mirror", answer: "36°", explanation: "From the normal.", visualDrawnAt: VISUAL_SKIPPED, dueAt: new Date(Date.now() - 60_000) },
+      { trackId, topicId: topic!.id, front: "Drawn card", answer: "x", explanation: "y", visual: sampleVisuals[2]!.scene, visualDrawnAt: new Date(), dueAt: new Date(Date.now() - 60_000) },
     ]);
     await db.delete(jobs).where(eq(jobs.type, "draw_visuals"));
     const session = (await startSession(learnerActor(student), trackId))!;

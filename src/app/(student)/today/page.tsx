@@ -538,9 +538,10 @@ function Completed({ tracks, decks, className = "mt-8" }: { tracks: StudentTrack
       </h2>
       <ul className="divide-y divide-line rounded border border-line bg-card">
         {done.map((t) => (
-          <li key={t.id} className="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-3">
+          <li key={t.id} className={`flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-3 ${t.testPrepReady ? "card-ready" : ""}`}>
             <span className="flex-1">
               <span className="font-semibold">{t.name}</span>
+              {t.testPrepReady && <span className="ml-2 whitespace-nowrap rounded border-[1.5px] border-brand bg-card px-1.5 py-0.5 text-[13px] font-semibold text-brand">Ready for your test</span>}
               <span className="block text-sm text-ink-muted">
                 Goal reached · {t.examsTaken} {t.examsTaken === 1 ? "exam" : "exams"}
                 {t.scores.length ? ` · last score ${t.scores[t.scores.length - 1]} / 10` : ""}

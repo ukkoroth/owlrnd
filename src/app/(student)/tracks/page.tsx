@@ -16,6 +16,8 @@ import { DeckLine, PractiseButton } from "@/components/flashcards/Practise";
 import { Preparing } from "@/components/Preparing";
 import { RefreshWhileWaiting } from "@/components/RefreshWhileWaiting";
 import { TestPrepButton } from "@/components/testPrep/TestPrepButton";
+import { ReadyLine, ReadyStamp } from "@/components/testPrep/Ready";
+import { TrackEdge } from "@/components/TrackTag";
 
 export const metadata: Metadata = { title: "Your tracks · owlrnd" };
 export const dynamic = "force-dynamic";
@@ -69,9 +71,18 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
               )}
               <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {group.map((t) => (
-                  <li key={t.id} className={`card flex flex-col ${t.status === "goal_reached" ? "border-2 border-brand" : ""}`}>
-                    <p className={`text-sm ${t.status === "goal_reached" ? "font-semibold text-brand" : "text-ink-muted"}`}>{statusLine(t)}</p>
-                    <h2 className="text-[21px] leading-snug">{t.name}</h2>
+                  <li
+                    key={t.id}
+                    className={`card relative flex flex-col overflow-hidden ${t.status === "goal_reached" ? "border-2 border-brand" : ""} ${t.testPrepReady ? "card-ready" : ""}`}
+                  >
+                    {t.testPrepReady && (
+                      <>
+                        <TrackEdge colorIndex={t.colorIndex} completion={1} />
+                        <ReadyStamp />
+                      </>
+                    )}
+                    <p className={`text-sm ${t.status === "goal_reached" ? "font-semibold text-brand" : "text-ink-muted"} ${t.testPrepReady ? "pr-16" : ""}`}>{statusLine(t)}</p>
+                    <h2 className={`text-[21px] leading-snug ${t.testPrepReady ? "pr-16" : ""}`}>{t.name}</h2>
                     <div className="mb-4 mt-3 flex items-end justify-between gap-3">
                       <ScoreBars scores={t.scores} />
                       {t.examsTaken > 0 ? (
@@ -90,6 +101,7 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                     <div className="mt-4">
                       <GoalProgress threshold={t.goalThreshold} runLength={t.goalRunLength} progress={t.goalProgress} reached={t.status === "goal_reached"} topics={t.topics} />
                     </div>
+                    {t.testPrepReady && <ReadyLine ready={t.testPrepReady} timeZone={student.timeZone} className="mt-4" />}
                     <DeckLine deck={decks.get(t.id)} timeZone={student.timeZone} reached={t.status === "goal_reached"} />
                     <div className="mt-auto flex flex-col gap-2.5 border-t border-line pt-4">
                       {t.status === "paused" ? (
