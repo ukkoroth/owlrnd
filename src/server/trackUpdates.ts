@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, max } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, max } from "drizzle-orm";
 import { formatClass } from "@/domain/identity";
 import { canApplyUpdate, emptyUpdate, goalLabel, sanitizeUpdate, todayIn, type StoredUpdate, type UpdateMode } from "@/domain/tracks";
 import { ai, type ChatAttachmentInput } from "./ai";
@@ -195,7 +195,12 @@ export async function updateTrack(input: { trackId: string; mode: UpdateMode; up
       createdAt: new Date(Math.max(Date.now(), (lastMsg?.at.getTime() ?? 0) + 1)),
     });
 
-    const [open] = await tx.select({ id: exams.id }).from(exams).where(and(eq(exams.trackId, trackId), inArray(exams.status, ["ready", "in_progress"])));
+    // A test prep paper not yet handed in ends with the restart: the track runs again (owner, 2026-12-10).
+    if (mode === "restart") await tx.delete(exams).where(and(eq(exams.trackId, trackId), isNotNull(exams.testPrepId), inArray(exams.status, ["ready", "in_progress"])));
+    const [open] = await tx
+      .select({ id: exams.id })
+      .from(exams)
+      .where(and(eq(exams.trackId, trackId), isNull(exams.testPrepId), inArray(exams.status, ["ready", "in_progress"])));
     writeNext = status === "active" && !open;
     if (writeNext) await tx.update(tracks).set({ nextExam: "writing", nextExamHold: null }).where(eq(tracks.id, trackId));
   });
@@ -327,7 +332,7 @@ export async function examHistory(actor: Actor, trackId: string) {
   const own = await ownLiveTrack(actor, trackId, "viewProgress");
   if (!own) return null;
   const rows = await db
-    .select({ id: exams.id, number: exams.number, score: exams.score, submittedAt: exams.submittedAt })
+    .select({ id: exams.id, number: exams.number, testPrepRound: exams.testPrepRound, score: exams.score, submittedAt: exams.submittedAt })
     .from(exams)
     .where(and(eq(exams.trackId, trackId), eq(exams.status, "marked")))
     .orderBy(desc(exams.number));

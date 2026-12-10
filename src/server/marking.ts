@@ -1,7 +1,7 @@
 import "server-only";
 import { holderRef } from "@/domain/accounts";
 import { loadLearner } from "./learners";
-import { and, asc, desc, eq, gt, isNotNull, lt, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNotNull, isNull, lt, ne, sql } from "drizzle-orm";
 import { coverageMet, goalProgress, goalReached } from "@/domain/goals";
 import { addDays, examPoints, streakDays } from "@/domain/points";
 import { exactMatch, scoreOutOf10 } from "@/domain/scoring";
@@ -85,12 +85,16 @@ export async function markExamJob(payload: unknown) {
     const nowStrong = after.filter((t) => t.strength === "strong" && before.find((b) => b.id === t.id)?.strength === "needs_work").map((t) => t.name);
 
     // Points (rules §8): compared with the previous marked exam in this track; streak and daily cap in the student's time zone.
-    const [prev] = await tx
-      .select({ id: exams.id })
-      .from(exams)
-      .where(and(eq(exams.trackId, exam.trackId), eq(exams.status, "marked"), lt(exams.number, exam.number)))
-      .orderBy(desc(exams.number))
-      .limit(1);
+    // A test prep paper (owner, 2026-12-10) is shorter and aimed at misses, so it earns no improvement points.
+    const testPrep = !!exam.testPrepId;
+    const [prev] = testPrep
+      ? []
+      : await tx
+          .select({ id: exams.id })
+          .from(exams)
+          .where(and(eq(exams.trackId, exam.trackId), eq(exams.status, "marked"), isNull(exams.testPrepId), lt(exams.number, exam.number)))
+          .orderBy(desc(exams.number))
+          .limit(1);
     const previousCorrect = prev
       ? (await tx.select({ v: marks.verdict }).from(marks).where(eq(marks.examId, prev.id))).filter((m) => m.v === "correct").length
       : null;
@@ -117,13 +121,15 @@ export async function markExamJob(payload: unknown) {
     }
 
     await tx.update(exams).set({ status: "marked", score, markedAt: new Date() }).where(eq(exams.id, examId));
+    // Test prep never changes the goal, asks for no next exam and looks for no missing piece (owner, 2026-12-10).
+    if (testPrep) return;
 
     // Goal (rules §3): consecutive qualifying scores in this track, newest backwards.
     // Only exams since the goal was last set count (a restarted track starts again at 0).
     const scores = await tx
       .select({ score: exams.score })
       .from(exams)
-      .where(and(eq(exams.trackId, exam.trackId), eq(exams.status, "marked"), gt(exams.number, track!.goalSinceExam)))
+      .where(and(eq(exams.trackId, exam.trackId), eq(exams.status, "marked"), isNull(exams.testPrepId), gt(exams.number, track!.goalSinceExam)))
       .orderBy(asc(exams.number));
     const progress = goalProgress(scores.map((s) => s.score ?? 0), track!.goalThreshold ?? 8);
     // 0.2: the goal also needs every active topic covered (rules §3); `after` already holds this exam's results.

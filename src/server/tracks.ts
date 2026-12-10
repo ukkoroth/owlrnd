@@ -1,6 +1,6 @@
 import "server-only";
 import { pieceGatesFor } from "./missingPieces";
-import { and, asc, count, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import { rules } from "@/config/rules";
 import { formatClass } from "@/domain/identity";
 import { pickTrackColor } from "@/domain/trackColors";
@@ -345,7 +345,7 @@ export async function listTracks(actor: Actor, studentId: string): Promise<Track
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
   const tps = await db.select().from(topics).where(inArray(topics.trackId, ids)).orderBy(asc(topics.position));
-  const ex = await db.select({ id: exams.id, number: exams.number, trackId: exams.trackId, status: exams.status, startedAt: exams.startedAt, endGame: exams.endGame }).from(exams).where(inArray(exams.trackId, ids));
+  const ex = await db.select({ id: exams.id, number: exams.number, trackId: exams.trackId, status: exams.status, startedAt: exams.startedAt, endGame: exams.endGame }).from(exams).where(and(inArray(exams.trackId, ids), isNull(exams.testPrepId)));
   const strengths = await topicStrengths(studentId, ids);
   const scores = await recentScores(ids);
   const gates = await pieceGatesFor(studentId, ids);

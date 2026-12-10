@@ -14,6 +14,7 @@ import type { DeckCount } from "@/server/flashcards";
 import { DeckLine, PractiseButton } from "./flashcards/Practise";
 import { cardsLine } from "@/domain/flashcards";
 import { Preparing } from "./Preparing";
+import { TestPrepButton } from "./testPrep/TestPrepButton";
 
 /**
  * A track on the parent's tracks page (2g) or the learner's Your tracks (sm-4.1a). A self-managed learner also gets
@@ -40,6 +41,8 @@ export function TrackCard({
   const flashcards = audience.kind === "learner" && deck && (t.status === "active" || t.status === "goal_reached");
   const start = audience.kind === "learner" && t.readyExam && t.status === "active";
   const practise = flashcards && deck.practise;
+  // Test prep (owner, 2026-12-10): a learner's finished track, started only by pressing it.
+  const testPrep = audience.kind === "learner" && t.status === "goal_reached";
   // The next exam is being written in the background (owner, 2026-11-16: show it's on its way).
   const preparing = t.status === "active" && !t.readyExam && t.nextExam !== "failed";
   const reached = t.status === "goal_reached";
@@ -120,8 +123,9 @@ export function TrackCard({
         </p>
       )}
 
-      {(start || practise) && (
+      {(start || practise || testPrep) && (
         <div className="mt-5 flex flex-col gap-2.5 border-t border-line pt-4">
+          {testPrep && <TestPrepButton trackId={t.id} trackName={t.name ?? ""} className="h-12 px-5" />}
           {start && t.readyExam?.pieceId && <PieceButton pieceId={t.readyExam.pieceId} from="tracks" className="h-12 px-5" ariaLabel={`The missing piece: ${t.name}`} />}
           {start && t.readyExam && !t.readyExam.pieceId && (
             <ExamLink href={`/exam/${t.readyExam.id}`} className="btn-primary h-12 px-5" aria-label={`${examButtonLabel(t.readyExam)} in ${t.name}`}>
@@ -132,7 +136,7 @@ export function TrackCard({
         </div>
       )}
 
-      <div className={`flex flex-wrap items-center gap-x-4 gap-y-0 ${start || practise ? "mt-3" : "mt-5 border-t border-line pt-4"}`}>
+      <div className={`flex flex-wrap items-center gap-x-4 gap-y-0 ${start || practise || testPrep ? "mt-3" : "mt-5 border-t border-line pt-4"}`}>
         {t.status === "goal_reached" ? (
           <>
             {t.sampleKey ? (

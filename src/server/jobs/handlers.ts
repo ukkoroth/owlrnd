@@ -6,6 +6,7 @@ import { missingPiecesJob } from "../missingPieces";
 import { writeFlashcardsJob } from "../flashcards";
 import { writePoolJob } from "../questionPool";
 import { drawVisualsJob } from "../visuals";
+import { writeTestPrepJob, writeTestSheetJob } from "../testPrep";
 import { deleteFilesJob } from "./files";
 import { registerHandler } from "./worker";
 
@@ -20,4 +21,6 @@ export function registerAllHandlers() {
   registerHandler("consent_reminder", (payload) => consentReminderJob(payload));
   registerHandler("consent_overdue", (payload) => consentOverdueJob(payload));
   registerHandler("missing_pieces", async (payload, ctx) => void (await missingPiecesJob(payload, ctx)));
+  registerHandler("write_test_prep", writeTestPrepJob);
+  registerHandler("write_test_sheet", writeTestSheetJob);
 }

@@ -15,6 +15,7 @@ import { deckCounts } from "@/server/flashcards";
 import { DeckLine, PractiseButton } from "@/components/flashcards/Practise";
 import { Preparing } from "@/components/Preparing";
 import { RefreshWhileWaiting } from "@/components/RefreshWhileWaiting";
+import { TestPrepButton } from "@/components/testPrep/TestPrepButton";
 
 export const metadata: Metadata = { title: "Your tracks · owlrnd" };
 export const dynamic = "force-dynamic";
@@ -94,7 +95,10 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                       {t.status === "paused" ? (
                         <p className="text-ink-muted">No new exams while paused</p>
                       ) : t.status === "goal_reached" ? (
-                        <p className="text-ink-muted">Waiting for new topics from your parent</p>
+                        <>
+                          <p className="text-ink-muted">Waiting for new topics from your parent</p>
+                          <TestPrepButton trackId={t.id} trackName={t.name} className="h-12 px-5" />
+                        </>
                       ) : t.piece ? (
                         <>
                           <PieceNote note={t.piece.note} />

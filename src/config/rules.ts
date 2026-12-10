@@ -235,6 +235,28 @@ export const rules = {
     endGame: { enabled: true, minTopicsLeft: 2, topicsLeftShare: 0.2, minStrongTopics: 2, questionsPerTopicLeft: 2, minWeakQuestions: 4, strongQuestions: 2 },
   },
 
+  /**
+   * Test prep (owner, 2026-12-10; docs/plan-test-prep.md): on a track that reached its goal, the learner presses
+   * Test prep before a real test. Round 1 is a paper on the topics hardest over the track's whole history (every
+   * miss counts, recent ones more: each exam back weighs `recencyDecay` as much), with up to `retries` new wordings
+   * of questions missed before and `harderShare` of harder questions on topics never missed (more when the hard topics
+   * are few: none gets over `maxPerTopic`). Later rounds ask only
+   * what the last round missed (`followUp` questions), up to `maxRounds`. One new test prep per track per day.
+   * Never changes the goal; answers count for topic strength and points as usual. The sheet lists the points most
+   * often got wrong, from the latest `sheet.missesRead` misses.
+   */
+  testPrep: {
+    questions: 10,
+    retries: 2,
+    /** At most this many questions on one topic; the rest go to harder questions on the other topics. */
+    maxPerTopic: 4,
+    harderShare: 0.1,
+    recencyDecay: 0.85,
+    maxRounds: 3,
+    followUp: { min: 4, max: 6 },
+    sheet: { minPoints: 3, maxPoints: 8, missesRead: 24 },
+  },
+
   /** §4 Topic strength */
   topicStrength: {
     window: 5, // last N questions on the topic

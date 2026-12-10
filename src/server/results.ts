@@ -1,7 +1,7 @@
 import "server-only";
 import type { Scene } from "@/domain/visualScene";
 import { coverageMet } from "@/domain/goals";
-import { and, asc, count, desc, eq, inArray, isNotNull, sum } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, sum } from "drizzle-orm";
 import { nextExamFocus, nextExamPlan } from "@/domain/examMix";
 import { endGamePlan } from "@/domain/endGame";
 import { examTopicSummary } from "@/domain/topicStrength";
@@ -58,7 +58,8 @@ export async function getResult(studentId: string, examId: string) {
   const strengths = (await topicStrengths(studentId, [track.id])).get(track.id) ?? [];
   const goalReachedNow = track.status === "goal_reached";
   let nextFocus: string | null = null;
-  if (!goalReachedNow) {
+  // A test prep paper (owner, 2026-12-10) has no next exam: its page offers the next round.
+  if (!goalReachedNow && !exam.testPrepId) {
     const mix = strengths.map((t, i) => ({ key: `T${i + 1}`, name: t.name, strength: t.strength }));
     // The same choice the exam writer makes: an end-game paper on the active topics, else the usual mix.
     const endGame = endGamePlan(mix.filter((_, i) => !strengths[i]!.revisionOnly), exam.number + 1);
@@ -72,7 +73,8 @@ export async function getResult(studentId: string, examId: string) {
   const strongCount = strengths.filter((t) => t.strength === "strong").length;
 
   return {
-    exam: { id: exam.id, number: exam.number, overallNumber: exam.overallNumber, score: exam.score ?? 0, submittedAt: exam.submittedAt! },
+    exam: { id: exam.id, number: exam.number, overallNumber: exam.overallNumber, score: exam.score ?? 0, submittedAt: exam.submittedAt!, testPrepRound: exam.testPrepRound },
+    testPrep: exam.testPrepId ? { id: exam.testPrepId, round: exam.testPrepRound ?? 1 } : null,
     track: { id: track.id, name: track.name ?? "", status: track.status, goalThreshold: track.goalThreshold ?? 8, goalRunLength: track.goalRunLength ?? 3, goalProgress: track.goalProgress },
     questionCount,
     right,
@@ -125,6 +127,7 @@ export async function getMarkedPaper(studentId: string, examId: string) {
   return {
     id: row.exam.id,
     number: row.exam.number,
+    testPrepRound: row.exam.testPrepRound,
     score: row.exam.score ?? 0,
     trackName: row.trackName ?? "",
     questions: qs.map(
@@ -160,7 +163,7 @@ export async function recentScores(trackIds: string[], perTrack = 5) {
   const rows = await db
     .select({ trackId: exams.trackId, score: exams.score })
     .from(exams)
-    .where(and(inArray(exams.trackId, trackIds), eq(exams.status, "marked")))
+    .where(and(inArray(exams.trackId, trackIds), eq(exams.status, "marked"), isNull(exams.testPrepId)))
     .orderBy(desc(exams.number));
   for (const r of rows) {
     const list = out.get(r.trackId)!;

@@ -2,7 +2,7 @@ import "server-only";
 import { holderRef } from "@/domain/accounts";
 import { loadLearner } from "./learners";
 import { learnerConsent } from "./consent";
-import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { firstExamPlan, type PlanSlot, type WrittenQuestion } from "@/domain/examPlan";
 import { planWithRevision } from "@/domain/examMix";
 import { endGamePlan } from "@/domain/endGame";
@@ -51,7 +51,7 @@ export async function planNextExam(trackId: string, studentId: string, keyed: { 
   const recentExams = await db
     .select({ id: exams.id, number: exams.number, status: exams.status })
     .from(exams)
-    .where(eq(exams.trackId, trackId))
+    .where(and(eq(exams.trackId, trackId), isNull(exams.testPrepId)))
     .orderBy(desc(exams.number))
     .limit(AVOID_LAST_EXAMS);
   const recentRows = recentExams.length
@@ -112,7 +112,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
     const [open] = await db
       .select({ id: exams.id })
       .from(exams)
-      .where(and(eq(exams.trackId, trackId), inArray(exams.status, ["ready", "in_progress"])));
+      .where(and(eq(exams.trackId, trackId), isNull(exams.testPrepId), inArray(exams.status, ["ready", "in_progress"])));
     if (open) {
       await db.update(tracks).set({ nextExam: "ready", nextExamHold: null }).where(eq(tracks.id, trackId));
       return;
@@ -210,7 +210,8 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
     if (!written.length) throw new Error(`write_exam: nothing written for track ${trackId}`);
 
     await db.transaction(async (tx) => {
-      const [{ n } = { n: 0 }] = await tx.select({ n: count() }).from(exams).where(eq(exams.trackId, trackId));
+      // The next free number: test prep papers (owner, 2026-12-10) take numbers too.
+      const [{ n } = { n: 0 }] = await tx.select({ n: sql<number>`coalesce(max(${exams.number}), 0)::int` }).from(exams).where(eq(exams.trackId, trackId));
       // Pool questions already have rows; the sample bank's and the AI's papers are saved now.
       const inserted = fromPool
         ? fromPool.map((q) => ({ id: q.sourceId! }))

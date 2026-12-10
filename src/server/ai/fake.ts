@@ -12,6 +12,9 @@ import type { TrackUpdateOutput } from "./schemas";
 import type { DrawVisualsInput, DrawnVisuals } from "./drawVisuals";
 import type { FindMissingPieceInput, FoundMissingPiece, WritePieceLessonInput, WrittenPieceLesson } from "./findMissingPiece";
 import { sampleVisuals } from "@/content/visuals/samples";
+import { rules } from "@/config/rules";
+import type { TestSheet } from "@/domain/testPrep";
+import type { WriteTestSheetInput } from "./writeTestSheet";
 
 /**
  * Deterministic stand-in for Claude, used when OWLRND_FAKE_AI=1 (automated tests). It reads simple cues from the
@@ -195,6 +198,21 @@ export async function fakeWritePieceLesson(input: WritePieceLessonInput): Promis
         answer: 0,
         why: ["Right.", "Mixes it up.", "Mixes it up.", "Mixes it up."],
       })),
+    })),
+  };
+}
+
+export async function fakeWriteTestSheet(input: WriteTestSheetInput): Promise<TestSheet> {
+  const topics = [...new Set(input.misses.map((m) => m.topic))];
+  const names = topics.length ? topics : input.topics.map((t) => t.name);
+  return {
+    intro: `The points you most often got wrong in ${input.trackName}. Read them once the evening before your test.`,
+    points: Array.from({ length: Math.max(rules.testPrep.sheet.minPoints, Math.min(names.length, rules.testPrep.sheet.maxPoints)) }, (_, i) => ({
+      topic: names[i % names.length]!,
+      headline: `Point ${i + 1} on ${names[i % names.length]}`,
+      mistake: "You mix up the two cases.",
+      rightWay: "Check which case the question asks for first.",
+      example: "For example: 2 + 2 = 4.",
     })),
   };
 }

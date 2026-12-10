@@ -18,6 +18,8 @@ import { todayIn } from "@/domain/tracks";
 import { ExamScoresChart } from "@/components/charts/ExamScoresChart";
 import { ActivityCharts } from "@/components/charts/ActivityCharts";
 import { PractiseButton } from "@/components/flashcards/Practise";
+import { TestPrepButton } from "@/components/testPrep/TestPrepButton";
+import { examLabel } from "@/domain/testPrep";
 import { RefreshWhileWaiting } from "@/components/RefreshWhileWaiting";
 import { Preparing } from "@/components/Preparing";
 import { PRACTISE_STATUSES } from "@/domain/flashcards";
@@ -383,7 +385,7 @@ function Recent({ recent, tz, lines, writingTimes }: { recent: RecentExam[]; tz:
                       <TrackTag name={r.trackName} colorIndex={r.colorIndex} />
                       {r.overallNumber && <span className="text-sm font-semibold text-ink-muted">Your exam {r.overallNumber}</span>}
                     </span>
-                    <span className="font-semibold">{r.trackName}</span> <span className="text-ink-muted">· Exam {r.number}</span>
+                    <span className="font-semibold">{r.trackName}</span> <span className="text-ink-muted">· {examLabel(r)}</span>
                     {lines.get(r.id) && (
                       <span className="block text-sm text-ink-muted">
                         {lines.get(r.id)!.strong.length > 0 && (
@@ -402,13 +404,13 @@ function Recent({ recent, tz, lines, writingTimes }: { recent: RecentExam[]; tz:
                   </span>
                   {r.status === "marked" ? (
                     <span className="flex items-center gap-4">
-                      <Link href={`/exam/${r.id}/result`} className="link flex min-h-touch items-center text-sm font-semibold" aria-label={`Result of ${r.trackName}, exam ${r.number}`}>
+                      <Link href={`/exam/${r.id}/result`} className="link flex min-h-touch items-center text-sm font-semibold" aria-label={`Result of ${r.trackName}, ${examLabel(r).toLowerCase()}`}>
                         Result
                       </Link>
                       <a
                         href={`/exam/${r.id}/marked?from=past`}
                         className="link flex min-h-touch items-center text-sm font-semibold"
-                        aria-label={`Marked paper of ${r.trackName}, exam ${r.number}`}
+                        aria-label={`Marked paper of ${r.trackName}, ${examLabel(r).toLowerCase()}`}
                       >
                         Marked paper
                       </a>
@@ -550,6 +552,7 @@ function Completed({ tracks, decks, className = "mt-8" }: { tracks: StudentTrack
               </Link>
             )}
             <PractiseButton trackId={t.id} trackName={t.name} deck={decks.get(t.id)} className="h-11 px-4 text-[15px]" />
+            <TestPrepButton trackId={t.id} trackName={t.name} className="h-11 px-4 text-[15px]" />
           </li>
         ))}
       </ul>

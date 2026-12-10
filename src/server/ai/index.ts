@@ -1,5 +1,5 @@
 import "server-only";
-import { fakeDrawVisuals, fakeFindMissingPiece, fakeMarkAnswers, fakeWritePieceLesson, fakeTrackChat, fakeTrackUpdate, fakeWriteFlashcards, fakeWriteQuestions } from "./fake";
+import { fakeDrawVisuals, fakeFindMissingPiece, fakeMarkAnswers, fakeWritePieceLesson, fakeTrackChat, fakeTrackUpdate, fakeWriteFlashcards, fakeWriteQuestions, fakeWriteTestSheet } from "./fake";
 import { drawVisuals } from "./drawVisuals";
 import { findMissingPiece, writePieceLesson } from "./findMissingPiece";
 import { trackUpdateChat } from "./trackUpdate";
@@ -7,18 +7,20 @@ import { markAnswers } from "./markAnswers";
 import { trackChat } from "./trackChat";
 import { writeQuestions } from "./writeQuestions";
 import { writeFlashcards } from "./writeFlashcards";
+import { writeTestSheet } from "./writeTestSheet";
 
 /** The AI calls the app makes. OWLRND_FAKE_AI=1 swaps in the deterministic fake (automated tests). */
 export function ai() {
   return process.env.OWLRND_FAKE_AI === "1"
-    ? { trackChat: fakeTrackChat, writeQuestions: fakeWriteQuestions, markAnswers: fakeMarkAnswers, trackUpdate: fakeTrackUpdate, writeFlashcards: fakeWriteFlashcards, drawVisuals: fakeDrawVisuals, findMissingPiece: fakeFindMissingPiece, writePieceLesson: fakeWritePieceLesson }
-    : { trackChat, writeQuestions, markAnswers, trackUpdate: trackUpdateChat, writeFlashcards, drawVisuals, findMissingPiece, writePieceLesson };
+    ? { trackChat: fakeTrackChat, writeQuestions: fakeWriteQuestions, markAnswers: fakeMarkAnswers, trackUpdate: fakeTrackUpdate, writeFlashcards: fakeWriteFlashcards, drawVisuals: fakeDrawVisuals, findMissingPiece: fakeFindMissingPiece, writePieceLesson: fakeWritePieceLesson, writeTestSheet: fakeWriteTestSheet }
+    : { trackChat, writeQuestions, markAnswers, trackUpdate: trackUpdateChat, writeFlashcards, drawVisuals, findMissingPiece, writePieceLesson, writeTestSheet };
 }
 
 export { AiError } from "./client";
 export type { TrackChatInput, ChatAttachmentInput } from "./trackChat";
 export type { WriteQuestionsInput } from "./writeQuestions";
 export type { WriteFlashcardsInput } from "./writeFlashcards";
+export type { WriteTestSheetInput } from "./writeTestSheet";
 export type { DrawVisualsInput, VisualItem } from "./drawVisuals";
 export type { AnswerToMark, MarkedAnswer } from "./markAnswers";
 export type { TrackUpdateInput } from "./trackUpdate";

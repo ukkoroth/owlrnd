@@ -27,7 +27,7 @@ export function AppShell({ user, nav, points, allowance, children }: Props) {
   const isStudent = user.role === "student";
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="flex flex-col gap-7 bg-sidebar px-5 py-7 text-white md:sticky md:top-0 md:h-screen md:w-[220px] md:shrink-0">
+      <aside className="flex flex-col print:hidden gap-7 bg-sidebar px-5 py-7 text-white md:sticky md:top-0 md:h-screen md:w-[220px] md:shrink-0">
         <div className="px-2">
           <Logo />
         </div>

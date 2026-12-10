@@ -8,6 +8,8 @@ import { getResult } from "@/server/results";
 import type { TopicTally } from "@/domain/topicStrength";
 import { inSentence } from "@/domain/examMix";
 import { keepStrongWords, strongRuleWords } from "@/domain/topicStrength";
+import { examLabel } from "@/domain/testPrep";
+import { rules } from "@/config/rules";
 
 export const metadata: Metadata = { title: "Exam result · owlrnd" };
 export const dynamic = "force-dynamic";
@@ -60,9 +62,9 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
     <>
       <p className="text-sm text-ink-muted">
         {r.exam.overallNumber ? `Your exam ${r.exam.overallNumber} · ` : ""}
-        {r.track.name} · Exam {r.exam.number} · {date}
+        {r.track.name} · {examLabel(r.exam)} · {date}
       </p>
-      <h1 className="text-[32px] leading-tight">Exam result</h1>
+      <h1 className="text-[32px] leading-tight">{r.testPrep ? "Test prep result" : "Exam result"}</h1>
 
       <div className="mt-5 flex flex-wrap items-start gap-x-12 gap-y-4 border-b border-ink pb-6">
         <div>
@@ -134,7 +136,21 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
       </p>
 
       <section className="mt-8 border-t border-line pt-6" aria-labelledby="next-h">
-        {r.goalReached ? (
+        {r.testPrep ? (
+          // Test prep (owner, 2026-12-10): the next round, if any, is offered on the test prep page.
+          <>
+            <h2 id="next-h" className="text-[15px] font-bold uppercase tracking-wider">
+              Test prep
+            </h2>
+            <p className="mt-2 max-w-[760px] text-[16px] leading-relaxed">
+              {r.right === r.questionCount
+                ? "Nothing missed. You're ready for your test!"
+                : r.testPrep.round < rules.testPrep.maxRounds
+                  ? `Round ${r.testPrep.round + 1} asks again only what you missed, in new words. Your goal stays reached whatever you score.`
+                  : "That was the last round. Look over what you missed in the marked paper, and read your sheet once more."}
+            </p>
+          </>
+        ) : r.goalReached ? (
           <>
             <h2 id="next-h" className="text-[15px] font-bold uppercase tracking-wider text-brand">
               Goal reached!
@@ -155,12 +171,25 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
           </>
         )}
         <div className="mt-6 flex flex-wrap items-center gap-4">
-          <a href={`/exam/${r.exam.id}/marked`} className="btn-primary">
-            See marked paper
-          </a>
-          <Link href="/tracks" className="link font-semibold">
-            Back to your tracks
-          </Link>
+          {r.testPrep ? (
+            <>
+              <Link href={`/tracks/${r.track.id}/test-prep`} className="btn-primary">
+                Back to test prep
+              </Link>
+              <a href={`/exam/${r.exam.id}/marked`} className="link font-semibold">
+                See marked paper
+              </a>
+            </>
+          ) : (
+            <>
+              <a href={`/exam/${r.exam.id}/marked`} className="btn-primary">
+                See marked paper
+              </a>
+              <Link href="/tracks" className="link font-semibold">
+                Back to your tracks
+              </Link>
+            </>
+          )}
         </div>
       </section>
     </>

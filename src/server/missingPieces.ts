@@ -377,7 +377,7 @@ async function openExam(trackId: string) {
   const [e] = await db
     .select({ id: exams.id, number: exams.number })
     .from(exams)
-    .where(and(eq(exams.trackId, trackId), inArray(exams.status, ["ready", "in_progress"])))
+    .where(and(eq(exams.trackId, trackId), isNull(exams.testPrepId), inArray(exams.status, ["ready", "in_progress"])))
     .limit(1);
   return e ?? null;
 }
@@ -454,8 +454,12 @@ export async function pieceGatesFor(studentId: string, trackIds: string[]): Prom
  * same track, not yet passed or unlocked. An exam already started is never held.
  */
 export async function examGate(studentId: string, examId: string): Promise<string | null> {
-  const [e] = await db.select({ trackId: exams.trackId, status: exams.status, number: exams.number }).from(exams).where(and(eq(exams.id, examId), eq(exams.studentId, studentId)));
-  if (!e || e.status !== "ready") return null;
+  const [e] = await db
+    .select({ trackId: exams.trackId, status: exams.status, number: exams.number, testPrepId: exams.testPrepId })
+    .from(exams)
+    .where(and(eq(exams.id, examId), eq(exams.studentId, studentId)));
+  // A test prep paper (owner, 2026-12-10) never waits for a missing piece.
+  if (!e || e.status !== "ready" || e.testPrepId) return null;
   const [p] = await db
     .select()
     .from(missingPieces)

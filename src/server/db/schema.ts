@@ -3,6 +3,7 @@ import { boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, 
 import type { StoredPreview, StoredUpdate } from "@/domain/tracks";
 import type { Scene } from "@/domain/visualScene";
 import type { CheckState, PieceLesson } from "@/domain/missingPiece";
+import type { TestSheet } from "@/domain/testPrep";
 
 // Tables from docs/06-data.md, added milestone by milestone.
 
@@ -170,7 +171,7 @@ export const signInFailures = pgTable(
 
 // ── AI cost controls ────────────────────────────────────────────────────────
 
-export const aiPurpose = pgEnum("ai_purpose", ["track_chat", "track_update", "write_exam", "mark_answers", "write_flashcards", "write_pool", "draw_visuals", "find_missing_piece"]);
+export const aiPurpose = pgEnum("ai_purpose", ["track_chat", "track_update", "write_exam", "mark_answers", "write_flashcards", "write_pool", "draw_visuals", "find_missing_piece", "write_test_prep", "write_test_sheet"]);
 
 /**
  * One row per Claude call, with its estimated cost. The family link is cleared if the account is deleted, so the
@@ -398,6 +399,35 @@ export const questions = pgTable(
   (t) => [index("questions_track_idx").on(t.trackId, t.topicId), index("questions_visual_todo_idx").on(t.trackId).where(sql`visual_drawn_at is null`)],
 );
 
+/**
+ * Test prep (owner, 2026-12-10; docs/plan-test-prep.md): rounds of papers on a finished track's hardest topics, and
+ * a sheet of the points most often got wrong. One per track per learner's day; its papers are exams with test_prep_id.
+ */
+export const testPreps = pgTable(
+  "test_preps",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    trackId: uuid("track_id")
+      .notNull()
+      .references(() => tracks.id, { onDelete: "cascade" }),
+    /** The learner's day it was started on (their time zone): one new test prep per track per day. */
+    day: date("day", { mode: "string" }).notNull(),
+    /** The round being written now, or null. */
+    writingRound: integer("writing_round"),
+    /** Why writing is postponed (as tracks.next_exam_hold), or null. */
+    hold: text("hold").$type<"allowance" | "daily_limit" | "budget" | "consent">(),
+    writeFailed: boolean("write_failed").notNull().default(false),
+    sheet: jsonb("sheet").$type<TestSheet>(),
+    /** writing → ready, or none (nothing missed, or a sample track), or failed. */
+    sheetState: text("sheet_state").$type<"writing" | "ready" | "none" | "failed">().notNull().default("writing"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("test_preps_track_idx").on(t.trackId, t.createdAt)],
+);
+
 export const examStatus = pgEnum("exam_status", ["ready", "in_progress", "submitted", "marking", "marked"]);
 
 export const exams = pgTable(
@@ -417,6 +447,9 @@ export const exams = pgTable(
     score: integer("score"),
     /** A short end-game paper (rules §4, owner 2026-12-02): the learner's button says "Start end-game". */
     endGame: boolean("end_game").notNull().default(false),
+    /** A test prep paper (owner, 2026-12-10): never counts towards the goal or the track's exam list. */
+    testPrepId: uuid("test_prep_id").references((): AnyPgColumn => testPreps.id, { onDelete: "cascade" }),
+    testPrepRound: integer("test_prep_round"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     startedAt: timestamp("started_at", { withTimezone: true }),
     submittedAt: timestamp("submitted_at", { withTimezone: true }),

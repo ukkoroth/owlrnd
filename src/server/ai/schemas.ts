@@ -136,3 +136,18 @@ export const pieceLessonSchema = z.object({
     .describe("Exactly 4 checks, each on a different part of the idea."),
 });
 export type PieceLessonOutput = z.infer<typeof pieceLessonSchema>;
+
+export const testSheetSchema = z.object({
+  intro: z.string().describe("One or two sentences to the student: what this sheet is and how to use it the day before the test."),
+  points: z
+    .array(
+      z.object({
+        topic: z.string().describe("The topic's name exactly as given."),
+        headline: z.string().describe("The point in a few words, e.g. \"HCF: lowest powers, not highest\"."),
+        mistake: z.string().describe("One sentence: what the student tends to do wrong, from their answers."),
+        rightWay: z.string().describe("One or two sentences: the right method or idea."),
+        example: z.string().describe("A tiny worked example in one or two lines, with different numbers from the student's questions."),
+      }),
+    )
+    .describe("The points the student most often gets wrong, most important first."),
+});

@@ -198,6 +198,17 @@ After each marked exam, a topic that keeps slipping is checked for a repeated mi
 - A parent can open the exam without the check from the track page ("Open the next exam now"); the learner can't (permission `unlockMissingPiece`, parent only).
 - If the lesson can't be written, the piece goes on without one: the parent is still emailed and the exam doesn't wait.
 
+## §9c Test prep *(owner, 2026-12-10)*
+
+On a track that reached its goal (§3) the learner can press **Test prep**, for example the day before a real test. Nothing is written until it is pressed; there is no reminder or banner before the test date. Details and defaults: `docs/plan-test-prep.md` and `rules.testPrep`.
+
+- **Who:** the learner (self-managed, or a parent-managed child), as practice (§10 `practise`). A parent sees the rounds in exam history, labelled "Test prep · round N".
+- **Round 1:** 10 questions **(default)** aimed at the topics missed over the track's **whole history**, not just the last 5 answers: each topic's share of answers missed, each exam back weighing 0.85 as much **(default)**. At most 4 questions on one topic **(default)**; the rest, and at least 10% **(default)**, are harder questions on topics never missed. Up to 2 questions are new wordings of the hardest topics' latest misses **(default)**.
+- **Later rounds:** one new wording of each question the last round missed, hardest topics first, 4 to 6 questions **(defaults)**. Up to 3 rounds **(default)**. Nothing missed in a round: "Ready for your test".
+- **Before your test:** one page of the 3 to 8 points **(defaults)** the learner most often got wrong (what goes wrong, the right way, a tiny example), from their latest 24 misses **(default)**, within the track's topics only (AI §6). None when nothing was missed, or on a sample track.
+- **One new test prep per track per learner's day.** Pressing again opens today's, or one with a round still open.
+- **Never changes the goal**, the track's status, its next exam or its score bars, and never looks for a missing piece (§9b). Answers count for topic strength (§4), flashcards and points (§8), except the improvement points. Adding topics (2j) discards a round not yet handed in.
+
 ## §10 Permissions
 
 From 0.2 the full table, with self-managed learners, is editions §2.3, enforced by one policy (`src/domain/permissions.ts`). For a parent and a parent-managed student it matches the table below.

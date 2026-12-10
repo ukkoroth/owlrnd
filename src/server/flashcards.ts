@@ -1,7 +1,7 @@
 import "server-only";
 import { pieceGatesFor } from "./missingPieces";
 import type { Scene } from "@/domain/visualScene";
-import { and, asc, count, desc, eq, gt, inArray, isNotNull, lte, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { rules } from "@/config/rules";
 import { holderRef } from "@/domain/accounts";
 import { cardState, dueAfter, nextBox, planStarter, planTopUp, practiseCount, PRACTISE_STATUSES, sessionPoints, type CardSlot, type CardState, type DeckTopic } from "@/domain/flashcards";
@@ -370,7 +370,7 @@ export async function finishSession(actor: Actor, sessionId: string, now = new D
   const [open] = await db
     .select({ id: exams.id, number: exams.number, status: exams.status, endGame: exams.endGame })
     .from(exams)
-    .where(and(eq(exams.trackId, s.trackId), inArray(exams.status, ["ready", "in_progress"])));
+    .where(and(eq(exams.trackId, s.trackId), isNull(exams.testPrepId), inArray(exams.status, ["ready", "in_progress"])));
   const gotIt = rows.filter((r) => r.result === "got_it").length;
   return {
     cardsSeen: rows.length,

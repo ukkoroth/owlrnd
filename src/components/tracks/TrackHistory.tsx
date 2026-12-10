@@ -4,6 +4,7 @@ import { QuestionModeForm } from "@/components/tracks/QuestionModeForm";
 import { PageHeader } from "@/components/PageHeader";
 import { GoalProgress } from "@/components/TrackBars";
 import { inSentence } from "@/domain/examMix";
+import { examLabel } from "@/domain/testPrep";
 import { markedPaperHref, trackWords, tracksHref, updateHref, type TrackAudience } from "@/domain/trackView";
 import { ArchiveButton, DeleteTrackButton, RestoreButton } from "@/components/ArchiveButton";
 import type { TopicWithStrength } from "@/server/progress";
@@ -15,7 +16,7 @@ type Props = {
   audience: TrackAudience;
   studentId: string;
   track: Track;
-  exams: { id: string; number: number; score: number; submittedAt: Date; strong: string[]; needsWork: string[] }[];
+  exams: { id: string; number: number; testPrepRound: number | null; score: number; submittedAt: Date; strong: string[]; needsWork: string[] }[];
   strengths: TopicWithStrength[];
   timeZone: string;
 };
@@ -59,14 +60,14 @@ export function TrackHistory({ audience, studentId, track, exams, strengths, tim
             {exams.map((e) => (
               <tr key={e.id}>
                 <th scope="row" className="whitespace-nowrap px-5 py-3 font-semibold">
-                  Exam {e.number}
+                  {examLabel(e)}
                 </th>
                 <td className="whitespace-nowrap px-5 py-3">{day(e.submittedAt)}</td>
                 <td className="whitespace-nowrap px-5 py-3 font-semibold">{e.score} / 10</td>
                 <td className="px-5 py-3">{names(e.strong)}</td>
                 <td className="px-5 py-3">{names(e.needsWork)}</td>
                 <td className="whitespace-nowrap px-5 py-3">
-                  <a href={markedPaperHref(audience, e.id)} className="link font-semibold" aria-label={`Marked paper for exam ${e.number}`}>
+                  <a href={markedPaperHref(audience, e.id)} className="link font-semibold" aria-label={`Marked paper for ${examLabel(e).toLowerCase()}`}>
                     Marked paper
                   </a>
                 </td>

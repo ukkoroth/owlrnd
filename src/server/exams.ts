@@ -61,6 +61,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
       overallNumber: exams.overallNumber,
       status: exams.status,
       endGame: exams.endGame,
+      testPrepId: exams.testPrepId,
       submittedAt: exams.submittedAt,
       questionCount: sql<number>`(select count(*)::int from ${examQuestions} where ${examQuestions.examId} = ${exams.id})`,
     })
@@ -69,7 +70,8 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
     .orderBy(asc(exams.number));
 
   return rows.map((t) => {
-    const mine = exs.filter((e) => e.trackId === t.id);
+    // Test prep papers (owner, 2026-12-10) are not the track's exams: they have their own page.
+    const mine = exs.filter((e) => e.trackId === t.id && !e.testPrepId);
     const open = mine.find((e) => e.status === "in_progress") ?? mine.find((e) => e.status === "ready");
     const done = mine.filter((e) => e.submittedAt);
     const ts = strengths.get(t.id) ?? [];
@@ -102,6 +104,8 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
 export type RecentExam = {
   id: string;
   number: number;
+  /** A test prep paper's round (owner, 2026-12-10), or null for one of the track's exams. */
+  testPrepRound: number | null;
   overallNumber: number | null;
   trackId: string;
   trackName: string;
@@ -118,6 +122,7 @@ export async function recentExams(studentId: string, limit = 30, trackId?: strin
     .select({
       id: exams.id,
       number: exams.number,
+      testPrepRound: exams.testPrepRound,
       overallNumber: exams.overallNumber,
       trackId: exams.trackId,
       trackName: tracks.name,
@@ -210,13 +215,14 @@ export async function getPaper(studentId: string, examId: string): Promise<Paper
 /** Opening a ready exam starts it. Paused or finished tracks can't be started (rules §2, §3). */
 export async function startExam(studentId: string, examId: string) {
   const [row] = await db
-    .select({ status: exams.status, trackStatus: tracks.status })
+    .select({ status: exams.status, trackStatus: tracks.status, testPrepId: exams.testPrepId })
     .from(exams)
     .innerJoin(tracks, eq(tracks.id, exams.trackId))
     .where(and(eq(exams.id, examId), eq(exams.studentId, studentId)));
   if (!row) return false;
   if (row.status === "ready") {
-    if (row.trackStatus !== "active") return false;
+    // A test prep paper (owner, 2026-12-10) is taken on a track that reached its goal; every other exam on a running one.
+    if (row.trackStatus !== (row.testPrepId ? "goal_reached" : "active")) return false;
     // The missing piece (owner, 2026-12-02): the exam waits until the lesson's four checks are right.
     if (await examGate(studentId, examId)) return false;
     // Starting fixes the exam's overall number: the learner's nth exam on owlrnd (owner, 2026-11-16). One start at
