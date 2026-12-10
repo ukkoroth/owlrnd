@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ExamLink } from "@/components/exam/ExamLink";
 import { TopicStrength } from "@/components/TrackBars";
 import { formatTestDate } from "@/domain/tracks";
-import { completedToday } from "@/domain/suggestions";
+import { byLastActive, completedToday } from "@/domain/suggestions";
 import { inSentence } from "@/domain/examMix";
 import { learnerWords } from "@/domain/trackView";
 import { TrackEdge, TrackTag } from "@/components/TrackTag";
@@ -199,6 +199,13 @@ function Today({
   // Test prep rounds (owner, 2026-12-10) sit with the other exams, open or on their way.
   const preps = tracks.filter((t) => t.testPrepPaper || t.testPrepWriting);
   if (suggestions.length === 0 && preps.length === 0) return <CaughtUp tracks={tracks} selfManaged={selfManaged} w={w} decks={decks} />;
+  // One list, the most recently active track first (owner, 2026-12-10); the first card gets the filled button.
+  const cards = byLastActive([
+    ...suggestions.map((t) => ({ kind: "exam" as const, t, lastActiveAt: t.lastActiveAt })),
+    ...preps.map((t) => ({ kind: "prep" as const, t, lastActiveAt: t.lastActiveAt })),
+    ...tracks.filter((t) => t.preparing).map((t) => ({ kind: "writing" as const, t, lastActiveAt: t.lastActiveAt })),
+  ]);
+  const first = cards.findIndex((c) => c.kind === "exam" || (c.kind === "prep" && c.t.testPrepPaper));
   return (
     <section aria-labelledby="suggested">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
@@ -216,27 +223,24 @@ function Today({
         )}
       </div>
       <ol className="grid gap-4 md:grid-cols-3">
-        {suggestions.map((t, i) => (
-          <li key={t.id} className="card relative flex flex-col overflow-hidden">
-            <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
-            <div>
-              <TrackTag name={t.name} colorIndex={t.colorIndex} />
-            </div>
-            <p className="mt-4 text-sm text-ink-muted">Exam {t.exam!.number} in this track</p>
-            <h3 className="text-[21px] leading-snug">{t.name}</h3>
-            <p className="mb-5 mt-1 text-ink-muted">{examLine(t)}</p>
-            <div className="mt-auto flex flex-col gap-2.5">
-              <StartLink t={t} primary={i === 0} />
-              <PractiseButton trackId={t.id} trackName={t.name} deck={decks.get(t.id)} className="h-[52px] w-full px-3 text-base" />
-            </div>
-          </li>
-        ))}
-        {preps.map((t) => (
-          <TestPrepCard key={`prep-${t.id}`} t={t} primary={suggestions.length === 0 && t === preps[0]} selfManaged={selfManaged} />
-        ))}
-        {tracks
-          .filter((t) => t.preparing)
-          .map((t) => (
+        {cards.map(({ kind, t }, i) =>
+          kind === "exam" ? (
+            <li key={t.id} className="card relative flex flex-col overflow-hidden">
+              <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
+              <div>
+                <TrackTag name={t.name} colorIndex={t.colorIndex} />
+              </div>
+              <p className="mt-4 text-sm text-ink-muted">Exam {t.exam!.number} in this track</p>
+              <h3 className="text-[21px] leading-snug">{t.name}</h3>
+              <p className="mb-5 mt-1 text-ink-muted">{examLine(t)}</p>
+              <div className="mt-auto flex flex-col gap-2.5">
+                <StartLink t={t} primary={i === first} />
+                <PractiseButton trackId={t.id} trackName={t.name} deck={decks.get(t.id)} className="h-[52px] w-full px-3 text-base" />
+              </div>
+            </li>
+          ) : kind === "prep" ? (
+            <TestPrepCard key={`prep-${t.id}`} t={t} primary={i === first} selfManaged={selfManaged} />
+          ) : (
             <li key={t.id} className="card relative flex flex-col overflow-hidden border-dashed">
               <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
               <div>
@@ -246,7 +250,8 @@ function Today({
               <h3 className="text-[21px] leading-snug">{t.name}</h3>
               <Preparing className="mt-auto pt-5" label="Exam being prepared" note="Usually ready within a minute. It appears here by itself." hold={t.hold} viewer={selfManaged ? "holder" : "child"} />
             </li>
-          ))}
+          ),
+        )}
       </ol>
       <p className="mt-4 text-ink-muted">
         When you finish one, a new suggestion takes its place. Do as many as you like.

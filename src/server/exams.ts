@@ -28,6 +28,8 @@ export type StudentTrack = {
   scores: number[];
   examsTaken: number;
   lastPracticedAt: Date | null;
+  /** The latest exam started or handed in on the track, test prep rounds included: Today's cards are in this order. */
+  lastActiveAt: Date | null;
   weakTopics: number;
   /** The track's colour (domain/trackColors.ts). */
   colorIndex: number;
@@ -48,6 +50,9 @@ export type StudentTrack = {
   /** Where the latest test prep stands, for the Completed row's line and button. */
   testPrepState: TestPrepState | null;
 };
+
+const lastActive = (list: { startedAt: Date | null; submittedAt: Date | null }[]): Date | null =>
+  list.reduce<Date | null>((at, e) => [e.startedAt, e.submittedAt].reduce<Date | null>((a, d) => (d && (!a || d > a) ? d : a), at), null);
 
 /** Everything the student's dashboard (3c–3g) and Your tracks (4.1a) need. Archived tracks are hidden (rules §2). */
 export async function getStudentTracks(studentId: string): Promise<StudentTrack[]> {
@@ -75,6 +80,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
       testPrepRound: exams.testPrepRound,
       testPrepKind: exams.testPrepKind,
       submittedAt: exams.submittedAt,
+      startedAt: exams.startedAt,
       questionCount: sql<number>`(select count(*)::int from ${examQuestions} where ${examQuestions.examId} = ${exams.id})`,
     })
     .from(exams)
@@ -105,6 +111,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
       scores: scores.get(t.id) ?? [],
       examsTaken: done.length,
       lastPracticedAt: done.length ? done[done.length - 1]!.submittedAt : null,
+      lastActiveAt: lastActive(exs.filter((e) => e.trackId === t.id)),
       weakTopics: ts.filter((x) => x.strength === "needs_work").length,
       colorIndex: t.colorIndex,
       preparing: t.status === "active" && !open && t.nextExam !== "failed",

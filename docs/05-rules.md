@@ -122,6 +122,7 @@ Adaptivity happens **between** exams. The whole paper is shown at once and does 
 - Show up to 3 suggested exams, at most one per track.
 - Only active tracks are eligible.
 - Order **(default)**: the track with the nearest upcoming test date first; then tracks not practised for the longest time; then the track with the most weak topics.
+- **Cards are shown most recently active first** *(owner, 2026-12-10)*: the order above picks which tracks are suggested; on Today, those exams, test prep rounds and exams being prepared show in one list, the track with the latest exam started or handed in (test prep rounds included) first. The first card with a button gets the filled one.
 - When the student finishes a suggested exam, a new suggestion takes its place, so a keen student can keep practising.
 - Show "N completed today".
 - **First day** (3f): no exams taken yet; show the one available exam and a short explanation.

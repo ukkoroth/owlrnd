@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { completedToday, suggestExams, type SuggestionCandidate } from "./suggestions";
+import { byLastActive, completedToday, suggestExams, type SuggestionCandidate } from "./suggestions";
 
 const exam = { id: "e", number: 1, status: "ready" as const };
 const t = (id: string, over: Partial<SuggestionCandidate> = {}): SuggestionCandidate => ({
@@ -47,5 +47,13 @@ describe("completedToday", () => {
     const done = [new Date("2026-11-14T10:00:00Z"), new Date("2026-11-14T19:00:00Z")];
     expect(completedToday(done, "UTC", now)).toBe(2);
     expect(completedToday(done, "Asia/Kolkata", now)).toBe(1); // 10:00Z was the 14th there
+  });
+});
+
+describe("order of Today's cards (owner, 2026-12-10)", () => {
+  it("puts the most recently active track first, never active last", () => {
+    const c = (id: string, at: string | null) => ({ id, lastActiveAt: at ? new Date(at) : null });
+    const cards = [c("Direct and inverse variation", "2026-12-10T07:01:00Z"), c("never", null), c("Chemical reactions", "2026-12-10T17:12:00Z"), c("Factorisation", "2026-12-08T10:00:00Z"), c("Hydrogen", "2026-12-10T17:07:00Z")];
+    expect(byLastActive(cards).map((x) => x.id)).toEqual(["Chemical reactions", "Hydrogen", "Direct and inverse variation", "Factorisation", "never"]);
   });
 });

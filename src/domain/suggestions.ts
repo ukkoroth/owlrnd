@@ -35,6 +35,18 @@ export function suggestExams<T extends SuggestionCandidate>(tracks: T[], today: 
     .slice(0, rules.suggestions.max);
 }
 
+/**
+ * The order of Today's cards (owner, 2026-12-10): the most recently active track first (an exam started or handed in,
+ * test prep rounds included), so what the learner is in the middle of comes first. Which exams are suggested is
+ * still `suggestExams`; this only orders the cards. Never active: last, in the order given.
+ */
+export function byLastActive<T extends { lastActiveAt: Date | null }>(cards: T[]): T[] {
+  return cards
+    .map((c, i) => ({ c, i }))
+    .sort((a, b) => (b.c.lastActiveAt?.getTime() ?? -Infinity) - (a.c.lastActiveAt?.getTime() ?? -Infinity) || a.i - b.i)
+    .map((x) => x.c);
+}
+
 /** "N completed today" (rules §7), counted in the student's time zone. */
 export function completedToday(submittedAt: Date[], timeZone: string, now = new Date()): number {
   const today = todayIn(timeZone, now);
