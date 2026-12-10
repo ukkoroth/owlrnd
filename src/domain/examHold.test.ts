@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { rules } from "@/config/rules";
 import { examHoldNote, type ExamHold } from "./examHold";
 
 describe("examHoldNote", () => {
@@ -9,10 +8,6 @@ describe("examHoldNote", () => {
 
   it("sends a child to their parent when the parent's allowance is used up", () => {
     expect(examHoldNote("allowance", "child")).toMatch(/your parent's AI allowance.*Ask your parent/);
-  });
-
-  it("names the daily limit from the rules", () => {
-    expect(examHoldNote("daily_limit", "holder")).toContain(`${rules.aiLimits.examsWrittenPerDay} new exams`);
   });
 
   it("has a line for every hold and viewer", () => {

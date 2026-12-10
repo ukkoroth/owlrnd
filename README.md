@@ -223,7 +223,7 @@ Whatever you choose, check a batch of real papers and marked answers before rely
 owlrnd records the cost of every Claude call and enforces limits so a bill can't run away:
 
 - **Monthly budget:** `AI_MONTHLY_BUDGET_USD` (default $150). The address in `OWNER_EMAIL` gets an email at 80% and at 100%. At 100%, new track chats and new exams pause until the next month or until you raise the budget; exams already submitted are still marked.
-- **Per family per day:** 40 track-chat messages and 20 exams written (`aiLimits` in `src/config/rules.ts`). A test prep round counts by its size against a full 10-question paper, so a 4-question round counts 0.4. Over the exam limit, the next exam is written after the family's midnight.
+- **Per family per day:** 40 track-chat messages (`aiLimits` in `src/config/rules.ts`). There is no daily limit on exams written (owner, 2026-12-10): the demo allowance and the monthly budget stop them.
 - **See the spend:** `npm run ai:usage` shows this month's total, the cost per kind of call, and the families using the most.
 
 Also set a spend limit on the API key itself in the Claude Console, as a last safety net.

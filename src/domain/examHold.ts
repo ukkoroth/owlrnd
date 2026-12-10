@@ -1,4 +1,3 @@
-import { rules } from "@/config/rules";
 
 /** Why a track's next exam is postponed (tracks.next_exam_hold). The job retries by itself; nothing has failed. */
 export type ExamHold = "allowance" | "daily_limit" | "budget" | "consent";
@@ -17,7 +16,8 @@ export function examHoldNote(hold: ExamHold, viewer: HoldViewer): string {
         ? "On hold: your AI allowance is used up. Contact us to buy a package and it's written straight away."
         : "On hold: your parent's AI allowance is used up. Ask your parent to top it up.";
     case "daily_limit":
-      return `On hold: today's limit of ${rules.aiLimits.examsWrittenPerDay} new exams is reached. It will be written tomorrow.`;
+      // Only on rows from before the daily limit was dropped (owner, 2026-12-10).
+      return "On hold for a little while. It will be written soon, with nothing for you to do.";
     case "budget":
       return "On hold for a little while. It will be written soon, with nothing for you to do.";
     case "consent":

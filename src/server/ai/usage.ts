@@ -150,32 +150,6 @@ export async function chatTurnsToday(h: Holder) {
   return row?.n ?? 0;
 }
 
-/**
- * Exams written today, towards the daily limit. A test prep round counts by its size against a full paper (a
- * 4-question round counts 0.4), since practice continues in short rounds until the learner is ready (owner,
- * 2026-12-10: a learner's short rounds hit the limit of 20 the evening v0.3.24 went live).
- */
-export async function examsWrittenToday(h: Holder) {
-  const full = rules.testPrep.questions;
-  const weight = sql<number>`coalesce(sum(case when "exams"."test_prep_id" is null then 1 else least(1, (select count(*) from exam_questions q where q.exam_id = "exams"."id")::numeric / ${full}) end), 0)::float8`;
-  const [row] = await db
-    .select({ n: weight })
-    .from(exams)
-    .innerJoin(students, eq(students.id, exams.studentId))
-    // Sample tracks' exams come from a stored bank, not the AI, so they don't count (owner, 2026-11-18).
-    .innerJoin(tracks, eq(tracks.id, exams.trackId))
-    .where(and(learnersOf(h), holderToday(h, exams.createdAt), isNull(tracks.sampleKey)));
-  return row?.n ?? 0;
-}
-
-/** The start of the holder's next day, as an instant. */
-async function nextMidnight(h: Holder): Promise<Date> {
-  const res = await db.execute<{ at: Date }>(
-    sql`select (date_trunc('day', now() at time zone ${h.timeZone}) + interval '1 day') at time zone ${h.timeZone} as at`,
-  );
-  return new Date(res.rows[0]?.at ?? Date.now() + 86_400_000);
-}
-
 export const CHAT_PAUSED = "The track chat is paused for a little while. Your chat is saved, so please try again later.";
 export const chatLimitReached = () =>
   `You've reached today's limit of ${rules.aiLimits.chatTurnsPerDay} messages in track chats. Your chat is saved, so you can carry on tomorrow.`;
@@ -189,7 +163,7 @@ export async function chatBlocked(h: Holder): Promise<string | null> {
   return null;
 }
 
-export type ExamWriteBlock = { retryAt: Date; reason: "budget" | "allowance" | "daily_limit" };
+export type ExamWriteBlock = { retryAt: Date; reason: "budget" | "allowance" };
 
 /** Before an exam is written. When not allowed, says when to try again (the job is rescheduled, not failed). */
 export async function examWriteBlocked(h: Holder): Promise<ExamWriteBlock | null> {
@@ -197,6 +171,5 @@ export async function examWriteBlocked(h: Holder): Promise<ExamWriteBlock | null
   if (!(await budgetLeft())) return { retryAt: retrySoon(), reason: "budget" };
   // Retried like the budget, so raising the account's limit lets the exam be written without anyone asking again.
   if ((await allowanceOf(h)).usedUp) return { retryAt: retrySoon(), reason: "allowance" };
-  if ((await examsWrittenToday(h)) >= rules.aiLimits.examsWrittenPerDay) return { retryAt: await nextMidnight(h), reason: "daily_limit" };
   return null;
 }

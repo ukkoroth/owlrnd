@@ -1,20 +1,20 @@
-import { and, eq, gte, inArray, lt } from "drizzle-orm";
+import { and, eq, gte, lt } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { rules } from "@/config/rules";
 import { holderForParent } from "@/domain/accounts";
 import { cleanup, makeParent, makeStudent, makeTrackWithExam, parentActor } from "../../../tests/db-helpers";
 import { db } from "../db";
-import { aiBudgetAlerts, aiUsage, examQuestions, exams, jobs, parents, testPreps, trackMessages, tracks } from "../db/schema";
+import { aiBudgetAlerts, aiUsage, exams, jobs, parents, trackMessages, tracks } from "../db/schema";
 import { setAllowanceLimit } from "../allowances";
 import { env } from "../env";
 import { writeExamJob } from "../examWriter";
 import { sendChatTurn } from "../tracks";
-import { alertOwnerIfNeeded, chatBlocked, chatLimitReached, chatTurnsToday, costOf, examWriteBlocked, examsWrittenToday, recordUsage, spendThisMonth, withAiContext } from "./usage";
+import { alertOwnerIfNeeded, chatBlocked, chatLimitReached, chatTurnsToday, costOf, examWriteBlocked, recordUsage, spendThisMonth, withAiContext } from "./usage";
 
 // Release plan, Phase 1 item 4. Tests that need a full month of spend use January 2099, so they never touch the
 // real current month in the shared development database.
 const FUTURE = new Date("2099-01-15T12:00:00Z");
-const limits = rules.aiLimits as { chatTurnsPerDay: number; examsWrittenPerDay: number };
+const limits = rules.aiLimits as { chatTurnsPerDay: number };
 const saved = { ...limits };
 
 beforeAll(() => {
@@ -98,40 +98,11 @@ describe("daily limits per family", () => {
     expect(after).toHaveLength(before.length); // nothing stored, nothing sent
   });
 
-  it("postpones writing an exam to the family's next day when the daily exam limit is reached", async () => {
-    const parent = await makeParent({ timeZone: "Asia/Kolkata" });
+  it("never limits how many exams are written in a day (owner, 2026-12-10)", async () => {
+    const parent = await makeParent();
     const student = await makeStudent(parent.id);
-    const { trackId } = await makeTrackWithExam(parent.id, student.id);
-    expect(await examsWrittenToday(holderForParent(parent))).toBe(1);
-
-    limits.examsWrittenPerDay = 1;
-    const blocked = await examWriteBlocked(holderForParent(parent));
-    expect(blocked?.reason).toBe("daily_limit");
-    // Next midnight in Kolkata (UTC+5:30) is 18:30 UTC.
-    expect(blocked!.retryAt.toISOString()).toMatch(/T18:30:00\.000Z$/);
-    expect(blocked!.retryAt.getTime()).toBeGreaterThan(Date.now());
-
-    // Close the open exam so the writer would otherwise write the next one.
-    await db.update(exams).set({ status: "marked" }).where(eq(exams.trackId, trackId));
-    const examsBefore = await db.select().from(exams).where(eq(exams.trackId, trackId));
-    await writeExamJob({ trackId }, { attempt: 1, isLastAttempt: false });
-    expect(await db.select().from(exams).where(eq(exams.trackId, trackId))).toHaveLength(examsBefore.length);
-    const queued = await db.select().from(jobs).where(and(eq(jobs.type, "write_exam"), eq(jobs.status, "queued")));
-    // (The track's creation also queued an immediate write_exam job; the postponed one is scheduled later.)
-    const retry = queued.find((j) => (j.payload as { trackId: string }).trackId === trackId && j.runAt.getTime() > Date.now() + 60_000);
-    expect(retry?.runAt.toISOString()).toBe(blocked!.retryAt.toISOString());
-    await db.delete(jobs).where(inArray(jobs.id, queued.map((j) => j.id)));
-  });
-
-  it("counts a short test prep round by its size against a full paper", async () => {
-    const parent = await makeParent({ timeZone: "Asia/Kolkata" });
-    const student = await makeStudent(parent.id);
-    const { trackId, examId } = await makeTrackWithExam(parent.id, student.id);
-    const [prep] = await db.insert(testPreps).values({ studentId: student.id, trackId, day: "2026-12-10", sheetState: "none" }).returning();
-    const [round] = await db.insert(exams).values({ studentId: student.id, trackId, number: 2, testPrepId: prep!.id, testPrepRound: 1 }).returning();
-    const four = (await db.select().from(examQuestions).where(eq(examQuestions.examId, examId))).slice(0, 4);
-    await db.insert(examQuestions).values(four.map((q) => ({ ...q, examId: round!.id })));
-    expect(await examsWrittenToday(holderForParent(parent))).toBeCloseTo(1.4, 6);
+    await makeTrackWithExam(parent.id, student.id);
+    expect(await examWriteBlocked(holderForParent(parent))).toBeNull();
   });
 
   it("marks the track on hold while the allowance is used up, and writes the exam as soon as it's raised", async () => {

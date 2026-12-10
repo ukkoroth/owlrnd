@@ -57,8 +57,7 @@ export const rules = {
   aiLimits: {
     /** Messages a parent sends in track chats (new tracks and updates) per day. */
     chatTurnsPerDay: 40,
-    /** Exams written for all of a family's children per day. */
-    examsWrittenPerDay: 20,
+    // No daily limit on exams written (owner, 2026-12-10): the allowance and the monthly budget stop them anyway.
     /** The owner is emailed when the month's spend reaches this share of the budget, and again at 100%. */
     budgetWarnAt: 0.8,
     /** While the monthly budget is used up, paused exam writing is retried this often (marking never pauses). */
