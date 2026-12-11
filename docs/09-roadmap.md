@@ -78,3 +78,8 @@ Small gaps found while building 0.1 (added 2026-11-14). Pick these up first afte
     - Size the first pool for about 3 exams, not "until the goal": many learners stop early, and how many exams a goal takes isn't known in advance, so a large up-front batch risks paying for questions nobody sees.
     - Measure first: split `npm run ai:usage` by purpose (track chat, exam writing, marking, flashcards) and by input and output tokens, so the saving is checked against real spend.
     - Further savings to weigh: prompt caching of the track's material across calls; write flashcards from the same call as the questions; have the writer give accepted alternative short answers so more marking is exact-match (no AI); a cheaper model for writing, checked on quality; and later the shared question bank (item 9).
+
+## Parked
+
+- **YouTube Shorts playlist per track.** *(Added 2026-12-11, owner; parked.)* A playlist of short, child-suitable videos on a track's topics (2–3 per topic), kept on YouTube (not inside owlrnd) and linked from the track. Sample playlists were made by hand on 2026-12-11 to see what it would look like. Open questions before building: who owns the playlists (an owlrnd channel, or the parent's own account), how videos are picked and checked for suitability, and keeping links working when videos are removed.
+

@@ -250,6 +250,27 @@ export const rules = {
    * until one gets full marks. The sheet lists the points most often got wrong, from the latest `sheet.missesRead`
    * misses; it is written again when the first mock test opens.
    */
+  /**
+   * A fact from history before an exam paper (owner, 2026-12-11; defaults). Shown before every `everyNthExam`th exam
+   * on a track (never the first, never a test prep round), at most once a day per track, each fact once.
+   */
+  facts: {
+    enabled: true,
+    everyNthExam: 3,
+    /** Facts written per topic, and per track in all. */
+    perTopic: 2,
+    maxPerTrack: 12,
+    /** Written once the track has this many marked exams, so a track given up after one exam costs nothing. */
+    afterExams: 1,
+    maxTitle: 70,
+    maxBody: 420,
+    /** Wikimedia Commons: candidates shown to the AI, and the licences a picture may have. */
+    pictureCandidates: 5,
+    licences: ["public domain", "pd", "cc0", "cc by", "cc by-sa"],
+    /** Pause between Commons requests (their rate limits). */
+    commonsDelayMs: 1500,
+  },
+
   testPrep: {
     questions: 10,
     retries: 2,

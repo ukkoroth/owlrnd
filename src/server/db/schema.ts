@@ -4,6 +4,7 @@ import type { StoredPreview, StoredUpdate } from "@/domain/tracks";
 import type { Scene } from "@/domain/visualScene";
 import type { CheckState, PieceLesson } from "@/domain/missingPiece";
 import type { TestSheet } from "@/domain/testPrep";
+import type { FactPicture } from "@/domain/facts";
 
 // Tables from docs/06-data.md, added milestone by milestone.
 
@@ -171,7 +172,7 @@ export const signInFailures = pgTable(
 
 // ── AI cost controls ────────────────────────────────────────────────────────
 
-export const aiPurpose = pgEnum("ai_purpose", ["track_chat", "track_update", "write_exam", "mark_answers", "write_flashcards", "write_pool", "draw_visuals", "find_missing_piece", "write_test_prep", "write_test_sheet"]);
+export const aiPurpose = pgEnum("ai_purpose", ["track_chat", "track_update", "write_exam", "mark_answers", "write_flashcards", "write_pool", "draw_visuals", "find_missing_piece", "write_test_prep", "write_test_sheet", "write_facts", "pick_fact_picture"]);
 
 /**
  * One row per Claude call, with its estimated cost. The family link is cleared if the account is deleted, so the
@@ -305,6 +306,8 @@ export const tracks = pgTable(
     sampleKey: text("sample_key"),
     /** "pool": exams picked from batches of questions (roadmap 23); "fresh": each exam written after the last is marked. */
     questionMode: questionMode("question_mode").notNull().default("pool"),
+    /** When its facts from history were written (owner, 2026-12-11); null = not yet. Written once per track. */
+    factsWrittenAt: timestamp("facts_written_at", { withTimezone: true }),
   },
   (t) => [index("tracks_student_idx").on(t.studentId, t.status)],
 );
@@ -430,6 +433,41 @@ export const testPreps = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("test_preps_track_idx").on(t.trackId, t.createdAt)],
+);
+
+/**
+ * A fact from history before an exam paper (owner, 2026-12-11): a short story behind one of the track's topics, with a
+ * picture (a public-domain or openly licensed one from Wikimedia Commons, else drawn). Written once per track and
+ * shown at most once each.
+ */
+export const trackFacts = pgTable(
+  "track_facts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    trackId: uuid("track_id")
+      .notNull()
+      .references(() => tracks.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    /** The topic's name, exactly as on the track. */
+    topic: text("topic").notNull(),
+    /** "Invention", "Who figured it out", "Myth tested"… */
+    kind: text("kind").notNull(),
+    /** "1668 · Cambridge, England" */
+    when: text("when").notNull(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    /** Search words for a real picture on Wikimedia Commons, or null. */
+    pictureQuery: text("picture_query"),
+    picture: jsonb("picture").$type<FactPicture>(),
+    /** Null until the picture search has run (found or not). */
+    pictureDoneAt: timestamp("picture_done_at", { withTimezone: true }),
+    shownAt: timestamp("shown_at", { withTimezone: true }),
+    shownExamId: uuid("shown_exam_id"),
+    /** "That doesn't look right": never shown again. */
+    flaggedAt: timestamp("flagged_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("track_facts_track_idx").on(t.trackId, t.position)],
 );
 
 export const examStatus = pgEnum("exam_status", ["ready", "in_progress", "submitted", "marking", "marked"]);

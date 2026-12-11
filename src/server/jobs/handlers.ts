@@ -8,6 +8,7 @@ import { writePoolJob } from "../questionPool";
 import { drawVisualsJob } from "../visuals";
 import { writeTestPrepJob, writeTestSheetJob } from "../testPrep";
 import { deleteFilesJob } from "./files";
+import { factPicturesJob, writeFactsJob } from "../facts";
 import { registerHandler } from "./worker";
 
 /** Every background job type, registered once per server process (src/instrumentation.ts). */
@@ -23,4 +24,6 @@ export function registerAllHandlers() {
   registerHandler("missing_pieces", async (payload, ctx) => void (await missingPiecesJob(payload, ctx)));
   registerHandler("write_test_prep", writeTestPrepJob);
   registerHandler("write_test_sheet", writeTestSheetJob);
+  registerHandler("write_facts", writeFactsJob);
+  registerHandler("fact_pictures", factPicturesJob);
 }

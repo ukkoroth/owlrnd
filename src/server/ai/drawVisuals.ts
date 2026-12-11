@@ -29,21 +29,8 @@ export type DrawnVisuals = Map<string, Scene | null>;
 
 const EXAMPLE = JSON.stringify(sampleVisuals[0]!.scene);
 
-const SYSTEM = `You add short animated pictures to practice questions and flashcards for school students. A picture is shown under a wrong answer on the marked exam paper, and on the answer side of a flashcard. It explains the idea behind the answer in up to ${rules.visuals.maxSteps} steps, each with a one-line caption.
-
-When to draw:
-- Only when a picture makes the idea clearly easier to understand than the explanation sentence: geometry and angles, rays and diagrams, positions and directions, motion, processes in stages, comparing sizes or amounts, counting parts of a shape, number lines, graphs.
-- Return null for everything else: names of things, definitions, vocabulary, dates, recall of facts, opinions, and anything where the picture would only repeat the words. Null is a good answer; most history or language questions get null.
-- When unsure, return null.
-
-What to draw:
-- Use only what is in the item: its question, answer and explanation. Never add facts, numbers or topics that aren't there.
-- Use the item's own numbers and labels, and its units and notation.
-- Where a common slip exists (often the idea behind a wrong option), show it once in "wrong" (red) and then the right idea in "right" (navy). Word it neutrally ("A common slip is…", "65° would mean…"): the student may or may not have made it. Never write "you wrote" or "your answer".
-- Captions: plain, encouraging, at the student's level, one sentence each, at most ${rules.visuals.maxCaption} characters. The last step states the answer.
-- Content must be suitable for school-age children.
-
-The scene format (JSON text in "scene"):
+/** The picture format, shared with the facts from history (owner, 2026-12-11). */
+export const SCENE_FORMAT = `The scene format (JSON text in "scene"):
 {"size":[w,h], "alt":"one sentence describing the finished picture", "points":{name: point}, "base":[items shown from the start], "steps":[{"caption":"…","add":[items]}]}
 - size: 200–600 wide, 100–420 tall; about [400, 250] suits most pictures. x goes right, y goes DOWN; keep everything inside the frame with a margin of about 15.
 - A point is [x, y], a point name, or {"from": point, "deg": angle, "len": length}. Angles are in degrees anticlockwise from the right: 0 right, 90 up, 180 left, -90 down. Use "from/deg/len" for rays so the angles are exact, and use the same degrees in the matching angle arcs.
@@ -61,8 +48,24 @@ The scene format (JSON text in "scene"):
   {"t":"group","id":"fish","at":p,"about":[x,y],"opacity","items":[shapes drawn relative to "at"]} something that moves or turns.
   {"t":"move","id":group id,"by":[dx,dy],"dur":ms} {"t":"rotate","id":group id,"deg":degrees clockwise,"dur":ms} {"t":"fade","id":any id,"to":0–1}
 - Give an item an "id" (letters and digits) when a later step moves, turns or fades it. Labels at most ${rules.visuals.maxLabel} characters; at most ${rules.visuals.maxItems} shapes in all. Text is about 7 units wide per character at size 13: leave room so labels don't overlap lines or each other.
-- Each step adds a little; motion (move, rotate) is for things that really move in the idea.
+- Each step adds a little; motion (move, rotate) is for things that really move in the idea.`;
 
+
+const SYSTEM = `You add short animated pictures to practice questions and flashcards for school students. A picture is shown under a wrong answer on the marked exam paper, and on the answer side of a flashcard. It explains the idea behind the answer in up to ${rules.visuals.maxSteps} steps, each with a one-line caption.
+
+When to draw:
+- Only when a picture makes the idea clearly easier to understand than the explanation sentence: geometry and angles, rays and diagrams, positions and directions, motion, processes in stages, comparing sizes or amounts, counting parts of a shape, number lines, graphs.
+- Return null for everything else: names of things, definitions, vocabulary, dates, recall of facts, opinions, and anything where the picture would only repeat the words. Null is a good answer; most history or language questions get null.
+- When unsure, return null.
+
+What to draw:
+- Use only what is in the item: its question, answer and explanation. Never add facts, numbers or topics that aren't there.
+- Use the item's own numbers and labels, and its units and notation.
+- Where a common slip exists (often the idea behind a wrong option), show it once in "wrong" (red) and then the right idea in "right" (navy). Word it neutrally ("A common slip is…", "65° would mean…"): the student may or may not have made it. Never write "you wrote" or "your answer".
+- Captions: plain, encouraging, at the student's level, one sentence each, at most ${rules.visuals.maxCaption} characters. The last step states the answer.
+- Content must be suitable for school-age children.
+
+${SCENE_FORMAT}
 Example, for "A ray bounces off a plane mirror and the reflected ray makes 54° with the surface. What is the angle of incidence?":
 ${EXAMPLE}
 

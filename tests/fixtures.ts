@@ -3,6 +3,7 @@ import { hash } from "@node-rs/argon2";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { config } from "dotenv";
 import pg from "pg";
+import { sampleVisuals } from "../src/content/visuals/samples";
 
 config({ path: ".env.local", quiet: true });
 // Opened on first use, and again after closeDb() (Playwright runs afterAll hooks when a worker restarts).
@@ -163,6 +164,10 @@ export async function createTrackWithExam(
     writing?: boolean;
     /** With `writing`: the writing is postponed for this reason (tracks.next_exam_hold). */
     hold?: "allowance" | "daily_limit" | "budget" | "consent";
+    /** The first exam's number (facts from history come before every 3rd exam). */
+    examNumber?: number;
+    /** Facts from history already written for the track, one per topic, with a drawn picture. */
+    facts?: boolean;
   } = {},
 ) {
   const qs =
@@ -188,7 +193,7 @@ export async function createTrackWithExam(
     await pool.query(`update tracks set next_exam = 'writing', next_exam_hold = $2 where id = $1`, [trackId, opts.hold ?? null]);
     return { trackId, examId: "" };
   }
-  const { rows: ex } = await pool.query(`insert into exams (student_id, track_id, number, status) values ($1, $2, 1, 'ready') returning id`, [studentId, trackId]);
+  const { rows: ex } = await pool.query(`insert into exams (student_id, track_id, number, status) values ($1, $2, $3, 'ready') returning id`, [studentId, trackId, opts.examNumber ?? 1]);
   const examId = ex[0].id as string;
   for (const [i, name] of (opts.untestedTopics ?? []).entries()) {
     await pool.query(`insert into topics (track_id, name, position) values ($1, $2, $3)`, [trackId, name, names.length + i]);
@@ -200,6 +205,16 @@ export async function createTrackWithExam(
       [trackId, tp[i % tp.length]!.id, q.type, q.prompt, JSON.stringify(q.options ?? []), q.correct ?? null, q.expected ?? null, q.explanation ?? `SECRET-EXPLANATION-${i + 1}`, q.visual ? JSON.stringify(q.visual) : null],
     );
     await pool.query(`insert into exam_questions (exam_id, question_id, position) values ($1, $2, $3)`, [examId, rows[0].id, i + 1]);
+  }
+  if (opts.facts) {
+    await pool.query(`update tracks set facts_written_at = now() where id = $1`, [trackId]);
+    for (const [i, name] of names.entries()) {
+      const scene = sampleVisuals[0]!.scene;
+      await pool.query(
+        `insert into track_facts (track_id, position, topic, kind, "when", title, body, picture, picture_done_at) values ($1, $2, $3, 'Invention', '1668 · Cambridge, England', $4, $5, $6, now())`,
+        [trackId, i, name, `The story behind ${name}`, `Long ago someone worked out ${name}.`, JSON.stringify({ kind: "drawn", scene })],
+      );
+    }
   }
   for (let i = 0; i < (opts.flashcards ?? 0); i++) {
     await pool.query(`insert into flashcards (track_id, topic_id, front, answer, explanation, source, box, due_at) values ($1, $2, $3, $4, $5, 'material', 1, now())`, [

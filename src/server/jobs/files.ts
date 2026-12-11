@@ -1,7 +1,7 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { db } from "../db";
-import { attachments, students, trackMessages, tracks } from "../db/schema";
+import { attachments, students, trackFacts, trackMessages, tracks } from "../db/schema";
 import { fileStore } from "../files";
 import { enqueue } from "./queue";
 
@@ -23,15 +23,22 @@ export async function deleteFilesJob(payload: unknown) {
   await fileStore().delete(keys);
 }
 
-function keysWhere(tx: Tx, where: ReturnType<typeof eq>) {
-  return tx
+async function keysWhere(tx: Tx, where: ReturnType<typeof eq>) {
+  const uploads = await tx
     .select({ key: attachments.fileKey })
     .from(attachments)
     .innerJoin(trackMessages, eq(trackMessages.id, attachments.trackMessageId))
     .innerJoin(tracks, eq(tracks.id, trackMessages.trackId))
     .innerJoin(students, eq(students.id, tracks.studentId))
-    .where(where)
-    .then((rows) => rows.map((r) => r.key));
+    .where(where);
+  // Pictures copied for facts from history (owner, 2026-12-11) go with their track too.
+  const pictures = await tx
+    .select({ picture: trackFacts.picture })
+    .from(trackFacts)
+    .innerJoin(tracks, eq(tracks.id, trackFacts.trackId))
+    .innerJoin(students, eq(students.id, tracks.studentId))
+    .where(where);
+  return [...uploads.map((r) => r.key), ...pictures.flatMap((r) => (r.picture?.kind === "photo" ? [r.picture.fileKey] : []))];
 }
 
 /** Every uploaded file belonging to a parent's children (all their tracks). */

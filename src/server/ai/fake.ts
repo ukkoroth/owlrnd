@@ -15,6 +15,7 @@ import { sampleVisuals } from "@/content/visuals/samples";
 import { rules } from "@/config/rules";
 import type { TestSheet } from "@/domain/testPrep";
 import type { WriteTestSheetInput } from "./writeTestSheet";
+import type { Fact, WriteFactsInput } from "./writeFacts";
 
 /**
  * Deterministic stand-in for Claude, used when OWLRND_FAKE_AI=1 (automated tests). It reads simple cues from the
@@ -217,4 +218,25 @@ export async function fakeWriteTestSheet(input: WriteTestSheetInput): Promise<Te
       example: "For example: 2 + 2 = 4.",
     })),
   };
+}
+
+/**
+ * Facts from history (owner, 2026-12-11). Only for a track whose name contains "(facts)", so the other end-to-end
+ * tests keep opening their papers straight away.
+ */
+export async function fakeWriteFacts(input: WriteFactsInput): Promise<Fact[]> {
+  if (!input.trackName.includes("(facts)")) return [];
+  return input.topics.slice(0, input.count).map((t, i) => ({
+    topic: t.name,
+    kind: "Who figured it out",
+    when: `${1600 + i * 10} · London, England`,
+    title: `The story behind ${t.name}`,
+    body: `Long ago, someone first worked out ${t.name}. Today it is in your exam.`,
+    pictureQuery: null,
+    scene: null,
+  }));
+}
+
+export async function fakePickFactPicture(): Promise<number | null> {
+  return null;
 }

@@ -214,6 +214,17 @@ On a track that reached its goal (§3) the learner can press **Test prep**, for 
 - **One test prep at a time per track.** It carries on across days; pressing Test prep opens it. A new one can start once the last one got full marks, or after the track reached its goal again.
 - **Never changes the goal**, the track's status, its next exam or its score bars, and never looks for a missing piece (§9b). Answers count for topic strength (§4), flashcards and points (§8), except the improvement points. Adding topics (2j) discards a round not yet handed in. The only limit on rounds is the holder's AI allowance: a round waits on hold when it is used up, as exams do.
 
+## §9d Facts from history before an exam *(owner, 2026-12-11)*
+
+Every few exams, a short true story from history behind one of the paper's topics comes before the paper (who figured it out, an invention, a first time, a myth tested), with a picture. Defaults in `rules.facts`; preview `tmp/history-facts-preview` (local only).
+
+- **When:** before every **3rd exam (default)** on a track (exam 3, 6, 9…), never exam 1, never a test prep round or mock test (§9c), never a sample track, and at most **once a day per track**. Only before a paper not yet started: once the learner presses **Start exam** the paper opens and the exam's time starts then, not when the fact appeared. Reloading shows the same fact; a started paper never shows one.
+- **Which fact:** one not shown before, on a topic in this paper, the learner's weakest of those first (§4); otherwise any not shown. Each fact is shown once.
+- **Written once per track** after its **first marked exam (default)**, in the background: about **2 per topic, at most 12 (defaults)**, within the track's topics only (AI §6). A second AI pass checks each one and drops any it isn't confident about; legends are labelled as legends. If writing fails twice, the track has no facts. Skipped (tried again the next day) when the AI budget or the holder's allowance is used up.
+- **Pictures:** a real picture from Wikimedia Commons where one clearly fits (only public domain, CC0, CC BY and CC BY-SA; the AI looks at a few candidates and picks one or none), copied to owlrnd's storage and shown with its author, licence and a link to its Commons page; otherwise a drawn picture (AI §8 format); otherwise none.
+- **"That doesn't look right"** under the fact hides it for good, opens the paper, and emails the owner (`OWNER_EMAIL`).
+- Never marked, no points, never a question.
+
 ## §10 Permissions
 
 From 0.2 the full table, with self-managed learners, is editions §2.3, enforced by one policy (`src/domain/permissions.ts`). For a parent and a parent-managed student it matches the table below.

@@ -152,3 +152,32 @@ export const testSheetSchema = z.object({
     )
     .describe("The points the student most often gets wrong, most important first."),
 });
+
+/** Facts from history before an exam paper (owner, 2026-12-11). */
+export const writeFactsSchema = z.object({
+  facts: z.array(
+    z.object({
+      topic: z.string().describe("The topic's name exactly as given."),
+      kind: z.string().describe('A short label: "Invention", "Who figured it out", "First time", "Myth tested", "Then and now", "Why it\'s called that", "Oldest trick" or similar.'),
+      when: z.string().describe('Year and place, e.g. "1668 · Cambridge, England" or "about 300 BC · Alexandria".'),
+      title: z.string().describe("A short, curious headline."),
+      body: z.string().describe("Two or three sentences telling the story and linking it to the topic."),
+      pictureQuery: z.string().nullable().describe("Words to search Wikimedia Commons for a real picture of this fact (the person, the object, the place, their own drawing, a print from the time), or null if none would show it."),
+      scene: z.string().nullable().describe("A simple drawn picture of the idea in the scene format (JSON text), or null."),
+    }),
+  ),
+});
+
+export const checkFactsSchema = z.object({
+  verdicts: z.array(
+    z.object({
+      index: z.number().int().describe("The fact's number as given."),
+      keep: z.boolean().describe("True only if every claim is well documented and correctly stated, and the fact suits a school student."),
+      problem: z.string().describe("Empty when kept; otherwise what is wrong or doubtful."),
+    }),
+  ),
+});
+
+export const pickPictureSchema = z.object({
+  choice: z.number().int().nullable().describe("The number of the picture that clearly shows this fact, or null if none does or any is unsuitable."),
+});

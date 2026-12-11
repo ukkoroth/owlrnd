@@ -11,6 +11,7 @@ import { withAiContext } from "./ai/usage";
 import { db } from "./db";
 import { answers, examQuestions, exams, marks, pointsEvents, questions, students, topicResults, tracks } from "./db/schema";
 import { enqueue } from "./jobs/queue";
+import { queueFacts } from "./facts";
 import { topicStrengths } from "./progress";
 
 type QuestionMark = { questionId: string; topicId: string; awarded: number; correct: boolean; reason: string | null; by: "rule" | "ai" };
@@ -152,6 +153,8 @@ export async function markExamJob(payload: unknown) {
 
   // 0.3: questions missed on topics that need work become flashcards.
   if (markedNow) await enqueue("write_flashcards", { trackId: exam.trackId, reason: "missed", examId });
+  // Facts from history (owner, 2026-12-11): written once per track, after its first marked exam.
+  if (markedNow) await queueFacts(exam.trackId);
 }
 
 /** For 4.1d: is the exam still being marked? */
