@@ -200,7 +200,8 @@ function Rounds({
             </form>
           </div>
         )}
-        {!prep.closed && (
+        {/* Not while a round is being written, taken or marked (owner, 2026-12-11): only between rounds. */}
+        {!prep.closed && prep.writingRound === null && !prep.rounds.some((r) => ["in_progress", "submitted", "marking"].includes(r.status)) && (
           // Until pressed, the track stays a card on Today (owner, 2026-12-11). Any stage: the real test may come first.
           <form action={closeTestPrep.bind(null, trackId, prep.id)} className="mt-5">
             <button className={`${prep.step === "full_marks" ? "btn-primary" : "btn-outline border-brand text-brand"} h-12 px-6`}>Mark as completed</button>

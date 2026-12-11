@@ -298,7 +298,8 @@ function TestPrepCard({ t, primary, selfManaged }: { t: StudentTrack; primary: b
       <Link href={`/tracks/${t.id}/test-prep`} className="link flex min-h-touch items-center justify-center font-semibold" aria-label={`Test prep page: ${t.name}`}>
         Rounds and Before your test
       </Link>
-      {state.step !== "full_marks" && markDone}
+      {/* Not while a round is being written, taken or marked (owner, 2026-12-11): only between rounds. */}
+      {state.step !== "full_marks" && paper?.status !== "in_progress" && markDone}
     </>
   );
   return (
@@ -364,7 +365,6 @@ function TestPrepCard({ t, primary, selfManaged }: { t: StudentTrack; primary: b
           ) : (
             <Preparing label={`${Name} being marked`} note="Usually within a minute. Your mark appears here by itself." hold={null} viewer={selfManaged ? "holder" : "child"} />
           )}
-          {markDone}
         </div>
       )}
     </li>
