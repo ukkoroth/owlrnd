@@ -45,6 +45,8 @@ async function freshTrack() {
   const parent = await makeParent();
   const student = await makeStudent(parent.id);
   const { trackId, examId } = await makeTrackWithExam(parent.id, student.id);
+  // Pool mechanics on full 10-question papers: the strong-topic rule, so a mastery end-game doesn't shorten them.
+  await db.update(tracks).set({ goalCoverage: "all_strong" }).where(eq(tracks.id, trackId));
   return { parent, student, trackId, examId };
 }
 

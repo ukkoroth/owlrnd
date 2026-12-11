@@ -4,6 +4,7 @@ import { MathText } from "@/components/MathText";
 import { useMemo } from "react";
 import type { MarkedQuestion } from "@/server/results";
 import { SceneView } from "@/components/visuals/SceneView";
+import { FigureView } from "@/components/visuals/FigureView";
 import { COLUMN_GAP, QUESTION_GAP, sectionHeadings, usePaging } from "./usePaging";
 
 type Props = {
@@ -97,11 +98,12 @@ function Marked({ index, q, heading, measure }: { index: number; q: MarkedQuesti
           {q.correct ? "✓" : "✗"}
         </span>
         <span className="w-7 shrink-0 font-semibold">{index + 1}.</span>
-        <p>
+        <p className="whitespace-pre-line">
           <span className="sr-only">{q.correct ? "Correct. " : "Wrong. "}</span>
           <MathText text={q.prompt} />
         </p>
       </div>
+      {q.figure && <FigureView scene={q.figure} className="mt-3 pl-[72px]" />}
 
       <div className="mt-3 pl-[72px]">
         {q.type === "multiple_choice" ? (

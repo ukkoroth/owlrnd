@@ -56,7 +56,9 @@ export async function fakeTrackChat(input: TrackChatInput): Promise<TrackChatOut
   else if (ready) reply = `Agreed: "${p.name}" with the goal ${goalLabel(p.goal!)}. Press Create track when you are happy.`;
   else
     reply = `I can create a track called "${p.name}" covering ${p.topics.map((t) => t.name).join(", ")}. I suggest the goal ${goalLabel(p.goal ?? defaultGoal())}. Should I change anything?`;
-  return { reply, extracted, preview: p, ready };
+  // Owner, 2026-12-11: a parent who says they sent only the exercise pages gets the missing-pages warning.
+  const materialWarning = /exercise pages only|only the exercise/i.test(all) ? "These look like the exercise pages only. The chapter's explanation pages seem to be missing; please add photos of them." : (p.materialWarning ?? null);
+  return { reply, extracted, preview: { ...p, materialWarning }, ready };
 }
 
 let bankWrites = 0;
@@ -76,19 +78,24 @@ export async function fakeWriteQuestions(input: WriteQuestionsInput): Promise<Wr
           correctIndex: 0,
           expectedAnswer: null,
           explanation: `This is the key fact about ${topic.name}.`,
-          difficulty: slot.easier ? 1 : 2,
+          difficulty: slot.easier ? 1 : Math.max(2, slot.minDifficulty ?? 0),
           howItWorks: slot.explain ? `How ${topic.name} works: the key fact, and a tiny example.` : null,
+          angle: slot.angle ?? null,
+          figure: slot.angle === "picture" ? sampleVisuals[0]!.scene : null,
         }
       : {
           topicKey: slot.topicKey,
           type: "short",
-          prompt: slot.retryOf ? `In other words: ${slot.retryOf}${edition}` : `Question ${i + 1}: name one idea from ${topic.name}.${edition}`,
+          // A recall question must not hold its answer (domain/examPlan.giveaway).
+          prompt: slot.retryOf ? `In other words: ${slot.retryOf}${edition}` : slot.angle === "recall" ? `Question ${i + 1}: recall a key fact about ${topic.name}.${edition}` : `Question ${i + 1}: name one idea from ${topic.name}.${edition}`,
           options: [],
           correctIndex: null,
           expectedAnswer: `An idea from ${topic.name}`,
           explanation: `Any key idea from ${topic.name}.`,
-          difficulty: slot.easier ? 1 : 2,
+          difficulty: slot.easier ? 1 : Math.max(2, slot.minDifficulty ?? 0),
           howItWorks: slot.explain ? `How ${topic.name} works: the key idea, and a tiny example.` : null,
+          angle: slot.angle ?? null,
+          figure: null,
         };
   });
 }

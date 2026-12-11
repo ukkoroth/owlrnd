@@ -196,7 +196,47 @@ export const rules = {
      * 0.2 (owner, 2026-11-15): the goal also needs every active topic covered. "all_strong": every topic strong
      * (§4). "all_tested": no topic untested and none needing work. "off": the score run only, as in 0.1.
      */
-    coverage: "all_strong" as "all_strong" | "all_tested" | "off",
+    coverage: "all_strong" as "all_strong" | "all_tested" | "off" | "all_mastered",
+    /**
+     * Topic mastery (owner, 2026-12-11; docs/plan-topic-mastery.md): tracks created from now on also need every topic
+     * mastered, not only strong. Older tracks keep `coverage` (their tracks.goal_coverage is null).
+     */
+    newTrackCoverage: "all_mastered" as "all_strong" | "all_tested" | "off" | "all_mastered",
+  },
+
+  /**
+   * Question angles (owner, 2026-12-11; docs/plan-topic-mastery.md): what a question asks of a fact. Papers stay
+   * multiple choice and short answers; the angle decides which. A topic climbs the `ladder`: its next question takes
+   * the first angle it hasn't answered right yet, so papers move from recognising facts to recalling, applying and
+   * explaining them. A topic gets its angles in this order, and a topic answered right at every angle cycles through
+   * them again.
+   */
+  angles: {
+    ladder: ["recognise", "recall", "apply", "explain", "exception", "assertion_reason", "picture"] as const,
+    /** The type each angle is asked as. "apply" may be either: it follows the paper's type mix. */
+    type: {
+      recognise: "multiple_choice",
+      recall: "short",
+      apply: "either",
+      explain: "short",
+      exception: "multiple_choice",
+      assertion_reason: "multiple_choice",
+      picture: "multiple_choice",
+    } as Record<string, "multiple_choice" | "short" | "either">,
+    /** Picture questions are drawn with the question (a figure in the stem); off turns the angle into "apply". */
+    pictures: true,
+    /** Never on a track's first exam (one picture costs more to write). */
+    picturesFromExam: 2,
+  },
+
+  /**
+   * Topic mastery (owner, 2026-12-11): a topic is mastered when it is strong (§4) and has been answered right at each
+   * of `requiredAngles` with a question of at least `minDifficulty`. Tracks whose goal coverage is "all_mastered"
+   * need every active topic mastered.
+   */
+  mastery: {
+    requiredAngles: ["recall", "apply", "explain"] as const,
+    minDifficulty: 3,
   },
 
   /** §2 Tracks */

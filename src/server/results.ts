@@ -1,6 +1,7 @@
 import "server-only";
 import type { Scene } from "@/domain/visualScene";
-import { coverageMet } from "@/domain/goals";
+import { coverageMet, coverageOf } from "@/domain/goals";
+import { ANGLE_NAMES, missingAngles } from "@/domain/angles";
 import { and, asc, count, desc, eq, inArray, isNotNull, isNull, sum } from "drizzle-orm";
 import { nextExamFocus, nextExamPlan } from "@/domain/examMix";
 import { endGamePlan } from "@/domain/endGame";
@@ -60,14 +61,20 @@ export async function getResult(studentId: string, examId: string) {
   let nextFocus: string | null = null;
   // A test prep paper (owner, 2026-12-10) has no next exam: its page offers the next round.
   if (!goalReachedNow && !exam.testPrepId) {
-    const mix = strengths.map((t, i) => ({ key: `T${i + 1}`, name: t.name, strength: t.strength }));
+    const mastery = coverageOf(track) === "all_mastered";
+    // As the exam writer plans it: on a mastery track a strong topic not yet mastered is still to do.
+    const mix = strengths.map((t, i) => ({ key: `T${i + 1}`, name: t.name, strength: mastery && t.strength === "strong" && !t.mastered ? ("not_tested" as const) : t.strength }));
     // The same choice the exam writer makes: an end-game paper on the active topics, else the usual mix.
     const endGame = endGamePlan(mix.filter((_, i) => !strengths[i]!.revisionOnly), exam.number + 1);
     nextFocus = endGame ? nextExamFocus(exam.number + 1, endGame, mix, true) : nextExamFocus(exam.number + 1, nextExamPlan(mix), mix);
     // 0.2 (rules §3): the score run is done but some topics aren't strong yet, so the track keeps going for them.
     const toStrengthen = strengths.filter((t) => !t.revisionOnly && t.strength !== "strong").map((t) => t.name);
-    if (track.goalProgress >= (track.goalRunLength ?? 3) && toStrengthen.length && !coverageMet(strengths)) {
+    if (track.goalProgress >= (track.goalRunLength ?? 3) && toStrengthen.length && !coverageMet(strengths, coverageOf(track))) {
       nextFocus = `You've met the score part of the goal. The track finishes once ${toStrengthen.length === 1 ? "this topic is" : "these topics are"} strong too: ${toStrengthen.join(", ")}. ${nextFocus}`;
+    } else if (mastery && track.goalProgress >= (track.goalRunLength ?? 3) && !coverageMet(strengths, "all_mastered")) {
+      // Topic mastery (owner, 2026-12-11): strong topics that still lack an angle, and which.
+      const left = strengths.filter((t) => !t.revisionOnly && !t.mastered).map((t) => `${t.name} (${missingAngles(t.done).map((a) => ANGLE_NAMES[a].toLowerCase()).join(", ")})`);
+      nextFocus = `You've met the score part of the goal. The track finishes once every topic is mastered: answered right when asked to recall, apply and explain it. Still to do: ${left.join("; ")}. ${nextFocus}`;
     }
   }
   const strongCount = strengths.filter((t) => t.strength === "strong").length;
@@ -105,6 +112,8 @@ export type MarkedQuestion = {
   reason: string | null;
   /** A picture shown under a wrong answer (docs/plan-wrong-answer-visuals.md), if one helps. */
   visual: Scene | null;
+  /** A picture question's figure (owner, 2026-12-11), shown with the question. */
+  figure: Scene | null;
 };
 
 /** 4.1f. Answers are shown only once the exam is marked (AI §6). */
@@ -145,6 +154,7 @@ export async function getMarkedPaper(studentId: string, examId: string) {
         correct: m.verdict === "correct",
         reason: m.reason,
         visual: q.visual ?? null,
+        figure: q.figure ?? null,
       }),
     ),
   };

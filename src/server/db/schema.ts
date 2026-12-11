@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 import type { StoredPreview, StoredUpdate } from "@/domain/tracks";
 import type { Scene } from "@/domain/visualScene";
+import type { Angle } from "@/domain/angles";
 import type { CheckState, PieceLesson } from "@/domain/missingPiece";
 import type { TestSheet } from "@/domain/testPrep";
 import type { FactPicture } from "@/domain/facts";
@@ -308,6 +309,11 @@ export const tracks = pgTable(
     questionMode: questionMode("question_mode").notNull().default("pool"),
     /** When its facts from history were written (owner, 2026-12-11); null = not yet. Written once per track. */
     factsWrittenAt: timestamp("facts_written_at", { withTimezone: true }),
+    /**
+     * What the goal needs besides the score run (rules §3): "all_mastered" on tracks created from 2026-12-11 (topic
+     * mastery), null on older tracks, which keep rules.goal.coverage.
+     */
+    goalCoverage: text("goal_coverage").$type<"all_strong" | "all_tested" | "off" | "all_mastered">(),
   },
   (t) => [index("tracks_student_idx").on(t.studentId, t.status)],
 );
@@ -393,6 +399,10 @@ export const questions = pgTable(
     explanation: text("explanation").notNull(),
     /** A new wording of a missed question (question pool, roadmap 23): the two count as one idea for repeats. */
     variantOf: uuid("variant_of").references((): AnyPgColumn => questions.id, { onDelete: "set null" }),
+    /** What the question asks of its fact (domain/angles.ts, owner 2026-12-11); null on questions written before. */
+    angle: text("angle").$type<Angle>(),
+    /** A picture-angle question's figure, drawn in the stem (domain/visualScene.ts, one step); null otherwise. */
+    figure: jsonb("figure").$type<Scene>(),
     /** A picture shown under a wrong answer (domain/visualScene.ts); null when none helps or not drawn yet. */
     visual: jsonb("visual").$type<Scene>(),
     /** When the picture job looked at this question (null: still to do). */

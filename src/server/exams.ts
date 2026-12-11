@@ -1,4 +1,5 @@
 import "server-only";
+import type { Scene } from "@/domain/visualScene";
 import { examGate, pieceGatesFor } from "./missingPieces";
 import { and, asc, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { rules } from "@/config/rules";
@@ -22,6 +23,8 @@ export type StudentTrack = {
   goalThreshold: number;
   goalRunLength: number;
   goalProgress: number;
+  /** The track's own goal coverage (tracks.goal_coverage): "all_mastered" on tracks created from 2026-12-11. */
+  goalCoverage: "all_strong" | "all_tested" | "off" | "all_mastered" | null;
   topicNames: string[];
   topics: TopicWithStrength[];
   /** Latest marked scores, oldest first. */
@@ -111,6 +114,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
       goalThreshold: t.goalThreshold ?? 8,
       goalRunLength: t.goalRunLength ?? 3,
       goalProgress: t.goalProgress,
+      goalCoverage: t.goalCoverage,
       topicNames: tps.filter((x) => x.trackId === t.id).map((x) => x.name),
       topics: ts,
       scores: scores.get(t.id) ?? [],
@@ -213,6 +217,8 @@ export type PaperQuestion = {
   marks: number;
   /** Test prep, a stuck topic (owner, 2026-12-10): a short "How it works" note shown above the question. */
   howItWorks: string | null;
+  /** A picture question's figure (owner, 2026-12-11), drawn in the question. */
+  figure: Scene | null;
 };
 
 export type Paper = {
@@ -241,7 +247,7 @@ export async function getPaper(studentId: string, examId: string): Promise<Paper
     .where(and(eq(exams.id, examId), eq(exams.studentId, studentId)));
   if (!exam) return null;
   const qs = await db
-    .select({ id: questions.id, type: questions.type, prompt: questions.prompt, options: questions.options, marks: questions.marks, howItWorks: examQuestions.howItWorks })
+    .select({ id: questions.id, type: questions.type, prompt: questions.prompt, options: questions.options, marks: questions.marks, howItWorks: examQuestions.howItWorks, figure: questions.figure })
     .from(examQuestions)
     .innerJoin(questions, eq(questions.id, examQuestions.questionId))
     .where(eq(examQuestions.examId, examId))

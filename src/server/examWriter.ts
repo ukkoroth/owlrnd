@@ -20,6 +20,8 @@ import { pickFromBank } from "@/domain/sampleBank";
 import { awaitingRewording, canFill, needsTopUp, poolCandidates, shortfallPlan } from "@/domain/questionPool";
 import { loadPool, writePool } from "./questionPool";
 import { sampleTrack } from "@/content/samples";
+import { assignAngles, isAngle, wantsHarder, type Angle } from "@/domain/angles";
+import { coverageOf } from "@/domain/goals";
 
 const RETRIES_PER_EXAM = 2;
 const AVOID_LAST_EXAMS = 3; // rules §4: no identical question within 3 exams
@@ -66,10 +68,16 @@ export async function planNextExam(trackId: string, studentId: string, keyed: { 
   const avoidByExam = recentExams.map((e) => recentRows.filter((r) => r.examId === e.id).map((r) => r.prompt));
 
   const marked = recentExams.filter((e) => e.status === "marked");
-  if (!marked.length) return { plan: firstExamPlan(keyed.map((t) => t.key)) as PlanSlot[], avoid, avoidByExam, endGame: false };
+  if (!marked.length) return { plan: withAngles(firstExamPlan(keyed.map((t) => t.key)), new Map(), 1), avoid, avoidByExam, endGame: false };
 
+  const [track] = await db.select({ goalCoverage: tracks.goalCoverage }).from(tracks).where(eq(tracks.id, trackId));
+  const mastery = coverageOf(track ?? {}) === "all_mastered";
   const strengths = (await topicStrengths(studentId, [trackId])).get(trackId) ?? [];
-  const mixTopics = keyed.map((t) => ({ key: t.key, name: t.name, strength: strengths.find((s) => s.id === t.id)?.strength ?? "not_tested", revision: !!t.revisionOnly }));
+  // On a mastery track (owner, 2026-12-11), a strong topic not yet mastered is still being worked on: it is planned
+  // with the topics still to do, not as a strong repeat.
+  const planStrength = (s: (typeof strengths)[number] | undefined) => (!s ? "not_tested" : mastery && s.strength === "strong" && !s.mastered ? "not_tested" : s.strength);
+  const mixTopics = keyed.map((t) => ({ key: t.key, name: t.name, strength: planStrength(strengths.find((s) => s.id === t.id)), revision: !!t.revisionOnly }));
+  const doneByTopic = new Map(keyed.map((t) => [t.key, strengths.find((s) => s.id === t.id)?.done ?? new Set<Angle>()]));
   // Near the end of the track, a short end-game paper on the topics left (rules §4, owner 2026-12-02). Otherwise
   // earlier topics kept as revision get about 2 questions and the rest follow the usual mix (rules §3, §4).
   const nextNumber = (recentExams[0]?.number ?? 0) + 1;
@@ -83,7 +91,7 @@ export async function planNextExam(trackId: string, studentId: string, keyed: { 
 
   // Reworded retries of questions missed in the last marked exam, on topics that still need work.
   const missed = await db
-    .select({ prompt: questions.prompt, topicId: questions.topicId, type: questions.type })
+    .select({ prompt: questions.prompt, topicId: questions.topicId, type: questions.type, angle: questions.angle })
     .from(marks)
     .innerJoin(questions, eq(questions.id, marks.questionId))
     .where(and(eq(marks.examId, marked[0]!.id), eq(marks.verdict, "missed")));
@@ -96,10 +104,21 @@ export async function planNextExam(trackId: string, studentId: string, keyed: { 
     const slot = plan.find((s) => s.topicKey === key && s.type === m.type && !s.retryOf);
     if (slot) {
       slot.retryOf = m.prompt;
+      slot.retryAngle = isAngle(m.angle) ? m.angle : null;
       retries++;
     }
   }
-  return { plan, avoid, avoidByExam, endGame: !!endGame };
+  return { plan: withAngles(plan, doneByTopic, nextNumber), avoid, avoidByExam, endGame: !!endGame };
+}
+
+/**
+ * Angles (owner, 2026-12-11; domain/angles.ts): each slot takes its topic's next angle, a required angle on a topic
+ * already tried asks for a harder question, and multiple choice still comes first on the paper.
+ */
+function withAngles(plan: PlanSlot[], doneByTopic: Map<string, Set<Angle>>, examNumber: number): PlanSlot[] {
+  assignAngles(plan, doneByTopic, examNumber);
+  for (const s of plan) if (wantsHarder(s.angle, doneByTopic.get(s.topicKey))) s.minDifficulty = rules.mastery.minDifficulty;
+  return plan.map((s, i) => ({ s, i })).sort((a, b) => Number(a.s.type !== "multiple_choice") - Number(b.s.type !== "multiple_choice") || a.i - b.i).map(({ s }) => s);
 }
 
 /** Job "write_exam": writes the track's next exam and stores it as a fixed paper (status "ready"). */
@@ -178,6 +197,8 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
         fromPool = pickFromBank(plan, candidates, topicKeys, []);
         const picked = new Set(fromPool.map((q) => q.sourceId));
         topUp ||= needsTopUp(candidates.filter((c) => !picked.has(c.id)).length, awaitingRewording(pool).length);
+        // Angles (owner, 2026-12-11): the pool lacked the planned angle for some slots, so write those next.
+        topUp ||= plan.filter((s) => s.angle && !fromPool!.some((q) => q.topicKey === s.topicKey && q.angle === s.angle)).length >= 2;
       } else {
         // The track's first exam: written on its own, as before.
         if (await holdIfBlocked()) return;
@@ -229,6 +250,8 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
             marks: q.type === "multiple_choice" ? rules.marks.multipleChoice : rules.marks.short,
             difficulty: q.difficulty,
             explanation: q.explanation.trim(),
+            angle: q.angle ?? null,
+            figure: q.figure ?? null,
           })),
         )
         .returning({ id: questions.id });

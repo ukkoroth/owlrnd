@@ -8,7 +8,7 @@ import { ExamLink } from "@/components/exam/ExamLink";
 import { pauseTrack, resumeTrack, retryExam } from "@/app/_actions/tracks";
 import { ArchiveButton } from "./ArchiveButton";
 import { TrackEdge, TrackTag } from "./TrackTag";
-import { trackCompletion } from "@/domain/goals";
+import { coverageOf, trackCompletion } from "@/domain/goals";
 import { newTrackHref, trackHref, trackWords, updateHref, type TrackAudience } from "@/domain/trackView";
 import type { DeckCount } from "@/server/flashcards";
 import { DeckLine, PractiseButton } from "./flashcards/Practise";
@@ -66,7 +66,7 @@ export function TrackCard({
       className={`card relative flex flex-col overflow-hidden ${highlight || t.status === "goal_reached" ? "border-2 border-brand" : ""} ${ready ? "card-ready" : ""}`}
       aria-labelledby={`track-${t.id}`}
     >
-      <TrackEdge colorIndex={t.colorIndex} completion={trackCompletion({ progress: t.goalProgress, runLength, topics: t.topics, reached: t.status === "goal_reached" })} />
+      <TrackEdge colorIndex={t.colorIndex} completion={trackCompletion({ progress: t.goalProgress, runLength, topics: t.topics, reached: t.status === "goal_reached" }, coverageOf(t))} />
       {ready && <ReadyStamp score={ready.score} />}
       <div className={`mb-2 flex flex-wrap items-center gap-2 ${ready ? "pr-16" : ""}`}>
         <TrackTag name={t.name ?? ""} colorIndex={t.colorIndex} />
@@ -111,7 +111,7 @@ export function TrackCard({
       </div>
 
       <div className="mt-5">
-        <TopicStrength topics={t.topics} />
+        <TopicStrength topics={t.topics} mastery={coverageOf(t) === "all_mastered"} />
       </div>
       <div className="mt-3">
         <NeedsWork topics={t.topics} />
@@ -119,7 +119,7 @@ export function TrackCard({
 
       {t.goalThreshold && (
         <div className="mt-4">
-          <GoalProgress threshold={t.goalThreshold} runLength={runLength} progress={t.goalProgress} reached={t.status === "goal_reached"} topics={t.topics} />
+          <GoalProgress threshold={t.goalThreshold} runLength={runLength} progress={t.goalProgress} reached={t.status === "goal_reached"} topics={t.topics} coverage={coverageOf(t)} />
         </div>
       )}
 

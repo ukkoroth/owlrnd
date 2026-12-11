@@ -1,10 +1,15 @@
 import "server-only";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { strengthOverTime, type Strength } from "@/domain/topicStrength";
+import { doneAngles, isAngle, isMastered, type Angle, type AngleResult } from "@/domain/angles";
 import { db } from "./db";
-import { examQuestions, topicResults, topics } from "./db/schema";
+import { examQuestions, questions, topicResults, topics } from "./db/schema";
 
-export type TopicWithStrength = { id: string; name: string; position: number; strength: Strength; revisionOnly: boolean };
+/**
+ * `done`: the angles answered right (domain/angles.ts); `mastered`: strong with every required angle done (owner,
+ * 2026-12-11). Only tracks whose goal coverage is "all_mastered" need it, but it is worked out for every track.
+ */
+export type TopicWithStrength = { id: string; name: string; position: number; strength: Strength; revisionOnly: boolean; done: Set<Angle>; mastered: boolean };
 
 /**
  * Every topic of the given tracks with the student's current strength (rules §4: last 5 answers per topic; once
@@ -18,14 +23,17 @@ export async function topicStrengths(studentId: string, trackIds: string[], tx: 
   const tps = await tx.select().from(topics).where(inArray(topics.trackId, trackIds)).orderBy(asc(topics.position));
   if (!tps.length) return out;
   const rows = await tx
-    .select({ topicId: topicResults.topicId, examId: topicResults.examId, correct: topicResults.correct })
+    .select({ topicId: topicResults.topicId, examId: topicResults.examId, correct: topicResults.correct, angle: questions.angle, difficulty: questions.difficulty })
     .from(topicResults)
+    .innerJoin(questions, eq(questions.id, topicResults.questionId))
     .leftJoin(examQuestions, and(eq(examQuestions.examId, topicResults.examId), eq(examQuestions.questionId, topicResults.questionId)))
     .where(and(eq(topicResults.studentId, studentId), inArray(topicResults.topicId, tps.map((t) => t.id))))
     .orderBy(asc(topicResults.answeredAt), asc(topicResults.examId), asc(examQuestions.position), asc(topicResults.id));
   // Per topic, its answers grouped by exam, oldest first.
   const byExam = new Map<string, { examId: string | null; results: boolean[] }[]>();
+  const byAngle = new Map<string, AngleResult[]>();
   for (const r of rows) {
+    byAngle.set(r.topicId, [...(byAngle.get(r.topicId) ?? []), { angle: isAngle(r.angle) ? r.angle : null, difficulty: r.difficulty, correct: r.correct }]);
     const groups = byExam.get(r.topicId) ?? [];
     const last = groups[groups.length - 1];
     if (last && last.examId === r.examId) last.results.push(r.correct);
@@ -33,7 +41,9 @@ export async function topicStrengths(studentId: string, trackIds: string[], tx: 
     byExam.set(r.topicId, groups);
   }
   for (const t of tps) {
-    out.get(t.trackId)!.push({ id: t.id, name: t.name, position: t.position, strength: strengthOverTime((byExam.get(t.id) ?? []).map((g) => g.results)), revisionOnly: t.revisionOnly });
+    const strength = strengthOverTime((byExam.get(t.id) ?? []).map((g) => g.results));
+    const done = doneAngles(byAngle.get(t.id) ?? []);
+    out.get(t.trackId)!.push({ id: t.id, name: t.name, position: t.position, strength, revisionOnly: t.revisionOnly, done, mastered: isMastered(strength === "strong", done) });
   }
   return out;
 }

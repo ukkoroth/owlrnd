@@ -15,6 +15,7 @@ import { enqueue } from "./jobs/queue";
 import { loadLearner } from "./learners";
 import { topicStrengths } from "./progress";
 import { queueVisuals } from "./visuals";
+import { anglesForPoolWrite, isAngle, type Angle } from "@/domain/angles";
 
 /**
  * The question pool (roadmap 23, owner 2026-11-18; domain/questionPool.ts). The pool is the track's own question
@@ -52,6 +53,8 @@ export async function loadPool(trackId: string) {
     used,
     missed,
     reworded,
+    angle: isAngle(r.angle) ? r.angle : null,
+    figure: r.figure ?? null,
   }));
 
   // The ideas on the latest exams, newest first: a rewording waits until its idea is out of this window.
@@ -97,13 +100,22 @@ export async function writePool(trackId: string, forExam?: PlanSlot[]): Promise<
   const waiting = forExam ? [] : awaitingRewording(pool);
   const stock = new Map<string, number>();
   for (const r of pool) if (!r.used && r.topicKey) stock.set(r.topicKey, (stock.get(r.topicKey) ?? 0) + 1);
+  // Angles (owner, 2026-12-11): what each topic has done, and the angles its unused questions already cover.
+  const [{ n: examsSoFar } = { n: 0 }] = await db.select({ n: sql<number>`count(*)::int` }).from(exams).where(eq(exams.trackId, trackId));
+  const done = new Map(keyed.map((t) => [t.key, strengths.find((s) => s.id === t.id)?.done ?? new Set<Angle>()]));
+  const stocked = new Map<string, Set<Angle>>();
+  for (const r of pool) if (!r.used && r.angle && r.topicKey) stocked.set(r.topicKey, new Set([...(stocked.get(r.topicKey) ?? []), r.angle]));
+  const { gaps, assign } = anglesForPoolWrite(done, stocked, examsSoFar + 1, mix.filter((t) => !t.revision).map((t) => t.key));
   const plan =
     forExam ??
-    poolWritePlan(
-      mix.filter((t) => !t.revision),
-      mix.filter((t) => t.revision),
-      waiting.map((w) => ({ topicKey: w.topicKey, type: w.type, prompt: w.prompt })),
-      stock,
+    assign(
+      poolWritePlan(
+        mix.filter((t) => !t.revision),
+        mix.filter((t) => t.revision),
+        waiting.map((w) => ({ topicKey: w.topicKey, type: w.type, prompt: w.prompt, angle: w.angle })),
+        stock,
+        gaps,
+      ),
     );
   if (!plan.length) return { written: 0 };
 
@@ -138,6 +150,8 @@ export async function writePool(trackId: string, forExam?: PlanSlot[]): Promise<
     difficulty: q.difficulty,
     explanation: q.explanation.trim(),
     variantOf: originalOf(i),
+    angle: q.angle ?? null,
+    figure: q.figure ?? null,
   }));
   await db.insert(questions).values(rows);
   await queueVisuals(trackId);

@@ -46,6 +46,8 @@ async function family() {
 describe("marking (rules §6) and the next exam (rules §4)", () => {
   it("marks, scores, records topic strength and points, then writes an exam that leans on the weak topic", async () => {
     const { student, trackId, examId } = await family();
+    // The end game below is the strong-topic rule; mastery tracks are tested on their own further down.
+    await db.update(tracks).set({ goalCoverage: "all_strong" }).where(eq(tracks.id, trackId));
     await takeExam(student.id, examId, (topic) => topic !== "Resistors in parallel");
     expect((await db.select().from(exams).where(eq(exams.id, examId)))[0]!.status).toBe("marking");
     expect((await db.select().from(jobs).where(eq(jobs.type, "mark_exam"))).some((j) => (j.payload as { examId: string }).examId === examId)).toBe(true);
@@ -115,7 +117,7 @@ describe("marking (rules §6) and the next exam (rules §4)", () => {
 
   it("stops the track when the goal is reached, and writes no next exam", async () => {
     const { student, trackId, examId } = await family();
-    await db.update(tracks).set({ goalThreshold: 8, goalRunLength: 1 }).where(eq(tracks.id, trackId));
+    await db.update(tracks).set({ goalThreshold: 8, goalRunLength: 1, goalCoverage: "all_strong" }).where(eq(tracks.id, trackId));
     await takeExam(student.id, examId, () => true);
     const writeJobs = async () => (await db.select().from(jobs).where(eq(jobs.type, "write_exam"))).filter((j) => (j.payload as { trackId: string }).trackId === trackId).length;
     const before = await writeJobs();
@@ -125,9 +127,31 @@ describe("marking (rules §6) and the next exam (rules §4)", () => {
     expect(t).toMatchObject({ status: "goal_reached", goalProgress: 1, nextExam: "none" });
   });
 
+  it("topic mastery (owner, 2026-12-11): a new track needs every topic mastered; a perfect paper of first questions is not enough", async () => {
+    const { student, trackId, examId } = await family();
+    expect((await db.select().from(tracks).where(eq(tracks.id, trackId)))[0]!.goalCoverage).toBe("all_mastered");
+    const angles = (await db.select({ angle: questions.angle }).from(examQuestions).innerJoin(questions, eq(questions.id, examQuestions.questionId)).where(eq(examQuestions.examId, examId))).map((r) => r.angle);
+    // Every question has an angle; no picture on a track's first exam.
+    expect(angles.every((a) => !!a && a !== "picture")).toBe(true);
+    await db.update(tracks).set({ goalThreshold: 8, goalRunLength: 1 }).where(eq(tracks.id, trackId));
+    await takeExam(student.id, examId, () => true);
+    await markExamJob({ examId });
+    const [t] = await db.select().from(tracks).where(eq(tracks.id, trackId));
+    expect(t).toMatchObject({ status: "active", goalProgress: 1, nextExam: "writing" });
+    const strengths = (await topicStrengths(student.id, [trackId])).get(trackId)!;
+    // Strong, but the first paper is easy (difficulty 2), so recall, apply and explain don't count towards mastery yet.
+    expect(strengths.every((x) => x.strength === "strong" && !x.mastered)).toBe(true);
+    expect((await getResult(student.id, examId))?.nextFocus).toMatch(/once every topic is mastered/);
+    // The next paper climbs the ladder: apply and explain appear, not only recognise and recall again.
+    await writeExamJob({ trackId }, ctx);
+    const [exam2] = await db.select().from(exams).where(and(eq(exams.trackId, trackId), eq(exams.number, 2)));
+    const angles2 = (await db.select({ angle: questions.angle }).from(examQuestions).innerJoin(questions, eq(questions.id, examQuestions.questionId)).where(eq(examQuestions.examId, exam2!.id))).map((r) => r.angle);
+    expect(angles2.some((a) => a === "apply" || a === "explain")).toBe(true);
+  });
+
   it("0.2: a full score run with an untested topic keeps the track going, and the result names the topic", async () => {
     const { student, trackId, examId } = await family();
-    await db.update(tracks).set({ goalThreshold: 8, goalRunLength: 1 }).where(eq(tracks.id, trackId));
+    await db.update(tracks).set({ goalThreshold: 8, goalRunLength: 1, goalCoverage: "all_strong" }).where(eq(tracks.id, trackId));
     // A topic this exam doesn't ask about: still untested after a perfect paper.
     await db.insert(topics).values({ trackId, name: "Electric power", description: "", position: 99 });
     await takeExam(student.id, examId, () => true);

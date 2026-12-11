@@ -4,6 +4,7 @@ import { examButtonLabel } from "@/domain/endGame";
 import Link from "next/link";
 import { ExamLink } from "@/components/exam/ExamLink";
 import { PageHeader } from "@/components/PageHeader";
+import { coverageOf } from "@/domain/goals";
 import { GoalProgress, NeedsWork, ScoreBars, StrengthLegend, TopicStrength } from "@/components/TrackBars";
 import { formatTestDate } from "@/domain/tracks";
 import { TracksOverview } from "@/components/tracks/TracksOverview";
@@ -94,12 +95,12 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                         <span className="ml-auto text-sm text-ink-muted">No exams taken yet</span>
                       )}
                     </div>
-                    <TopicStrength topics={t.topics} />
+                    <TopicStrength topics={t.topics} mastery={coverageOf(t) === "all_mastered"} />
                     <div className="mt-3">
                       <NeedsWork topics={t.topics} />
                     </div>
                     <div className="mt-4">
-                      <GoalProgress threshold={t.goalThreshold} runLength={t.goalRunLength} progress={t.goalProgress} reached={t.status === "goal_reached"} topics={t.topics} />
+                      <GoalProgress threshold={t.goalThreshold} runLength={t.goalRunLength} progress={t.goalProgress} reached={t.status === "goal_reached"} topics={t.topics} coverage={coverageOf(t)} />
                     </div>
                     {t.testPrepReady && <ReadyLine ready={t.testPrepReady} timeZone={student.timeZone} className="mt-4" />}
                     <DeckLine deck={decks.get(t.id)} timeZone={student.timeZone} reached={t.status === "goal_reached"} />

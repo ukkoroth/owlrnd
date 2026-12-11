@@ -9,7 +9,7 @@ import { byLastActive, completedToday } from "@/domain/suggestions";
 import { inSentence } from "@/domain/examMix";
 import { learnerWords } from "@/domain/trackView";
 import { TrackEdge, TrackTag } from "@/components/TrackTag";
-import { trackCompletion } from "@/domain/goals";
+import { coverageOf, trackCompletion } from "@/domain/goals";
 import { requireShell } from "@/server/auth/current";
 import { getStudentDashboard, recentExams, type RecentExam, type StudentTrack } from "@/server/exams";
 import { examScores, examSpans, examTopicLines, practiceTimes } from "@/server/results";
@@ -633,7 +633,7 @@ function AllTracks({ tracks, w, decks }: { tracks: StudentTrack[]; w: Words; dec
                       : `${t.examsTaken} ${t.examsTaken === 1 ? "exam" : "exams"}${t.scores.length ? ` · last score ${t.scores[t.scores.length - 1]} / 10` : ""}`}
                     {decks.get(t.id)?.due ? ` · ${decks.get(t.id)!.due} ${decks.get(t.id)!.due === 1 ? "flashcard" : "flashcards"} to practise` : ""}
                   </span>
-                  <TopicStrength topics={t.topics} compact />
+                  <TopicStrength topics={t.topics} compact mastery={coverageOf(t) === "all_mastered"} />
                 </Link>
               </li>
             ))}
@@ -697,4 +697,4 @@ function Completed({ tracks, decks, className = "mt-8" }: { tracks: StudentTrack
 
 /** How far a track is towards its goal, for the card's left edge. */
 const completionOf = (t: StudentTrack) =>
-  trackCompletion({ progress: t.goalProgress, runLength: t.goalRunLength, topics: t.topics, reached: t.status === "goal_reached" });
+  trackCompletion({ progress: t.goalProgress, runLength: t.goalRunLength, topics: t.topics, reached: t.status === "goal_reached" }, coverageOf(t));

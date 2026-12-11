@@ -1,4 +1,6 @@
 import type { PlanSlot, QuestionType, WrittenQuestion } from "./examPlan";
+import type { Angle } from "./angles";
+import type { Scene } from "./visualScene";
 
 /** A question written in advance for a sample track (owner, 2026-11-18). `topic` indexes the track's topics. */
 export type BankQuestion = {
@@ -12,6 +14,9 @@ export type BankQuestion = {
   expectedAnswer?: string;
   explanation: string;
   difficulty: number;
+  /** Pool questions (owner, 2026-12-11): the angle it was written for, and a picture question's figure. */
+  angle?: Angle | null;
+  figure?: Scene | null;
 };
 
 export type SampleTrack = {
@@ -54,6 +59,9 @@ export function pickFromBank(plan: PlanSlot[], bank: BankQuestion[], topicKeys: 
     const score = (q: BankQuestion) => [
       -age(q),
       slot.retryOf && same(slot.retryOf) === same(q.prompt) ? 0 : 1,
+      // Angles (owner, 2026-12-11): the planned angle first, then a question hard enough for a required angle.
+      slot.angle ? (q.angle === slot.angle ? 0 : 1) : 0,
+      slot.minDifficulty && q.difficulty < slot.minDifficulty ? 1 : 0,
       q.type === slot.type ? 0 : 1,
       slot.harder ? -q.difficulty : q.difficulty,
       jitter.get(q)!,
@@ -74,6 +82,8 @@ export function pickFromBank(plan: PlanSlot[], bank: BankQuestion[], topicKeys: 
       explanation: best.explanation,
       difficulty: best.difficulty,
       ...(best.id ? { sourceId: best.id } : {}),
+      angle: best.angle ?? null,
+      figure: best.figure ?? null,
     });
   }
   const rank = (t: QuestionType) => (t === "multiple_choice" ? 0 : 1);

@@ -1,4 +1,5 @@
 import "server-only";
+import { coverageOf } from "@/domain/goals";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, max } from "drizzle-orm";
 import { formatClass } from "@/domain/identity";
 import { canApplyUpdate, emptyUpdate, goalLabel, sanitizeUpdate, todayIn, type StoredUpdate, type UpdateMode } from "@/domain/tracks";
@@ -183,8 +184,8 @@ export async function updateTrack(input: { trackId: string; mode: UpdateMode; up
     const goal = u.goal ?? { threshold: t!.goalThreshold ?? 8, runLength: t!.goalRunLength ?? 3 };
     const text =
       mode === "restart"
-        ? `Done. ${t!.name} is active again with the new topics and the goal ${goalLabel(goal)}. The next exam will be on ${input.studentName ? `${input.studentName}'s` : "your"} dashboard in a minute or two.`
-        : `Done. ${u.newTopics.length ? `${u.newTopics.map((n) => n.name).join(", ")} ${u.newTopics.length === 1 ? "is" : "are"} now part of ${t!.name}, from the next exam on.` : `The new material is saved for ${t!.name}'s next exams.`} ${u.goal ? `The goal is now ${goalLabel(goal)}, and progress starts again at 0.` : "The goal and its progress stay as they were."}`;
+        ? `Done. ${t!.name} is active again with the new topics and the goal ${goalLabel(goal, coverageOf(t!))}. The next exam will be on ${input.studentName ? `${input.studentName}'s` : "your"} dashboard in a minute or two.`
+        : `Done. ${u.newTopics.length ? `${u.newTopics.map((n) => n.name).join(", ")} ${u.newTopics.length === 1 ? "is" : "are"} now part of ${t!.name}, from the next exam on.` : `The new material is saved for ${t!.name}'s next exams.`} ${u.goal ? `The goal is now ${goalLabel(goal, coverageOf(t!))}, and progress starts again at 0.` : "The goal and its progress stay as they were."}`;
     const [lastMsg] = await tx.select({ at: trackMessages.createdAt }).from(trackMessages).where(eq(trackMessages.trackId, trackId)).orderBy(desc(trackMessages.createdAt)).limit(1);
     await tx.insert(trackMessages).values({
       trackId,

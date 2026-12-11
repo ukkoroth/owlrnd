@@ -204,6 +204,13 @@
       "when": 1796960648435,
       "tag": "0028_facts_from_history",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796976977336,
+      "tag": "0029_topic_mastery",
+      "breakpoints": true
     }
   ]
 }

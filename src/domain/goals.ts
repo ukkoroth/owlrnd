@@ -11,16 +11,24 @@ export function goalProgress(scoresOldestFirst: number[], threshold: number): nu
   return run;
 }
 
-export type CoverageMode = "all_strong" | "all_tested" | "off";
-export type CoverageTopic = { strength: Strength; revisionOnly: boolean };
+export type CoverageMode = "all_strong" | "all_tested" | "off" | "all_mastered";
+/** `mastered`: strong and answered right at every required angle (domain/angles.ts, owner 2026-12-11). */
+export type CoverageTopic = { strength: Strength; revisionOnly: boolean; mastered?: boolean };
+
+/** A track's coverage rule: its own (tracks.goal_coverage, set on tracks created from 2026-12-11), else the default. */
+export const coverageOf = (track: { goalCoverage?: CoverageMode | null }): CoverageMode => track.goalCoverage ?? rules.goal.coverage;
 
 /** Only the track's active topics count; after a restart (2j) the earlier topics are revision. */
 const activeTopics = (topics: CoverageTopic[]) => topics.filter((t) => !t.revisionOnly);
 
-/** How many active topics are strong, out of how many (for "10 of 12 topics strong"). */
-export function topicCoverage(topics: CoverageTopic[]): { strong: number; total: number } {
+/**
+ * How many active topics are strong, out of how many (for "10 of 12 topics strong"). Under "all_mastered", `strong`
+ * counts mastered topics ("7 of 12 topics mastered").
+ */
+export function topicCoverage(topics: CoverageTopic[], mode: CoverageMode = rules.goal.coverage): { strong: number; total: number } {
   const active = activeTopics(topics);
-  return { strong: active.filter((t) => t.strength === "strong").length, total: active.length };
+  const done = (t: CoverageTopic) => (mode === "all_mastered" ? !!t.mastered : t.strength === "strong");
+  return { strong: active.filter(done).length, total: active.length };
 }
 
 /**
@@ -31,6 +39,7 @@ export function coverageMet(topics: CoverageTopic[], mode: CoverageMode = rules.
   if (mode === "off") return true;
   const active = activeTopics(topics);
   if (mode === "all_tested") return active.every((t) => t.strength !== "not_tested" && t.strength !== "needs_work");
+  if (mode === "all_mastered") return active.every((t) => !!t.mastered);
   return active.every((t) => t.strength === "strong");
 }
 
@@ -47,7 +56,7 @@ export function trackCompletion(t: { progress: number; runLength: number; topics
   if (t.reached) return 1;
   const run = t.runLength > 0 ? Math.min(t.progress, t.runLength) / t.runLength : 0;
   if (mode === "off") return run;
-  const { strong, total } = topicCoverage(t.topics);
+  const { strong, total } = topicCoverage(t.topics, mode);
   const topics = total > 0 ? strong / total : 0;
   return Math.min(1, (run + topics) / 2);
 }

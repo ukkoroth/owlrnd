@@ -63,7 +63,7 @@ test("M3 done-when: a parent creates a track from a description and photos, agre
     const card = page.getByRole("article");
     await expect(card).toContainText("New · unit test on Fri 20 Nov");
     await expect(card).toContainText("Physics: Ohm's law");
-    await expect(card).toContainText("0 of 3 topics strong");
+    await expect(card).toContainText("0 of 3 topics mastered");
     await expect(card).toContainText("Goal: 9 / 10 or better in 3 exams in a row");
     await expect(card).toContainText("0 of 3");
 

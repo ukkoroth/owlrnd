@@ -13,14 +13,20 @@ export type TrackPreview = {
   testLabel: string | null;
   goal: Goal | null;
   focusNotes: string | null;
+  /**
+   * The uploaded pages look incomplete (owner, 2026-12-11): e.g. only summary, question or exercise pages, or gaps in
+   * the page numbers. One or two sentences for the parent, shown as a warning in the preview panel; null otherwise.
+   */
+  materialWarning?: string | null;
 };
 
-export const emptyPreview: TrackPreview = { name: null, topics: [], testDate: null, testLabel: null, goal: null, focusNotes: null };
+export const emptyPreview: TrackPreview = { name: null, topics: [], testDate: null, testLabel: null, goal: null, focusNotes: null, materialWarning: null };
 
 /** Rules §3: "score X / 10 or better in N exams in a row". */
 /** "8 / 10 or better in 3 exams in a row, with every topic strong" (rules §3; the coverage part from 0.2). */
-export function goalLabel({ threshold, runLength }: Goal, coverage: "all_strong" | "all_tested" | "off" = rules.goal.coverage): string {
+export function goalLabel({ threshold, runLength }: Goal, coverage: "all_strong" | "all_tested" | "off" | "all_mastered" = rules.goal.coverage): string {
   const run = `${threshold} / 10 or better in ${runLength} ${runLength === 1 ? "exam" : "exams in a row"}`;
+  if (coverage === "all_mastered") return `${run}, with every topic mastered`;
   return coverage === "all_strong" ? `${run}, with every topic strong` : coverage === "all_tested" ? `${run}, with every topic tested` : run;
 }
 
@@ -113,6 +119,7 @@ export function sanitizePreview(raw: TrackPreview, today: string): TrackPreview 
     testLabel: testDate ? clip(raw.testLabel, 40) : null,
     goal: isValidGoal(raw.goal) ? { threshold: raw.goal.threshold, runLength: raw.goal.runLength } : null,
     focusNotes: clip(raw.focusNotes, 500),
+    materialWarning: clip(raw.materialWarning ?? null, 400),
   };
 }
 

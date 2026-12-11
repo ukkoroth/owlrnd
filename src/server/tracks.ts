@@ -222,6 +222,8 @@ export async function createTrack(input: { trackId: string; studentName: string 
         focusNotes: p.focusNotes,
         nextExam: "writing",
         activatedAt: new Date(),
+        // Topic mastery (owner, 2026-12-11): new tracks need every topic mastered, not only strong.
+        goalCoverage: rules.goal.newTrackCoverage,
       })
       .where(eq(tracks.id, input.trackId));
     await tx.insert(topics).values(p.topics.map((t, i) => ({ trackId: input.trackId, name: t.name, description: t.description, position: i })));
@@ -238,7 +240,7 @@ export async function createTrack(input: { trackId: string; studentName: string 
       text: (() => {
         const n = input.studentName;
         const which = input.isFirst ? (n ? `${n}'s first track` : "your first track") : n ? `a new track for ${n}` : "a new track";
-        return `Done. "${p.name}" is ${which}, with the goal ${goalLabel(p.goal!)}. I'm writing the first exam now; it will be on ${n ? `${n}'s` : "your"} dashboard in a minute or two.`;
+        return `Done. "${p.name}" is ${which}, with the goal ${goalLabel(p.goal!, rules.goal.newTrackCoverage)}. I'm writing the first exam now; it will be on ${n ? `${n}'s` : "your"} dashboard in a minute or two.`;
       })(),
     });
   });

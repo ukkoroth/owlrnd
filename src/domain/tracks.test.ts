@@ -8,6 +8,7 @@ const ready: TrackPreview = {
   testLabel: "unit test",
   goal: { threshold: 9, runLength: 3 },
   focusNotes: null,
+  materialWarning: null,
 };
 
 describe("goalLabel (rules §3)", () => {

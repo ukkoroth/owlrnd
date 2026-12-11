@@ -2,6 +2,8 @@ import { rules } from "@/config/rules";
 import { assignTypes, type PlanSlot, type QuestionType } from "./examPlan";
 import { planWithRevision, type MixTopic } from "./examMix";
 import type { BankQuestion } from "./sampleBank";
+import type { Angle } from "./angles";
+import type { Scene } from "./visualScene";
 
 /**
  * The question pool (roadmap 23, owner 2026-11-18). A track's questions are written in batches; each exam is picked
@@ -28,6 +30,10 @@ export type PoolRow = {
   missed: boolean;
   /** A rewording of it already exists. */
   reworded: boolean;
+  /** What it asks of its fact (owner, 2026-12-11); null on questions written before angles. */
+  angle: Angle | null;
+  /** A picture question's figure. */
+  figure: Scene | null;
 };
 
 /** A pool question with its database id, for the picker. */
@@ -51,6 +57,8 @@ export function poolCandidates(rows: PoolRow[], recentGroups: string[][], topicK
       expectedAnswer: r.expectedAnswer ?? undefined,
       explanation: r.explanation,
       difficulty: r.difficulty,
+      angle: r.angle,
+      figure: r.figure,
     }));
 }
 
@@ -82,12 +90,22 @@ export const needsTopUp = (unusedLeft: number, awaiting: number) => unusedLeft <
  * `rules.pool.examsAhead` exams, spread by the exam mix (rules §4). At least half multiple choice.
  * `stock`: unused questions per topic key now. Nothing lacking and nothing to reword: an empty plan, so no AI call.
  */
-export function poolWritePlan(active: MixTopic[], revision: MixTopic[], rewords: { topicKey: string; type: QuestionType; prompt: string }[], stock: Map<string, number>): PlanSlot[] {
+export function poolWritePlan(
+  active: MixTopic[],
+  revision: MixTopic[],
+  rewords: { topicKey: string; type: QuestionType; prompt: string; angle?: Angle | null }[],
+  stock: Map<string, number>,
+  angleGaps: { topicKey: string; angle: Angle }[] = [],
+): PlanSlot[] {
   const max = rules.pool.batchMax;
-  const retries: PlanSlot[] = rewords.slice(0, Math.floor(max / 2)).map((r) => ({ topicKey: r.topicKey, type: r.type, retryOf: r.prompt }));
+  const retries: PlanSlot[] = rewords.slice(0, Math.floor(max / 2)).map((r) => ({ topicKey: r.topicKey, type: r.type, retryOf: r.prompt, retryAngle: r.angle ?? null }));
   const room = max - retries.length;
   const have = new Map(stock);
   for (const r of retries) have.set(r.topicKey, (have.get(r.topicKey) ?? 0) + 1);
+  // Angles (owner, 2026-12-11): a topic whose next angle has no unused question gets one, even when its stock is full,
+  // so the ladder never stalls on a pool full of the angles it has already done.
+  const gaps: PlanSlot[] = angleGaps.slice(0, Math.max(0, room - 1)).map((g) => ({ topicKey: g.topicKey, type: "multiple_choice", angle: g.angle }));
+  for (const g of gaps) have.set(g.topicKey, (have.get(g.topicKey) ?? 0) + 1);
 
   // Topics below their stock, weakest first.
   const target = (t: MixTopic, isRevision: boolean) => (isRevision ? rules.pool.stockPerTopic.revision : rules.pool.stockPerTopic[t.strength]);
@@ -96,20 +114,21 @@ export function poolWritePlan(active: MixTopic[], revision: MixTopic[], rewords:
     (a, b) => Number(a.rev) - Number(b.rev) || rank[a.t.strength] - rank[b.t.strength],
   );
   const fresh: PlanSlot[] = [];
+  const left = room - gaps.length;
   for (const { t, rev } of byNeed) {
     const lack = Math.max(0, target(t, rev) - (have.get(t.key) ?? 0));
-    for (let i = 0; i < lack && fresh.length < room; i++) fresh.push({ topicKey: t.key, type: "multiple_choice" });
+    for (let i = 0; i < lack && fresh.length < left; i++) fresh.push({ topicKey: t.key, type: "multiple_choice" });
   }
 
   // Then the whole pool up to `examsAhead` exams' worth, by the usual mix.
   const total = [...have.values()].reduce((a, b) => a + b, 0) + fresh.length;
-  const more = Math.min(room - fresh.length, Math.max(0, rules.pool.examsAhead * rules.exam.maxQuestions - total));
+  const more = Math.min(left - fresh.length, Math.max(0, rules.pool.examsAhead * rules.exam.maxQuestions - total));
   if (more > 0 && (active.length || revision.length)) {
     for (const s of planWithRevision(active, revision, more)) fresh.push({ topicKey: s.topicKey, type: s.type, ...(s.harder ? { harder: true } : {}) });
   }
   const types = assignTypes(fresh.length);
   fresh.forEach((s, i) => (s.type = types[i]!));
-  return [...retries, ...fresh];
+  return [...retries, ...gaps, ...fresh];
 }
 
 /**
@@ -123,7 +142,7 @@ export function shortfallPlan(plan: PlanSlot[], candidates: PoolQuestion[], topi
   const lacking: PlanSlot[] = [];
   for (const [key, slots] of want) {
     const have = candidates.filter((c) => topicKeys[c.topic] === key).length;
-    lacking.push(...slots.slice(have).map((s) => ({ topicKey: s.topicKey, type: s.type, ...(s.harder ? { harder: true } : {}) })));
+    lacking.push(...slots.slice(have).map((s) => ({ topicKey: s.topicKey, type: s.type, ...(s.harder ? { harder: true } : {}), ...(s.angle ? { angle: s.angle } : {}), ...(s.minDifficulty ? { minDifficulty: s.minDifficulty } : {}) })));
   }
   // Too few overall even so (the other topics' spares are short too): more of the plan's own topics.
   for (let i = 0; candidates.length + lacking.length < plan.length; i++) {
@@ -131,6 +150,7 @@ export function shortfallPlan(plan: PlanSlot[], candidates: PoolQuestion[], topi
     lacking.push({ topicKey: s.topicKey, type: s.type });
   }
   const types = assignTypes(lacking.length);
-  lacking.forEach((s, i) => (s.type = types[i]!));
+  // A slot with an angle keeps the type its angle needs (domain/angles.ts).
+  lacking.forEach((s, i) => (s.type = s.angle ? s.type : types[i]!));
   return lacking;
 }

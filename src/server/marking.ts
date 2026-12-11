@@ -2,7 +2,7 @@ import "server-only";
 import { holderRef } from "@/domain/accounts";
 import { loadLearner } from "./learners";
 import { and, asc, desc, eq, gt, isNotNull, isNull, lt, ne, sql } from "drizzle-orm";
-import { coverageMet, goalProgress, goalReached } from "@/domain/goals";
+import { coverageMet, coverageOf, goalProgress, goalReached } from "@/domain/goals";
 import { addDays, examPoints, streakDays } from "@/domain/points";
 import { exactMatch, scoreOutOf10 } from "@/domain/scoring";
 import { todayIn } from "@/domain/tracks";
@@ -134,7 +134,7 @@ export async function markExamJob(payload: unknown) {
       .orderBy(asc(exams.number));
     const progress = goalProgress(scores.map((s) => s.score ?? 0), track!.goalThreshold ?? 8);
     // 0.2: the goal also needs every active topic covered (rules §3); `after` already holds this exam's results.
-    const reached = goalReached(progress, track!.goalRunLength ?? 3, coverageMet(after));
+    const reached = goalReached(progress, track!.goalRunLength ?? 3, coverageMet(after, coverageOf(track!)));
     writeNext = !reached && track!.status === "active";
     await tx
       .update(tracks)

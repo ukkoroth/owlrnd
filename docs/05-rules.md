@@ -225,6 +225,18 @@ Every few exams, a short true story from history behind one of the paper's topic
 - **"That doesn't look right"** under the fact hides it for good, opens the paper, and emails the owner (`OWNER_EMAIL`).
 - Never marked, no points, never a question.
 
+## §9e Topic mastery *(owner, 2026-12-11; docs/plan-topic-mastery.md)*
+
+- Questions stay multiple choice and short answer. Each question asks a topic from one **angle**: recognise, recall, apply, explain, exception, assertion-reason or picture. Multiple choice takes recognise, apply, exception, assertion-reason and picture; short answer takes recall, apply and explain.
+- Each slot keeps the type the plan gave it (so §4's share of multiple choice holds) and asks its topic's next angle of that type not yet answered right, then cycles. A reworded retry keeps its angle. No picture question on a track's first exam.
+- A recall question must not contain its own answer. Once a topic has been tried, recall, apply and explain questions are difficulty 3 or more.
+- A topic is **mastered** when it is strong (§4) and has been answered right at recall, apply and explain, each at difficulty 3 or more.
+- **Goal coverage:** tracks created from 2026-12-11 need every active topic mastered (`goal.newTrackCoverage`); older tracks keep "every topic strong". The cards read "x of y topics mastered"; a strong topic not yet mastered is outlined, and the result names the angles still to do.
+- On a mastery track a strong but not mastered topic is planned with the topics still to do, and the end-game counts only mastered topics as done.
+- **Picture questions** show a still figure in the question, on the paper and the marked paper.
+- **Missing pages:** when the uploaded pages look incomplete (only summary, question or exercise pages, or page gaps), the create-track panel shows "Some pages may be missing" with what seems missing. The AI still writes only from the material.
+- **Chemistry marking:** formulas must be right, diatomic gases written as molecules, a balanced equation must balance and use an arrow (→, or ⇌ for a reversible reaction); "=" is not accepted.
+
 ## §10 Permissions
 
 From 0.2 the full table, with self-managed learners, is editions §2.3, enforced by one policy (`src/domain/permissions.ts`). For a parent and a parent-managed student it matches the table below.

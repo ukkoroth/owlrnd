@@ -10,6 +10,11 @@ export const previewSchema = z.object({
   testLabel: z.string().nullable().describe('What the test is called, e.g. "unit test". Null if none.'),
   goal: z.object({ threshold: z.number().int(), runLength: z.number().int() }).nullable(),
   focusNotes: z.string().nullable().describe("Agreed preferences for the questions, in one or two sentences. Null if none."),
+  materialWarning: z
+    .string()
+    .nullable()
+    .optional()
+    .describe("When the uploaded pages look incomplete for the chapter: one or two plain sentences saying which kinds of pages seem missing. Null when the material looks complete, or when nothing is uploaded yet."),
 });
 
 export const trackChatSchema = z.object({
@@ -41,6 +46,7 @@ export const writtenExamSchema = z.object({
       explanation: z.string().describe("One line shown on the marked paper."),
       difficulty: z.number().int().describe("1 (easy) to 5 (hard), for this class level."),
       howItWorks: z.string().nullable().optional().describe('Only for a plan line marked "explain": the idea in 2-3 short lines and a tiny worked example. Null otherwise.'),
+      figure: z.string().nullable().optional().describe('Only for a plan line with the "picture" angle: the figure shown in the question, as scene JSON text. Null otherwise.'),
     }),
   ),
 });

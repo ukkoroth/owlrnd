@@ -37,7 +37,7 @@ async function reachedTrack() {
   const parent = await makeParent();
   const student = await makeStudent(parent.id, { name: "Scout", timeZone: "UTC" });
   const { trackId, examId } = await makeTrackWithExam(parent.id, student.id);
-  await db.update(tracks).set({ goalThreshold: 8, goalRunLength: 1 }).where(eq(tracks.id, trackId));
+  await db.update(tracks).set({ goalThreshold: 8, goalRunLength: 1, goalCoverage: "all_strong" }).where(eq(tracks.id, trackId));
   await takeAndMark(student.id, examId);
   return { parent, student, trackId, examId };
 }

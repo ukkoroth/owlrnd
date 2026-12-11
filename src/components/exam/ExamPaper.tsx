@@ -1,5 +1,6 @@
 "use client";
 
+import { FigureView } from "@/components/visuals/FigureView";
 import { MathText } from "@/components/MathText";
 import { hasMath } from "@/domain/mathText";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -474,8 +475,9 @@ function Question(props: {
         <fieldset>
           <legend className="flex w-full gap-3 text-[17px] leading-snug">
             <span className="w-7 shrink-0 font-semibold">{n}.</span>
-            <span><MathText text={q.prompt} /></span>
+            <span className="whitespace-pre-line"><MathText text={q.prompt} /></span>
           </legend>
+          {q.figure && <FigureView scene={q.figure} className="mt-3 pl-10" />}
           <div className="mt-3 flex flex-wrap gap-x-7 gap-y-3 pl-10">
             {q.options.map((opt, o) => {
               const checked = value.chosenOption === o;
@@ -508,8 +510,9 @@ function Question(props: {
         <div>
           <p id={promptId} className="flex gap-3 text-[17px] leading-snug">
             <span className="w-7 shrink-0 font-semibold">{n}.</span>
-            <span><MathText text={q.prompt} /></span>
+            <span className="whitespace-pre-line"><MathText text={q.prompt} /></span>
           </p>
+          {q.figure && <FigureView scene={q.figure} className="mt-3 pl-10" />}
           <div className="mt-3 pl-10">
             <input
               type="text"

@@ -1,4 +1,6 @@
 import { rules } from "@/config/rules";
+import type { Angle } from "./angles";
+import { parseScene, type Scene } from "./visualScene";
 
 export type QuestionType = (typeof rules.exam.types)[number];
 export type PlanSlot = {
@@ -12,6 +14,12 @@ export type PlanSlot = {
   easier?: boolean;
   /** Test prep, a stuck topic: the question comes with a short "How it works" note on the topic. */
   explain?: boolean;
+  /** What the question asks of its fact (domain/angles.ts, owner 2026-12-11). Test prep papers have none. */
+  angle?: Angle;
+  /** The question must be at least this difficult (a required angle on a topic already tried: rules.mastery). */
+  minDifficulty?: number;
+  /** A retry's original angle, kept for the new wording. */
+  retryAngle?: Angle | null;
 };
 
 /**
@@ -54,9 +62,22 @@ export type WrittenQuestion = {
   howItWorks?: string | null;
   /** Picked from the track's question pool: the existing question's id (no new row is written). */
   sourceId?: string;
+  /** The plan line's angle (domain/angles.ts); null on questions written before angles. */
+  angle?: Angle | null;
+  /** A picture question's figure (drawn in the stem). */
+  figure?: Scene | null;
+  /** The figure as the AI wrote it (JSON text), before it is checked and parsed into `figure`. */
+  figureJson?: string | null;
 };
 
 const samePrompt = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+
+/** The whole expected answer (at least 4 letters, without a leading "the"/"a") appears in the question. */
+export function giveaway(prompt: string, expected: string): boolean {
+  const norm = (t: string) => ` ${t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
+  const answer = norm(expected).replace(/^ (the|a|an) /, " ").trim();
+  return answer.replace(/ /g, "").length >= 4 && norm(prompt).includes(` ${answer} `);
+}
 
 /**
  * Checks the AI's questions against the plan (AI §3), and that none repeats a prompt from the last exams
@@ -91,6 +112,23 @@ export function validateWrittenExam(plan: PlanSlot[], questions: WrittenQuestion
     }
     const key = `${q.topicKey}|${q.type}`;
     want.set(key, (want.get(key) ?? 0) - 1);
+  });
+
+  // Angles (owner, 2026-12-11): a recall question never gives its answer away, and a picture question has a figure.
+  plan.forEach((s, i) => {
+    const q = questions[i];
+    if (!q || !s.angle) return;
+    const n = `Question ${i + 1}`;
+    if (s.angle === "recall" && q.expectedAnswer && giveaway(q.prompt, q.expectedAnswer)) errors.push(`${n}: a recall question must not contain its answer ("${q.expectedAnswer.trim()}") in the question.`);
+    if (s.angle === "picture") {
+      const fig = q.figureJson;
+      if (!fig) errors.push(`${n}: the plan line is a picture question, so give a figure.`);
+      else {
+        const checked = parseScene(fig);
+        if (!checked.ok) errors.push(`${n}: the figure has problems: ${checked.errors.join("; ")}.`);
+      }
+    }
+    if (s.minDifficulty && q.difficulty < s.minDifficulty) errors.push(`${n}: the plan line asks for difficulty ${s.minDifficulty} or more.`);
   });
 
   // Test prep (owner, 2026-12-10): a stuck topic's question carries a short "How it works" note.

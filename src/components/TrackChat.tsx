@@ -124,7 +124,7 @@ function PreviewPanel(props: {
     ["Topics found", p.topics.length ? topicSummary(p.topics.map((t) => t.name)) : null],
     ["Each exam", `Up to ${rules.exam.maxQuestions} questions, multiple choice and short answers`],
     [props.audience.kind === "parent" ? "Test date" : "Exam date", p.testDate ? formatTestDate(p.testDate) : null],
-    ["Goal", p.goal ? `${goalLabel(p.goal)}. The track stops when it is reached.` : null],
+    ["Goal", p.goal ? `${goalLabel(p.goal, rules.goal.newTrackCoverage)}. The track stops when it is reached.` : null],
   ];
   return (
     <aside aria-label="New track preview" className={SIDE_CARD}>
@@ -136,6 +136,13 @@ function PreviewPanel(props: {
       </div>
       {!props.hasDraft && <p className="mb-2 shrink-0 text-sm text-ink-muted">Fills in as you chat.</p>}
       <div className={SIDE_CARD_BODY}>
+        {/* Owner, 2026-12-11: questions come only from the uploaded pages, so say when some seem to be missing. */}
+        {p.materialWarning && !created && (
+          <div role="note" className="mb-3 border-l-[3px] border-note-line bg-note-fill px-3 py-2 text-[13px] leading-snug text-note-text">
+            <p className="font-bold">Some pages may be missing</p>
+            <p className="mt-0.5">{p.materialWarning}</p>
+          </div>
+        )}
         <PanelRows rows={rows} needed={props.hasDraft && !created ? missingForTrack(p) : []} />
       </div>
       <div className={SIDE_CARD_FOOT}>

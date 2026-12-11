@@ -7,7 +7,7 @@ const keys = ["T1", "T2", "T3"];
 let n = 0;
 const row = (over: Partial<PoolRow> = {}): PoolRow => {
   const id = `q${++n}`;
-  return { id, topicKey: "T1", type: "multiple_choice", prompt: `Prompt ${id}`, options: ["a", "b", "c", "d"], correctIndex: 0, expectedAnswer: null, explanation: "x", difficulty: 2, group: id, used: false, missed: false, reworded: false, ...over };
+  return { id, topicKey: "T1", type: "multiple_choice", prompt: `Prompt ${id}`, options: ["a", "b", "c", "d"], correctIndex: 0, expectedAnswer: null, explanation: "x", difficulty: 2, group: id, used: false, missed: false, reworded: false, angle: null, figure: null, ...over };
 };
 
 describe("poolCandidates (question pool, roadmap 23)", () => {

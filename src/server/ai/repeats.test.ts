@@ -36,7 +36,7 @@ describe("an exam rarely repeats a flashcard", () => {
     const out = await writeQuestions(examInput(2));
     expect(generate).toHaveBeenCalledTimes(2);
     expect(generate.mock.calls[1]![0].messages[0].content).toContain('repeats the wording of "What is the unit of electrical resistance?"');
-    expect(out).toEqual(copies.questions);
+    expect(out).toMatchObject(copies.questions);
   });
 
   it("the writer sees the deck", async () => {
