@@ -191,7 +191,7 @@ const fullMarks = (rounds: Round[]) => {
  * mock test gets full marks); otherwise starts a new one, with round 1 and the sheet written in the background.
  * Null if refused.
  */
-export async function startTestPrep(actor: Actor, trackId: string, now = new Date()): Promise<string | null> {
+export async function startTestPrep(actor: Actor, trackId: string, now = new Date(), opts: { fresh?: boolean } = {}): Promise<string | null> {
   const own = await authorizeTrack(actor, "practise", trackId);
   if (!own || !offersTestPrep(own.track.status)) return null;
   const today = todayIn(own.student.timeZone, now);
@@ -201,8 +201,10 @@ export async function startTestPrep(actor: Actor, trackId: string, now = new Dat
     const [latest] = await tx.select().from(testPreps).where(eq(testPreps.trackId, trackId)).orderBy(desc(testPreps.createdAt)).limit(1);
     if (latest && !staleFor(latest, own.track)) {
       const rounds = await roundsOf(latest.id);
-      // Marked as completed (owner, 2026-12-11): a new one starts, whatever stage it was left at.
       if (!latest.closedAt && (latest.writingRound !== null || rounds.some((r) => isOpen(r.status)) || !fullMarks(rounds))) return latest.id;
+      // Marked as completed before full marks (owner, 2026-12-11): the button opens it, so the learner can continue
+      // where they left off; only "Start a new test prep" (`fresh`) starts another.
+      if (latest.closedAt && !fullMarks(rounds) && !opts.fresh) return latest.id;
     }
     const sample = !!sampleTrack(own.track.sampleKey);
     const [tp] = await tx
@@ -253,6 +255,21 @@ export async function closeTestPrep(actor: Actor, testPrepId: string, now = new 
   return true;
 }
 
+/**
+ * "Continue where you left off" (owner, 2026-12-11): undoes Mark as completed on the track's latest test prep, if it
+ * stopped short of full marks. The card returns to Today as it was: the same topics cleared, the same next round.
+ */
+export async function reopenTestPrep(actor: Actor, testPrepId: string): Promise<boolean> {
+  const tp = await authorizedTestPrep(actor, testPrepId);
+  if (!tp || !tp.prep.closedAt) return false;
+  const latest = await latestOf(tp.prep.trackId);
+  if (latest?.id !== tp.prep.id) return false;
+  const ctx = await prepContext(tp.prep, tp.track);
+  if (ctx.step === "full_marks") return false;
+  await db.update(testPreps).set({ closedAt: null }).where(eq(testPreps.id, tp.prep.id));
+  return true;
+}
+
 /** Try again after a round couldn't be written. */
 export async function retryTestPrep(actor: Actor, testPrepId: string): Promise<boolean> {
   const tp = await authorizedTestPrep(actor, testPrepId);
@@ -295,8 +312,10 @@ export type TestPrepView = {
     /** Marked as completed after full marks (owner, 2026-12-11). */
     closed: boolean;
   } | null;
-  /** A new test prep can be started (the latest got full marks). */
+  /** A new test prep can be started (the latest got full marks, or was marked as completed). */
   canStartNew: boolean;
+  /** Marked as completed before full marks: it can be continued where it was left off (owner, 2026-12-11). */
+  canContinue: boolean;
 };
 
 /** Everything the test prep page shows: the track's latest test prep, or null before the first press. */
@@ -306,7 +325,7 @@ export async function getTestPrepView(actor: Actor, trackId: string): Promise<Te
   const goalScore = own.track.goalThreshold ?? rules.goal.defaultThreshold;
   const track = { id: own.track.id, name: own.track.name ?? "", goalReachedAt: own.track.goalReachedAt, goalScore };
   const latest = await latestOf(trackId);
-  if (!latest || staleFor(latest, own.track)) return { track, prep: null, canStartNew: true };
+  if (!latest || staleFor(latest, own.track)) return { track, prep: null, canStartNew: true, canContinue: false };
   const ctx = await prepContext(latest, own.track);
   const next = ctx.step === "practice" ? planFor(ctx, 2, "practice").length : ctx.step === "mock" ? rules.testPrep.mock.questions : 0;
   return {
@@ -328,6 +347,7 @@ export async function getTestPrepView(actor: Actor, trackId: string): Promise<Te
       closed: latest.closedAt !== null,
     },
     canStartNew: ctx.step === "full_marks" || latest.closedAt !== null,
+    canContinue: latest.closedAt !== null && ctx.step !== "full_marks",
   };
 }
 

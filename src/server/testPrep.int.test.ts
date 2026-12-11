@@ -8,7 +8,7 @@ import { getPaper, getStudentTracks, saveAnswer, startExam, submitExam } from ".
 import { markExamJob } from "./marking";
 import { examGate } from "./missingPieces";
 import { getResult, recentScores } from "./results";
-import { closeTestPrep, getTestPrepView, startNextRound, startTestPrep, testPrepReady, writeTestPrepJob, writeTestSheetJob } from "./testPrep";
+import { closeTestPrep, getTestPrepView, reopenTestPrep, startNextRound, startTestPrep, testPrepReady, writeTestPrepJob, writeTestSheetJob } from "./testPrep";
 import { examHistory } from "./trackUpdates";
 
 beforeAll(() => {
@@ -206,9 +206,19 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
     expect(await closeTestPrep(actor, fresh!)).toBe(true);
     expect(await stateOf()).toMatchObject({ prepId: fresh, closed: true });
     expect(await startNextRound(actor, fresh!)).toBe(false);
-    expect((await getTestPrepView(actor, trackId))!.canStartNew).toBe(true);
-    const third = await startTestPrep(actor, trackId);
+    expect(await getTestPrepView(actor, trackId)).toMatchObject({ canStartNew: true, canContinue: true });
+    // Test prep opens it again rather than starting another; Continue where you left off picks it up.
+    expect(await startTestPrep(actor, trackId)).toBe(fresh);
+    expect(await reopenTestPrep(actor, fresh!)).toBe(true);
+    expect(await reopenTestPrep(actor, fresh!)).toBe(false);
+    expect(await stateOf()).toMatchObject({ prepId: fresh, closed: false });
+    // A full-marks test prep can't be reopened; only the latest one can.
+    expect(await reopenTestPrep(actor, id)).toBe(false);
+    // Start a new test prep, after marking it completed again.
+    expect(await closeTestPrep(actor, fresh!)).toBe(true);
+    const third = await startTestPrep(actor, trackId, new Date(), { fresh: true });
     expect(third).not.toBe(fresh);
+    expect(await reopenTestPrep(actor, fresh!)).toBe(false);
     expect(await stateOf()).toMatchObject({ prepId: third, closed: false });
 
     // The track's history names the rounds.

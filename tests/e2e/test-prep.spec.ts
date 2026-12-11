@@ -29,6 +29,7 @@ async function takeAll(page: Page, right: boolean) {
 }
 
 test("test prep: starts only from the button, practises until topics are cleared, then a mock test makes the learner ready", async ({ page }) => {
+  test.setTimeout(90_000); // the whole test prep, then a second one marked completed early and continued
   const { parent, student, studentId } = await createFamily();
   const trackName = "Physics: Current electricity";
   await createTrackWithExam(studentId, { name: trackName, questions: paper, topicNames: topics, goal: { threshold: 8, runLength: 1 } });
@@ -114,6 +115,13 @@ test("test prep: starts only from the button, practises until topics are cleared
   await expect(page.getByRole("link", { name: `Start test prep round 1: ${trackName}` })).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: `Mark test prep as completed: ${trackName}` }).click();
   const done = page.getByRole("region", { name: "Completed" });
-  await expect(done.getByText("Test prep · completed")).toBeVisible();
-  await expect(done.getByRole("button", { name: `Test prep: ${trackName}` })).toBeVisible();
+  await expect(done.getByText("Test prep · stopped at round 1")).toBeVisible();
+  // Test prep opens it again, to continue where it was left off (owner, 2026-12-11).
+  await done.getByRole("button", { name: `Test prep: ${trackName}` }).click();
+  await expect(page).toHaveURL(/\/test-prep$/);
+  await expect(page.getByRole("button", { name: "Start a new test prep" })).toBeVisible();
+  await page.getByRole("button", { name: "Continue where you left off" }).click();
+  await expect(page.getByRole("button", { name: "Continue where you left off" })).toHaveCount(0);
+  await page.goto("/today");
+  await expect(page.getByRole("link", { name: `Start test prep round 1: ${trackName}` })).toBeVisible();
 });

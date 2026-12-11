@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { rules } from "@/config/rules";
-import { closeTestPrep, retryTestPrep, startNextRound, startTestPrep } from "@/app/_actions/testPrep";
+import { closeTestPrep, reopenTestPrep, retryTestPrep, startNewTestPrep, startNextRound, startTestPrep } from "@/app/_actions/testPrep";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { ExamLink } from "@/components/exam/ExamLink";
 import { MathText } from "@/components/MathText";
@@ -55,7 +55,7 @@ export default async function TestPrepPage({ params }: { params: Promise<{ track
       ) : (
         // On paper the rounds are left off, so the sheet takes the whole page instead of the first grid column.
         <div className="mt-7 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] print:mt-4 print:block">
-          <Rounds trackId={track.id} prep={prep} canStartNew={view.canStartNew} goalScore={track.goalScore} />
+          <Rounds trackId={track.id} prep={prep} canStartNew={view.canStartNew} canContinue={view.canContinue} goalScore={track.goalScore} />
           <Sheet prep={prep} />
         </div>
       )}
@@ -63,7 +63,19 @@ export default async function TestPrepPage({ params }: { params: Promise<{ track
   );
 }
 
-function Rounds({ trackId, prep, canStartNew, goalScore }: { trackId: string; prep: NonNullable<TestPrepView["prep"]>; canStartNew: boolean; goalScore: number }) {
+function Rounds({
+  trackId,
+  prep,
+  canStartNew,
+  canContinue,
+  goalScore,
+}: {
+  trackId: string;
+  prep: NonNullable<TestPrepView["prep"]>;
+  canStartNew: boolean;
+  canContinue: boolean;
+  goalScore: number;
+}) {
   const last = prep.rounds[prep.rounds.length - 1];
   const next = (last?.round ?? 0) + 1;
   const need = rules.testPrep.clearStreak;
@@ -194,8 +206,17 @@ function Rounds({ trackId, prep, canStartNew, goalScore }: { trackId: string; pr
             <button className={`${prep.step === "full_marks" ? "btn-primary" : "btn-outline border-brand text-brand"} h-12 px-6`}>Mark as completed</button>
           </form>
         )}
+        {canContinue && (
+          // Marked as completed before full marks (owner, 2026-12-11): pick it up again, or start afresh for another test.
+          <div className="mt-5 rounded border border-line bg-pale-2 px-4 py-3.5">
+            <p className="text-[16px]">You marked this test prep as completed. Continue where you left off, or start a new one for another test.</p>
+            <form action={reopenTestPrep.bind(null, trackId, prep.id)} className="mt-3">
+              <button className="btn-primary h-12 px-6">Continue where you left off</button>
+            </form>
+          </div>
+        )}
         {canStartNew && (
-          <form action={startTestPrep.bind(null, trackId)} className="mt-5">
+          <form action={startNewTestPrep.bind(null, trackId)} className="mt-5">
             <button className="btn-outline">Start a new test prep</button>
           </form>
         )}

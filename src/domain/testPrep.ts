@@ -309,7 +309,8 @@ export const testPrepGoing = (s: TestPrepState | null | undefined): s is TestPre
 /** The line under a finished track's name while test prep is under way; null when there is none or it got full marks. */
 export function testPrepStatus(s: TestPrepState | null | undefined): string | null {
   if (!s) return null;
-  if (s.closed) return "Test prep · completed";
+  // Marked as completed (owner, 2026-12-11): before full marks, say where it stopped, as it can be continued.
+  if (s.closed) return s.step === "full_marks" ? "Test prep · completed" : s.ready ? `Test prep · stopped at ${s.ready.score}/10` : `Test prep · stopped at round ${s.round}`;
   const paper = s.kind === "mock" ? "mock test" : `round ${s.round}`;
   switch (s.step) {
     case "writing":

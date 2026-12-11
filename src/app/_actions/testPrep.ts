@@ -14,6 +14,22 @@ export async function startTestPrep(trackId: string) {
   redirect(id ? `/tracks/${trackId}/test-prep` : "/today");
 }
 
+/** "Start a new test prep", even when the last one was marked as completed early and could be continued. */
+export async function startNewTestPrep(trackId: string) {
+  const { actor } = await requirePractice();
+  await tp.startTestPrep(actor, trackId, new Date(), { fresh: true });
+  revalidatePath(`/tracks/${trackId}/test-prep`);
+  revalidatePath("/today");
+}
+
+/** "Continue where you left off" (owner, 2026-12-11): undo Mark as completed. */
+export async function reopenTestPrep(trackId: string, testPrepId: string) {
+  const { actor } = await requirePractice();
+  await tp.reopenTestPrep(actor, testPrepId);
+  revalidatePath(`/tracks/${trackId}/test-prep`);
+  revalidatePath("/today");
+}
+
 export async function startNextRound(trackId: string, testPrepId: string) {
   const { actor } = await requirePractice();
   await tp.startNextRound(actor, testPrepId);
