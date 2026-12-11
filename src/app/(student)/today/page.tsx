@@ -19,10 +19,11 @@ import { ExamScoresChart } from "@/components/charts/ExamScoresChart";
 import { ActivityCharts } from "@/components/charts/ActivityCharts";
 import { PractiseButton } from "@/components/flashcards/Practise";
 import { TestPrepButton } from "@/components/testPrep/TestPrepButton";
-import { examLabel, testPrepButtonLabel, testPrepGoing, testPrepLabel, testPrepStatus } from "@/domain/testPrep";
+import { examLabel, testPrepButtonLabel, testPrepGoing, testPrepLabel, testPrepOnToday, testPrepStatus } from "@/domain/testPrep";
 import { trackTint } from "@/domain/trackColors";
 import { RefreshWhileWaiting } from "@/components/RefreshWhileWaiting";
-import { retryTestPrep, startNextRound } from "@/app/_actions/testPrep";
+import { closeTestPrep, retryTestPrep, startNextRound } from "@/app/_actions/testPrep";
+import { ReadyStamp } from "@/components/testPrep/Ready";
 import { Preparing } from "@/components/Preparing";
 import { PRACTISE_STATUSES } from "@/domain/flashcards";
 import { deckCounts, flashcardActivity, type DeckCount } from "@/server/flashcards";
@@ -55,7 +56,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const cardTimes = (await flashcardActivity(student.id)).times;
   // A track's exam is being written: the page updates itself when it's ready.
   // Not while it's on hold: that waits hours (allowance, daily limit), so polling would only add load.
-  const writing = dash.tracks.filter((t) => (t.preparing && !t.hold) || (t.testPrepWriting && !t.testPrepWriting.hold));
+  const writing = dash.tracks.filter((t) => (t.preparing && !t.hold) || (t.testPrepWriting && !t.testPrepWriting.hold) || t.testPrepState?.step === "marking");
 
   return (
     <>
@@ -91,7 +92,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         ) : tab === "today" ? (
           <>
             <Today suggestions={dash.suggestions} completed={dash.completed} tracks={dash.tracks} done={completedToday(dash.recent.map((r) => r.submittedAt), tz)} writingToday={dailyWritingTime(await examSpans(student.id), tz).get(todayIn(tz)) ?? 0} selfManaged={selfManaged} w={w} decks={decks} />
-            <Completed tracks={dash.tracks} decks={decks} />
+            {/* A track with test prep under way is a card above, until marked completed (owner, 2026-12-11). */}
+            <Completed tracks={dash.tracks.filter((t) => !testPrepOnToday(t.testPrepState))} decks={decks} />
             {dash.tracks.length > 0 && (
               <div className="mt-6">
                 <ActivityCharts times={await practiceTimes(student.id)} timeZone={tz} size="lg" flashcards={cardTimes} />
@@ -197,9 +199,9 @@ function Today({
       </section>
     );
   }
-  // Test prep rounds (owner, 2026-12-10) sit with the other exams: open, on their way, or the next one to ask for
-  // (owner, 2026-12-11), so a test prep between rounds doesn't drop off Today.
-  const preps = tracks.filter((t) => t.testPrepPaper || t.testPrepWriting || t.testPrepNext);
+  // Test prep (owner, 2026-12-10) sits with the other exams, one card per track from its first round until the
+  // learner marks it completed after full marks (owner, 2026-12-11).
+  const preps = tracks.filter((t) => testPrepOnToday(t.testPrepState));
   if (suggestions.length === 0 && preps.length === 0) return <CaughtUp tracks={tracks} selfManaged={selfManaged} w={w} decks={decks} />;
   // One list, the most recently active track first (owner, 2026-12-10); the first card gets the filled button.
   const cards = byLastActive([
@@ -207,7 +209,9 @@ function Today({
     ...preps.map((t) => ({ kind: "prep" as const, t, lastActiveAt: t.lastActiveAt })),
     ...tracks.filter((t) => t.preparing).map((t) => ({ kind: "writing" as const, t, lastActiveAt: t.lastActiveAt })),
   ]);
-  const first = cards.findIndex((c) => c.kind === "exam" || (c.kind === "prep" && (c.t.testPrepPaper || (c.t.testPrepNext && !c.t.testPrepNext.failed))));
+  const first = cards.findIndex(
+    (c) => c.kind === "exam" || (c.kind === "prep" && (c.t.testPrepPaper || (c.t.testPrepNext && !c.t.testPrepNext.failed) || c.t.testPrepState?.step === "full_marks")),
+  );
   return (
     <section aria-labelledby="suggested">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
@@ -264,24 +268,40 @@ function Today({
 }
 
 /**
- * A test prep round on Today, tinted in the track's colour (owner, 2026-12-10) so it reads apart from the track's exams.
- * Open, being written, or the next one to ask for (owner, 2026-12-11): its button writes it, as on the test prep page.
+ * A track's test prep on Today, tinted in the track's colour (owner, 2026-12-10) so it reads apart from the track's
+ * exams. It stays from the first round until the learner marks it completed after full marks (owner, 2026-12-11): a
+ * round to take, being written or marked, the next one to ask for (its button writes it, as on the test prep page),
+ * or full marks with "Mark as completed". Once a mock test reaches the goal it takes the certificate look.
  */
 function TestPrepCard({ t, primary, selfManaged }: { t: StudentTrack; primary: boolean; selfManaged: boolean }) {
+  const state = t.testPrepState!;
   const paper = t.testPrepPaper;
   const next = !paper && !t.testPrepWriting ? t.testPrepNext : null;
-  const round = paper?.round ?? t.testPrepWriting?.round ?? next!.round;
-  const mock = (paper?.kind ?? t.testPrepWriting?.kind ?? next!.kind) === "mock";
+  const round = paper?.round ?? t.testPrepWriting?.round ?? next?.round ?? state.round;
+  const mock = (paper?.kind ?? t.testPrepWriting?.kind ?? next?.kind ?? state.kind) === "mock";
   // "round 3" or "the mock test", in buttons and labels.
   const name = mock ? "mock test" : `round ${round}`;
   const Name = mock ? "Mock test" : `Round ${round}`;
+  const button = `${primary ? "btn-primary" : "btn-outline border-brand bg-card text-brand"} h-[52px] w-full text-base`;
+  const waiting = !paper && !next && state.step !== "full_marks";
+  const pageLink = (
+    <Link href={`/tracks/${t.id}/test-prep`} className="link flex min-h-touch items-center justify-center font-semibold" aria-label={`Test prep page: ${t.name}`}>
+      Rounds and Before your test
+    </Link>
+  );
   return (
-    <li className={`card relative flex flex-col overflow-hidden ${paper || next ? "" : "border-dashed"}`} style={{ background: trackTint(t.colorIndex) }}>
+    <li
+      className={`card relative flex flex-col overflow-hidden ${waiting ? "border-dashed" : ""} ${t.testPrepReady ? "card-ready" : ""}`}
+      // Colour only, so the certificate stripes (a background image) lie over the tint.
+      style={{ backgroundColor: trackTint(t.colorIndex) }}
+    >
       <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
+      {t.testPrepReady && <ReadyStamp score={t.testPrepReady.score} />}
       <div>
         <TrackTag name={t.name} colorIndex={t.colorIndex} />
       </div>
-      <p className="mt-4 text-sm text-ink-muted">{testPrepLabel(round, mock ? "mock" : "practice")}</p>
+      {/* Clear of the stamp in the top right corner. */}
+      <p className={`mt-4 text-sm text-ink-muted ${t.testPrepReady ? "pr-14" : ""}`}>{testPrepLabel(round, mock ? "mock" : "practice")}</p>
       <h3 className="text-[21px] leading-snug">{t.name}</h3>
       {paper ? (
         <>
@@ -289,16 +309,10 @@ function TestPrepCard({ t, primary, selfManaged }: { t: StudentTrack; primary: b
             {paper.questionCount} {paper.questionCount === 1 ? "question" : "questions"} · {mock ? "all your topics, like the real test" : round === 1 ? "your hardest topics" : "topics not cleared yet"}
           </p>
           <div className="mt-auto flex flex-col gap-2.5">
-            <ExamLink
-              href={`/exam/${paper.id}`}
-              className={`${primary ? "btn-primary" : "btn-outline border-brand bg-card text-brand"} h-[52px] w-full text-base`}
-              aria-label={`${paper.status === "in_progress" ? "Continue" : "Start"} test prep ${name}: ${t.name}`}
-            >
+            <ExamLink href={`/exam/${paper.id}`} className={button} aria-label={`${paper.status === "in_progress" ? "Continue" : "Start"} test prep ${name}: ${t.name}`}>
               {paper.status === "in_progress" ? `Continue ${name}` : `Start ${name}`}
             </ExamLink>
-            <Link href={`/tracks/${t.id}/test-prep`} className="link flex min-h-touch items-center justify-center font-semibold" aria-label={`Test prep page: ${t.name}`}>
-              Rounds and Before your test
-            </Link>
+            {pageLink}
           </div>
         </>
       ) : next ? (
@@ -312,20 +326,29 @@ function TestPrepCard({ t, primary, selfManaged }: { t: StudentTrack; primary: b
           </p>
           <div className="mt-auto flex flex-col gap-2.5">
             <form action={(next.failed ? retryTestPrep : startNextRound).bind(null, t.id, next.prepId)}>
-              <button
-                className={`${primary ? "btn-primary" : "btn-outline border-brand bg-card text-brand"} h-[52px] w-full text-base`}
-                aria-label={`${next.failed ? "Try again" : "Start"} test prep ${name}: ${t.name}`}
-              >
+              <button className={button} aria-label={`${next.failed ? "Try again" : "Start"} test prep ${name}: ${t.name}`}>
                 {next.failed ? "Try again" : `Start ${name}`}
               </button>
             </form>
-            <Link href={`/tracks/${t.id}/test-prep`} className="link flex min-h-touch items-center justify-center font-semibold" aria-label={`Test prep page: ${t.name}`}>
-              Rounds and Before your test
-            </Link>
+            {pageLink}
           </div>
         </>
+      ) : state.step === "full_marks" ? (
+        <>
+          <p className="mb-5 mt-1 text-ink-muted">Full marks on the mock test. You&apos;re ready for your test!</p>
+          <div className="mt-auto flex flex-col gap-2.5">
+            <form action={closeTestPrep.bind(null, t.id, state.prepId)}>
+              <button className={button} aria-label={`Mark test prep as completed: ${t.name}`}>
+                Mark as completed
+              </button>
+            </form>
+            {pageLink}
+          </div>
+        </>
+      ) : t.testPrepWriting ? (
+        <Preparing className="mt-auto pt-5" label={`${Name} being prepared`} note="Usually ready within a minute. It appears here by itself." hold={t.testPrepWriting.hold} viewer={selfManaged ? "holder" : "child"} />
       ) : (
-        <Preparing className="mt-auto pt-5" label={`${Name} being prepared`} note="Usually ready within a minute. It appears here by itself." hold={t.testPrepWriting!.hold} viewer={selfManaged ? "holder" : "child"} />
+        <Preparing className="mt-auto pt-5" label={`${Name} being marked`} note="Usually within a minute. Your mark appears here by itself." hold={null} viewer={selfManaged ? "holder" : "child"} />
       )}
     </li>
   );

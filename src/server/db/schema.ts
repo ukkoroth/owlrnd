@@ -425,6 +425,8 @@ export const testPreps = pgTable(
     sheet: jsonb("sheet").$type<TestSheet>(),
     /** writing → ready, or none (nothing missed, or a sample track), or failed. */
     sheetState: text("sheet_state").$type<"writing" | "ready" | "none" | "failed">().notNull().default("writing"),
+    /** The learner pressed "Mark as completed" after full marks (owner, 2026-12-11): the track leaves Today's cards for Completed. */
+    closedAt: timestamp("closed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("test_preps_track_idx").on(t.trackId, t.createdAt)],

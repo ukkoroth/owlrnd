@@ -21,6 +21,13 @@ export async function startNextRound(trackId: string, testPrepId: string) {
   revalidatePath("/today");
 }
 
+export async function closeTestPrep(trackId: string, testPrepId: string) {
+  const { actor } = await requirePractice();
+  await tp.closeTestPrep(actor, testPrepId);
+  revalidatePath(`/tracks/${trackId}/test-prep`);
+  revalidatePath("/today");
+}
+
 export async function retryTestPrep(trackId: string, testPrepId: string) {
   const { actor } = await requirePractice();
   await tp.retryTestPrep(actor, testPrepId);

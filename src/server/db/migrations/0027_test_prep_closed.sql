@@ -1,0 +1,1 @@
+ALTER TABLE "test_preps" ADD COLUMN "closed_at" timestamp with time zone;

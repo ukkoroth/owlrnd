@@ -8,7 +8,7 @@ import { getPaper, getStudentTracks, saveAnswer, startExam, submitExam } from ".
 import { markExamJob } from "./marking";
 import { examGate } from "./missingPieces";
 import { getResult, recentScores } from "./results";
-import { getTestPrepView, startNextRound, startTestPrep, testPrepReady, writeTestPrepJob, writeTestSheetJob } from "./testPrep";
+import { closeTestPrep, getTestPrepView, startNextRound, startTestPrep, testPrepReady, writeTestPrepJob, writeTestSheetJob } from "./testPrep";
 import { examHistory } from "./trackUpdates";
 
 beforeAll(() => {
@@ -164,6 +164,8 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
     expect(view.prep!.step).toBe("mock");
     expect(await stateOf()).toMatchObject({ step: "mock", cleared: 1, weak: 1 });
     expect(await nextOf()).toMatchObject({ round: 4, kind: "mock", failed: false });
+    // Not finished yet: it can't be marked as completed (owner, 2026-12-11).
+    expect(await closeTestPrep(actor, id)).toBe(false);
 
     // The first mock test, on all topics; it has the sheet written again.
     const mock1 = await nextRound(4, "mock");
@@ -193,6 +195,12 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
     expect((await getStudentTracks(learner.id)).find((t) => t.id === trackId)!.testPrepReady).toMatchObject({ score: 10 });
     expect((await getStudentTracks(learner.id)).find((t) => t.id === trackId)!.testPrepPaper).toBeNull();
     expect(await startNextRound(actor, id)).toBe(false);
+    // It stays on Today until marked as completed (owner, 2026-12-11); then it leaves for Completed.
+    expect(await stateOf()).toMatchObject({ closed: false });
+    expect(await closeTestPrep(actor, id)).toBe(true);
+    expect(await closeTestPrep(actor, id)).toBe(false);
+    expect(await stateOf()).toMatchObject({ step: "full_marks", closed: true });
+    expect(view.canStartNew).toBe(true);
     const fresh = await startTestPrep(actor, trackId);
     expect(fresh).not.toBe(id);
 

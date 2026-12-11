@@ -240,6 +240,16 @@ export async function startNextRound(actor: Actor, testPrepId: string): Promise<
   });
 }
 
+/** "Mark as completed" (owner, 2026-12-11): only after full marks. The track moves from Today's cards to Completed. */
+export async function closeTestPrep(actor: Actor, testPrepId: string, now = new Date()): Promise<boolean> {
+  const tp = await authorizedTestPrep(actor, testPrepId);
+  if (!tp || tp.prep.closedAt) return false;
+  const ctx = await prepContext(tp.prep, tp.track);
+  if (ctx.step !== "full_marks") return false;
+  await db.update(testPreps).set({ closedAt: now }).where(and(eq(testPreps.id, tp.prep.id), isNull(testPreps.closedAt)));
+  return true;
+}
+
 /** Try again after a round couldn't be written. */
 export async function retryTestPrep(actor: Actor, testPrepId: string): Promise<boolean> {
   const tp = await authorizedTestPrep(actor, testPrepId);
@@ -279,6 +289,8 @@ export type TestPrepView = {
     ready: TestPrepReady | null;
     /** Questions the next round will have. */
     nextRoundSize: number;
+    /** Marked as completed after full marks (owner, 2026-12-11). */
+    closed: boolean;
   } | null;
   /** A new test prep can be started (the latest got full marks). */
   canStartNew: boolean;
@@ -310,6 +322,7 @@ export async function getTestPrepView(actor: Actor, trackId: string): Promise<Te
       topics: ctx.progress.filter((t) => t.weak).map((t) => ({ name: t.name, streak: Math.min(t.streak, rules.testPrep.clearStreak), cleared: t.cleared, stuck: t.stuck })),
       ready: ctx.ready,
       nextRoundSize: next,
+      closed: latest.closedAt !== null,
     },
     canStartNew: ctx.step === "full_marks",
   };
@@ -498,7 +511,7 @@ export async function testPrepStates(trackIds: string[]): Promise<Map<string, Te
     if (staleFor(prep, track)) continue;
     const ctx = await prepContext(prep, track);
     const weak = ctx.progress.filter((t) => t.weak);
-    const base = { prepId: prep.id, cleared: weak.filter((t) => t.cleared).length, weak: weak.length, ready: ctx.ready, hold: null };
+    const base = { prepId: prep.id, closed: prep.closedAt !== null, cleared: weak.filter((t) => t.cleared).length, weak: weak.length, ready: ctx.ready, hold: null };
     if (prep.writingRound !== null) {
       out.set(track.id, {
         ...base,

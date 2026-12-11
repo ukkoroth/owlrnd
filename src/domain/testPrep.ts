@@ -293,7 +293,15 @@ export type TestPrepState = {
   ready: TestPrepReady | null;
   /** While writing: why it is postponed (the AI allowance is used up), or null. */
   hold: ExamHold | null;
+  /** Marked as completed after full marks (owner, 2026-12-11). */
+  closed: boolean;
 };
+
+/**
+ * A track whose test prep has started stays a card on Today (owner, 2026-12-11), through every round and after full
+ * marks, until the learner presses "Mark as completed"; only then does it sit under Completed.
+ */
+export const testPrepOnToday = (s: TestPrepState | null | undefined): s is TestPrepState => !!s && !s.closed;
 
 /** Test prep under way: anything short of a mock test with full marks. */
 export const testPrepGoing = (s: TestPrepState | null | undefined): s is TestPrepState => !!s && s.step !== "full_marks";

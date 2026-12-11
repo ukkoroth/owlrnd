@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { rules } from "@/config/rules";
-import { retryTestPrep, startNextRound, startTestPrep } from "@/app/_actions/testPrep";
+import { closeTestPrep, retryTestPrep, startNextRound, startTestPrep } from "@/app/_actions/testPrep";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { ExamLink } from "@/components/exam/ExamLink";
 import { MathText } from "@/components/MathText";
@@ -187,6 +187,12 @@ function Rounds({ trackId, prep, canStartNew, goalScore }: { trackId: string; pr
               </button>
             </form>
           </div>
+        )}
+        {prep.step === "full_marks" && !prep.closed && (
+          // Until pressed, the track stays a card on Today (owner, 2026-12-11).
+          <form action={closeTestPrep.bind(null, trackId, prep.id)} className="mt-5">
+            <button className="btn-primary h-12 px-6">Mark as completed</button>
+          </form>
         )}
         {canStartNew && (
           <form action={startTestPrep.bind(null, trackId)} className="mt-5">

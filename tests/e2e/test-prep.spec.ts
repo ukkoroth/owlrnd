@@ -72,10 +72,8 @@ test("test prep: starts only from the button, practises until topics are cleared
   await page.goto("/today");
   const suggested = page.getByRole("region", { name: "Suggested practice exams" });
   await expect(suggested.getByRole("link", { name: `Start test prep round 2: ${trackName}` })).toBeVisible();
-  // Its Completed row says test prep is under way, apart from finished tracks without one.
-  const row = page.getByRole("region", { name: "Completed" });
-  await expect(row.getByText("Test prep · round 2 to take")).toBeVisible();
-  await expect(row.getByRole("button", { name: `Continue test prep: ${trackName}` })).toBeVisible();
+  // While test prep is under way the track is a card, not under Completed (owner, 2026-12-11).
+  await expect(page.getByRole("region", { name: "Completed" })).toHaveCount(0);
 
   // The rounds show in past exams by name, and the goal stays reached.
   await page.goto("/today?tab=recent");
@@ -98,6 +96,12 @@ test("test prep: starts only from the button, practises until topics are cleared
   await startMock.click();
   await takeAll(page, true);
   await expect(page.getByText("Full marks on the mock test. You're ready for your test!")).toBeVisible();
+
+  // Full marks: the card stays on Today until it's marked as completed, then the track is under Completed again.
+  await page.goto("/today");
+  await suggested.getByRole("button", { name: `Mark test prep as completed: ${trackName}` }).click();
+  await expect(page.getByRole("region", { name: "Completed" }).getByRole("button", { name: `Test prep: ${trackName}` })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Suggested practice exams" })).toHaveCount(0);
   await page.goto("/tracks");
   await expect(page.getByText(/Ready for your test\. Mock test 10 \/ 10 today: full marks\./)).toBeVisible();
 });
