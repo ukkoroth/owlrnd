@@ -283,6 +283,8 @@ export function readiness(rounds: RoundState[], goalScore: number): TestPrepRead
  * reached the goal.
  */
 export type TestPrepState = {
+  /** The test prep itself, for the buttons that start its next round. */
+  prepId: string;
   step: "writing" | "write_failed" | "take" | "marking" | "practice" | "mock" | "full_marks";
   round: number;
   kind: PrepKind;

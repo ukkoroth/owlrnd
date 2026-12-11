@@ -498,7 +498,7 @@ export async function testPrepStates(trackIds: string[]): Promise<Map<string, Te
     if (staleFor(prep, track)) continue;
     const ctx = await prepContext(prep, track);
     const weak = ctx.progress.filter((t) => t.weak);
-    const base = { cleared: weak.filter((t) => t.cleared).length, weak: weak.length, ready: ctx.ready, hold: null };
+    const base = { prepId: prep.id, cleared: weak.filter((t) => t.cleared).length, weak: weak.length, ready: ctx.ready, hold: null };
     if (prep.writingRound !== null) {
       out.set(track.id, {
         ...base,

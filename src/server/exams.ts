@@ -47,6 +47,11 @@ export type StudentTrack = {
   testPrepPaper: { id: string; round: number; kind: "practice" | "mock"; status: "ready" | "in_progress"; questionCount: number } | null;
   /** A test prep round being written (not failed): a "being prepared" card on Today. */
   testPrepWriting: { round: number; kind: "practice" | "mock"; hold: ExamHold | null } | null;
+  /**
+   * The next test prep round to ask for (owner, 2026-12-11): the last one is marked and nothing is written yet, so
+   * Today shows a card whose button writes it. `failed`: the round couldn't be written; the button tries again.
+   */
+  testPrepNext: { prepId: string; round: number; kind: "practice" | "mock"; notCleared: number; failed: boolean } | null;
   /** Where the latest test prep stands, for the Completed row's line and button. */
   testPrepState: TestPrepState | null;
 };
@@ -125,6 +130,12 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
         ? { id: prepOpen.id, round: prepOpen.testPrepRound ?? 1, kind: prepOpen.testPrepKind ?? "practice", status: prepOpen.status as "ready" | "in_progress", questionCount: prepOpen.questionCount }
         : null,
       testPrepWriting: prep?.step === "writing" ? { round: prep.round, kind: prep.kind, hold: prep.hold } : null,
+      testPrepNext:
+        prep?.step === "practice" || prep?.step === "mock"
+          ? { prepId: prep.prepId, round: prep.round + 1, kind: prep.step, notCleared: prep.weak - prep.cleared, failed: false }
+          : prep?.step === "write_failed"
+            ? { prepId: prep.prepId, round: prep.round, kind: prep.kind, notCleared: prep.weak - prep.cleared, failed: true }
+            : null,
       testPrepState: prep,
     };
   });

@@ -89,8 +89,11 @@ test("test prep: starts only from the button, practises until topics are cleared
   await takeAll(page, true);
   await page.getByRole("link", { name: "Back to test prep" }).click();
   await expect(page.getByText("✓ Cleared")).toHaveCount(3);
-  await page.getByRole("button", { name: /Round 3: mock test · 10 questions/ }).click();
-  const startMock = page.getByRole("link", { name: "Start mock test" });
+  await expect(page.getByRole("button", { name: /Round 3: mock test · 10 questions/ })).toBeVisible();
+  // Between rounds Today still has the card (owner, 2026-12-11); its button asks for the next round.
+  await page.goto("/today");
+  await suggested.getByRole("button", { name: `Start test prep mock test: ${trackName}` }).click();
+  const startMock = suggested.getByRole("link", { name: `Start test prep mock test: ${trackName}` });
   await expect(startMock).toBeVisible({ timeout: 30_000 });
   await startMock.click();
   await takeAll(page, true);

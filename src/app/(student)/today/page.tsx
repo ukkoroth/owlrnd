@@ -22,6 +22,7 @@ import { TestPrepButton } from "@/components/testPrep/TestPrepButton";
 import { examLabel, testPrepButtonLabel, testPrepGoing, testPrepLabel, testPrepStatus } from "@/domain/testPrep";
 import { trackTint } from "@/domain/trackColors";
 import { RefreshWhileWaiting } from "@/components/RefreshWhileWaiting";
+import { retryTestPrep, startNextRound } from "@/app/_actions/testPrep";
 import { Preparing } from "@/components/Preparing";
 import { PRACTISE_STATUSES } from "@/domain/flashcards";
 import { deckCounts, flashcardActivity, type DeckCount } from "@/server/flashcards";
@@ -196,8 +197,9 @@ function Today({
       </section>
     );
   }
-  // Test prep rounds (owner, 2026-12-10) sit with the other exams, open or on their way.
-  const preps = tracks.filter((t) => t.testPrepPaper || t.testPrepWriting);
+  // Test prep rounds (owner, 2026-12-10) sit with the other exams: open, on their way, or the next one to ask for
+  // (owner, 2026-12-11), so a test prep between rounds doesn't drop off Today.
+  const preps = tracks.filter((t) => t.testPrepPaper || t.testPrepWriting || t.testPrepNext);
   if (suggestions.length === 0 && preps.length === 0) return <CaughtUp tracks={tracks} selfManaged={selfManaged} w={w} decks={decks} />;
   // One list, the most recently active track first (owner, 2026-12-10); the first card gets the filled button.
   const cards = byLastActive([
@@ -205,7 +207,7 @@ function Today({
     ...preps.map((t) => ({ kind: "prep" as const, t, lastActiveAt: t.lastActiveAt })),
     ...tracks.filter((t) => t.preparing).map((t) => ({ kind: "writing" as const, t, lastActiveAt: t.lastActiveAt })),
   ]);
-  const first = cards.findIndex((c) => c.kind === "exam" || (c.kind === "prep" && c.t.testPrepPaper));
+  const first = cards.findIndex((c) => c.kind === "exam" || (c.kind === "prep" && (c.t.testPrepPaper || (c.t.testPrepNext && !c.t.testPrepNext.failed))));
   return (
     <section aria-labelledby="suggested">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
@@ -261,16 +263,20 @@ function Today({
   );
 }
 
-/** A test prep round on Today, tinted in the track's colour (owner, 2026-12-10) so it reads apart from the track's exams. */
+/**
+ * A test prep round on Today, tinted in the track's colour (owner, 2026-12-10) so it reads apart from the track's exams.
+ * Open, being written, or the next one to ask for (owner, 2026-12-11): its button writes it, as on the test prep page.
+ */
 function TestPrepCard({ t, primary, selfManaged }: { t: StudentTrack; primary: boolean; selfManaged: boolean }) {
   const paper = t.testPrepPaper;
-  const round = paper?.round ?? t.testPrepWriting!.round;
-  const mock = (paper?.kind ?? t.testPrepWriting!.kind) === "mock";
+  const next = !paper && !t.testPrepWriting ? t.testPrepNext : null;
+  const round = paper?.round ?? t.testPrepWriting?.round ?? next!.round;
+  const mock = (paper?.kind ?? t.testPrepWriting?.kind ?? next!.kind) === "mock";
   // "round 3" or "the mock test", in buttons and labels.
   const name = mock ? "mock test" : `round ${round}`;
   const Name = mock ? "Mock test" : `Round ${round}`;
   return (
-    <li className={`card relative flex flex-col overflow-hidden ${paper ? "" : "border-dashed"}`} style={{ background: trackTint(t.colorIndex) }}>
+    <li className={`card relative flex flex-col overflow-hidden ${paper || next ? "" : "border-dashed"}`} style={{ background: trackTint(t.colorIndex) }}>
       <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
       <div>
         <TrackTag name={t.name} colorIndex={t.colorIndex} />
@@ -290,6 +296,29 @@ function TestPrepCard({ t, primary, selfManaged }: { t: StudentTrack; primary: b
             >
               {paper.status === "in_progress" ? `Continue ${name}` : `Start ${name}`}
             </ExamLink>
+            <Link href={`/tracks/${t.id}/test-prep`} className="link flex min-h-touch items-center justify-center font-semibold" aria-label={`Test prep page: ${t.name}`}>
+              Rounds and Before your test
+            </Link>
+          </div>
+        </>
+      ) : next ? (
+        <>
+          <p className="mb-5 mt-1 text-ink-muted">
+            {next.failed
+              ? `${Name} couldn't be written`
+              : mock
+                ? "all your topics, like the real test"
+                : `${next.notCleared} ${next.notCleared === 1 ? "topic" : "topics"} not cleared yet`}
+          </p>
+          <div className="mt-auto flex flex-col gap-2.5">
+            <form action={(next.failed ? retryTestPrep : startNextRound).bind(null, t.id, next.prepId)}>
+              <button
+                className={`${primary ? "btn-primary" : "btn-outline border-brand bg-card text-brand"} h-[52px] w-full text-base`}
+                aria-label={`${next.failed ? "Try again" : "Start"} test prep ${name}: ${t.name}`}
+              >
+                {next.failed ? "Try again" : `Start ${name}`}
+              </button>
+            </form>
             <Link href={`/tracks/${t.id}/test-prep`} className="link flex min-h-touch items-center justify-center font-semibold" aria-label={`Test prep page: ${t.name}`}>
               Rounds and Before your test
             </Link>

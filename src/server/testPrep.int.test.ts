@@ -128,6 +128,7 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
       return e;
     };
     const stateOf = async () => (await getStudentTracks(learner.id)).find((t) => t.id === trackId)!.testPrepState;
+    const nextOf = async () => (await getStudentTracks(learner.id)).find((t) => t.id === trackId)!.testPrepNext;
 
     // Round 1: the weak topic missed again, everything else right.
     await takeExam(learner.id, (await paperOf(1)).id, (t) => t !== WEAK);
@@ -135,6 +136,8 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
     expect(view.prep!.step).toBe("practice");
     expect(view.prep!.topics).toEqual([{ name: WEAK, streak: 0, cleared: false, stuck: false }]);
     expect(await stateOf()).toMatchObject({ step: "practice", cleared: 0, weak: 1, ready: null });
+    // Between rounds, Today offers the next one to ask for (owner, 2026-12-11).
+    expect(await nextOf()).toEqual({ prepId: id, round: 2, kind: "practice", notCleared: 1, failed: false });
     expect((await testPrepReady([trackId])).size).toBe(0);
     // Pressing Test prep again, even on another day, opens the same one.
     expect(await startTestPrep(actor, trackId, new Date(Date.now() + 3 * 86_400_000))).toBe(id);
@@ -160,6 +163,7 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
     expect(view.prep!.topics[0]).toMatchObject({ cleared: true });
     expect(view.prep!.step).toBe("mock");
     expect(await stateOf()).toMatchObject({ step: "mock", cleared: 1, weak: 1 });
+    expect(await nextOf()).toMatchObject({ round: 4, kind: "mock", failed: false });
 
     // The first mock test, on all topics; it has the sheet written again.
     const mock1 = await nextRound(4, "mock");
