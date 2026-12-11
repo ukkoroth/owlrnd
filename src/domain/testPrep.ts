@@ -293,7 +293,7 @@ export type TestPrepState = {
   ready: TestPrepReady | null;
   /** While writing: why it is postponed (the AI allowance is used up), or null. */
   hold: ExamHold | null;
-  /** Marked as completed after full marks (owner, 2026-12-11). */
+  /** Marked as completed (owner, 2026-12-11): after full marks, or at any stage, e.g. once the real test is over. */
   closed: boolean;
 };
 
@@ -303,12 +303,13 @@ export type TestPrepState = {
  */
 export const testPrepOnToday = (s: TestPrepState | null | undefined): s is TestPrepState => !!s && !s.closed;
 
-/** Test prep under way: anything short of a mock test with full marks. */
-export const testPrepGoing = (s: TestPrepState | null | undefined): s is TestPrepState => !!s && s.step !== "full_marks";
+/** Test prep under way: anything short of a mock test with full marks, unless marked as completed. */
+export const testPrepGoing = (s: TestPrepState | null | undefined): s is TestPrepState => !!s && !s.closed && s.step !== "full_marks";
 
 /** The line under a finished track's name while test prep is under way; null when there is none or it got full marks. */
 export function testPrepStatus(s: TestPrepState | null | undefined): string | null {
   if (!s) return null;
+  if (s.closed) return "Test prep · completed";
   const paper = s.kind === "mock" ? "mock test" : `round ${s.round}`;
   switch (s.step) {
     case "writing":

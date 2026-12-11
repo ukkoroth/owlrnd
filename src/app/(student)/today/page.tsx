@@ -284,10 +284,22 @@ function TestPrepCard({ t, primary, selfManaged }: { t: StudentTrack; primary: b
   const Name = mock ? "Mock test" : `Round ${round}`;
   const button = `${primary ? "btn-primary" : "btn-outline border-brand bg-card text-brand"} h-[52px] w-full text-base`;
   const waiting = !paper && !next && state.step !== "full_marks";
+  // Mark as completed at any stage (owner, 2026-12-11), e.g. once the real test is over: a quiet link under the
+  // page link, so it never competes with the round's button. After full marks it is the card's button instead.
+  const markDone = (
+    <form action={closeTestPrep.bind(null, t.id, state.prepId)} className="-mt-1.5 flex justify-center">
+      <button className="flex min-h-touch items-center text-[15px] text-ink-muted underline underline-offset-2 hover:text-ink" aria-label={`Mark test prep as completed: ${t.name}`}>
+        Mark as completed
+      </button>
+    </form>
+  );
   const pageLink = (
-    <Link href={`/tracks/${t.id}/test-prep`} className="link flex min-h-touch items-center justify-center font-semibold" aria-label={`Test prep page: ${t.name}`}>
-      Rounds and Before your test
-    </Link>
+    <>
+      <Link href={`/tracks/${t.id}/test-prep`} className="link flex min-h-touch items-center justify-center font-semibold" aria-label={`Test prep page: ${t.name}`}>
+        Rounds and Before your test
+      </Link>
+      {state.step !== "full_marks" && markDone}
+    </>
   );
   return (
     <li
@@ -345,10 +357,15 @@ function TestPrepCard({ t, primary, selfManaged }: { t: StudentTrack; primary: b
             {pageLink}
           </div>
         </>
-      ) : t.testPrepWriting ? (
-        <Preparing className="mt-auto pt-5" label={`${Name} being prepared`} note="Usually ready within a minute. It appears here by itself." hold={t.testPrepWriting.hold} viewer={selfManaged ? "holder" : "child"} />
       ) : (
-        <Preparing className="mt-auto pt-5" label={`${Name} being marked`} note="Usually within a minute. Your mark appears here by itself." hold={null} viewer={selfManaged ? "holder" : "child"} />
+        <div className="mt-auto flex flex-col gap-2.5 pt-5">
+          {t.testPrepWriting ? (
+            <Preparing label={`${Name} being prepared`} note="Usually ready within a minute. It appears here by itself." hold={t.testPrepWriting.hold} viewer={selfManaged ? "holder" : "child"} />
+          ) : (
+            <Preparing label={`${Name} being marked`} note="Usually within a minute. Your mark appears here by itself." hold={null} viewer={selfManaged ? "holder" : "child"} />
+          )}
+          {markDone}
+        </div>
       )}
     </li>
   );

@@ -102,6 +102,18 @@ test("test prep: starts only from the button, practises until topics are cleared
   await suggested.getByRole("button", { name: `Mark test prep as completed: ${trackName}` }).click();
   await expect(page.getByRole("region", { name: "Completed" }).getByRole("button", { name: `Test prep: ${trackName}` })).toBeVisible();
   await expect(page.getByRole("region", { name: "Suggested practice exams" })).toHaveCount(0);
+
   await page.goto("/tracks");
   await expect(page.getByText(/Ready for your test\. Mock test 10 \/ 10 today: full marks\./)).toBeVisible();
+
+  // A new test prep can be marked as completed at any stage, e.g. once the real test is over (owner, 2026-12-11).
+  await page.goto("/today");
+  await page.getByRole("region", { name: "Completed" }).getByRole("button", { name: `Test prep: ${trackName}` }).click();
+  await expect(page).toHaveURL(/\/test-prep$/);
+  await page.goto("/today");
+  await expect(page.getByRole("link", { name: `Start test prep round 1: ${trackName}` })).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: `Mark test prep as completed: ${trackName}` }).click();
+  const done = page.getByRole("region", { name: "Completed" });
+  await expect(done.getByText("Test prep · completed")).toBeVisible();
+  await expect(done.getByRole("button", { name: `Test prep: ${trackName}` })).toBeVisible();
 });

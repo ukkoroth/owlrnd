@@ -201,7 +201,8 @@ export async function startTestPrep(actor: Actor, trackId: string, now = new Dat
     const [latest] = await tx.select().from(testPreps).where(eq(testPreps.trackId, trackId)).orderBy(desc(testPreps.createdAt)).limit(1);
     if (latest && !staleFor(latest, own.track)) {
       const rounds = await roundsOf(latest.id);
-      if (latest.writingRound !== null || rounds.some((r) => isOpen(r.status)) || !fullMarks(rounds)) return latest.id;
+      // Marked as completed (owner, 2026-12-11): a new one starts, whatever stage it was left at.
+      if (!latest.closedAt && (latest.writingRound !== null || rounds.some((r) => isOpen(r.status)) || !fullMarks(rounds))) return latest.id;
     }
     const sample = !!sampleTrack(own.track.sampleKey);
     const [tp] = await tx
@@ -220,7 +221,7 @@ export async function startTestPrep(actor: Actor, trackId: string, now = new Dat
  */
 export async function startNextRound(actor: Actor, testPrepId: string): Promise<boolean> {
   const tp = await authorizedTestPrep(actor, testPrepId);
-  if (!tp) return false;
+  if (!tp || tp.prep.closedAt) return false;
   const ctx = await prepContext(tp.prep, tp.track);
   if (ctx.step !== "practice" && ctx.step !== "mock") return false;
   const kind: PrepKind = ctx.step;
@@ -240,12 +241,14 @@ export async function startNextRound(actor: Actor, testPrepId: string): Promise<
   });
 }
 
-/** "Mark as completed" (owner, 2026-12-11): only after full marks. The track moves from Today's cards to Completed. */
+/**
+ * "Mark as completed" (owner, 2026-12-11): after full marks, or at any stage (the real test may come first). The
+ * track moves from Today's cards to Completed; a round written but not taken is left unused, and Test prep then
+ * starts a new one.
+ */
 export async function closeTestPrep(actor: Actor, testPrepId: string, now = new Date()): Promise<boolean> {
   const tp = await authorizedTestPrep(actor, testPrepId);
   if (!tp || tp.prep.closedAt) return false;
-  const ctx = await prepContext(tp.prep, tp.track);
-  if (ctx.step !== "full_marks") return false;
   await db.update(testPreps).set({ closedAt: now }).where(and(eq(testPreps.id, tp.prep.id), isNull(testPreps.closedAt)));
   return true;
 }
@@ -253,7 +256,7 @@ export async function closeTestPrep(actor: Actor, testPrepId: string, now = new 
 /** Try again after a round couldn't be written. */
 export async function retryTestPrep(actor: Actor, testPrepId: string): Promise<boolean> {
   const tp = await authorizedTestPrep(actor, testPrepId);
-  if (!tp || !tp.prep.writeFailed || tp.prep.writingRound === null) return false;
+  if (!tp || tp.prep.closedAt || !tp.prep.writeFailed || tp.prep.writingRound === null) return false;
   await db.transaction(async (tx) => {
     await tx.update(testPreps).set({ writeFailed: false, hold: null }).where(eq(testPreps.id, tp.prep.id));
     await enqueue("write_test_prep", { testPrepId: tp.prep.id, round: tp.prep.writingRound, kind: tp.prep.writingKind ?? "practice" }, { tx });
@@ -324,7 +327,7 @@ export async function getTestPrepView(actor: Actor, trackId: string): Promise<Te
       nextRoundSize: next,
       closed: latest.closedAt !== null,
     },
-    canStartNew: ctx.step === "full_marks",
+    canStartNew: ctx.step === "full_marks" || latest.closedAt !== null,
   };
 }
 

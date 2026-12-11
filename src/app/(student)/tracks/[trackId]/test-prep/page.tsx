@@ -162,7 +162,7 @@ function Rounds({ trackId, prep, canStartNew, goalScore }: { trackId: string; pr
           )}
         </ol>
 
-        {prep.step === "practice" && (
+        {prep.step === "practice" && !prep.closed && (
           <div className="mt-5">
             <p className="mb-3 text-[16px]">
               {open.length === 1 ? "1 topic is" : `${open.length} topics are`} not cleared yet. The next round asks {open.length === 1 ? "it" : "them"} again in new words.
@@ -174,7 +174,7 @@ function Rounds({ trackId, prep, canStartNew, goalScore }: { trackId: string; pr
             </form>
           </div>
         )}
-        {prep.step === "mock" && (
+        {prep.step === "mock" && !prep.closed && (
           <div className="mt-5">
             <p className="mb-3 text-[16px]">
               {prep.ready
@@ -188,10 +188,10 @@ function Rounds({ trackId, prep, canStartNew, goalScore }: { trackId: string; pr
             </form>
           </div>
         )}
-        {prep.step === "full_marks" && !prep.closed && (
-          // Until pressed, the track stays a card on Today (owner, 2026-12-11).
+        {!prep.closed && (
+          // Until pressed, the track stays a card on Today (owner, 2026-12-11). Any stage: the real test may come first.
           <form action={closeTestPrep.bind(null, trackId, prep.id)} className="mt-5">
-            <button className="btn-primary h-12 px-6">Mark as completed</button>
+            <button className={`${prep.step === "full_marks" ? "btn-primary" : "btn-outline border-brand text-brand"} h-12 px-6`}>Mark as completed</button>
           </form>
         )}
         {canStartNew && (

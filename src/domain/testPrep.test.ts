@@ -8,6 +8,8 @@ import {
   rankTopics,
   readiness,
   testPrepButtonLabel,
+  testPrepGoing,
+  testPrepOnToday,
   testPrepPlan,
   testPrepStatus,
   topicProgress,
@@ -257,6 +259,13 @@ describe("test prep: labels and availability", () => {
 
 describe("test prep status on a finished track (owner, 2026-12-10)", () => {
   const at = (step: TestPrepState["step"], round = 2, more: Partial<TestPrepState> = {}): TestPrepState => ({ prepId: "p", step, round, kind: "practice", cleared: 1, weak: 3, ready: null, hold: null, closed: false, ...more });
+  it("marked as completed at any stage: no longer under way (owner, 2026-12-11)", () => {
+    expect(testPrepStatus(at("practice", 3, { closed: true }))).toBe("Test prep · completed");
+    expect(testPrepGoing(at("practice", 3, { closed: true }))).toBe(false);
+    expect(testPrepButtonLabel(at("take", 3, { closed: true }))).toBe("Test prep");
+    expect(testPrepOnToday(at("take", 3, { closed: true }))).toBe(false);
+    expect(testPrepOnToday(at("full_marks", 3, { kind: "mock" }))).toBe(true);
+  });
   it("says where it stands and continues until a mock test gets full marks", () => {
     expect(testPrepStatus(at("take"))).toBe("Test prep · round 2 to take");
     expect(testPrepStatus(at("take", 5, { kind: "mock" }))).toBe("Test prep · mock test to take");

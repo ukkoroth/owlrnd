@@ -164,8 +164,6 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
     expect(view.prep!.step).toBe("mock");
     expect(await stateOf()).toMatchObject({ step: "mock", cleared: 1, weak: 1 });
     expect(await nextOf()).toMatchObject({ round: 4, kind: "mock", failed: false });
-    // Not finished yet: it can't be marked as completed (owner, 2026-12-11).
-    expect(await closeTestPrep(actor, id)).toBe(false);
 
     // The first mock test, on all topics; it has the sheet written again.
     const mock1 = await nextRound(4, "mock");
@@ -203,6 +201,15 @@ describe("test prep on a finished track (owner, 2026-12-10)", () => {
     expect(view.canStartNew).toBe(true);
     const fresh = await startTestPrep(actor, trackId);
     expect(fresh).not.toBe(id);
+    // Marked as completed early, while round 1 is being written (owner, 2026-12-11): it leaves Today, asks for no
+    // more rounds, and Test prep starts another.
+    expect(await closeTestPrep(actor, fresh!)).toBe(true);
+    expect(await stateOf()).toMatchObject({ prepId: fresh, closed: true });
+    expect(await startNextRound(actor, fresh!)).toBe(false);
+    expect((await getTestPrepView(actor, trackId))!.canStartNew).toBe(true);
+    const third = await startTestPrep(actor, trackId);
+    expect(third).not.toBe(fresh);
+    expect(await stateOf()).toMatchObject({ prepId: third, closed: false });
 
     // The track's history names the rounds.
     const h = (await examHistory(parentActor(learner.parentId!), trackId))!;
