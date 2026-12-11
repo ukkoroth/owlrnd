@@ -579,9 +579,12 @@ function AllTracks({ tracks, w, decks }: { tracks: StudentTrack[]; w: Words; dec
   );
 }
 
-/** Tracks that reached their goal, below the exams (owner, 2026-11-25). They stop until topics are added. */
+/**
+ * Tracks that reached their goal, below the exams (owner, 2026-11-25). They stop until topics are added.
+ * The most recently active first, test prep rounds included (owner, 2026-12-11), as on Today's cards.
+ */
 function Completed({ tracks, decks, className = "mt-8" }: { tracks: StudentTrack[]; decks: Map<string, DeckCount>; className?: string }) {
-  const done = tracks.filter((t) => t.status === "goal_reached");
+  const done = byLastActive(tracks.filter((t) => t.status === "goal_reached"));
   if (done.length === 0) return null;
   return (
     <section aria-labelledby="completed-h" className={className}>
@@ -593,7 +596,8 @@ function Completed({ tracks, decks, className = "mt-8" }: { tracks: StudentTrack
           <li
             key={t.id}
             className={`relative flex flex-wrap items-center gap-x-5 gap-y-2 overflow-hidden py-3 pl-6 pr-5 ${t.testPrepReady ? "card-ready" : ""}`}
-            style={testPrepGoing(t.testPrepState) ? { background: trackTint(t.colorIndex) } : undefined}
+            // Colour only, so a ready row's certificate stripes (a background image) still show over the tint.
+            style={testPrepGoing(t.testPrepState) ? { backgroundColor: trackTint(t.colorIndex) } : undefined}
           >
             {/* The track's colour on the left, as on its exam cards, so rows are told apart at a glance. */}
             <TrackEdge colorIndex={t.colorIndex} completion={1} />
