@@ -237,6 +237,12 @@ export const rules = {
   mastery: {
     requiredAngles: ["recall", "apply", "explain"] as const,
     minDifficulty: 3,
+    /**
+     * Faster mastery on mastery tracks (owner, 2026-12-12; research "Faster track mastery"): required angles are asked
+     * hard from the start, exam 1 counts, and a slot on a topic not yet mastered takes its next missing angle, which
+     * sets the question's type. Multiple choice stays at least `minMultipleChoiceShare` of a paper.
+     */
+    fast: { enabled: true, minMultipleChoiceShare: 0.3 },
   },
 
   /**

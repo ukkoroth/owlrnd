@@ -47,6 +47,8 @@ describe("checkpoints (owner, 2026-12-12)", () => {
     const student = await makeStudent(parent.id, { name: "Scout", timeZone: "UTC" });
     const { trackId, examId } = await makeTrackWithExam(parent.id, student.id, "Physics chapter 12: Ohm's law, resistors in series, resistors in parallel and electrical power.");
 
+    // Faster mastery (owner, 2026-12-12) can finish a small track by exam 3: keep it going to reach the checkpoint.
+    await db.update(tracks).set({ goalRunLength: 10 }).where(eq(tracks.id, trackId));
     // Exams 1–3: ordinary papers, all right.
     let id = examId;
     for (let n = 1; n <= 3; n++) {

@@ -234,6 +234,13 @@ Every few exams, a short true story from history behind one of the paper's topic
 - A topic is **mastered** when it is strong (§4) and has been answered right at recall, apply and explain, each at difficulty 3 or more.
 - **Goal coverage:** tracks created from 2026-12-11 need every active topic mastered (`goal.newTrackCoverage`); older tracks keep "every topic strong". The cards read "x of y topics mastered"; a strong topic not yet mastered is outlined, and the result names the angles still to do.
 - On a mastery track a strong but not mastered topic is planned with the topics still to do, and the end-game counts only mastered topics as done.
+- **Faster mastery** *(owner, 2026-12-12; research "Faster track mastery", `rules.mastery.fast`)*, on mastery tracks:
+  - Recall, apply and explain questions are always difficulty 3 or more, from exam 1 on, so a right answer always counts.
+  - Exam 1 counts: it keeps its types (at least half multiple choice) and asks the required angles that fit them: recall (then apply, explain) on short answers, apply on multiple choice.
+  - From exam 2, a slot on a topic still missing a required angle asks the next one (recall, apply, explain), and that angle sets the type: recall and explain are short answers. This replaces "each slot keeps the type the plan gave it" for these slots. Other slots follow the ladder as before.
+  - Multiple choice stays at least **30% (default)** of a paper: apply slots switch to multiple choice first, then slots on topics with nothing left to prove, then the last written slots become apply.
+  - Pool top-ups stock each topic's next missing required angle, at difficulty 3 or more.
+  - The goal's run of good exams (§3) is unchanged; it keeps mastery real.
 - **Picture questions** show a still figure in the question, on the paper and the marked paper.
 - **Missing pages:** when the uploaded pages look incomplete (only summary, question or exercise pages, or page gaps), the create-track panel shows "Some pages may be missing" with what seems missing. The AI still writes only from the material.
 - **Chemistry marking:** formulas must be right, diatomic gases written as molecules, a balanced equation must balance and use an arrow (→, or ⇌ for a reversible reaction); "=" is not accepted.

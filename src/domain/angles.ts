@@ -107,19 +107,91 @@ export function assignAngles<S extends { topicKey: string; type: QuestionType; a
   return slots;
 }
 
-/** Whether a slot's question should be at least `minDifficulty`: a required angle, once the topic has been tried. */
-export const wantsHarder = (angle: Angle | undefined, done: Set<Angle> | undefined) => !!angle && required().includes(angle) && !!done?.size;
+/**
+ * Whether a slot's question should be at least `minDifficulty`: a required angle, once the topic has been tried. With
+ * `fast` (faster mastery, owner 2026-12-12) a required angle is always asked hard, so a right answer always counts.
+ */
+export const wantsHarder = (angle: Angle | undefined, done: Set<Angle> | undefined, fast = false) => !!angle && required().includes(angle) && (fast || !!done?.size);
+
+/**
+ * Faster mastery (owner, 2026-12-12; research "Faster track mastery"). The usual `assignAngles` keeps each slot's type,
+ * and because types alternate along the paper a topic could keep getting only multiple choice, which never asks recall
+ * or explain. Here the angle comes first:
+ * - exam 1 keeps its types (half multiple choice) and asks the required angles that fit them: recall (short), apply;
+ * - later, a slot on a topic still missing a required angle takes the next one (recall, apply, explain), and that angle
+ *   sets the type; other slots follow the ladder as usual;
+ * - multiple choice stays at least `mcqShare` of the paper: apply slots switch first, then slots on topics with nothing
+ *   left to prove, then the last written slots become apply.
+ * A retry keeps its angle.
+ */
+export function assignAnglesFast<S extends { topicKey: string; type: QuestionType; angle?: Angle; retryOf?: string; retryAngle?: Angle | null }>(
+  slots: S[],
+  doneByTopic: Map<string, Set<Angle>>,
+  examNumber: number,
+  mcqShare: number = rules.mastery.fast.minMultipleChoiceShare,
+): S[] {
+  const fits = (a: Angle, t: QuestionType) => typeForAngle(a, t) === t;
+  const onPaper = new Map<string, Set<Angle>>();
+  const note = (s: S, a: Angle) => onPaper.set(s.topicKey, new Set([...(onPaper.get(s.topicKey) ?? []), a]));
+  const rest: S[] = [];
+  for (const s of slots) {
+    if (s.retryOf && s.retryAngle) {
+      s.angle = s.retryAngle;
+      s.type = typeForAngle(s.angle, s.type);
+      note(s, s.angle);
+      continue;
+    }
+    const done = doneByTopic.get(s.topicKey) ?? new Set<Angle>();
+    const used = onPaper.get(s.topicKey) ?? new Set<Angle>();
+    const missing = required().filter((a) => !done.has(a) && !used.has(a) && (examNumber > 1 || fits(a, s.type)));
+    const a = missing[0];
+    if (!a) {
+      rest.push(s);
+      continue;
+    }
+    s.angle = a;
+    s.type = typeForAngle(a, s.type);
+    note(s, a);
+  }
+  if (rest.length) {
+    const seen = new Map(doneByTopic);
+    for (const [k, used] of onPaper) seen.set(k, new Set([...(seen.get(k) ?? []), ...used]));
+    assignAngles(rest, seen, examNumber);
+    for (const s of rest) note(s, s.angle!);
+  }
+  // Keep enough multiple choice on the paper.
+  const floor = Math.ceil(slots.length * mcqShare);
+  const mcq = () => slots.filter((s) => s.type === "multiple_choice").length;
+  const free = slots.filter((s) => !(s.retryOf && s.retryAngle));
+  for (const s of free) if (mcq() < floor && s.type === "short" && s.angle === "apply") s.type = "multiple_choice";
+  const ladder = ladderFor(examNumber);
+  for (const s of free.filter((x) => rest.includes(x))) {
+    if (mcq() >= floor || s.type !== "short") continue;
+    const used = onPaper.get(s.topicKey) ?? new Set<Angle>();
+    s.angle = ladder.find((a) => typeForAngle(a, "short") === "multiple_choice" && !used.has(a)) ?? "apply";
+    s.type = "multiple_choice";
+    note(s, s.angle);
+  }
+  for (const s of [...free].reverse()) {
+    if (mcq() >= floor || s.type !== "short") continue;
+    s.angle = "apply";
+    s.type = "multiple_choice";
+    note(s, "apply");
+  }
+  return slots;
+}
 
 /**
  * Angles for a pool top-up (owner, 2026-12-11). `gaps`: each active topic whose next angle (the first on the ladder it
  * hasn't done) has no unused question yet, so the top-up writes one. `assign` gives the rest of the batch angles:
  * each topic's next angles not done and not already in stock, then the ladder again; a retry keeps its angle.
  */
-export function anglesForPoolWrite(done: Map<string, Set<Angle>>, stocked: Map<string, Set<Angle>>, examNumber: number, activeKeys: string[]) {
+export function anglesForPoolWrite(done: Map<string, Set<Angle>>, stocked: Map<string, Set<Angle>>, examNumber: number, activeKeys: string[], fast = false) {
   const ladder = ladderFor(examNumber);
   const gaps: { topicKey: string; angle: Angle }[] = [];
   for (const key of activeKeys) {
-    const next = ladder.find((a) => !done.get(key)?.has(a));
+    // Faster mastery (owner, 2026-12-12): a topic's next angle is the first required one it lacks.
+    const next = (fast ? required().find((a) => !done.get(key)?.has(a)) : undefined) ?? ladder.find((a) => !done.get(key)?.has(a));
     if (next && !stocked.get(key)?.has(next)) gaps.push({ topicKey: key, angle: next });
   }
   const assign = <S extends { topicKey: string; type: QuestionType; angle?: Angle; retryOf?: string; retryAngle?: Angle | null }>(slots: S[]): S[] => {

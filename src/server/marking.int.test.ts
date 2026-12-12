@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { rules } from "@/config/rules";
+import { missingAngles } from "@/domain/angles";
 import { cleanup, makeParent, makeStudent, makeTrackWithExam } from "../../tests/db-helpers";
 import * as fake from "./ai/fake";
 import { db } from "./db";
@@ -127,26 +128,33 @@ describe("marking (rules §6) and the next exam (rules §4)", () => {
     expect(t).toMatchObject({ status: "goal_reached", goalProgress: 1, nextExam: "none" });
   });
 
-  it("topic mastery (owner, 2026-12-11): a new track needs every topic mastered; a perfect paper of first questions is not enough", async () => {
+  it("topic mastery (owner, 2026-12-11): a new track needs every topic mastered; exam 1 counts (owner, 2026-12-12), but one paper is not enough", async () => {
     const { student, trackId, examId } = await family();
     expect((await db.select().from(tracks).where(eq(tracks.id, trackId)))[0]!.goalCoverage).toBe("all_mastered");
-    const angles = (await db.select({ angle: questions.angle }).from(examQuestions).innerJoin(questions, eq(questions.id, examQuestions.questionId)).where(eq(examQuestions.examId, examId))).map((r) => r.angle);
-    // Every question has an angle; no picture on a track's first exam.
-    expect(angles.every((a) => !!a && a !== "picture")).toBe(true);
+    const first = await db.select({ angle: questions.angle, difficulty: questions.difficulty, type: questions.type }).from(examQuestions).innerJoin(questions, eq(questions.id, examQuestions.questionId)).where(eq(examQuestions.examId, examId));
+    // Every question has an angle; no picture on a track's first exam. Faster mastery: exam 1 asks the required angles
+    // (recall on short answers, apply on multiple choice) at difficulty 3+, so right answers count.
+    expect(first.every((q) => !!q.angle && q.angle !== "picture")).toBe(true);
+    const required = rules.mastery.requiredAngles as readonly (string | null)[];
+    expect(first.filter((q) => q.type === "short").every((q) => required.includes(q.angle))).toBe(true);
+    expect(first.some((q) => q.type === "multiple_choice" && q.angle === "apply")).toBe(true);
+    expect(first.filter((q) => required.includes(q.angle)).every((q) => q.difficulty >= rules.mastery.minDifficulty)).toBe(true);
     await db.update(tracks).set({ goalThreshold: 8, goalRunLength: 1 }).where(eq(tracks.id, trackId));
     await takeExam(student.id, examId, () => true);
     await markExamJob({ examId });
     const [t] = await db.select().from(tracks).where(eq(tracks.id, trackId));
+    // A perfect paper meets the score run of 1, but not every topic has all three angles yet: the track goes on.
     expect(t).toMatchObject({ status: "active", goalProgress: 1, nextExam: "writing" });
     const strengths = (await topicStrengths(student.id, [trackId])).get(trackId)!;
-    // Strong, but the first paper is easy (difficulty 2), so recall, apply and explain don't count towards mastery yet.
-    expect(strengths.every((x) => x.strength === "strong" && !x.mastered)).toBe(true);
+    expect(strengths.every((x) => x.strength === "strong" && x.done.has("recall"))).toBe(true);
+    const unfinished = strengths.filter((x) => !x.mastered);
+    expect(unfinished.length).toBeGreaterThan(0);
     expect((await getResult(student.id, examId))?.nextFocus).toMatch(/once every topic is mastered/);
-    // The next paper climbs the ladder: apply and explain appear, not only recognise and recall again.
+    // The next paper asks what each unfinished topic lacks, at difficulty 3+.
     await writeExamJob({ trackId }, ctx);
     const [exam2] = await db.select().from(exams).where(and(eq(exams.trackId, trackId), eq(exams.number, 2)));
-    const angles2 = (await db.select({ angle: questions.angle }).from(examQuestions).innerJoin(questions, eq(questions.id, examQuestions.questionId)).where(eq(examQuestions.examId, exam2!.id))).map((r) => r.angle);
-    expect(angles2.some((a) => a === "apply" || a === "explain")).toBe(true);
+    const second = await db.select({ angle: questions.angle, difficulty: questions.difficulty, topicId: questions.topicId }).from(examQuestions).innerJoin(questions, eq(questions.id, examQuestions.questionId)).where(eq(examQuestions.examId, exam2!.id));
+    for (const u of unfinished) for (const a of missingAngles(u.done)) expect(second.some((q) => q.topicId === u.id && q.angle === a && q.difficulty >= 3)).toBe(true);
   });
 
   it("0.2: a full score run with an untested topic keeps the track going, and the result names the topic", async () => {

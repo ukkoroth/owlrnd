@@ -5,6 +5,7 @@ import { formatClass } from "@/domain/identity";
 import { awaitingRewording, poolWritePlan, type PoolRow } from "@/domain/questionPool";
 import type { PlanSlot } from "@/domain/examPlan";
 import { rules } from "@/config/rules";
+import { coverageOf } from "@/domain/goals";
 import { ai } from "./ai";
 import { allowanceOf, budgetLeft, withAiContext } from "./ai/usage";
 import { learnerConsent } from "./consent";
@@ -15,7 +16,7 @@ import { enqueue } from "./jobs/queue";
 import { loadLearner } from "./learners";
 import { topicStrengths } from "./progress";
 import { queueVisuals } from "./visuals";
-import { anglesForPoolWrite, isAngle, type Angle } from "@/domain/angles";
+import { anglesForPoolWrite, isAngle, wantsHarder, type Angle } from "@/domain/angles";
 
 /**
  * The question pool (roadmap 23, owner 2026-11-18; domain/questionPool.ts). The pool is the track's own question
@@ -106,7 +107,8 @@ export async function writePool(trackId: string, forExam?: PlanSlot[]): Promise<
   const done = new Map(keyed.map((t) => [t.key, strengths.find((s) => s.id === t.id)?.done ?? new Set<Angle>()]));
   const stocked = new Map<string, Set<Angle>>();
   for (const r of pool) if (!r.used && r.angle && r.topicKey) stocked.set(r.topicKey, new Set([...(stocked.get(r.topicKey) ?? []), r.angle]));
-  const { gaps, assign } = anglesForPoolWrite(done, stocked, examsSoFar + 1, mix.filter((t) => !t.revision).map((t) => t.key));
+  const fast = coverageOf(track) === "all_mastered" && rules.mastery.fast.enabled;
+  const { gaps, assign } = anglesForPoolWrite(done, stocked, examsSoFar + 1, mix.filter((t) => !t.revision).map((t) => t.key), fast);
   const plan =
     forExam ??
     assign(
@@ -119,6 +121,8 @@ export async function writePool(trackId: string, forExam?: PlanSlot[]): Promise<
       ),
     );
   if (!plan.length) return { written: 0 };
+  // Faster mastery: required angles are stocked hard, so a right answer always counts.
+  if (fast) for (const s of plan) if (wantsHarder(s.angle, undefined, true)) s.minDifficulty ??= rules.mastery.minDifficulty;
 
   const avoid = (await db.select({ prompt: questions.prompt }).from(questions).where(eq(questions.trackId, trackId)).orderBy(desc(questions.createdAt)).limit(rules.pool.avoidRecent)).map((r) => r.prompt);
   const deckFronts = (await db.select({ front: flashcards.front }).from(flashcards).where(eq(flashcards.trackId, trackId))).map((c) => c.front);
