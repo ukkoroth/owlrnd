@@ -164,7 +164,7 @@ export async function createTrackWithExam(
     writing?: boolean;
     /** With `writing`: the writing is postponed for this reason (tracks.next_exam_hold). */
     hold?: "allowance" | "daily_limit" | "budget" | "consent";
-    /** The first exam's number (facts from history come before every 3rd exam). */
+    /** The first exam's number (facts from history come while every 3rd exam is marked). */
     examNumber?: number;
     /** Facts from history already written for the track, one per topic, with a drawn picture. */
     facts?: boolean;

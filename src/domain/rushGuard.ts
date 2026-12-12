@@ -5,7 +5,7 @@ import type { AnswerValue, PaperQuestion } from "./exam";
  * Rushed papers (rules §5a, owner 2026-11-26): a paper can't be handed in empty, as keyboard mash, or in a few
  * seconds. Checked on the server when the learner submits; the paper shows why and what to do.
  */
-export type RushGuard = { minAnsweredShare: number; minSecondsPerAnswer: number };
+export type RushGuard = { minAnsweredShare: number; minSecondsPerAnswer: number; minSecondsPerWritten?: number };
 
 export type SubmitBlock =
   | { reason: "too_few"; needed: number; answered: number; mash: number[] }
@@ -53,14 +53,16 @@ export function submitBlock(
 ): SubmitBlock | null {
   if (!guard) return null;
   const needed = Math.ceil(questions.length * guard.minAnsweredShare);
-  const real = questions.filter((q) => isRealAnswer(q, answers[q.id])).length;
+  const answered = questions.filter((q) => isRealAnswer(q, answers[q.id]));
+  const real = answered.length;
   if (real < needed) {
     const mash = questions.flatMap((q, i) => (q.type !== "multiple_choice" && looksLikeMash(answers[q.id]?.text) ? [i + 1] : []));
     return { reason: "too_few", needed, answered: real, mash };
   }
   if (startedAt) {
     const elapsed = (now.getTime() - startedAt.getTime()) / 1000;
-    const wait = Math.ceil(real * guard.minSecondsPerAnswer - elapsed);
+    const least = answered.reduce((s, q) => s + (q.type === "long" ? (guard.minSecondsPerWritten ?? guard.minSecondsPerAnswer) : guard.minSecondsPerAnswer), 0);
+    const wait = Math.ceil(least - elapsed);
     if (wait > 0) return { reason: "too_fast", waitSeconds: wait };
   }
   return null;

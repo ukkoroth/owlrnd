@@ -214,15 +214,16 @@ On a track that reached its goal (§3) the learner can press **Test prep**, for 
 - **One test prep at a time per track.** It carries on across days; pressing Test prep opens it. A new one can start once the last one got full marks, or after the track reached its goal again.
 - **Never changes the goal**, the track's status, its next exam or its score bars, and never looks for a missing piece (§9b). Answers count for topic strength (§4), flashcards and points (§8), except the improvement points. Adding topics (2j) discards a round not yet handed in. The only limit on rounds is the holder's AI allowance: a round waits on hold when it is used up, as exams do.
 
-## §9d Facts from history before an exam *(owner, 2026-12-11)*
+## §9d Facts from history while an exam is marked *(owner, 2026-12-11; moved 2026-12-12)*
 
-Every few exams, a short true story from history behind one of the paper's topics comes before the paper (who figured it out, an invention, a first time, a myth tested), with a picture. Defaults in `rules.facts`; preview `tmp/history-facts-preview` (local only).
+Every few exams, a short true story from history behind one of the paper's topics comes while the paper is marked (until 2026-12-12 it came before the paper, and learners skipped it to start) (who figured it out, an invention, a first time, a myth tested), with a picture. Defaults in `rules.facts`; preview `tmp/history-facts-preview` (local only).
 
-- **When:** before every **3rd exam (default)** on a track (exam 3, 6, 9…), never exam 1, never a test prep round or mock test (§9c), never a sample track, and at most **once a day per track**. Only before a paper not yet started: once the learner presses **Start exam** the paper opens and the exam's time starts then, not when the fact appeared. Reloading shows the same fact; a started paper never shows one.
+- **When:** on the marking page (4.1d) of every **3rd exam (default)** on a track (exam 3, 6, 9…), never exam 1, never a test prep round or mock test (§9c), never a sample track, and at most **once a day per track**. Only for a paper just handed in (within **10 minutes, default**); reloading shows the same fact. The paper itself opens straight away, with nothing before it.
+- **The page waits:** with a fact on it, the marking page doesn't move on to the result by itself; once marked it shows **See your result**. On a narrow screen the story comes before the marking steps and the button. Without a fact, the page moves on by itself as before.
 - **Which fact:** one not shown before, on a topic in this paper, the learner's weakest of those first (§4); otherwise any not shown. Each fact is shown once.
 - **Written once per track** after its **first marked exam (default)**, in the background: about **2 per topic, at most 12 (defaults)**, within the track's topics only (AI §6). A second AI pass checks each one and drops any it isn't confident about; legends are labelled as legends. If writing fails twice, the track has no facts. Skipped (tried again the next day) when the AI budget or the holder's allowance is used up.
 - **Pictures:** a real picture from Wikimedia Commons where one clearly fits (only public domain, CC0, CC BY and CC BY-SA; the AI looks at a few candidates and picks one or none), copied to owlrnd's storage and shown with its author, licence and a link to its Commons page; otherwise a drawn picture (AI §8 format); otherwise none.
-- **"That doesn't look right"** under the fact hides it for good, opens the paper, and emails the owner (`OWNER_EMAIL`).
+- **"That doesn't look right"** under the fact hides it for good, goes back to the marking page (no other fact takes its place), and emails the owner (`OWNER_EMAIL`).
 - Never marked, no points, never a question.
 
 ## §9e Topic mastery *(owner, 2026-12-11; docs/plan-topic-mastery.md)*
@@ -240,12 +241,15 @@ Every few exams, a short true story from history behind one of the paper's topic
 ## §9f Checkpoints *(owner, 2026-12-12; docs/plan-checkpoints.md)*
 
 - Every 4th exam of a track (4, 8, 12…) is a **checkpoint**, once at least 3 topics have been tried. Never an end-game paper, a test prep paper or a sample track's.
-- A checkpoint has 6 multiple choice and short questions (the usual mix, retries kept first) and **2 written answers** at the end (Section C · Written answers · show your working). Each written answer covers 2 tried topics, those needing work first, then those not yet mastered.
-- A written answer is worth 3 marks: 3 marking points, one mark each, each showing one of its topics. The score is the marks out of 12, scaled to 10.
+- A checkpoint is **2 written answers only**, no multiple choice or short answers (owner, 2026-12-12: "1 or 2 descriptive questions only"). Each covers 2 tried topics, those needing work first, then those not yet mastered. Each is one task in which both topics are needed, never separate parts per topic, and at least one marking point uses both topics together (credited to the topic whose step it mainly shows; owner, 2026-12-12). Code can't check this; the AI's instructions carry it.
+- A written answer is worth 3 marks: 3 marking points, one mark each, each showing one of its topics. The score is the marks out of 6, scaled to 10.
 - The learner types the answer (up to 2,000 characters), adds up to 3 photos of working on paper (button, drag and drop, or paste), or both. Blank means no text and no photo.
 - The AI marks the text and photos together, point by point, and says what it read from the photos. Each covered topic gets a result: right when all its points were met. Written answers are difficulty 3 or more and count as "explain" (§9e).
-- Today's card says "Exam 8 · checkpoint", "8 questions · 2 written answers · about 25 minutes", and the button reads "Start checkpoint" with a pen.
+- Today's card says "Exam 8 · checkpoint", "2 written answers · about 15 minutes", and the button reads "Start checkpoint" with a pen.
 - The marked paper shows "Correct / Partly correct / Not correct · x of 3 marks", the answer and photos, what owlrnd read from the photos, each marking point met or missed with its topic, a short note, and a full-marks answer.
+- On the paper each written answer has a full column to itself and its answer box fills the column (two columns side by side on a wide screen, one question to a page on a narrow one).
+- A checkpoint is left out of the goal run (§3) and earns no improvement points; the next ordinary exam is compared with the last ordinary one (§8). It still counts for topic strength and mastery, and earns the other points.
+- To hand it in, at least 1 of the 2 must be answered, and at least a minute must have passed for each written answer (`rules.rushGuard.minSecondsPerWritten`).
 - If the written answers can't be written (AI limits or an error), the paper is an ordinary one. Written answers are never reused from the question pool, made into flashcards or used in test prep.
 
 ## §10 Permissions

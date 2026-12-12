@@ -52,6 +52,16 @@ describe("submitBlock", () => {
     expect(submitBlock(paper, five, start, after(30), guard)).toEqual({ reason: "too_fast", waitSeconds: 20 });
   });
 
+  it("asks for one of a checkpoint's two written answers, and a minute for each written (owner, 2026-12-12)", () => {
+    const cp: PaperQuestion[] = [{ id: "w1", type: "long" }, { id: "w2", type: "long" }];
+    const g = { ...guard, minSecondsPerWritten: 60 };
+    expect(submitBlock(cp, {}, start, after(600), g)).toMatchObject({ reason: "too_few", needed: 1 });
+    const one = { w1: { chosenOption: null, text: null, photos: 1 } };
+    expect(submitBlock(cp, one, start, after(40), g)).toEqual({ reason: "too_fast", waitSeconds: 20 });
+    expect(submitBlock(cp, { ...one, w2: typed("R = 6 ohm, I = 2 A") }, start, after(90), g)).toEqual({ reason: "too_fast", waitSeconds: 30 });
+    expect(submitBlock(cp, one, start, after(60), g)).toBeNull();
+  });
+
   it("lets a real attempt through", () => {
     expect(submitBlock(paper, five, start, after(50), guard)).toBeNull();
     const full = Object.fromEntries(paper.map((q) => [q.id, q.type === "short" ? typed("x + 1") : mc(0)]));

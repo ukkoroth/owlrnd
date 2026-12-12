@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, count, eq, gte, isNotNull, isNull } from "drizzle-orm";
 import { rules } from "@/config/rules";
 import { holderRef } from "@/domain/accounts";
-import { factDue, pickFact, type FactPicture } from "@/domain/facts";
+import { factDue, HANDED_IN, pickFact, type FactPicture } from "@/domain/facts";
 import { formatClass } from "@/domain/identity";
 import type { Actor } from "@/domain/permissions";
 import { todayIn } from "@/domain/tracks";
@@ -149,17 +149,18 @@ export async function factPicturesJob(payload: unknown, ctx: JobContext) {
 export type ShownFact = { id: string; topic: string; kind: string; when: string; title: string; body: string; picture: FactPicture | null; trackName: string; colorIndex: number };
 
 /**
- * The fact to show before this exam opens, or null. Once picked it belongs to the exam, so a reload shows the same
- * one; a fact is never shown before another exam. Only the learner's own ready exams.
+ * The fact to show while this exam is marked (owner, 2026-12-12; before, it came before the paper and was skipped),
+ * or null. Once picked it belongs to the exam, so a reload shows the same one; a fact is never shown for another exam.
+ * Only the learner's own exams, handed in; a new one is picked only just after handing in.
  */
 export async function factForExam(studentId: string, examId: string, now = new Date()): Promise<ShownFact | null> {
   if (!rules.facts.enabled) return null;
   const [exam] = await db
-    .select({ id: exams.id, trackId: exams.trackId, number: exams.number, status: exams.status, testPrepId: exams.testPrepId, trackName: tracks.name, colorIndex: tracks.colorIndex })
+    .select({ id: exams.id, trackId: exams.trackId, number: exams.number, status: exams.status, submittedAt: exams.submittedAt, testPrepId: exams.testPrepId, trackName: tracks.name, colorIndex: tracks.colorIndex })
     .from(exams)
     .innerJoin(tracks, eq(tracks.id, exams.trackId))
     .where(and(eq(exams.id, examId), eq(exams.studentId, studentId)));
-  if (!exam || exam.status !== "ready") return null;
+  if (!exam || !(HANDED_IN as readonly string[]).includes(exam.status)) return null;
   const view = (f: typeof trackFacts.$inferSelect): ShownFact => ({
     id: f.id,
     topic: f.topic,
@@ -173,6 +174,8 @@ export async function factForExam(studentId: string, examId: string, now = new D
   });
   const [already] = await db.select().from(trackFacts).where(and(eq(trackFacts.shownExamId, examId), isNull(trackFacts.flaggedAt)));
   if (already) return view(already);
+  // Coming back to an old exam's page later picks nothing.
+  if (!exam.submittedAt || now.getTime() - exam.submittedAt.getTime() > rules.facts.pickWithinMinutes * 60_000) return null;
 
   const facts = await db.select().from(trackFacts).where(eq(trackFacts.trackId, exam.trackId));
   if (!facts.length) return null;

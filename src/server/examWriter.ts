@@ -207,7 +207,11 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
     // A track set to "fresh" (owner, 2026-11-18) skips the pool: each exam is written by the AI as before.
     let fromPool: WrittenQuestion[] | null = null;
     let topUp = false;
-    if (!sample && track.questionMode === "fresh") {
+    // A checkpoint is its written answers only (owner, 2026-12-12): nothing else to pick or write.
+    const writtenOnly = long.length > 0 && !plan.length;
+    if (writtenOnly) {
+      fromPool = [];
+    } else if (!sample && track.questionMode === "fresh") {
       if (await holdIfBlocked()) return;
     } else if (!sample) {
       let { pool, recentGroups } = await loadPool(trackId);
@@ -259,7 +263,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
             }),
           );
         })();
-    if (!written.length) throw new Error(`write_exam: nothing written for track ${trackId}`);
+    if (!written.length && !writtenOnly) throw new Error(`write_exam: nothing written for track ${trackId}`);
 
     await db.transaction(async (tx) => {
       // The next free number: test prep papers (owner, 2026-12-10) take numbers too.

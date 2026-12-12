@@ -23,7 +23,8 @@ function roomIn(area: HTMLElement): number {
  * page is shown in `areaRef`, which is exactly as tall as the space left in the window. Re-pages on resize and when
  * the serif font loads, staying on the page that holds the block the reader was last on.
  */
-export function usePaging(count: number) {
+export function usePaging(count: number, opts: { onePerColumn?: boolean } = {}) {
+  const onePerColumn = !!opts.onePerColumn;
   const [pages, setPages] = useState<Pages | null>(null);
   const [columns, setColumns] = useState(2);
   const [page, setPage] = useState(0);
@@ -49,11 +50,13 @@ export function usePaging(count: number) {
     // Readable by tests: the paper has settled once this matches the area's size.
     area.dataset.pagedFor = laidOutFor.current;
     const columnHeight = roomIn(area) - slack.current;
+    // A checkpoint's written answers (owner, 2026-12-12): one question to a full column, its box filling the rest.
+    if (onePerColumn) for (const b of blocks) b.height = Math.max(b.height, columnHeight);
     const next = paginate(blocks, { columnHeight, columns: cols, gap: QUESTION_GAP });
     setColumns(cols);
     setPages(next);
     setPage(pageOf(current.current, next));
-  }, [count]);
+  }, [count, onePerColumn]);
 
   useLayoutEffect(() => {
     layout();
@@ -134,6 +137,8 @@ export function usePaging(count: number) {
 /** Section headings, only when a paper mixes both kinds of question (4.2b). Keyed by question index. */
 export function sectionHeadings(types: ("multiple_choice" | "short" | "long")[]): Record<number, string> {
   const map: Record<number, string> = {};
+  // A paper of written answers only (a checkpoint) still says what to do; other one-type papers need no heading.
+  if (types.length && types.every((t) => t === "long")) return { 0: "Written answers · show your working" };
   if (new Set(types).size < 2) return map;
   const title = { multiple_choice: "Choose one answer", short: "Write a word or one sentence", long: "Written answers · show your working" };
   let letter = 0;

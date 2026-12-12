@@ -47,32 +47,41 @@ describe("facts from history before an exam (owner, 2026-12-11)", () => {
     expect(await db.select().from(jobs).where(eq(jobs.type, "write_facts"))).toHaveLength(0);
   });
 
-  it("show before every 3rd exam, the same one on reload, once a day, and never after being flagged", async () => {
+  it("show while every 3rd exam is marked, the same one on reload, once a day, and never after being flagged", async () => {
     const { learner, trackId, examId } = await trackWithFacts();
     await writeFactsJob({ trackId }, ctx);
     await factPicturesJob({ trackId }, ctx);
-    expect(await factForExam(learner.id, examId)).toBeNull(); // exam 1
-
-    await db.update(exams).set({ number: 3 }).where(eq(exams.id, examId));
     const day = new Date("2026-12-11T10:00:00Z");
+    const handIn = (id: string, at: Date) => db.update(exams).set({ status: "marking", submittedAt: at }).where(eq(exams.id, id));
+    await handIn(examId, day);
+    expect(await factForExam(learner.id, examId, day)).toBeNull(); // exam 1
+
+    // Exam 3: not before it is handed in (owner, 2026-12-12); then while it is marked, and still once marked.
+    await db.update(exams).set({ number: 3, status: "ready", submittedAt: null }).where(eq(exams.id, examId));
+    expect(await factForExam(learner.id, examId, day)).toBeNull();
+    await handIn(examId, day);
     const fact = await factForExam(learner.id, examId, day);
     expect(fact).not.toBeNull();
+    await db.update(exams).set({ status: "marked" }).where(eq(exams.id, examId));
     expect((await factForExam(learner.id, examId, day))!.id).toBe(fact!.id);
 
-    // Another exam 6 the same day: no second fact. The next day: a different one.
+    // Another exam 6 the same day: no second fact. The next day: a different one, but not for a paper handed in long ago.
     const [other] = await db.insert(exams).values({ trackId, studentId: learner.id, number: 6, status: "ready" }).returning();
+    await handIn(other!.id, new Date("2026-12-11T18:00:00Z"));
     expect(await factForExam(learner.id, other!.id, new Date("2026-12-11T18:00:00Z"))).toBeNull();
-    const next = await factForExam(learner.id, other!.id, new Date("2026-12-12T09:00:00Z"));
+    expect(await factForExam(learner.id, other!.id, new Date("2026-12-12T09:00:00Z"))).toBeNull();
+    await handIn(other!.id, new Date("2026-12-12T09:00:00Z"));
+    const next = await factForExam(learner.id, other!.id, new Date("2026-12-12T09:01:00Z"));
     expect(next!.id).not.toBe(fact!.id);
 
-    // Flagged: hidden for good, the exam just opens.
+    // Flagged: hidden for good, and no other fact takes its place.
     expect(await flagFact(learnerActor(learner), next!.id)).toBe(true);
     expect(await factForExam(learner.id, other!.id, new Date("2026-12-12T09:05:00Z"))).toBeNull();
     // Not for anyone else's learner.
     const stranger = await makeStudent((await makeParent()).id);
     expect(await flagFact(learnerActor(stranger), fact!.id)).toBe(false);
-    // Never on a test prep round or a started paper.
-    await db.update(exams).set({ status: "in_progress" }).where(eq(exams.id, other!.id));
+    // Never on a paper still being written.
+    await db.update(exams).set({ status: "in_progress", submittedAt: null }).where(eq(exams.id, other!.id));
     expect(await factForExam(learner.id, other!.id, new Date("2026-12-14T09:00:00Z"))).toBeNull();
   });
 });

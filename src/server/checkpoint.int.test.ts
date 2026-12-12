@@ -2,9 +2,10 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import sharp from "sharp";
 import { rules } from "@/config/rules";
+import { scoreOutOf10 } from "@/domain/scoring";
 import { cleanup, makeParent, makeStudent, makeTrackWithExam } from "../../tests/db-helpers";
 import { db } from "./db";
-import { answerFiles, examQuestions, exams, jobs, marks, questions, topicResults } from "./db/schema";
+import { answerFiles, examQuestions, exams, jobs, marks, pointsEvents, questions, topicResults, tracks } from "./db/schema";
 import { writeExamJob } from "./examWriter";
 import { addAnswerPhoto, getPaper, getStudentTracks, removeAnswerPhoto, rushCheck, saveAnswer, startExam, submitExam } from "./exams";
 import { fileKeysForStudent } from "./jobs/files";
@@ -57,21 +58,23 @@ describe("checkpoints (owner, 2026-12-12)", () => {
       id = (await nextExam(trackId)).id;
     }
 
-    // Exam 4: a checkpoint, the usual questions cut down and two written answers last.
+    // Exam 4: a checkpoint, two written answers and nothing else (owner, 2026-12-12).
     const [cp] = await db.select().from(exams).where(eq(exams.id, id));
     expect(cp!.number).toBe(4);
     expect(cp!.checkpoint).toBe(true);
     const card = (await getStudentTracks(student.id)).find((t) => t.id === trackId)!;
-    expect([card.exam!.checkpoint, card.exam!.questionCount, card.exam!.written]).toEqual([true, rules.checkpoint.otherQuestions + 2, 2]);
+    expect([card.exam!.checkpoint, card.exam!.questionCount, card.exam!.written]).toEqual([true, 2, 2]);
     const paper = await takeRight(student.id, id);
     expect(paper.checkpoint).toBe(true);
-    expect(paper.questions.map((q) => q.type)).toEqual([...Array(rules.checkpoint.otherQuestions).fill(expect.stringMatching(/multiple_choice|short/)), "long", "long"]);
+    expect(paper.questions.map((q) => q.type)).toEqual(["long", "long"]);
     const [w1, w2] = paper.questions.filter((q) => q.type === "long");
     expect(w1!.marks).toBe(3);
 
     // Photos: only on written questions, at most 3, removable.
     const png = await sharp({ create: { width: 40, height: 30, channels: 3, background: "#fff" } }).png().toBuffer();
-    expect(await addAnswerPhoto(student.id, id, paper.questions[0]!.id, { name: "a.png", type: "image/png", data: png })).toEqual({ error: "not_found" });
+    // Not on another exam's question.
+    const [other] = await db.select({ id: examQuestions.questionId }).from(examQuestions).where(eq(examQuestions.examId, examId));
+    expect(await addAnswerPhoto(student.id, id, other!.id, { name: "a.png", type: "image/png", data: png })).toEqual({ error: "not_found" });
     expect(await addAnswerPhoto(student.id, id, w2!.id, { name: "notes.txt", type: "text/plain", data: Buffer.from("hello") })).toEqual({ error: "not_a_photo" });
     const added = [];
     for (let i = 0; i < 3; i++) added.push(await addAnswerPhoto(student.id, id, w2!.id, { name: `p${i}.png`, type: "image/png", data: png }));
@@ -84,12 +87,18 @@ describe("checkpoints (owner, 2026-12-12)", () => {
     expect(await saveAnswer(student.id, id, w1!.id, { chosenOption: null, text: `${"x".repeat(400)} point 1 and point 2` })).toBe(true);
     expect((await getPaper(student.id, id))!.answers[w1!.id]!.text!.length).toBeGreaterThan(300);
     expect(await rushCheck(student.id, id)).toBeNull();
+    const [before] = await db.select({ p: tracks.goalProgress }).from(tracks).where(eq(tracks.id, trackId));
     await submitExam(student.id, id);
     await markExamJob({ examId: id });
 
+    // Left out of the goal run, and no improvement points either way (owner, 2026-12-12).
+    const [afterCp] = await db.select({ p: tracks.goalProgress }).from(tracks).where(eq(tracks.id, trackId));
+    expect(afterCp!.p).toBe(before!.p);
+    expect((await db.select().from(pointsEvents).where(eq(pointsEvents.examId, id))).map((e) => e.kind)).not.toContain("improvement");
+
     const [marked] = await db.select().from(exams).where(eq(exams.id, id));
-    // 6 right + 2 + 3 of 12 marks = 11 / 12 → 9 / 10.
-    expect(marked!.score).toBe(9);
+    // Written answers only (owner, 2026-12-12): 2 + 3 of 6 marks.
+    expect(marked!.score).toBe(scoreOutOf10(5, 6));
     const ms = await db.select().from(marks).where(eq(marks.examId, id));
     const m1 = ms.find((m) => m.questionId === w1!.id)!;
     const m2 = ms.find((m) => m.questionId === w2!.id)!;

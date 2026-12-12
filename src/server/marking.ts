@@ -160,14 +160,15 @@ export async function markExamJob(payload: unknown) {
     const nowStrong = after.filter((t) => t.strength === "strong" && before.find((b) => b.id === t.id)?.strength === "needs_work").map((t) => t.name);
 
     // Points (rules §8): compared with the previous marked exam in this track; streak and daily cap in the student's time zone.
-    // A test prep paper (owner, 2026-12-10) is shorter and aimed at misses, so it earns no improvement points.
+    // A test prep paper (owner, 2026-12-10) is shorter and aimed at misses, so it earns no improvement points; nor does
+    // a checkpoint (owner, 2026-12-12: two written answers), and an ordinary exam is compared with the last ordinary one.
     const testPrep = !!exam.testPrepId;
-    const [prev] = testPrep
+    const [prev] = testPrep || exam.checkpoint
       ? []
       : await tx
           .select({ id: exams.id })
           .from(exams)
-          .where(and(eq(exams.trackId, exam.trackId), eq(exams.status, "marked"), isNull(exams.testPrepId), lt(exams.number, exam.number)))
+          .where(and(eq(exams.trackId, exam.trackId), eq(exams.status, "marked"), isNull(exams.testPrepId), eq(exams.checkpoint, false), lt(exams.number, exam.number)))
           .orderBy(desc(exams.number))
           .limit(1);
     const previousCorrect = prev
@@ -200,11 +201,12 @@ export async function markExamJob(payload: unknown) {
     if (testPrep) return;
 
     // Goal (rules §3): consecutive qualifying scores in this track, newest backwards.
-    // Only exams since the goal was last set count (a restarted track starts again at 0).
+    // Only exams since the goal was last set count (a restarted track starts again at 0). A checkpoint is left out
+    // (owner, 2026-12-12): with 6 marks, one missed point would break the run.
     const scores = await tx
       .select({ score: exams.score })
       .from(exams)
-      .where(and(eq(exams.trackId, exam.trackId), eq(exams.status, "marked"), isNull(exams.testPrepId), gt(exams.number, track!.goalSinceExam)))
+      .where(and(eq(exams.trackId, exam.trackId), eq(exams.status, "marked"), isNull(exams.testPrepId), eq(exams.checkpoint, false), gt(exams.number, track!.goalSinceExam)))
       .orderBy(asc(exams.number));
     const progress = goalProgress(scores.map((s) => s.score ?? 0), track!.goalThreshold ?? 8);
     // 0.2: the goal also needs every active topic covered (rules §3); `after` already holds this exam's results.

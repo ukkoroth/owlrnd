@@ -46,6 +46,9 @@ describe("shortenPlan", () => {
     const withRetry = plan.map((s, i) => (i === 9 ? { ...s, retryOf: "an old question" } : s));
     expect(shortenPlan(withRetry, 6).some((s) => s.retryOf)).toBe(true);
   });
+  it("keeps none when the checkpoint is written answers only", () => {
+    expect(shortenPlan(plan, 0)).toEqual([]);
+  });
   it("leaves a short plan alone", () => {
     expect(shortenPlan(plan.slice(0, 4), 6)).toHaveLength(4);
   });

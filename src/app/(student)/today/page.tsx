@@ -116,7 +116,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
 const examLine = (t: StudentTrack) =>
   t.exam?.checkpoint
-    ? `${t.exam.questionCount} questions · ${t.exam.written} written answers · about ${rules.checkpoint.minutes} minutes`
+    ? `${t.exam.questionCount > t.exam.written ? `${t.exam.questionCount} questions · ` : ""}${t.exam.written} written ${t.exam.written === 1 ? "answer" : "answers"} · about ${rules.checkpoint.minutes} minutes`
     : `${t.exam?.questionCount ?? 10} questions${t.testDate ? ` · ${t.testLabel ?? "test"} on ${formatTestDate(t.testDate)}` : ""}`;
 
 /** "Exam 8 in this track", or "Exam 8 · checkpoint" (owner, 2026-12-12). */

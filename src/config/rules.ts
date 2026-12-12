@@ -249,8 +249,8 @@ export const rules = {
     /** Every nth exam of a track (4, 8, 12…), once `minTopicsTried` topics have been answered. */
     every: 4,
     minTopicsTried: 3,
-    /** Multiple choice and short answers on a checkpoint (the usual mix, fewer of them). */
-    otherQuestions: 6,
+    /** Multiple choice and short answers on a checkpoint: none (owner, 2026-12-12: "1 or 2 descriptive questions only"). */
+    otherQuestions: 0,
     /** Written answers on a checkpoint, each covering `topicsPerAnswer` topics. */
     written: 2,
     topicsPerAnswer: 2,
@@ -262,7 +262,7 @@ export const rules = {
     maxPhotoBytes: 10 * 1024 * 1024,
     maxTextLength: 2000,
     /** Shown on Today's card. */
-    minutes: 25,
+    minutes: 15,
   },
 
   /** §2 Tracks */
@@ -323,6 +323,8 @@ export const rules = {
   facts: {
     enabled: true,
     everyNthExam: 3,
+    /** Shown on the marking page (owner, 2026-12-12), picked only for a paper handed in this recently. */
+    pickWithinMinutes: 10,
     /** Facts written per topic, and per track in all. */
     perTopic: 2,
     maxPerTrack: 12,
@@ -399,6 +401,8 @@ export const rules = {
   rushGuard: {
     minAnsweredShare: 0.5,
     minSecondsPerAnswer: 10,
+    /** A checkpoint's written answer takes longer to write (owner, 2026-12-12). */
+    minSecondsPerWritten: 60,
   },
 
   /** §6 Marking */

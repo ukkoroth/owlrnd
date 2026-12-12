@@ -4,7 +4,7 @@ Now and then an exam ends with two written answers, so the learner practises the
 
 ## Decisions
 
-- Every 4th exam of a track, once 3 topics have been tried (`rules.checkpoint`). 6 ordinary questions plus 2 written answers of 3 marks.
+- Every 4th exam of a track, once 3 topics have been tried (`rules.checkpoint`). 2 written answers of 3 marks, nothing else (owner, 2026-12-12; v0.3.33 had shipped 6 ordinary questions too).
 - Each written answer covers 2 tried topics (weak first, then not yet mastered). Marking points name their topic, so one answer gives a result per topic.
 - Type, photos of working (up to 3, also drag and drop or paste), or both. No help text on Today: the button carries a pen icon (owner's review of the previews).
 - The AI shows what it read from the photos on the marked paper, so a misread is easy to spot.
@@ -21,3 +21,8 @@ Now and then an exam ends with two written answers, so the learner practises the
 
 - A "Photo read wrongly?" link that asks for marking again.
 - A parent or learner setting to turn checkpoints off.
+
+## v0.3.34 (owner, 2026-12-12)
+
+- Written answers only, 2 of them; one to a full column, the box filling it.
+- Out of the goal run and of improvement points; a minute per written answer before handing in.

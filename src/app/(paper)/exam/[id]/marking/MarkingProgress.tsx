@@ -27,17 +27,21 @@ function Step({ state, children }: { state: "done" | "active" | "todo"; children
   );
 }
 
-/** Polls until the exam is marked, then opens the result (4.1e). */
-export function MarkingProgress({ examId, mcq, short }: { examId: string; mcq: number; short: number }) {
-  const [done, setDone] = useState(false);
+/**
+ * Polls until the exam is marked, then opens the result (4.1e). With `stay` (a fact from history is on the page,
+ * owner 2026-12-12), it says the result is ready and waits for the learner instead.
+ */
+export function MarkingProgress({ examId, mcq, short, stay = false, initiallyDone = false }: { examId: string; mcq: number; short: number; stay?: boolean; initiallyDone?: boolean }) {
+  const [done, setDone] = useState(initiallyDone);
 
   useEffect(() => {
+    if (initiallyDone) return;
     let stop = false;
     const tick = async () => {
       try {
         if ((await examStatus(examId)) === "marked") {
           setDone(true);
-          window.location.assign(`/exam/${examId}/result`);
+          if (!stay) window.location.assign(`/exam/${examId}/result`);
           return;
         }
       } catch {}
@@ -48,7 +52,7 @@ export function MarkingProgress({ examId, mcq, short }: { examId: string; mcq: n
       stop = true;
       clearTimeout(t);
     };
-  }, [examId]);
+  }, [examId, stay, initiallyDone]);
 
   return (
     <>
@@ -63,9 +67,15 @@ export function MarkingProgress({ examId, mcq, short }: { examId: string; mcq: n
         )}
         <Step state={done ? "done" : short > 0 ? "todo" : "active"}>Your result and next exam</Step>
       </ol>
-      <a href={`/exam/${examId}/result`} className="btn mt-7 w-fit border border-paper-ink bg-white px-5 text-paper-ink hover:bg-black/5">
-        See result when ready
-      </a>
+      {stay && done ? (
+        <a href={`/exam/${examId}/result`} className="btn-primary mt-7 h-[52px] w-fit px-7 text-base">
+          See your result
+        </a>
+      ) : (
+        <a href={`/exam/${examId}/result`} className="btn mt-7 w-fit border border-paper-ink bg-white px-5 text-paper-ink hover:bg-black/5">
+          See result when ready
+        </a>
+      )}
     </>
   );
 }

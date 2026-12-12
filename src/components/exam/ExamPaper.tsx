@@ -53,10 +53,12 @@ function clearLocal(examId: string) {
  */
 export function ExamPaper({ paper, rushGuard }: { paper: Paper; rushGuard: RushGuard | null }) {
   const qs = paper.questions;
+  // A checkpoint is written answers only (owner, 2026-12-12): one question to each full column.
+  const writtenOnly = qs.length > 0 && qs.every((q) => q.type === "long");
   const [answers, setAnswers] = useState<Answers>(() =>
     Object.fromEntries(qs.map((q) => [q.id, paper.answers[q.id] ?? { chosenOption: null, text: null }])),
   );
-  const { areaRef, measureRef, pages, columns, page, setPage, pageCount, noteCurrent, goTo } = usePaging(qs.length);
+  const { areaRef, measureRef, pages, columns, page, setPage, pageCount, noteCurrent, goTo } = usePaging(qs.length, { onePerColumn: writtenOnly });
   const [saveState, setSaveState] = useState<SaveState>("idle");
   // Checkpoints (owner, 2026-12-12): photos of working on the written answers, by question.
   const [photos, setPhotos] = useState<Record<string, string[]>>(() => Object.fromEntries(qs.map((q) => [q.id, q.photos])));
@@ -314,6 +316,7 @@ export function ExamPaper({ paper, rushGuard }: { paper: Paper; rushGuard: RushG
       value={answers[qs[i]!.id]!}
       heading={headings[i]}
       measure={measure}
+      fill={writtenOnly && !measure}
       onChoose={choose}
       onType={type}
       onBlurText={blurText}
@@ -497,6 +500,8 @@ function Question(props: {
   q: PaperQuestion;
   value: AnswerValue;
   heading?: string;
+  /** Written answers only: the question has the whole column and its box takes the room left. */
+  fill?: boolean;
   measure: boolean;
   onChoose: (q: PaperQuestion, option: number) => void;
   onType: (q: PaperQuestion, text: string) => void;
@@ -509,13 +514,13 @@ function Question(props: {
   onAddPhotos: (q: PaperQuestion, files: FileList | File[] | null) => void;
   onRemovePhoto: (q: PaperQuestion, photoId: string) => void;
 }) {
-  const { index, q, value, heading, measure } = props;
+  const { index, q, value, heading, measure, fill } = props;
   const n = index + 1;
   const id = `${measure ? "m" : "q"}-${q.id}`;
   const promptId = `${id}-prompt`;
 
   return (
-    <div data-measure={measure ? index : undefined} data-question={measure ? undefined : index} onFocus={props.onFocus} className="font-paper">
+    <div data-measure={measure ? index : undefined} data-question={measure ? undefined : index} onFocus={props.onFocus} className={`font-paper ${fill ? "flex min-h-0 flex-1 flex-col" : ""}`}>
       {heading && (
         <h2 className="mb-3 text-[15px] font-bold uppercase tracking-wide">
           {heading}
@@ -635,14 +640,14 @@ function WrittenAnswer(props: Parameters<typeof Question>[0] & { id: string; pro
         },
       };
   return (
-    <div {...drop} data-testid={measure ? undefined : "written-answer"} className={`rounded ${over ? "outline-dashed outline-2 outline-offset-4 outline-paper-select" : ""}`}>
+    <div {...drop} data-testid={measure ? undefined : "written-answer"} className={`rounded ${props.fill ? "flex min-h-0 flex-1 flex-col" : ""} ${over ? "outline-dashed outline-2 outline-offset-4 outline-paper-select" : ""}`}>
       <p id={promptId} className="flex gap-3 text-[17px] leading-snug">
         <span className="w-7 shrink-0 font-semibold">{n}.</span>
         <span className="whitespace-pre-line">
           <MathText text={q.prompt} /> <span className="whitespace-nowrap font-sans text-[14px] text-paper-muted">[{q.marks} marks]</span>
         </span>
       </p>
-      <div className="mt-3 pl-10">
+      <div className={`mt-3 pl-10 ${props.fill ? "flex min-h-0 flex-1 flex-col" : ""}`}>
         <textarea
           id={`${id}-text`}
           aria-labelledby={promptId}
@@ -660,7 +665,7 @@ function WrittenAnswer(props: Parameters<typeof Question>[0] & { id: string; pro
             }
           }}
           tabIndex={measure ? -1 : undefined}
-          className="block h-[132px] w-full max-w-[640px] resize-none rounded border border-paper-circle bg-white px-3 py-2 font-paper text-[17px] leading-snug text-paper-ink placeholder:text-paper-muted focus:border-paper-select focus:outline focus:outline-1 focus:outline-paper-select"
+          className={`block w-full resize-none ${props.fill ? "min-h-[132px] flex-1" : "h-[132px] max-w-[640px]"} rounded border border-paper-circle bg-white px-3 py-2 font-paper text-[17px] leading-snug text-paper-ink placeholder:text-paper-muted focus:border-paper-select focus:outline focus:outline-1 focus:outline-paper-select`}
         />
         {hasMath(q.prompt) && (
           <p aria-hidden="true" data-math-preview className="math-preview mt-1.5 h-7 max-w-[640px] overflow-hidden text-ellipsis whitespace-nowrap font-paper text-[16px] leading-7 text-paper-muted">

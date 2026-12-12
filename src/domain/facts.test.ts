@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import { factDue, factProblems, licenceAllowed, pickFact } from "./facts";
 
 describe("facts from history (owner, 2026-12-11)", () => {
-  const exam = (number: number, more: Partial<Parameters<typeof factDue>[0]> = {}) => ({ number, status: "ready", testPrep: false, shownToday: false, ...more });
-  it("comes before every 3rd exam, never the first, a test prep round, a started paper, or twice a day", () => {
+  const exam = (number: number, more: Partial<Parameters<typeof factDue>[0]> = {}) => ({ number, status: "submitted", testPrep: false, shownToday: false, ...more });
+  it("comes while every 3rd exam is marked, never the first, a test prep round, a paper not handed in, or twice a day", () => {
     expect([1, 2, 3, 4, 5, 6, 9].map((n) => factDue(exam(n)))).toEqual([false, false, true, false, false, true, true]);
     expect(factDue(exam(3, { testPrep: true }))).toBe(false);
     expect(factDue(exam(3, { status: "in_progress" }))).toBe(false);
+    expect(factDue(exam(3, { status: "ready" }))).toBe(false);
+    expect(["marking", "marked"].map((status) => factDue(exam(3, { status })))).toEqual([true, true]);
     expect(factDue(exam(3, { shownToday: true }))).toBe(false);
   });
 

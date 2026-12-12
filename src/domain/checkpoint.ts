@@ -67,6 +67,7 @@ export function writtenSlots(topics: CheckpointTopic[], r: CheckpointRules = rul
  * what it was. Order is kept.
  */
 export function shortenPlan(plan: PlanSlot[], n: number = rules.checkpoint.otherQuestions): PlanSlot[] {
+  if (n <= 0) return [];
   if (plan.length <= n) return plan;
   const mcqWanted = Math.round((plan.filter((s) => s.type === "multiple_choice").length / plan.length) * n);
   const keep = new Set<number>();

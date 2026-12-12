@@ -144,7 +144,8 @@ describe("the missing piece: found, emailed, cleared (owner, 2026-12-02)", () =>
     // Checked after exam 5 (end of the warm-up), then not again until 3 exams later.
     expect(checks.map((r) => r.number)).toEqual([5, 8]);
     const rows = await pieces(trackId);
-    expect(rows.map((r) => [r.status, r.examNumber])).toEqual([["none_found", 5], ["none_found", 8]]);
+    // Unordered select: sorted here (the row order is the database's).
+    expect(rows.map((r) => [r.status, r.examNumber]).sort((a, b) => Number(a[1]) - Number(b[1]))).toEqual([["none_found", 5], ["none_found", 8]]);
     expect((await subjects(parent.email)).some((s) => s.includes("missing piece"))).toBe(false);
   }, 60_000);
 

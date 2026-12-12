@@ -13,12 +13,15 @@ export type FactPicture =
 
 export type WrittenFact = { topic: string; kind: string; when: string; title: string; body: string; pictureQuery: string | null };
 
+/** Statuses of a paper that has been handed in: a fact is shown while it is marked (owner, 2026-12-12). */
+export const HANDED_IN = ["submitted", "marking", "marked"] as const;
+
 /**
- * Before this exam? Every nth exam on the track (never the first), not a test prep round, not one already started,
- * and no fact on this track yet today.
+ * While this exam is marked? Every nth exam on the track (never the first), not a test prep round, only once handed
+ * in, and no fact on this track yet today. (Until 2026-12-12 the fact came before the paper; learners skipped it.)
  */
 export function factDue(e: { number: number; status: string; testPrep: boolean; shownToday: boolean }, every = rules.facts.everyNthExam): boolean {
-  if (!rules.facts.enabled || e.testPrep || e.status !== "ready" || e.shownToday) return false;
+  if (!rules.facts.enabled || e.testPrep || !(HANDED_IN as readonly string[]).includes(e.status) || e.shownToday) return false;
   return e.number > 1 && e.number % every === 0;
 }
 
