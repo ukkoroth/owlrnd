@@ -177,3 +177,28 @@ test("sign-up is open: Get access leads to sign-up, and sign-in offers Create an
   await expect(page.getByRole("link", { name: "Create an account" }).first()).toHaveAttribute("href", "/sign-up");
   await expect(formAlert(page)).toHaveCount(0);
 });
+
+test("sign-up bot check (owner, 2026-12-12): an advert is refused as a name, and a filled-in hidden field creates no account", async ({ page }) => {
+  const email = `bot-${uid()}@test.owlrnd`;
+  try {
+    await page.goto("/sign-up");
+    await page.getByRole("link", { name: /For my child/ }).click();
+    await page.getByLabel("Your name").fill("🚀100k TL bonus https://t.ly/AsSs6 🚀");
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password").fill("parentpass1");
+    await page.getByLabel(/parent or legal guardian/).check();
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByText("Use just a name: letters, spaces, dots, hyphens or apostrophes.")).toBeVisible();
+    expect(await consentFor(email)).toBeNull();
+
+    await page.getByLabel("Your name").fill("Atticus Finch");
+    await page.getByLabel("Password").fill("parentpass1");
+    await page.getByLabel(/parent or legal guardian/).check();
+    await page.locator('input[name="website"]').evaluate((el: HTMLInputElement) => (el.value = "http://spam.example"));
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByText("That didn't go through. Please wait a moment and try again.")).toBeVisible();
+    expect(await consentFor(email)).toBeNull();
+  } finally {
+    await deleteParentByEmail(email);
+  }
+});

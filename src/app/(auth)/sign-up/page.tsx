@@ -124,7 +124,7 @@ async function ForMe({ change, invite, under18, young }: Search) {
     <AuthLayout variant="steps" headline={learnerHeadline} steps={LEARNER_STEPS}>
       <ChangeLink label="For me" />
       <AuthHeading title="Create your account">Your own practice. You set up your tracks and the sign-in codes come to you.</AuthHeading>
-      <LearnerSignUpForm initialName={learner?.name} initialEmail={gate.invitedEmail} invite={invite} changingEmail={!!learner} />
+      <LearnerSignUpForm initialName={learner?.name} initialEmail={gate.invitedEmail} invite={invite} changingEmail={!!learner} openedAt={Date.now()} />
     </AuthLayout>
   );
 }
@@ -141,7 +141,7 @@ async function ForMyChild({ change, invite }: Search) {
     <AuthLayout variant="steps" headline={parentHeadline}>
       <ChangeLink label="For my child" />
       <AuthHeading title="Create a parent account">Parents sign up first, then create the student account.</AuthHeading>
-      <SignUpForm initialName={parent?.name} initialEmail={gate.invitedEmail} invite={invite} changingEmail={!!parent} />
+      <SignUpForm initialName={parent?.name} initialEmail={gate.invitedEmail} invite={invite} changingEmail={!!parent} openedAt={Date.now()} />
     </AuthLayout>
   );
 }

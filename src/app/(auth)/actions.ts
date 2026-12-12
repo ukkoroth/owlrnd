@@ -27,6 +27,7 @@ import { db } from "@/server/db";
 import { parents, students } from "@/server/db/schema";
 import { eq } from "drizzle-orm";
 import { codeMessage, sendLimitMessage } from "@/lib/codeMessages";
+import { looksLikeBot } from "@/domain/signUpGuard";
 import { allowed, RATE_LIMITED } from "@/server/rateLimit";
 import { checkInvitation, claimInvitation, hasOpenClaim, consumeInvitation } from "@/server/access";
 
@@ -99,8 +100,12 @@ export async function resendSignInCode(): Promise<FormState> {
 
 // ── 1a Sign up, 1b Verify email ─────────────────────────────────────────────
 
+/** A sign-up that looks automated (domain/signUpGuard): nothing is created or emailed. */
+const NOT_SENT = "That didn't go through. Please wait a moment and try again.";
+
 export async function signUp(_prev: FormState, form: FormData): Promise<FormState> {
   if (!(await allowed("signUp"))) return { error: RATE_LIMITED };
+  if (looksLikeBot({ website: text(form, "website"), openedAt: text(form, "openedAt") })) return { error: NOT_SENT };
   const name = text(form, "name").trim();
   const email = normalizeEmail(text(form, "email"));
   const password = text(form, "password");
@@ -144,6 +149,7 @@ export async function signUp(_prev: FormState, form: FormData): Promise<FormStat
 
 export async function signUpLearner(_prev: FormState, form: FormData): Promise<FormState> {
   if (!(await allowed("signUp"))) return { error: RATE_LIMITED };
+  if (looksLikeBot({ website: text(form, "website"), openedAt: text(form, "openedAt") })) return { error: NOT_SENT };
   const name = text(form, "name").trim();
   const email = normalizeEmail(text(form, "email"));
   const password = text(form, "password");

@@ -35,12 +35,22 @@ export function validateUsername(input: string): string | null {
   return null;
 }
 
+/**
+ * Names are emailed and shown to others, so a name may hold only letters (any alphabet), digits, spaces, dots,
+ * hyphens and apostrophes, and never a web address (owner, 2026-12-12: spam sign-ups put an advert and a link in the
+ * name, and the confirmation email carried it to strangers).
+ */
 export function validateName(input: string): string | null {
   const name = input.trim();
   if (!name) return "Enter a name.";
-  if (name.length > 80) return "Use at most 80 characters.";
+  if (name.length > NAME_MAX) return `Use at most ${NAME_MAX} characters.`;
+  if (!/\p{L}/u.test(name) || !/^[\p{L}\p{M}\p{N} .'’-]+$/u.test(name) || WEB_ADDRESS.test(name)) return "Use just a name: letters, spaces, dots, hyphens or apostrophes.";
   return null;
 }
+
+export const NAME_MAX = 60;
+/** "t.ly", "bit.ly", "example.com": a word, a dot and a common top-level domain. */
+const WEB_ADDRESS = /[\p{L}\p{N}-]{2,}\.(com|net|org|ly|ru|io|me|co|xyz|info|biz|top|link|click|site|online|app|tr|in|uk|us|cc|tk|gg|to|sh|pw)\b/iu;
 
 export function validateClassName(input: string): string | null {
   const value = input.trim();

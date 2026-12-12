@@ -36,8 +36,10 @@ export function renderCodeEmail(e: CodeEmail): { subject: string; text: string }
     parent_consent: { subject: "Your owlrnd consent code", line: `Use this code to confirm it's you and answer ${e.studentName ?? "the learner"}'s request.` },
   };
   const { subject, line } = what[e.purpose];
+  // An unconfirmed address may belong to a stranger: never send them a name someone else typed (owner, 2026-12-12).
+  const greeting = e.purpose === "verify_email" || e.purpose === "change_email" ? "Hi," : `Hi ${e.parentName},`;
   const text = [
-    `Hi ${e.parentName},`,
+    greeting,
     "",
     line,
     "",

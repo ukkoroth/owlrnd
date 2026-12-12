@@ -52,6 +52,14 @@ From 0.2 (editions §2.3) a student (learner) is either **parent-managed** (as b
 
 **Remove a student** (5e). Deletes the student's account, tracks, exams and points after a confirmation. It cannot be undone.
 
+### §1s Sign-up spam guard *(owner, 2026-12-12)*
+
+On 2026-12-09 bots used the sign-up form to send an advert with a link, typed as the name, to strangers' addresses in the confirmation email. So:
+
+- A name (any name the app saves: account holder, learner, parent for consent, contact and get-access forms) is at most 60 characters: letters in any alphabet, digits, spaces, dots, hyphens and apostrophes, with at least one letter and no web address ("t.ly", "example.com"). Otherwise: "Use just a name: letters, spaces, dots, hyphens or apostrophes."
+- A code email to an address not yet confirmed (confirm your email, confirm your new email) starts "Hi," with no name.
+- Both sign-up forms carry a hidden field people never fill in, and the time the page was opened. A filled-in hidden field, or a form sent within **3 seconds (default, `rules.access.signUpMinSeconds`)**, creates nothing and sends nothing: "That didn't go through. Please wait a moment and try again."
+
 ## §2 Tracks
 
 - A track belongs to one student. Its name includes the subject, for example "Physics: Current electricity" or "Maths: Quadratic equations".

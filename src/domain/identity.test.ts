@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageOn, parseDateOfBirth, parseIdentifier, validateEmail, validatePassword, validateUsername } from "./identity";
+import { ageOn, parseDateOfBirth, parseIdentifier, validateEmail, validateName, validatePassword, validateUsername } from "./identity";
 
 describe("parseIdentifier", () => {
   it("treats input with @ as a parent email, otherwise a student username, case-insensitively", () => {
@@ -93,5 +93,15 @@ describe("parseDateOfBirth", () => {
     expect(dob("16", "11", "2022")).toMatchObject({ ok: false }); // 4
     expect(dob("16", "11", "2021")).toMatchObject({ ok: true }); // 5
     expect(dob("1", "1", "1900")).toMatchObject({ ok: false });
+  });
+});
+
+describe("names (owner, 2026-12-12: no adverts or links in a name)", () => {
+  it("accepts real names in any alphabet", () => {
+    for (const n of ["Atticus Finch", "Mary-Jane O'Neil", "J. R. R. Tolkien", "Agni", "Ayşe Yılmaz", "അഗ്നി", "李小龍", "Scout 2"]) expect(validateName(n)).toBeNull();
+  });
+  it("refuses links, adverts, emoji and long text", () => {
+    for (const n of ["🚀100k TL bonusunu almak icin simdi giris yap! https://t.ly/AsSs6 🚀", "visit t.ly/abc", "bit.ly", "win at example.com", "me@example.com", "Hello 🚀", "Free money!!!", "12345", "a".repeat(61)])
+      expect(validateName(n)).not.toBeNull();
   });
 });

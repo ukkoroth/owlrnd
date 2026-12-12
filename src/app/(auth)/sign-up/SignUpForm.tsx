@@ -14,9 +14,11 @@ type Props = {
   /** Invitation token from the link (closed beta). */
   invite?: string;
   changingEmail: boolean;
+  /** When the server rendered the page (ms), for the sign-up bot check. */
+  openedAt: number;
 };
 
-export function SignUpForm({ initialName, initialEmail, invite, changingEmail }: Props) {
+export function SignUpForm({ initialName, initialEmail, invite, changingEmail, openedAt }: Props) {
   const [state, action] = useActionState(signUp, emptyForm);
   // The student's "today" uses the time zone of the device the parent signs up on (decisions: time zone).
   const [timeZone, setTimeZone] = useState("");
@@ -29,6 +31,14 @@ export function SignUpForm({ initialName, initialEmail, invite, changingEmail }:
     <form action={action} className="flex flex-col gap-4">
       <FormError>{state.error}</FormError>
       <input type="hidden" name="timeZone" value={timeZone} />
+      <input type="hidden" name="openedAt" value={openedAt} />
+      {/* Bot check: hidden from people and screen readers; only bots fill it in. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label>
+          Website
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+        </label>
+      </div>
       {invite && <input type="hidden" name="invite" value={invite} />}
       <Field label="Your name" name="name" autoComplete="name" required defaultValue={v?.name ?? initialName} key={`n-${v?.name ?? initialName}`} error={state.fieldErrors?.name} />
       <Field

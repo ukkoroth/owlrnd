@@ -78,6 +78,11 @@ export const rules = {
    */
   access: {
     inviteOnly: false,
+    /**
+     * Sign-up bot check (owner, 2026-12-12, after spam sign-ups on 2026-12-09): a hidden field people never fill in,
+     * and a form sent sooner than this after the page opened is refused.
+     */
+    signUpMinSeconds: 3,
     /** An invitation link works once, for this many days. */
     invitationDays: 14,
   },
