@@ -1,8 +1,10 @@
-export type PaperQuestion = { id: string; type: "multiple_choice" | "short" };
-export type AnswerValue = { chosenOption: number | null; text: string | null };
+export type PaperQuestion = { id: string; type: "multiple_choice" | "short" | "long" };
+/** `photos`: a written answer's photos of working (checkpoints, owner 2026-12-12); not saved with the answer. */
+export type AnswerValue = { chosenOption: number | null; text: string | null; photos?: number };
 
 export function isBlank(q: PaperQuestion, a: AnswerValue | undefined): boolean {
   if (!a) return true;
+  if (q.type === "long" && (a.photos ?? 0) > 0) return false;
   return q.type === "multiple_choice" ? a.chosenOption === null : !(a.text ?? "").trim();
 }
 

@@ -8,7 +8,7 @@ import { endGamePlan } from "@/domain/endGame";
 import { examTopicSummary } from "@/domain/topicStrength";
 import type { ExamSpan, ScoredExam } from "@/domain/activity";
 import { db } from "./db";
-import { answers, examQuestions, exams, marks, pointsEvents, questions, students, topics, tracks } from "./db/schema";
+import { answerFiles, answers, examQuestions, exams, marks, pointsEvents, questions, students, topics, tracks } from "./db/schema";
 import { topicStrengths } from "./progress";
 
 /** Total points (rules §8: the sum of points events; never decreases). */
@@ -98,9 +98,17 @@ export async function getResult(studentId: string, examId: string) {
   };
 }
 
+/** A written answer's photo ids by question, oldest first. */
+export async function photosOf(examId: string): Promise<Map<string, string[]>> {
+  const rows = await db.select({ id: answerFiles.id, questionId: answerFiles.questionId }).from(answerFiles).where(eq(answerFiles.examId, examId)).orderBy(asc(answerFiles.createdAt));
+  const out = new Map<string, string[]>();
+  for (const r of rows) out.set(r.questionId, [...(out.get(r.questionId) ?? []), r.id]);
+  return out;
+}
+
 export type MarkedQuestion = {
   id: string;
-  type: "multiple_choice" | "short";
+  type: "multiple_choice" | "short" | "long";
   prompt: string;
   options: string[];
   correctOption: number | null;
@@ -114,6 +122,14 @@ export type MarkedQuestion = {
   visual: Scene | null;
   /** A picture question's figure (owner, 2026-12-11), shown with the question. */
   figure: Scene | null;
+  marks: number;
+  awarded: number;
+  /** A written answer (checkpoints, owner 2026-12-12): its marking points, each met or not, with its topic. */
+  points: { text: string; topic: string; met: boolean }[] | null;
+  /** What the AI read from the photos of working, or null. */
+  readFromPhoto: string | null;
+  /** The written answer's photo ids, oldest first. */
+  photos: string[];
 };
 
 /** 4.1f. Answers are shown only once the exam is marked (AI §6). */
@@ -133,6 +149,9 @@ export async function getMarkedPaper(studentId: string, examId: string) {
     .leftJoin(answers, and(eq(answers.examId, examQuestions.examId), eq(answers.questionId, examQuestions.questionId)))
     .where(eq(examQuestions.examId, examId))
     .orderBy(asc(examQuestions.position));
+  const photos = await photosOf(examId);
+  const topicIds = [...new Set(qs.flatMap(({ q }) => (q.markingPoints ?? []).map((p) => p.topicId)))];
+  const names = new Map(topicIds.length ? (await db.select({ id: topics.id, name: topics.name }).from(topics).where(inArray(topics.id, topicIds))).map((t) => [t.id, t.name]) : []);
   return {
     id: row.exam.id,
     number: row.exam.number,
@@ -155,6 +174,11 @@ export async function getMarkedPaper(studentId: string, examId: string) {
         reason: m.reason,
         visual: q.visual ?? null,
         figure: q.figure ?? null,
+        marks: q.marks,
+        awarded: m.marksAwarded,
+        points: q.type === "long" ? (q.markingPoints ?? []).map((p, i) => ({ text: p.text, topic: names.get(p.topicId) ?? "", met: !!m.points?.[i] })) : null,
+        readFromPhoto: m.readFromPhoto,
+        photos: photos.get(q.id) ?? [],
       }),
     ),
   };

@@ -6,6 +6,7 @@ import type { Angle } from "@/domain/angles";
 import type { CheckState, PieceLesson } from "@/domain/missingPiece";
 import type { TestSheet } from "@/domain/testPrep";
 import type { FactPicture } from "@/domain/facts";
+import type { MarkingPoint } from "@/domain/checkpoint";
 
 // Tables from docs/06-data.md, added milestone by milestone.
 
@@ -377,7 +378,8 @@ export const attachments = pgTable(
   (t) => [index("attachments_track_message_idx").on(t.trackMessageId)],
 );
 
-export const questionType = pgEnum("question_type", ["multiple_choice", "short"]);
+/** "long": a checkpoint's written answer (owner, 2026-12-12), marked point by point. */
+export const questionType = pgEnum("question_type", ["multiple_choice", "short", "long"]);
 
 export const questions = pgTable(
   "questions",
@@ -407,6 +409,8 @@ export const questions = pgTable(
     visual: jsonb("visual").$type<Scene>(),
     /** When the picture job looked at this question (null: still to do). */
     visualDrawnAt: timestamp("visual_drawn_at", { withTimezone: true }),
+    /** A written answer's marking points, one per mark, each showing one topic (domain/checkpoint.ts); null otherwise. */
+    markingPoints: jsonb("marking_points").$type<MarkingPoint[]>(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("questions_track_idx").on(t.trackId, t.topicId), index("questions_visual_todo_idx").on(t.trackId).where(sql`visual_drawn_at is null`)],
@@ -504,6 +508,8 @@ export const exams = pgTable(
     testPrepRound: integer("test_prep_round"),
     /** Practice round or mock test (owner, 2026-12-10); null on older test prep papers (practice). */
     testPrepKind: text("test_prep_kind").$type<"practice" | "mock">(),
+    /** A checkpoint (owner, 2026-12-12): the paper ends with written answers (rules.checkpoint). */
+    checkpoint: boolean("checkpoint").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     startedAt: timestamp("started_at", { withTimezone: true }),
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
@@ -554,6 +560,24 @@ export const answers = pgTable(
   (t) => [primaryKey({ columns: [t.examId, t.questionId] })],
 );
 
+/** Photos of working added to a written answer (owner, 2026-12-12), at most rules.checkpoint.maxPhotos each. */
+export const answerFiles = pgTable(
+  "answer_files",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    examId: uuid("exam_id")
+      .notNull()
+      .references(() => exams.id, { onDelete: "cascade" }),
+    questionId: uuid("question_id")
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    fileKey: text("file_key").notNull(),
+    mediaType: text("media_type").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("answer_files_answer_idx").on(t.examId, t.questionId, t.createdAt)],
+);
+
 // ── M5 · Marking, topic strength, points ───────────────────────────────────
 
 export const verdict = pgEnum("verdict", ["correct", "missed"]);
@@ -573,6 +597,10 @@ export const marks = pgTable(
     /** One line for the student about a miss (from the AI for short answers). */
     reason: text("reason"),
     markedBy: markedBy("marked_by").notNull(),
+    /** A written answer: which marking points were met, in order. */
+    points: jsonb("points").$type<boolean[]>(),
+    /** A written answer with photos: what the AI read from them, shown so a misread is easy to spot. */
+    readFromPhoto: text("read_from_photo"),
   },
   (t) => [primaryKey({ columns: [t.examId, t.questionId] })],
 );

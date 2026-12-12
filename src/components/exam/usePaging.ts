@@ -132,12 +132,13 @@ export function usePaging(count: number) {
 }
 
 /** Section headings, only when a paper mixes both kinds of question (4.2b). Keyed by question index. */
-export function sectionHeadings(types: ("multiple_choice" | "short")[]): Record<number, string> {
+export function sectionHeadings(types: ("multiple_choice" | "short" | "long")[]): Record<number, string> {
   const map: Record<number, string> = {};
-  if (!(types.includes("multiple_choice") && types.includes("short"))) return map;
+  if (new Set(types).size < 2) return map;
+  const title = { multiple_choice: "Choose one answer", short: "Write a word or one sentence", long: "Written answers · show your working" };
   let letter = 0;
   types.forEach((t, i) => {
-    if (i === 0 || types[i - 1] !== t) map[i] = `Section ${"ABCD"[letter++]} · ${t === "multiple_choice" ? "Choose one answer" : "Write a word or one sentence"}`;
+    if (i === 0 || types[i - 1] !== t) map[i] = `Section ${"ABCD"[letter++]} · ${title[t]}`;
   });
   return map;
 }

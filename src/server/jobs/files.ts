@@ -1,7 +1,7 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { db } from "../db";
-import { attachments, students, trackFacts, trackMessages, tracks } from "../db/schema";
+import { answerFiles, attachments, exams, students, trackFacts, trackMessages, tracks } from "../db/schema";
 import { fileStore } from "../files";
 import { enqueue } from "./queue";
 
@@ -38,7 +38,15 @@ async function keysWhere(tx: Tx, where: ReturnType<typeof eq>) {
     .innerJoin(tracks, eq(tracks.id, trackFacts.trackId))
     .innerJoin(students, eq(students.id, tracks.studentId))
     .where(where);
-  return [...uploads.map((r) => r.key), ...pictures.flatMap((r) => (r.picture?.kind === "photo" ? [r.picture.fileKey] : []))];
+  // Photos of working on checkpoint answers (owner, 2026-12-12) go with their exam's track.
+  const photos = await tx
+    .select({ key: answerFiles.fileKey })
+    .from(answerFiles)
+    .innerJoin(exams, eq(exams.id, answerFiles.examId))
+    .innerJoin(tracks, eq(tracks.id, exams.trackId))
+    .innerJoin(students, eq(students.id, tracks.studentId))
+    .where(where);
+  return [...uploads.map((r) => r.key), ...photos.map((r) => r.key), ...pictures.flatMap((r) => (r.picture?.kind === "photo" ? [r.picture.fileKey] : []))];
 }
 
 /** Every uploaded file belonging to a parent's children (all their tracks). */

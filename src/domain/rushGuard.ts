@@ -38,6 +38,7 @@ export function looksLikeMash(text: string | null | undefined): boolean {
 export function isRealAnswer(q: PaperQuestion, a: AnswerValue | undefined): boolean {
   if (!a) return false;
   if (q.type === "multiple_choice") return a.chosenOption !== null;
+  if (q.type === "long" && (a.photos ?? 0) > 0) return true;
   const t = (a.text ?? "").trim();
   return !!t && !looksLikeMash(t);
 }
@@ -54,7 +55,7 @@ export function submitBlock(
   const needed = Math.ceil(questions.length * guard.minAnsweredShare);
   const real = questions.filter((q) => isRealAnswer(q, answers[q.id])).length;
   if (real < needed) {
-    const mash = questions.flatMap((q, i) => (q.type === "short" && looksLikeMash(answers[q.id]?.text) ? [i + 1] : []));
+    const mash = questions.flatMap((q, i) => (q.type !== "multiple_choice" && looksLikeMash(answers[q.id]?.text) ? [i + 1] : []));
     return { reason: "too_few", needed, answered: real, mash };
   }
   if (startedAt) {

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { holderRef } from "@/domain/accounts";
 import type { Actor } from "@/domain/permissions";
 import type { ExamHold } from "@/domain/examHold";
@@ -86,7 +86,7 @@ async function trackHistory(studentId: string, keyed: Keyed[]): Promise<HistoryR
     .innerJoin(questions, eq(questions.id, topicResults.questionId))
     .leftJoin(examQuestions, and(eq(examQuestions.examId, topicResults.examId), eq(examQuestions.questionId, topicResults.questionId)))
     .leftJoin(answers, and(eq(answers.examId, topicResults.examId), eq(answers.questionId, topicResults.questionId)))
-    .where(and(eq(topicResults.studentId, studentId), inArray(topicResults.topicId, keyed.map((k) => k.id))))
+    .where(and(eq(topicResults.studentId, studentId), inArray(topicResults.topicId, keyed.map((k) => k.id)), ne(questions.type, "long")))
     .orderBy(asc(exams.number), asc(examQuestions.position));
   return rows.map((r) => {
     const t = keyed.find((k) => k.id === r.topicId)!;
@@ -97,7 +97,7 @@ async function trackHistory(studentId: string, keyed: Keyed[]): Promise<HistoryR
       exam: r.number,
       correct: r.correct,
       prompt: r.q.prompt,
-      type: r.q.type,
+      type: r.q.type as "multiple_choice" | "short",
       questionId: r.q.id,
       options: r.q.options,
       expected: r.q.type === "multiple_choice" ? opt(r.q.correctOption) : (r.q.expectedAnswer ?? ""),

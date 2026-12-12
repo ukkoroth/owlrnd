@@ -20,5 +20,5 @@ export default async function ParentMarkedPaperPage({ params }: { params: Promis
   const paper = await getMarkedPaper(student.id, examId);
   if (!paper) notFound();
   const [exam] = await db.select({ trackId: exams.trackId }).from(exams).where(and(eq(exams.id, examId), eq(exams.studentId, student.id)));
-  return <MarkedPaper paper={paper} backHref={`/students/${id}/tracks/${exam!.trackId}`} backLabel="Back to exam history" doneHref={`/students/${id}/tracks/${exam!.trackId}`} doneLabel="Back to exam history" />;
+  return <MarkedPaper paper={paper} backHref={`/students/${id}/tracks/${exam!.trackId}`} backLabel="Back to exam history" doneHref={`/students/${id}/tracks/${exam!.trackId}`} doneLabel="Back to exam history" photoBase={`/api/students/${id}/exams/${examId}/photos`} />;
 }

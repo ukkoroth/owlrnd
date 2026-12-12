@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { attachmentsFor, closeDb, createFamily, deleteParentByEmail } from "../fixtures";
 import { signInFully } from "./helpers";
@@ -132,6 +133,39 @@ test("track pages belong to the student's parent only", async ({ page, browser }
   } finally {
     await deleteParentByEmail(a.parent.email);
     await deleteParentByEmail(b.parent.email);
+  }
+});
+
+test("files dragged from the computer and dropped on the page join the message (owner, 2026-12-12)", async ({ page }) => {
+  const { parent, studentId } = await createFamily();
+  try {
+    await signInFully(page, parent.email, parent.password, parent.email, /\/students$/);
+    await page.goto(`/students/${studentId}/tracks/new`);
+    const png = fs.readFileSync("tests/fixtures-files/page-142.png").toString("base64");
+    // Playwright can't drag real files from the desktop, so build the DataTransfer the browser would.
+    const dataTransfer = await page.evaluateHandle((b64) => {
+      const dt = new DataTransfer();
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      dt.items.add(new File([bytes], "page-142.png", { type: "image/png" }));
+      dt.items.add(new File(["%PDF-1.4\n"], "chapter.pdf", { type: "application/pdf" }));
+      dt.items.add(new File(["hello"], "notes.docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
+      return dt;
+    }, png);
+    const zone = page.getByTestId("chat-drop-zone");
+    await zone.dispatchEvent("dragenter", { dataTransfer });
+    await expect(page.getByText("Drop photos or PDFs to add them")).toBeVisible();
+    await zone.dispatchEvent("drop", { dataTransfer });
+    await expect(page.getByText("Drop photos or PDFs to add them")).toHaveCount(0);
+    const files = page.getByRole("list", { name: "Files to send" }).getByRole("listitem");
+    await expect(files).toHaveCount(2);
+    await expect(files.nth(1)).toContainText("chapter.pdf");
+    await expect(page.getByText("Only photos and PDFs can be added")).toBeVisible();
+    await chatSend(page, "Physics unit test on 2099-11-20. Chapter 12: Ohm's law.");
+    await expect(page.getByText(/I can create a track called/)).toBeVisible({ timeout: 30_000 });
+    const stored = await attachmentsFor(studentId);
+    expect(stored.map((a) => a.mediaType).sort()).toEqual(["application/pdf", "image/jpeg"]);
+  } finally {
+    await deleteParentByEmail(parent.email);
   }
 });
 

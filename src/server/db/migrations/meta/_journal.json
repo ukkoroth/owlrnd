@@ -211,6 +211,13 @@
       "when": 1796976977336,
       "tag": "0029_topic_mastery",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797079096262,
+      "tag": "0030_checkpoints",
+      "breakpoints": true
     }
   ]
 }

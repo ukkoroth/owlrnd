@@ -1,5 +1,6 @@
 import "server-only";
-import { fakeDrawVisuals, fakeFindMissingPiece, fakeMarkAnswers, fakeWritePieceLesson, fakeTrackChat, fakeTrackUpdate, fakeWriteFlashcards, fakeWriteQuestions, fakeWriteTestSheet, fakeWriteFacts, fakePickFactPicture } from "./fake";
+import { fakeDrawVisuals, fakeFindMissingPiece, fakeMarkAnswers, fakeWritePieceLesson, fakeTrackChat, fakeTrackUpdate, fakeWriteFlashcards, fakeWriteQuestions, fakeWriteTestSheet, fakeWriteFacts, fakePickFactPicture, fakeWriteLongQuestions, fakeMarkLongAnswers } from "./fake";
+import { markLongAnswers, writeLongQuestions } from "./checkpoint";
 import { drawVisuals } from "./drawVisuals";
 import { findMissingPiece, writePieceLesson } from "./findMissingPiece";
 import { trackUpdateChat } from "./trackUpdate";
@@ -13,8 +14,8 @@ import { pickFactPicture, writeFacts } from "./writeFacts";
 /** The AI calls the app makes. OWLRND_FAKE_AI=1 swaps in the deterministic fake (automated tests). */
 export function ai() {
   return process.env.OWLRND_FAKE_AI === "1"
-    ? { trackChat: fakeTrackChat, writeQuestions: fakeWriteQuestions, markAnswers: fakeMarkAnswers, trackUpdate: fakeTrackUpdate, writeFlashcards: fakeWriteFlashcards, drawVisuals: fakeDrawVisuals, findMissingPiece: fakeFindMissingPiece, writePieceLesson: fakeWritePieceLesson, writeTestSheet: fakeWriteTestSheet, writeFacts: fakeWriteFacts, pickFactPicture: fakePickFactPicture }
-    : { trackChat, writeQuestions, markAnswers, trackUpdate: trackUpdateChat, writeFlashcards, drawVisuals, findMissingPiece, writePieceLesson, writeTestSheet, writeFacts, pickFactPicture };
+    ? { trackChat: fakeTrackChat, writeQuestions: fakeWriteQuestions, markAnswers: fakeMarkAnswers, trackUpdate: fakeTrackUpdate, writeFlashcards: fakeWriteFlashcards, drawVisuals: fakeDrawVisuals, findMissingPiece: fakeFindMissingPiece, writePieceLesson: fakeWritePieceLesson, writeTestSheet: fakeWriteTestSheet, writeFacts: fakeWriteFacts, pickFactPicture: fakePickFactPicture, writeLongQuestions: fakeWriteLongQuestions, markLongAnswers: fakeMarkLongAnswers }
+    : { trackChat, writeQuestions, markAnswers, trackUpdate: trackUpdateChat, writeFlashcards, drawVisuals, findMissingPiece, writePieceLesson, writeTestSheet, writeFacts, pickFactPicture, writeLongQuestions, markLongAnswers };
 }
 
 export { AiError } from "./client";
@@ -25,5 +26,6 @@ export type { WriteTestSheetInput } from "./writeTestSheet";
 export type { Fact, PictureCandidate, WriteFactsInput } from "./writeFacts";
 export type { DrawVisualsInput, VisualItem } from "./drawVisuals";
 export type { AnswerToMark, MarkedAnswer } from "./markAnswers";
+export type { LongAnswerToMark, MarkedLongAnswer, WriteLongQuestionsInput } from "./checkpoint";
 export type { TrackUpdateInput } from "./trackUpdate";
 export type { FindMissingPieceInput, FoundMissingPiece, WritePieceLessonInput, WrittenPieceLesson } from "./findMissingPiece";

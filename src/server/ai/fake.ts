@@ -16,6 +16,8 @@ import { rules } from "@/config/rules";
 import type { TestSheet } from "@/domain/testPrep";
 import type { WriteTestSheetInput } from "./writeTestSheet";
 import type { Fact, WriteFactsInput } from "./writeFacts";
+import type { LongQuestion } from "@/domain/checkpoint";
+import type { LongAnswerToMark, MarkedLongAnswer, WriteLongQuestionsInput } from "./checkpoint";
 
 /**
  * Deterministic stand-in for Claude, used when OWLRND_FAKE_AI=1 (automated tests). It reads simple cues from the
@@ -246,4 +248,42 @@ export async function fakeWriteFacts(input: WriteFactsInput): Promise<Fact[]> {
 
 export async function fakePickFactPicture(): Promise<number | null> {
   return null;
+}
+
+/**
+ * Fake written questions (checkpoints): one per slot, three points over its topics. The edition number keeps prompts
+ * from repeating.
+ */
+let longWrites = 0;
+export async function fakeWriteLongQuestions(input: WriteLongQuestionsInput): Promise<LongQuestion[]> {
+  longWrites++;
+  return input.slots.map((s, i) => {
+    const [a, b] = s.topicKeys.map((k) => input.topics.find((t) => t.key === k)!.name);
+    return {
+      topicKeys: s.topicKeys,
+      prompt: `Written question ${i + 1}: explain how ${a} and ${b} connect, with an example. Show your working. [${longWrites}]`,
+      markingPoints: [
+        { text: `States the key idea of ${a}`, topicKey: s.topicKeys[0]! },
+        { text: `States the key idea of ${b}`, topicKey: s.topicKeys[1]! },
+        { text: `Works an example that uses both`, topicKey: s.topicKeys[0]! },
+      ],
+      modelAnswer: `${a} and ${b} work together: a worked example.`,
+      explanation: `Checks ${a} and ${b} together.`,
+      difficulty: 3,
+    };
+  });
+}
+
+/** Fake marking of written answers: photos meet every point; typed text meets "point N" when it says so, or all with "all points". */
+export async function fakeMarkLongAnswers(answers: LongAnswerToMark[]): Promise<MarkedLongAnswer[]> {
+  return answers.map((a) => {
+    const t = a.text.toLowerCase();
+    const pointsMet = a.points.map((_, i) => a.photos.length > 0 || t.includes("all points") || t.includes(`point ${i + 1}`));
+    return {
+      key: a.key,
+      pointsMet,
+      readFromPhoto: a.photos.length ? `Working read from ${a.photos.length} photo${a.photos.length === 1 ? "" : "s"}.` : null,
+      feedback: pointsMet.every(Boolean) ? "" : "You explained part of it; add the missing steps.",
+    };
+  });
 }

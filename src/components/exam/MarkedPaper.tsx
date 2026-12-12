@@ -6,6 +6,7 @@ import type { MarkedQuestion } from "@/server/results";
 import { SceneView } from "@/components/visuals/SceneView";
 import { FigureView } from "@/components/visuals/FigureView";
 import { COLUMN_GAP, QUESTION_GAP, sectionHeadings, usePaging } from "./usePaging";
+import { longLabel } from "@/domain/checkpoint";
 
 type Props = {
   paper: { id: string; number: number; score: number; trackName: string; questions: MarkedQuestion[] };
@@ -14,6 +15,8 @@ type Props = {
   backLabel?: string;
   doneHref?: string;
   doneLabel?: string;
+  /** Where a written answer's photos are served from: the learner's own route, or the parent's. */
+  photoBase?: string;
 };
 
 /**
@@ -21,13 +24,19 @@ type Props = {
  * and a one-line reason for each miss. A miss with a picture shows it under the reason, playing when its page comes
  * up (docs/plan-wrong-answer-visuals.md). Paged like the exam, picture included, so it never scrolls either (rules §5).
  */
-export function MarkedPaper({ paper, backHref, backLabel = "Back to result", doneHref = "/today", doneLabel = "Back to dashboard" }: Props) {
+export function MarkedPaper({ paper, backHref, backLabel = "Back to result", doneHref = "/today", doneLabel = "Back to dashboard", photoBase }: Props) {
   const qs = paper.questions;
   const { areaRef, measureRef, pages, columns, page, setPage, pageCount } = usePaging(qs.length);
   const headings = useMemo(() => sectionHeadings(qs.map((q) => q.type)), [qs]);
   const isLast = page >= pageCount - 1;
 
-  const render = (i: number, measure: boolean) => <Marked key={i} index={i} q={qs[i]!} heading={headings[i]} measure={measure} />;
+  const photos = photoBase ?? `/api/exam/${paper.id}/photos`;
+  const render = (i: number, measure: boolean) =>
+    qs[i]!.type === "long" ? (
+      <MarkedWritten key={i} index={i} q={qs[i]!} heading={headings[i]} measure={measure} photoBase={photos} />
+    ) : (
+      <Marked key={i} index={i} q={qs[i]!} heading={headings[i]} measure={measure} />
+    );
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
@@ -146,6 +155,75 @@ function Marked({ index, q, heading, measure }: { index: number; q: MarkedQuesti
           </p>
         )}
         {!q.correct && q.visual && <SceneView scene={q.visual} still={measure} className="mt-3" />}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A checkpoint's written answer, marked (owner, 2026-12-12): the marks, the learner's answer and photos, what was read
+ * from the photos, and each marking point met or missed with its topic. Then the model answer.
+ */
+function MarkedWritten({ index, q, heading, measure, photoBase }: { index: number; q: MarkedQuestion; heading?: string; measure: boolean; photoBase: string }) {
+  const full = q.awarded >= q.marks;
+  const tone = full ? "text-paper-select" : "text-paper-wrong";
+  return (
+    <div data-measure={measure ? index : undefined} data-question={measure ? undefined : index} className="font-paper">
+      {heading && <h2 className="mb-3 text-[15px] font-bold uppercase tracking-wide">{heading}</h2>}
+      <div className="flex gap-3 text-[17px] leading-snug">
+        <span className={`w-5 shrink-0 font-sans text-lg font-bold ${tone}`} aria-hidden="true">
+          {full ? "✓" : q.awarded > 0 ? "½" : "✗"}
+        </span>
+        <span className="w-7 shrink-0 font-semibold">{index + 1}.</span>
+        <p className="whitespace-pre-line">
+          <MathText text={q.prompt} />
+        </p>
+      </div>
+      <div className="mt-2 pl-[72px] text-[16px]">
+        <p className={`font-sans text-[15px] font-bold ${tone}`}>{longLabel(q.awarded, q.marks)}</p>
+        <p className="mt-2 text-paper-muted">Your answer:</p>
+        <p className="mt-0.5 line-clamp-4 whitespace-pre-line">{q.text?.trim() ? <MathText text={q.text.trim()} /> : q.photos.length ? "(on your photos)" : "(blank)"}</p>
+        {q.photos.length > 0 && (
+          <div className="mt-2 flex h-16 gap-2">
+            {q.photos.map((id, i) => (
+              <a key={id} href={`${photoBase}/${id}`} target="_blank" rel="noreferrer" className="block h-16 w-16 shrink-0" aria-label={`Open photo ${i + 1} of your working`}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- a private photo served by our own route */}
+                {!measure && <img src={`${photoBase}/${id}`} alt="" className="h-16 w-16 rounded border border-paper-circle object-cover" />}
+              </a>
+            ))}
+          </div>
+        )}
+        {q.readFromPhoto && (
+          <p className="mt-2 rounded border border-paper-circle bg-white px-3 py-2 text-[15px]">
+            <span className="font-sans text-[12px] font-bold uppercase tracking-wider">What owlrnd read from your photo</span>
+            <span className="mt-1 line-clamp-3 block whitespace-pre-line">
+              <MathText text={q.readFromPhoto} />
+            </span>
+          </p>
+        )}
+        <ul className="mt-3 space-y-1.5" aria-label="Marking points">
+          {(q.points ?? []).map((p, i) => (
+            <li key={i} className="flex gap-2.5">
+              <span aria-hidden="true" className={`w-4 shrink-0 font-sans font-bold ${p.met ? "text-paper-select" : "text-paper-wrong"}`}>
+                {p.met ? "✓" : "✗"}
+              </span>
+              <span>
+                <span className="sr-only">{p.met ? "Met: " : "Missed: "}</span>
+                <MathText text={p.text} />
+                {p.topic && <span className="ml-2 whitespace-nowrap font-sans text-[13px] text-paper-muted">{p.topic}</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {q.reason && <p className="mt-2.5"><MathText text={q.reason} /></p>}
+        {!full && (
+          <div className="mt-2.5">
+            <p className="text-paper-muted">A full-marks answer:</p>
+            <p className="mt-0.5 whitespace-pre-line font-bold text-paper-select">
+              <MathText text={q.expectedAnswer} />
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -52,9 +52,13 @@ export function endGamePlan(active: MixTopic[], rotation = 0, opts: EndGameOptio
   return slots.sort((a, b) => Number(a.type !== "multiple_choice") - Number(b.type !== "multiple_choice") || rank[a.focus] - rank[b.focus]);
 }
 
-/** The words on the button that opens a ready exam: "Start exam 7", or "Start end-game" for an end-game paper. */
-export function examButtonLabel(exam: { number: number; started: boolean; endGame: boolean }, withNumber = true): string {
+/**
+ * The words on the button that opens a ready exam: "Start exam 7", "Start end-game" for an end-game paper, or
+ * "Start checkpoint" for a checkpoint (owner, 2026-12-12).
+ */
+export function examButtonLabel(exam: { number: number; started: boolean; endGame: boolean; checkpoint?: boolean }, withNumber = true): string {
   const verb = exam.started ? "Continue" : "Start";
   if (exam.endGame) return `${verb} end-game`;
+  if (exam.checkpoint) return `${verb} checkpoint`;
   return withNumber ? `${verb} exam ${exam.number}` : verb;
 }

@@ -239,6 +239,32 @@ export const rules = {
     minDifficulty: 3,
   },
 
+  /**
+   * Checkpoints (owner, 2026-12-12; docs/plan-checkpoints.md): now and then an exam with two written answers, each
+   * covering two topics already tried. The learner types the answer, adds photos of working on paper, or both; the AI
+   * marks it point by point. A topic whose points are all met counts as an "explain" answer (rules.mastery).
+   */
+  checkpoint: {
+    enabled: true,
+    /** Every nth exam of a track (4, 8, 12…), once `minTopicsTried` topics have been answered. */
+    every: 4,
+    minTopicsTried: 3,
+    /** Multiple choice and short answers on a checkpoint (the usual mix, fewer of them). */
+    otherQuestions: 6,
+    /** Written answers on a checkpoint, each covering `topicsPerAnswer` topics. */
+    written: 2,
+    topicsPerAnswer: 2,
+    /** Marks per written answer: one per marking point. */
+    marks: 3,
+    /** Written answers are at least this difficult, so a fully met topic counts towards mastery. */
+    minDifficulty: 3,
+    maxPhotos: 3,
+    maxPhotoBytes: 10 * 1024 * 1024,
+    maxTextLength: 2000,
+    /** Shown on Today's card. */
+    minutes: 25,
+  },
+
   /** §2 Tracks */
   track: {
     maxTopics: 12,
@@ -379,7 +405,7 @@ export const rules = {
   marks: {
     multipleChoice: 1,
     short: 1,
-    /** Not used in 0.1 (no long answers), kept for later versions. */
+    /** Written answers on a checkpoint use rules.checkpoint.marks. */
     long: { min: 2, max: 3 },
     scoreOutOf: 10,
   },

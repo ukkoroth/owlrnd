@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { holderRef } from "@/domain/accounts";
 import { formatClass } from "@/domain/identity";
 import { awaitingRewording, poolWritePlan, type PoolRow } from "@/domain/questionPool";
@@ -37,12 +37,13 @@ export async function loadPool(trackId: string) {
       reworded: sql<boolean>`exists (select 1 from ${questions} v where v.variant_of = ${outerId})`,
     })
     .from(q)
-    .where(eq(q.trackId, trackId))
+    // A checkpoint's written answers (owner, 2026-12-12) are written for their paper, never picked from the pool.
+    .where(and(eq(q.trackId, trackId), ne(q.type, "long")))
     .orderBy(asc(q.createdAt));
   const pool: PoolRow[] = rows.map(({ q: r, used, missed, reworded }) => ({
     id: r.id,
     topicKey: keyOf.get(r.topicId) ?? "",
-    type: r.type,
+    type: r.type as PoolRow["type"],
     prompt: r.prompt,
     options: r.options,
     correctIndex: r.correctOption,

@@ -11,8 +11,11 @@ import { db } from "./db";
 import { enqueue } from "./jobs/queue";
 import { topicStrengths, type TopicWithStrength } from "./progress";
 import { testPrepStates, type TestPrepReady, type TestPrepState } from "./testPrep";
-import { recentScores } from "./results";
-import { answers, examQuestions, exams, questions, students, topics, tracks } from "./db/schema";
+import { photosOf, recentScores } from "./results";
+import { answerFiles, answers, examQuestions, exams, questions, students, topics, tracks } from "./db/schema";
+import { discardFiles } from "./jobs/files";
+import { fileStore } from "./files";
+import { normalizeUpload } from "./files/normalize";
 
 export type StudentTrack = {
   id: string;
@@ -41,7 +44,17 @@ export type StudentTrack = {
   /** While preparing: why the writing is postponed (e.g. the AI allowance is used up), or null. */
   hold: ExamHold | null;
   /** The next exam to take (ready) or to continue (in progress). overallNumber is set once it has started. */
-  exam: { id: string; number: number; status: "ready" | "in_progress"; questionCount: number; overallNumber: number | null; endGame: boolean } | null;
+  exam: {
+    id: string;
+    number: number;
+    status: "ready" | "in_progress";
+    questionCount: number;
+    overallNumber: number | null;
+    endGame: boolean;
+    /** A checkpoint (owner, 2026-12-12): `written` of the questions are written answers. */
+    checkpoint: boolean;
+    written: number;
+  } | null;
   /** The missing piece the ready exam waits for (owner, 2026-12-02): its button and card note replace Start exam. */
   piece: { pieceId: string; note: string } | null;
   /** A mock test reached the goal (owner, 2026-12-10): the card shows "Ready for your test" with the mark. */
@@ -84,12 +97,15 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
       overallNumber: exams.overallNumber,
       status: exams.status,
       endGame: exams.endGame,
+      checkpoint: exams.checkpoint,
       testPrepId: exams.testPrepId,
       testPrepRound: exams.testPrepRound,
       testPrepKind: exams.testPrepKind,
       submittedAt: exams.submittedAt,
       startedAt: exams.startedAt,
       questionCount: sql<number>`(select count(*)::int from ${examQuestions} where ${examQuestions.examId} = ${exams.id})`,
+      // The outer exam's id written out in full: a bare column name would be read as the question's id here.
+      written: sql<number>`(select count(*)::int from ${examQuestions} eq join ${questions} q on q.id = eq.question_id where eq.exam_id = "exams"."id" and q.type = 'long')`,
     })
     .from(exams)
     .where(inArray(exams.trackId, ids))
@@ -126,7 +142,16 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
       preparing: t.status === "active" && !open && t.nextExam !== "failed",
       hold: t.nextExamHold,
       exam: open
-        ? { id: open.id, number: open.number, status: open.status as "ready" | "in_progress", questionCount: open.questionCount, overallNumber: open.overallNumber, endGame: open.endGame }
+        ? {
+            id: open.id,
+            number: open.number,
+            status: open.status as "ready" | "in_progress",
+            questionCount: open.questionCount,
+            overallNumber: open.overallNumber,
+            endGame: open.endGame,
+            checkpoint: open.checkpoint,
+            written: open.written,
+          }
         : null,
       piece: open?.status === "ready" ? (gates.get(t.id) ?? null) : null,
       testPrepReady: prep?.ready ?? null,
@@ -211,7 +236,7 @@ export async function getStudentDashboard(studentId: string) {
 
 export type PaperQuestion = {
   id: string;
-  type: "multiple_choice" | "short";
+  type: "multiple_choice" | "short" | "long";
   prompt: string;
   options: string[];
   marks: number;
@@ -219,6 +244,8 @@ export type PaperQuestion = {
   howItWorks: string | null;
   /** A picture question's figure (owner, 2026-12-11), drawn in the question. */
   figure: Scene | null;
+  /** A written answer's photos of working (checkpoints, owner 2026-12-12), oldest first. */
+  photos: string[];
 };
 
 export type Paper = {
@@ -232,6 +259,8 @@ export type Paper = {
   answerSavedAt: Record<string, number>;
   /** When the paper was started (ms), for the rushed-paper check before submitting (rules §5a). */
   startedAt: number | null;
+  /** A checkpoint (owner, 2026-12-12): the paper ends with written answers. */
+  checkpoint: boolean;
 };
 
 /**
@@ -241,7 +270,7 @@ export type Paper = {
 export async function getPaper(studentId: string, examId: string): Promise<Paper | null> {
   if (!/^[0-9a-f-]{36}$/i.test(examId)) return null;
   const [exam] = await db
-    .select({ id: exams.id, number: exams.number, status: exams.status, trackName: tracks.name, startedAt: exams.startedAt })
+    .select({ id: exams.id, number: exams.number, status: exams.status, trackName: tracks.name, startedAt: exams.startedAt, checkpoint: exams.checkpoint })
     .from(exams)
     .innerJoin(tracks, eq(tracks.id, exams.trackId))
     .where(and(eq(exams.id, examId), eq(exams.studentId, studentId)));
@@ -253,11 +282,12 @@ export async function getPaper(studentId: string, examId: string): Promise<Paper
     .where(eq(examQuestions.examId, examId))
     .orderBy(asc(examQuestions.position));
   const ans = await db.select().from(answers).where(eq(answers.examId, examId));
+  const photos = await photosOf(examId);
   return {
     ...exam,
     startedAt: exam.startedAt?.getTime() ?? null,
     trackName: exam.trackName ?? "",
-    questions: qs,
+    questions: qs.map((q) => ({ ...q, photos: photos.get(q.id) ?? [] })),
     answers: Object.fromEntries(ans.map((a) => [a.questionId, { chosenOption: a.chosenOption, text: a.text }])),
     answerSavedAt: Object.fromEntries(ans.map((a) => [a.questionId, a.savedAt.getTime()])),
   };
@@ -295,6 +325,76 @@ export async function startExam(studentId: string, examId: string) {
 
 export const MAX_ANSWER_LENGTH = 300;
 
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+/**
+ * A photo of working for a written answer (checkpoints, owner 2026-12-12): only while the learner's own exam is in
+ * progress, only on its written questions, at most rules.checkpoint.maxPhotos each. Returns the photo's id, or why not.
+ */
+export async function addAnswerPhoto(
+  studentId: string,
+  examId: string,
+  questionId: string,
+  upload: { name: string; type: string; data: Buffer },
+): Promise<{ id: string } | { error: "not_found" | "too_many" | "not_a_photo" | "too_big" }> {
+  const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+  if (!isUuid(examId) || !isUuid(questionId)) return { error: "not_found" };
+  const [ok] = await db
+    .select({ type: questions.type })
+    .from(examQuestions)
+    .innerJoin(exams, eq(exams.id, examQuestions.examId))
+    .innerJoin(questions, eq(questions.id, examQuestions.questionId))
+    .where(and(eq(examQuestions.examId, examId), eq(examQuestions.questionId, questionId), eq(exams.studentId, studentId), eq(exams.status, "in_progress")));
+  if (!ok || ok.type !== "long") return { error: "not_found" };
+  if (upload.data.length > rules.checkpoint.maxPhotoBytes * 2) return { error: "too_big" };
+  const file = await normalizeUpload(upload);
+  if (!PHOTO_TYPES.includes(file.type)) return { error: "not_a_photo" };
+  if (file.data.length > rules.checkpoint.maxPhotoBytes) return { error: "too_big" };
+  const { key } = await fileStore().put(file.data, { contentType: file.type, prefix: "answers" });
+  // Counted again under a lock, so two uploads at once can't make a fourth photo.
+  const id = await db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`photos:${examId}:${questionId}`}))`);
+    const [{ n } = { n: 0 }] = await tx
+      .select({ n: sql<number>`count(*)::int` })
+      .from(answerFiles)
+      .where(and(eq(answerFiles.examId, examId), eq(answerFiles.questionId, questionId)));
+    if (n >= rules.checkpoint.maxPhotos) return null;
+    const [row] = await tx.insert(answerFiles).values({ examId, questionId, fileKey: key, mediaType: file.type }).returning({ id: answerFiles.id });
+    return row!.id;
+  });
+  if (!id) {
+    await discardFiles([key]);
+    return { error: "too_many" };
+  }
+  return { id };
+}
+
+/** Takes a photo off a written answer, while the exam is in progress. */
+export async function removeAnswerPhoto(studentId: string, examId: string, photoId: string): Promise<boolean> {
+  if (!/^[0-9a-f-]{36}$/i.test(examId) || !/^[0-9a-f-]{36}$/i.test(photoId)) return false;
+  const [row] = await db
+    .select({ key: answerFiles.fileKey })
+    .from(answerFiles)
+    .innerJoin(exams, eq(exams.id, answerFiles.examId))
+    .where(and(eq(answerFiles.id, photoId), eq(answerFiles.examId, examId), eq(exams.studentId, studentId), eq(exams.status, "in_progress")));
+  if (!row) return false;
+  await db.delete(answerFiles).where(eq(answerFiles.id, photoId));
+  await discardFiles([row.key]);
+  return true;
+}
+
+/** A written answer's photo, for its learner (any time) or whoever may see their marked papers. */
+export async function answerPhoto(studentId: string, examId: string, photoId: string): Promise<{ data: Buffer; contentType: string } | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(examId) || !/^[0-9a-f-]{36}$/i.test(photoId)) return null;
+  const [row] = await db
+    .select({ key: answerFiles.fileKey, type: answerFiles.mediaType })
+    .from(answerFiles)
+    .innerJoin(exams, eq(exams.id, answerFiles.examId))
+    .where(and(eq(answerFiles.id, photoId), eq(answerFiles.examId, examId), eq(exams.studentId, studentId)));
+  if (!row) return null;
+  return { data: await fileStore().get(row.key), contentType: row.type };
+}
+
 /** Saved as the student works (rules §5). Only while the exam is in progress, only for its own questions. */
 export async function saveAnswer(studentId: string, examId: string, questionId: string, value: { chosenOption: number | null; text: string | null }) {
   const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
@@ -307,7 +407,7 @@ export async function saveAnswer(studentId: string, examId: string, questionId: 
     .where(and(eq(examQuestions.examId, examId), eq(examQuestions.questionId, questionId), eq(exams.studentId, studentId), eq(exams.status, "in_progress")));
   if (!ok) return false;
   const chosen = ok.type === "multiple_choice" && value.chosenOption !== null && value.chosenOption >= 0 && value.chosenOption < ok.options.length ? value.chosenOption : null;
-  const text = ok.type === "short" ? (value.text ?? "").slice(0, MAX_ANSWER_LENGTH) : null;
+  const text = ok.type === "multiple_choice" ? null : (value.text ?? "").slice(0, ok.type === "long" ? rules.checkpoint.maxTextLength : MAX_ANSWER_LENGTH);
   const now = new Date();
   try {
     await db
@@ -345,7 +445,12 @@ export async function rushCheck(studentId: string, examId: string, now = new Dat
     .where(eq(examQuestions.examId, examId))
     .orderBy(asc(examQuestions.position));
   const ans = await db.select().from(answers).where(eq(answers.examId, examId));
-  return submitBlock(qs, Object.fromEntries(ans.map((a) => [a.questionId, { chosenOption: a.chosenOption, text: a.text }])), exam.startedAt, now, rushGuard());
+  const photos = await photosOf(examId);
+  const given = Object.fromEntries(qs.map((q) => {
+    const a = ans.find((x) => x.questionId === q.id);
+    return [q.id, { chosenOption: a?.chosenOption ?? null, text: a?.text ?? null, photos: photos.get(q.id)?.length ?? 0 }];
+  }));
+  return submitBlock(qs, given, exam.startedAt, now, rushGuard());
 }
 
 /** Submit (idempotent). Blank answers count as wrong when marked (rules §5). Callers check rushCheck first (§5a). */

@@ -9,12 +9,28 @@ import { todayIn } from "@/domain/tracks";
 import { ai, type AnswerToMark } from "./ai";
 import { withAiContext } from "./ai/usage";
 import { db } from "./db";
-import { answers, examQuestions, exams, marks, pointsEvents, questions, students, topicResults, tracks } from "./db/schema";
+import { answerFiles, answers, examQuestions, exams, marks, pointsEvents, questions, students, topicResults, tracks } from "./db/schema";
+import { longResult, topicCredit } from "@/domain/checkpoint";
+import { fileStore } from "./files";
+import type { LongAnswerToMark } from "./ai";
 import { enqueue } from "./jobs/queue";
 import { queueFacts } from "./facts";
 import { topicStrengths } from "./progress";
 
-type QuestionMark = { questionId: string; topicId: string; awarded: number; correct: boolean; reason: string | null; by: "rule" | "ai" };
+type QuestionMark = {
+  questionId: string;
+  topicId: string;
+  awarded: number;
+  correct: boolean;
+  reason: string | null;
+  by: "rule" | "ai";
+  /** A written answer (checkpoints, owner 2026-12-12): points met, what was read from its photos, and a result per topic. */
+  points?: boolean[];
+  readFromPhoto?: string | null;
+  topics?: { topicId: string; correct: boolean }[];
+};
+
+type PhotoType = LongAnswerToMark["photos"][number]["mediaType"];
 
 /**
  * Job "mark_exam" (rules §6). Multiple choice and exact or blank short answers are marked by rule; the remaining
@@ -36,9 +52,29 @@ export async function markExamJob(payload: unknown) {
 
   const result: QuestionMark[] = [];
   const toAi: (AnswerToMark & { questionId: string })[] = [];
+  const photoRows = await db.select().from(answerFiles).where(eq(answerFiles.examId, examId)).orderBy(asc(answerFiles.createdAt));
+  const longToAi: (LongAnswerToMark & { questionId: string })[] = [];
   for (const { q, a } of rows) {
     const base = { questionId: q.id, topicId: q.topicId };
-    if (q.type === "multiple_choice") {
+    if (q.type === "long") {
+      const points = q.markingPoints ?? [];
+      const text = (a?.text ?? "").trim();
+      const photos = photoRows.filter((p) => p.questionId === q.id);
+      if (!text && !photos.length) {
+        const met = points.map(() => false);
+        result.push({ ...base, awarded: 0, correct: false, reason: null, by: "rule", points: met, readFromPhoto: null, topics: topicCredit(points, met) });
+      } else {
+        longToAi.push({
+          questionId: q.id,
+          key: `W${longToAi.length + 1}`,
+          question: q.prompt,
+          points: points.map((p) => p.text),
+          modelAnswer: q.expectedAnswer ?? "",
+          text,
+          photos: await Promise.all(photos.map(async (p) => ({ data: await fileStore().get(p.fileKey), mediaType: p.mediaType as PhotoType }))),
+        });
+      }
+    } else if (q.type === "multiple_choice") {
       const correct = a?.chosenOption !== null && a?.chosenOption !== undefined && a.chosenOption === q.correctOption;
       result.push({ ...base, awarded: correct ? q.marks : 0, correct, reason: null, by: "rule" });
     } else {
@@ -61,6 +97,30 @@ export async function markExamJob(payload: unknown) {
     }
   }
 
+  if (longToAi.length) {
+    // Written answers, photos included, in one call; never limited by the daily limits or the budget either.
+    const learner = await loadLearner(exam.studentId);
+    const marked = await withAiContext({ purpose: "mark_answers", holder: learner ? holderRef(learner.holder) : null, studentId: exam.studentId }, () =>
+      ai().markLongAnswers(longToAi.map(({ key, question, points, modelAnswer, text, photos }) => ({ key, question, points, modelAnswer, text, photos }))),
+    );
+    for (const m of marked) {
+      const src = longToAi.find((t) => t.key === m.key)!;
+      const q = rows.find((r) => r.q.id === src.questionId)!.q;
+      const { awarded, verdict } = longResult(m.pointsMet, q.marks);
+      result.push({
+        questionId: q.id,
+        topicId: q.topicId,
+        awarded,
+        correct: verdict === "correct",
+        reason: m.feedback || null,
+        by: "ai",
+        points: m.pointsMet,
+        readFromPhoto: m.readFromPhoto,
+        topics: topicCredit(q.markingPoints ?? [], m.pointsMet),
+      });
+    }
+  }
+
   const awarded = result.reduce((s, r) => s + r.awarded, 0);
   const available = rows.reduce((s, r) => s + r.q.marks, 0);
   const score = scoreOutOf10(awarded, available);
@@ -78,9 +138,23 @@ export async function markExamJob(payload: unknown) {
     const [track] = await tx.select().from(tracks).where(eq(tracks.id, exam.trackId));
     const before = (await topicStrengths(exam.studentId, [exam.trackId], tx)).get(exam.trackId) ?? [];
 
-    await tx.insert(marks).values(result.map((r) => ({ examId, questionId: r.questionId, marksAwarded: r.awarded, verdict: r.correct ? ("correct" as const) : ("missed" as const), reason: r.reason, markedBy: r.by })));
+    await tx.insert(marks).values(
+      result.map((r) => ({
+        examId,
+        questionId: r.questionId,
+        marksAwarded: r.awarded,
+        verdict: r.correct ? ("correct" as const) : ("missed" as const),
+        reason: r.reason,
+        markedBy: r.by,
+        points: r.points ?? null,
+        readFromPhoto: r.readFromPhoto ?? null,
+      })),
+    );
+    // A written answer gives a result for each topic it covers: right when all that topic's points were met.
     await tx.insert(topicResults).values(
-      result.map((r) => ({ studentId: exam.studentId, topicId: r.topicId, examId, questionId: r.questionId, correct: r.correct, answeredAt: exam.submittedAt ?? new Date() })),
+      result.flatMap((r) =>
+        (r.topics ?? [{ topicId: r.topicId, correct: r.correct }]).map((t) => ({ studentId: exam.studentId, topicId: t.topicId, examId, questionId: r.questionId, correct: t.correct, answeredAt: exam.submittedAt ?? new Date() })),
+      ),
     );
     const after = (await topicStrengths(exam.studentId, [exam.trackId], tx)).get(exam.trackId) ?? [];
     const nowStrong = after.filter((t) => t.strength === "strong" && before.find((b) => b.id === t.id)?.strength === "needs_work").map((t) => t.name);

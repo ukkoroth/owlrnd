@@ -1,4 +1,5 @@
 import { PieceButton, PieceNote } from "@/components/missingPiece/PieceButton";
+import { rules } from "@/config/rules";
 import type { Metadata } from "next";
 import { examButtonLabel } from "@/domain/endGame";
 import Link from "next/link";
@@ -114,7 +115,26 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 }
 
 const examLine = (t: StudentTrack) =>
-  `${t.exam?.questionCount ?? 10} questions${t.testDate ? ` · ${t.testLabel ?? "test"} on ${formatTestDate(t.testDate)}` : ""}`;
+  t.exam?.checkpoint
+    ? `${t.exam.questionCount} questions · ${t.exam.written} written answers · about ${rules.checkpoint.minutes} minutes`
+    : `${t.exam?.questionCount ?? 10} questions${t.testDate ? ` · ${t.testLabel ?? "test"} on ${formatTestDate(t.testDate)}` : ""}`;
+
+/** "Exam 8 in this track", or "Exam 8 · checkpoint" (owner, 2026-12-12). */
+const examHeading = (t: StudentTrack) => (t.exam?.checkpoint ? `Exam ${t.exam.number} · checkpoint` : `Exam ${t.exam!.number} in this track`);
+
+/** The tag beside the track's on a checkpoint's card. */
+function CheckpointTag({ t }: { t: StudentTrack }) {
+  if (!t.exam?.checkpoint) return null;
+  return <span className="ml-2 inline-flex items-center rounded-full bg-brand/10 px-2.5 py-0.5 text-[13px] font-semibold text-brand">Checkpoint</span>;
+}
+
+/** A pen: the checkpoint's button says the paper has written answers. */
+const PenIcon = () => (
+  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 20h4L19 9l-4-4L4 16z" />
+    <path d="M13.5 6.5l4 4" />
+  </svg>
+);
 
 function StartLink({ t, primary }: { t: StudentTrack; primary: boolean }) {
   if (t.piece)
@@ -124,10 +144,11 @@ function StartLink({ t, primary }: { t: StudentTrack; primary: boolean }) {
         <PieceButton pieceId={t.piece.pieceId} className="h-[52px] w-full text-base" ariaLabel={`The missing piece: ${t.name}`} />
       </>
     );
-  const exam = { number: t.exam!.number, started: t.exam!.status === "in_progress", endGame: t.exam!.endGame };
+  const exam = { number: t.exam!.number, started: t.exam!.status === "in_progress", endGame: t.exam!.endGame, checkpoint: t.exam!.checkpoint };
   const label = examButtonLabel(exam, false);
   return (
     <ExamLink href={`/exam/${t.exam!.id}`} className={`${primary ? "btn-primary" : "btn-outline border-brand text-brand"} h-[52px] w-full text-base`} aria-label={`${examButtonLabel(exam)}: ${t.name}`}>
+      {exam.checkpoint && <PenIcon />}
       {label}
     </ExamLink>
   );
@@ -145,8 +166,9 @@ function FirstDay({ suggestion: t, w, deck }: { suggestion: StudentTrack; w: Wor
         </p>
         <div className="mt-5">
           <TrackTag name={t.name} colorIndex={t.colorIndex} />
+          <CheckpointTag t={t} />
         </div>
-        <p className="mt-3 text-sm text-ink-muted">Exam {t.exam!.number} in this track</p>
+        <p className="mt-3 text-sm text-ink-muted">{examHeading(t)}</p>
         <h2 className="text-2xl">{t.name}</h2>
         <p className="mt-1 text-ink-muted">{examLine(t)}</p>
         <div className="mt-5 flex max-w-[260px] flex-col gap-2.5">
@@ -235,8 +257,9 @@ function Today({
               <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
               <div>
                 <TrackTag name={t.name} colorIndex={t.colorIndex} />
+                <CheckpointTag t={t} />
               </div>
-              <p className="mt-4 text-sm text-ink-muted">Exam {t.exam!.number} in this track</p>
+              <p className="mt-4 text-sm text-ink-muted">{examHeading(t)}</p>
               <h3 className="text-[21px] leading-snug">{t.name}</h3>
               <p className="mb-5 mt-1 text-ink-muted">{examLine(t)}</p>
               <div className="mt-auto flex flex-col gap-2.5">
@@ -578,8 +601,8 @@ function AllTracks({ tracks, w, decks }: { tracks: StudentTrack[]; w: Words; dec
                 {t.piece ? (
                   <PieceButton pieceId={t.piece.pieceId} className="px-6" ariaLabel={`The missing piece: ${t.name}`} />
                 ) : (
-                <ExamLink href={`/exam/${t.exam!.id}`} className="btn-outline border-brand px-6 text-brand" aria-label={`${examButtonLabel({ number: t.exam!.number, started: t.exam!.status === "in_progress", endGame: t.exam!.endGame }, false)} ${t.name}`}>
-                  {examButtonLabel({ number: t.exam!.number, started: t.exam!.status === "in_progress", endGame: t.exam!.endGame }, false)}
+                <ExamLink href={`/exam/${t.exam!.id}`} className="btn-outline border-brand px-6 text-brand" aria-label={`${examButtonLabel({ number: t.exam!.number, started: t.exam!.status === "in_progress", endGame: t.exam!.endGame, checkpoint: t.exam!.checkpoint }, false)} ${t.name}`}>
+                  {examButtonLabel({ number: t.exam!.number, started: t.exam!.status === "in_progress", endGame: t.exam!.endGame, checkpoint: t.exam!.checkpoint }, false)}
                 </ExamLink>
                 )}
               </li>

@@ -21,7 +21,8 @@ type Props = {
 /**
  * The chat with the owlrnd AI, shared by track creation (2e/2f) and track updates (2j, Add material): greeting,
  * starters, the conversation, "owlrnd AI is reading…", and a message box with Attach file and Take photo.
- * Photos are resized in the browser before upload; a failed turn keeps the parent's text and files.
+ * Files can also be dragged from the computer and dropped anywhere on the page; the message box lights up while they
+ * are held over it. Photos are resized in the browser before upload; a failed turn keeps the parent's text and files.
  */
 export function ChatThread({ greeting, messages, onSend, placeholder, starters, closed, error: outerError }: Props) {
   const [text, setText] = useState("");
@@ -36,12 +37,64 @@ export function ChatThread({ greeting, messages, onSend, placeholder, starters, 
     endRef.current?.scrollIntoView({ block: "end" });
   }, [messages.length, pendingTurn]);
 
-  const addFiles = async (list: FileList | null) => {
+  const addFiles = async (list: FileList | File[] | null) => {
     if (!list?.length) return;
-    setError(null);
-    const resized = await Promise.all(Array.from(list).map((f) => resizeImage(f, rules.chat.imageMaxEdgePx)));
+    const all = Array.from(list);
+    const usable = all.filter(isPhotoOrPdf);
+    setError(usable.length < all.length ? "Only photos and PDFs can be added. The other files were left out." : null);
+    if (!usable.length) return;
+    const resized = await Promise.all(usable.map((f) => resizeImage(f, rules.chat.imageMaxEdgePx)));
     setFiles((prev) => [...prev, ...resized].slice(0, rules.chat.maxFilesPerMessage));
   };
+
+  // Drag and drop: the whole page takes files while the message box is open, so a near miss doesn't make the browser
+  // open the file in place of the chat. The counter copes with dragenter/dragleave firing for every child element.
+  const [dragging, setDragging] = useState(false);
+  const addFilesRef = useRef(addFiles);
+  addFilesRef.current = addFiles;
+  const canDrop = !closed && !sending;
+  useEffect(() => {
+    if (!canDrop) {
+      setDragging(false);
+      return;
+    }
+    let depth = 0;
+    const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
+    const onEnter = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth++;
+      setDragging(true);
+    };
+    const onOver = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+    };
+    const onLeave = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setDragging(false);
+    };
+    const onDrop = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth = 0;
+      setDragging(false);
+      void addFilesRef.current(e.dataTransfer?.files ?? null);
+      textRef.current?.focus();
+    };
+    window.addEventListener("dragenter", onEnter);
+    window.addEventListener("dragover", onOver);
+    window.addEventListener("dragleave", onLeave);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      window.removeEventListener("dragenter", onEnter);
+      window.removeEventListener("dragover", onOver);
+      window.removeEventListener("dragleave", onLeave);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, [canDrop]);
 
   const send = () => {
     if (sending || (!text.trim() && !files.length)) return;
@@ -117,12 +170,18 @@ export function ChatThread({ greeting, messages, onSend, placeholder, starters, 
 
       {!closed && (
         <form
-          className="rounded border border-ink bg-card p-4"
+          data-testid="chat-drop-zone"
+          className={`relative rounded border bg-card p-4 ${dragging ? "border-dashed border-brand ring-2 ring-brand/30" : "border-ink"}`}
           onSubmit={(e) => {
             e.preventDefault();
             send();
           }}
         >
+          {dragging && (
+            <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded bg-card/90 text-[16px] font-semibold text-brand">
+              Drop photos or PDFs to add them
+            </div>
+          )}
           <label htmlFor="chat-message" className="sr-only">
             Message
           </label>
@@ -171,6 +230,13 @@ export function ChatThread({ greeting, messages, onSend, placeholder, starters, 
       )}
     </section>
   );
+}
+
+/** What the message box takes: photos (any image, HEIC included) and PDFs, as Attach file does. */
+function isPhotoOrPdf(f: File) {
+  if (f.type.startsWith("image/") || f.type === "application/pdf") return true;
+  // Some systems give HEIC photos and PDFs no type when dragged in.
+  return !f.type && /\.(pdf|heic|heif|jpe?g|png|webp|gif)$/i.test(f.name);
 }
 
 function AiMessage({ children }: { children: ReactNode }) {

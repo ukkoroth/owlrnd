@@ -10,6 +10,8 @@ import { blockMessage, isRealAnswer, submitBlock, type RushGuard, type SubmitBlo
 import type { Paper, PaperQuestion } from "@/server/exams";
 import { COLUMN_GAP, QUESTION_GAP, sectionHeadings, usePaging } from "./usePaging";
 import { enterFullscreen, exitFullscreen, FULLSCREEN_EVENTS, fullscreenSupported, isFullscreen } from "./fullscreen";
+import { rules } from "@/config/rules";
+import { resizeImage } from "@/lib/resizeImage";
 
 const TEXT_SAVE_DELAY = 600;
 
@@ -56,6 +58,12 @@ export function ExamPaper({ paper, rushGuard }: { paper: Paper; rushGuard: RushG
   );
   const { areaRef, measureRef, pages, columns, page, setPage, pageCount, noteCurrent, goTo } = usePaging(qs.length);
   const [saveState, setSaveState] = useState<SaveState>("idle");
+  // Checkpoints (owner, 2026-12-12): photos of working on the written answers, by question.
+  const [photos, setPhotos] = useState<Record<string, string[]>>(() => Object.fromEntries(qs.map((q) => [q.id, q.photos])));
+  const [uploading, setUploading] = useState<Record<string, number>>({});
+  const [photoError, setPhotoError] = useState<Record<string, string>>({});
+  const photosRef = useRef(photos);
+  photosRef.current = photos;
   const [blanks, setBlanks] = useState<number[]>([]);
   const [submitting, startSubmit] = useTransition();
   const [focusTarget, setFocusTarget] = useState<number | null>(null);
@@ -86,7 +94,7 @@ export function ExamPaper({ paper, rushGuard }: { paper: Paper; rushGuard: RushG
   // Move focus to a question after "Go to question N".
   useEffect(() => {
     if (focusTarget === null || !pages) return;
-    const el = document.querySelector<HTMLElement>(`[data-question="${focusTarget}"] input:not([type=radio]), [data-question="${focusTarget}"] input:checked, [data-question="${focusTarget}"] input`);
+    const el = document.querySelector<HTMLElement>(`[data-question="${focusTarget}"] textarea, [data-question="${focusTarget}"] input:not([type=radio]), [data-question="${focusTarget}"] input:checked, [data-question="${focusTarget}"] input`);
     el?.focus();
     setFocusTarget(null);
   }, [focusTarget, pages, page]);
@@ -190,6 +198,45 @@ export function ExamPaper({ paper, rushGuard }: { paper: Paper; rushGuard: RushG
     );
   };
 
+  // ── Photos of working (checkpoints) ─────────────────────────────────────
+  const addPhotos = (q: PaperQuestion, list: FileList | File[] | null) => {
+    const picked = Array.from(list ?? []).filter((f) => f.type.startsWith("image/") || /\.(hei[cf]|jpe?g|png|webp)$/i.test(f.name));
+    const room = rules.checkpoint.maxPhotos - (photosRef.current[q.id]?.length ?? 0) - (uploading[q.id] ?? 0);
+    setPhotoError((e) => ({ ...e, [q.id]: picked.length < Array.from(list ?? []).length ? "Only photos can be added." : picked.length > room ? `Up to ${rules.checkpoint.maxPhotos} photos per answer.` : "" }));
+    for (const file of picked.slice(0, Math.max(0, room))) {
+      setUploading((u) => ({ ...u, [q.id]: (u[q.id] ?? 0) + 1 }));
+      const p = (async () => {
+        const body = new FormData();
+        body.set("questionId", q.id);
+        body.set("file", await resizeImage(file, rules.chat.imageMaxEdgePx));
+        const res = await fetch(`/api/exam/${paper.id}/photos`, { method: "POST", body });
+        const out = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
+        if (!res.ok || !out.id) throw new Error(out.error ?? "The photo couldn't be added. Check your connection and try again.");
+        setPhotos((ph) => ({ ...ph, [q.id]: [...(ph[q.id] ?? []), out.id!] }));
+      })()
+        .catch((err: Error) => setPhotoError((e) => ({ ...e, [q.id]: err.message })))
+        .finally(() => {
+          setUploading((u) => ({ ...u, [q.id]: Math.max(0, (u[q.id] ?? 1) - 1) }));
+          inflight.current.delete(p);
+        });
+      inflight.current.add(p);
+    }
+  };
+
+  const removePhoto = (q: PaperQuestion, photoId: string) => {
+    setPhotos((ph) => ({ ...ph, [q.id]: (ph[q.id] ?? []).filter((id) => id !== photoId) }));
+    setPhotoError((e) => ({ ...e, [q.id]: "" }));
+    void fetch(`/api/exam/${paper.id}/photos/${photoId}`, { method: "DELETE" }).then((res) => {
+      if (!res.ok && res.status !== 404) {
+        setPhotos((ph) => ({ ...ph, [q.id]: [...(ph[q.id] ?? []), photoId] }));
+        setPhotoError((e) => ({ ...e, [q.id]: "The photo couldn't be removed. Try again." }));
+      }
+    });
+  };
+
+  /** The answers with each written answer's photo count, for the blank and rushed-paper checks. */
+  const withPhotos = (a: Answers): Answers => Object.fromEntries(Object.entries(a).map(([id, v]) => [id, { ...v, photos: photosRef.current[id]?.length ?? 0 }]));
+
   const blurText = (q: PaperQuestion) => {
     const t = timers.current.get(q.id);
     if (t) {
@@ -221,9 +268,9 @@ export function ExamPaper({ paper, rushGuard }: { paper: Paper; rushGuard: RushG
 
   // The first question still to answer (blank or random typing), for the "Answer at least N" dialog.
   const firstToAnswer = useMemo(() => {
-    const i = qs.findIndex((q) => !isRealAnswer(q, answers[q.id]));
+    const i = qs.findIndex((q) => !isRealAnswer(q, { ...answers[q.id]!, photos: photos[q.id]?.length ?? 0 }));
     return i < 0 ? null : i + 1;
-  }, [qs, answers]);
+  }, [qs, answers, photos]);
 
   const showBlock = (b: SubmitBlock) => {
     dialogRef.current?.close();
@@ -233,9 +280,10 @@ export function ExamPaper({ paper, rushGuard }: { paper: Paper; rushGuard: RushG
 
   const onSubmit = async () => {
     await flush();
-    const refused = submitBlock(qs, answersRef.current, paper.startedAt ? new Date(paper.startedAt) : null, new Date(), rushGuard);
+    const given = withPhotos(answersRef.current);
+    const refused = submitBlock(qs, given, paper.startedAt ? new Date(paper.startedAt) : null, new Date(), rushGuard);
     if (refused) return showBlock(refused);
-    const missing = blankQuestions(qs, answersRef.current);
+    const missing = blankQuestions(qs, given);
     if (missing.length) {
       setBlanks(missing);
       dialogRef.current?.showModal();
@@ -270,6 +318,12 @@ export function ExamPaper({ paper, rushGuard }: { paper: Paper; rushGuard: RushG
       onType={type}
       onBlurText={blurText}
       onFocus={() => noteCurrent(i)}
+      photos={photos[qs[i]!.id] ?? []}
+      photoUrl={(id) => `/api/exam/${paper.id}/photos/${id}`}
+      uploading={uploading[qs[i]!.id] ?? 0}
+      photoError={photoError[qs[i]!.id] ?? ""}
+      onAddPhotos={addPhotos}
+      onRemovePhoto={removePhoto}
     />
   );
 
@@ -448,6 +502,12 @@ function Question(props: {
   onType: (q: PaperQuestion, text: string) => void;
   onBlurText: (q: PaperQuestion) => void;
   onFocus: () => void;
+  photos: string[];
+  photoUrl: (id: string) => string;
+  uploading: number;
+  photoError: string;
+  onAddPhotos: (q: PaperQuestion, files: FileList | File[] | null) => void;
+  onRemovePhoto: (q: PaperQuestion, photoId: string) => void;
 }) {
   const { index, q, value, heading, measure } = props;
   const n = index + 1;
@@ -471,7 +531,9 @@ function Question(props: {
           </p>
         </aside>
       )}
-      {q.type === "multiple_choice" ? (
+      {q.type === "long" ? (
+        <WrittenAnswer {...props} id={id} promptId={promptId} n={n} />
+      ) : q.type === "multiple_choice" ? (
         <fieldset>
           <legend className="flex w-full gap-3 text-[17px] leading-snug">
             <span className="w-7 shrink-0 font-semibold">{n}.</span>
@@ -541,6 +603,134 @@ function Question(props: {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * A checkpoint's written answer (owner, 2026-12-12): typed, photos of working on paper, or both. Every part has a
+ * fixed height (the box, the "reads as" line, the photo row), in the measured copy too, so paging counts it and the
+ * page never grows as the learner types or adds photos (rules §5).
+ */
+function WrittenAnswer(props: Parameters<typeof Question>[0] & { id: string; promptId: string; n: number }) {
+  const { q, value, measure, id, promptId, n, photos, uploading } = props;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [over, setOver] = useState(false);
+  const full = photos.length + uploading >= rules.checkpoint.maxPhotos;
+  const drop = measure
+    ? {}
+    : {
+        onDragOver: (e: React.DragEvent) => {
+          if (!e.dataTransfer.types.includes("Files")) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "copy";
+          setOver(true);
+        },
+        onDragLeave: () => setOver(false),
+        onDrop: (e: React.DragEvent) => {
+          if (!e.dataTransfer.types.includes("Files")) return;
+          e.preventDefault();
+          setOver(false);
+          props.onAddPhotos(q, e.dataTransfer.files);
+        },
+      };
+  return (
+    <div {...drop} data-testid={measure ? undefined : "written-answer"} className={`rounded ${over ? "outline-dashed outline-2 outline-offset-4 outline-paper-select" : ""}`}>
+      <p id={promptId} className="flex gap-3 text-[17px] leading-snug">
+        <span className="w-7 shrink-0 font-semibold">{n}.</span>
+        <span className="whitespace-pre-line">
+          <MathText text={q.prompt} /> <span className="whitespace-nowrap font-sans text-[14px] text-paper-muted">[{q.marks} marks]</span>
+        </span>
+      </p>
+      <div className="mt-3 pl-10">
+        <textarea
+          id={`${id}-text`}
+          aria-labelledby={promptId}
+          value={value.text ?? ""}
+          maxLength={rules.checkpoint.maxTextLength}
+          spellCheck
+          rows={5}
+          placeholder="Type your answer, add photos of your working, or both"
+          onChange={(e) => props.onType(q, e.target.value)}
+          onBlur={() => props.onBlurText(q)}
+          onPaste={(e) => {
+            if (e.clipboardData.files.length) {
+              e.preventDefault();
+              props.onAddPhotos(q, e.clipboardData.files);
+            }
+          }}
+          tabIndex={measure ? -1 : undefined}
+          className="block h-[132px] w-full max-w-[640px] resize-none rounded border border-paper-circle bg-white px-3 py-2 font-paper text-[17px] leading-snug text-paper-ink placeholder:text-paper-muted focus:border-paper-select focus:outline focus:outline-1 focus:outline-paper-select"
+        />
+        {hasMath(q.prompt) && (
+          <p aria-hidden="true" data-math-preview className="math-preview mt-1.5 h-7 max-w-[640px] overflow-hidden text-ellipsis whitespace-nowrap font-paper text-[16px] leading-7 text-paper-muted">
+            {!measure && value.text && hasMath(value.text) ? (
+              <>
+                reads as <MathText text={value.text.split("\n").filter(Boolean).pop() ?? ""} />
+              </>
+            ) : null}
+          </p>
+        )}
+        <div className="mt-2 flex h-[72px] items-center gap-3 font-sans">
+          {photos.map((pid, i) => (
+            <div key={pid} className="relative h-16 w-16 shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a private photo served by our own route */}
+              {!measure && <img src={props.photoUrl(pid)} alt={`Photo ${i + 1} of your working`} className="h-16 w-16 rounded border border-paper-circle object-cover" />}
+              {!measure && (
+                <button
+                  type="button"
+                  onClick={() => props.onRemovePhoto(q, pid)}
+                  className="absolute -right-3.5 -top-3.5 flex min-h-touch min-w-touch items-center justify-center"
+                  aria-label={`Remove photo ${i + 1}`}
+                >
+                  <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-paper-ink text-[13px] leading-none text-white">×</span>
+                </button>
+              )}
+            </div>
+          ))}
+          {Array.from({ length: uploading }, (_, i) => (
+            <div key={`up-${i}`} className="flex h-16 w-16 shrink-0 items-center justify-center rounded border border-dashed border-paper-circle text-[12px] text-paper-muted">
+              Adding…
+            </div>
+          ))}
+          {!full && (
+            <>
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                tabIndex={measure ? -1 : undefined}
+                className="btn shrink-0 whitespace-nowrap border border-paper-ink bg-white px-4 text-paper-ink hover:bg-black/5"
+              >
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                  <circle cx="12" cy="13" r="3.5" />
+                </svg>
+                {photos.length ? "Add another photo" : "Add photo of working"}
+              </button>
+              <span className="hidden text-[13px] text-paper-muted md:inline">or drop it here · up to {rules.checkpoint.maxPhotos}</span>
+              {!measure && (
+                <input
+                  ref={inputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  hidden
+                  aria-label={`Add photos of your working for question ${n}`}
+                  onChange={(e) => {
+                    props.onAddPhotos(q, e.target.files);
+                    e.target.value = "";
+                  }}
+                />
+              )}
+            </>
+          )}
+          {props.photoError && !measure && (
+            <p role="alert" className="text-[14px] text-paper-wrong">
+              {props.photoError}
+            </p>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

@@ -74,7 +74,7 @@ export async function writeDeck(trackId: string, reason: DeckReason, examId?: st
     const fromThisExam = rows.filter((r) => done.has(r.q.id)).length;
     missed = rows
       .map((r) => r.q)
-      .filter((q) => !done.has(q.id) && deckTopics.find((t) => t.key === keyOf(q.topicId))?.strength === "needs_work")
+      .filter((q) => q.type !== "long" && !done.has(q.id) && deckTopics.find((t) => t.key === keyOf(q.topicId))?.strength === "needs_work")
       .slice(0, Math.min(Math.max(0, F.missedPerExam - fromThisExam), room))
       .map((q, i) => ({
         key: `M${i + 1}`,

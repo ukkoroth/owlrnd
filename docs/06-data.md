@@ -20,7 +20,8 @@ The things owlrnd stores and how they relate. Names are descriptive; choose your
 | Exam | Student, Track | number in track, created at, started at, submitted at, marked at, score out of 10 | Up to 10 questions. |
 | Exam question | Exam, Question | position, page (set at layout time, not stored) | Fixes the paper's order. |
 | Answer | Exam question | chosen option or typed text, saved at | Saved as the student works. |
-| Mark | Answer | marks awarded, verdict, reason or feedback, marked by (rule or AI) | One per answer. |
+| Answer photo *(checkpoints)* | Exam, Question | file, media type, created at | Photos of working on a written answer, up to 3; deleted with the learner's files. |
+| Mark | Answer | marks awarded, verdict, reason or feedback, marked by (rule or AI), points met and what was read from photos (written answers) | One per answer. |
 | Topic strength | Student, Topic | status (strong, needs work, not tested), recent results | Recomputed after each marked exam. |
 | Points event | Student, Exam **or** Flashcard session | kind (finish, correct, improvement, topic strong, perfect, streak, flashcards), points, label, created at | Total points = sum; never decreases. Exactly one of exam and flashcard session is set; one award per session. |
 | Flashcard *(0.3)* | Track, Topic | front, answer, explanation, source (material or missed question, with the question), box 1–5, due at, created at | The track's deck; at most 200. Goes with the track. Each card can also carry a picture for its answer side, drawn like a question's (a card from a missed question takes that question's). |

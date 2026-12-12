@@ -144,7 +144,7 @@ export async function closeDb() {
   await p?.end();
 }
 
-export type FixtureQuestion = { type: "multiple_choice" | "short"; prompt: string; options?: string[]; correct?: number; expected?: string; explanation?: string; /** A picture (domain/visualScene.ts), already drawn. */ visual?: unknown };
+export type FixtureQuestion = { type: "multiple_choice" | "short" | "long"; /** A written answer's marking points (checkpoints), each naming a topic by its index. */ points?: { text: string; topic: number }[]; prompt: string; options?: string[]; correct?: number; expected?: string; explanation?: string; /** A picture (domain/visualScene.ts), already drawn. */ visual?: unknown };
 
 /** An active track with one ready exam, written straight to the database (no AI). */
 export async function createTrackWithExam(
@@ -168,6 +168,8 @@ export async function createTrackWithExam(
     examNumber?: number;
     /** Facts from history already written for the track, one per topic, with a drawn picture. */
     facts?: boolean;
+    /** The exam is a checkpoint (owner, 2026-12-12): give it "long" questions. */
+    checkpoint?: boolean;
   } = {},
 ) {
   const qs =
@@ -193,16 +195,30 @@ export async function createTrackWithExam(
     await pool.query(`update tracks set next_exam = 'writing', next_exam_hold = $2 where id = $1`, [trackId, opts.hold ?? null]);
     return { trackId, examId: "" };
   }
-  const { rows: ex } = await pool.query(`insert into exams (student_id, track_id, number, status) values ($1, $2, $3, 'ready') returning id`, [studentId, trackId, opts.examNumber ?? 1]);
+  const { rows: ex } = await pool.query(`insert into exams (student_id, track_id, number, status, checkpoint) values ($1, $2, $3, 'ready', $4) returning id`, [studentId, trackId, opts.examNumber ?? 1, !!opts.checkpoint]);
   const examId = ex[0].id as string;
   for (const [i, name] of (opts.untestedTopics ?? []).entries()) {
     await pool.query(`insert into topics (track_id, name, position) values ($1, $2, $3)`, [trackId, name, names.length + i]);
   }
   for (const [i, q] of qs.entries()) {
     const { rows } = await pool.query(
-      `insert into questions (track_id, topic_id, type, prompt, options, correct_option, expected_answer, difficulty, explanation, visual, visual_drawn_at)
-       values ($1, $2, $3, $4, $5, $6, $7, 2, $8, $9, now()) returning id`,
-      [trackId, tp[i % tp.length]!.id, q.type, q.prompt, JSON.stringify(q.options ?? []), q.correct ?? null, q.expected ?? null, q.explanation ?? `SECRET-EXPLANATION-${i + 1}`, q.visual ? JSON.stringify(q.visual) : null],
+      `insert into questions (track_id, topic_id, type, prompt, options, correct_option, expected_answer, difficulty, explanation, visual, visual_drawn_at, marks, marking_points, angle)
+       values ($1, $2, $3, $4, $5, $6, $7, $11, $8, $9, now(), $10, $12, $13) returning id`,
+      [
+        trackId,
+        q.points ? tp[q.points[0]!.topic]!.id : tp[i % tp.length]!.id,
+        q.type,
+        q.prompt,
+        JSON.stringify(q.options ?? []),
+        q.correct ?? null,
+        q.expected ?? null,
+        q.explanation ?? `SECRET-EXPLANATION-${i + 1}`,
+        q.visual ? JSON.stringify(q.visual) : null,
+        q.type === "long" ? (q.points?.length ?? 3) : 1,
+        q.type === "long" ? 3 : 2,
+        q.points ? JSON.stringify(q.points.map((p) => ({ text: p.text, topicId: tp[p.topic]!.id }))) : null,
+        q.type === "long" ? "explain" : null,
+      ],
     );
     await pool.query(`insert into exam_questions (exam_id, question_id, position) values ($1, $2, $3)`, [examId, rows[0].id, i + 1]);
   }

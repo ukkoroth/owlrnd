@@ -119,7 +119,7 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                         </>
                       ) : t.exam ? (
                         <ExamLink href={`/exam/${t.exam.id}`} className="btn-primary">
-                          {examButtonLabel({ number: t.exam.number, started: t.exam.status === "in_progress", endGame: t.exam.endGame })}
+                          {examButtonLabel({ number: t.exam.number, started: t.exam.status === "in_progress", endGame: t.exam.endGame, checkpoint: t.exam.checkpoint })}
                         </ExamLink>
                       ) : (
                         <Preparing label={`${t.examsTaken === 0 ? "Your first exam" : `Exam ${t.examsTaken + 1}`} is being prepared…`} note="Usually ready within a minute. This page updates by itself." hold={t.hold} viewer="child" />

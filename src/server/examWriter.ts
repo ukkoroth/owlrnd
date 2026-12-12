@@ -22,6 +22,7 @@ import { loadPool, writePool } from "./questionPool";
 import { sampleTrack } from "@/content/samples";
 import { assignAngles, isAngle, wantsHarder, type Angle } from "@/domain/angles";
 import { coverageOf } from "@/domain/goals";
+import { checkpointDue, shortenPlan, writtenSlots, type LongQuestion, type WrittenSlot } from "@/domain/checkpoint";
 
 const RETRIES_PER_EXAM = 2;
 const AVOID_LAST_EXAMS = 3; // rules §4: no identical question within 3 exams
@@ -68,7 +69,7 @@ export async function planNextExam(trackId: string, studentId: string, keyed: { 
   const avoidByExam = recentExams.map((e) => recentRows.filter((r) => r.examId === e.id).map((r) => r.prompt));
 
   const marked = recentExams.filter((e) => e.status === "marked");
-  if (!marked.length) return { plan: withAngles(firstExamPlan(keyed.map((t) => t.key)), new Map(), 1), avoid, avoidByExam, endGame: false };
+  if (!marked.length) return { plan: withAngles(firstExamPlan(keyed.map((t) => t.key)), new Map(), 1), avoid, avoidByExam, endGame: false, checkpoint: null };
 
   const [track] = await db.select({ goalCoverage: tracks.goalCoverage }).from(tracks).where(eq(tracks.id, trackId));
   const mastery = coverageOf(track ?? {}) === "all_mastered";
@@ -108,7 +109,16 @@ export async function planNextExam(trackId: string, studentId: string, keyed: { 
       retries++;
     }
   }
-  return { plan: withAngles(plan, doneByTopic, nextNumber), avoid, avoidByExam, endGame: !!endGame };
+  const angled = withAngles(plan, doneByTopic, nextNumber);
+
+  // Checkpoints (owner, 2026-12-12): every few exams, fewer questions and two written answers on topics already tried.
+  const cpTopics = keyed.map((t) => {
+    const s = strengths.find((x) => x.id === t.id);
+    return { key: t.key, strength: s?.strength ?? ("not_tested" as const), mastered: !!s?.mastered, tried: !!s && (s.strength !== "not_tested" || s.done.size > 0), revision: !!t.revisionOnly };
+  });
+  const slots = checkpointDue(nextNumber, cpTopics, !endGame) ? writtenSlots(cpTopics) : [];
+  const checkpoint: { plan: PlanSlot[]; slots: WrittenSlot[] } | null = slots.length ? { plan: shortenPlan(angled), slots } : null;
+  return { plan: angled, avoid, avoidByExam, endGame: !!endGame, checkpoint };
 }
 
 /**
@@ -153,7 +163,9 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
     if (!tps.length) return;
     const keyed = tps.map((t, i) => ({ key: `T${i + 1}`, id: t.id, name: t.name, description: t.description, revisionOnly: t.revisionOnly }));
     const topicKeys = keyed.map((t) => t.key);
-    const { plan, avoid, avoidByExam, endGame } = await planNextExam(trackId, track.studentId, keyed);
+    const next = await planNextExam(trackId, track.studentId, keyed);
+    const { avoid, avoidByExam, endGame } = next;
+    let plan = next.plan;
 
     /** AI cost controls before any AI call: over the holder's daily limit or allowance, or the monthly budget, try again later. */
     const holdIfBlocked = async () => {
@@ -168,6 +180,26 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
 
     // A sample track's exams come from its stored bank: no AI, so no allowance, budget or daily limit applies.
     const sample = sampleTrack(track.sampleKey);
+    const audience = student.type === "self_managed" ? ("learner" as const) : ("parent" as const);
+    const level = student.type === "self_managed" ? `a learner preparing on their own for the exam in "${track.name ?? ""}"` : formatClass(student.className);
+    let materialText: string | null = null;
+    const material = async () => (materialText ??= await trackMaterial(trackId));
+
+    // A checkpoint (owner, 2026-12-12): its written answers are written first. If the AI can't be used now or fails,
+    // the paper is an ordinary one instead, so the learner is never kept waiting for it.
+    let long: LongQuestion[] = [];
+    if (next.checkpoint && !sample && !(await examWriteBlocked(holder))) {
+      try {
+        const slots = next.checkpoint.slots;
+        long = await withAiContext({ purpose: "write_exam", holder: holderRef(holder), studentId: student.id }, async () =>
+          ai().writeLongQuestions({ audience, trackName: track.name ?? "", level, topics: keyed, focusNotes: track.focusNotes, material: await material(), slots, avoid }),
+        );
+        plan = next.checkpoint.plan;
+      } catch (err) {
+        console.error(`[owlrnd checkpoint] written answers for track ${trackId} not written; an ordinary paper instead`, err);
+        long = [];
+      }
+    }
     // Every other track (roadmap 23): exam 1 is written on its own, then exams are picked from the track's question
     // pool. Picking needs no AI, so it goes ahead even with the allowance used up; only writing more waits. The first
     // pool write waits until exam 1 has been taken and marked (here, when exam 2 is asked for), so a learner who never
@@ -210,18 +242,17 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
       : fromPool
         ? fromPool
         : await (async () => {
-          const material = await trackMaterial(trackId);
           // Exams rarely repeat the wording of the track's flashcards (rules.flashcards.repeats).
           const deckFronts = (await db.select({ front: flashcards.front }).from(flashcards).where(eq(flashcards.trackId, trackId))).map((c) => c.front);
-          return withAiContext({ purpose: "write_exam", holder: holderRef(holder), studentId: student.id }, () =>
+          return withAiContext({ purpose: "write_exam", holder: holderRef(holder), studentId: student.id }, async () =>
             ai().writeQuestions({
               trackName: track.name ?? "",
               // A child's class, or (self-managed) the exam they are preparing for, which the track's name and material give.
-              audience: student.type === "self_managed" ? "learner" : "parent",
-              level: student.type === "self_managed" ? `a learner preparing on their own for the exam in "${track.name ?? ""}"` : formatClass(student.className),
+              audience,
+              level,
               topics: keyed,
               focusNotes: track.focusNotes,
-              material,
+              material: await material(),
               plan,
               avoid,
               deckFronts,
@@ -255,8 +286,31 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
           })),
         )
         .returning({ id: questions.id });
-      const [exam] = await tx.insert(exams).values({ studentId: track.studentId, trackId, number: n + 1, status: "ready", endGame }).returning();
-      await tx.insert(examQuestions).values(inserted.map((q, i) => ({ examId: exam!.id, questionId: q.id, position: i + 1 })));
+      // A checkpoint's written answers come last on the paper (Section C), and are never drawn as pictures.
+      const longRows = long.length
+        ? await tx
+            .insert(questions)
+            .values(
+              long.map((q) => ({
+                trackId,
+                topicId: keyed.find((t) => t.key === q.topicKeys[0])!.id,
+                type: "long" as const,
+                prompt: q.prompt.trim(),
+                options: [],
+                correctOption: null,
+                expectedAnswer: q.modelAnswer.trim(),
+                marks: rules.checkpoint.marks,
+                difficulty: q.difficulty,
+                explanation: q.explanation.trim(),
+                angle: "explain" as const,
+                markingPoints: q.markingPoints.map((p) => ({ text: p.text.trim(), topicId: keyed.find((t) => t.key === p.topicKey)!.id })),
+                visualDrawnAt: new Date(),
+              })),
+            )
+            .returning({ id: questions.id })
+        : [];
+      const [exam] = await tx.insert(exams).values({ studentId: track.studentId, trackId, number: n + 1, status: "ready", endGame, checkpoint: longRows.length > 0 }).returning();
+      await tx.insert(examQuestions).values([...inserted, ...longRows].map((q, i) => ({ examId: exam!.id, questionId: q.id, position: i + 1 })));
       // Pictures for the paper's questions (shown under wrong answers once marked); old pool questions are drawn now.
       if (!sample) {
         await unskipVisuals("questions", inserted.map((q) => q.id), tx);

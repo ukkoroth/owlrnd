@@ -237,6 +237,17 @@ Every few exams, a short true story from history behind one of the paper's topic
 - **Missing pages:** when the uploaded pages look incomplete (only summary, question or exercise pages, or page gaps), the create-track panel shows "Some pages may be missing" with what seems missing. The AI still writes only from the material.
 - **Chemistry marking:** formulas must be right, diatomic gases written as molecules, a balanced equation must balance and use an arrow (→, or ⇌ for a reversible reaction); "=" is not accepted.
 
+## §9f Checkpoints *(owner, 2026-12-12; docs/plan-checkpoints.md)*
+
+- Every 4th exam of a track (4, 8, 12…) is a **checkpoint**, once at least 3 topics have been tried. Never an end-game paper, a test prep paper or a sample track's.
+- A checkpoint has 6 multiple choice and short questions (the usual mix, retries kept first) and **2 written answers** at the end (Section C · Written answers · show your working). Each written answer covers 2 tried topics, those needing work first, then those not yet mastered.
+- A written answer is worth 3 marks: 3 marking points, one mark each, each showing one of its topics. The score is the marks out of 12, scaled to 10.
+- The learner types the answer (up to 2,000 characters), adds up to 3 photos of working on paper (button, drag and drop, or paste), or both. Blank means no text and no photo.
+- The AI marks the text and photos together, point by point, and says what it read from the photos. Each covered topic gets a result: right when all its points were met. Written answers are difficulty 3 or more and count as "explain" (§9e).
+- Today's card says "Exam 8 · checkpoint", "8 questions · 2 written answers · about 25 minutes", and the button reads "Start checkpoint" with a pen.
+- The marked paper shows "Correct / Partly correct / Not correct · x of 3 marks", the answer and photos, what owlrnd read from the photos, each marking point met or missed with its topic, a short note, and a full-marks answer.
+- If the written answers can't be written (AI limits or an error), the paper is an ordinary one. Written answers are never reused from the question pool, made into flashcards or used in test prep.
+
 ## §10 Permissions
 
 From 0.2 the full table, with self-managed learners, is editions §2.3, enforced by one policy (`src/domain/permissions.ts`). For a parent and a parent-managed student it matches the table below.

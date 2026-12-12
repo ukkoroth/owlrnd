@@ -187,3 +187,32 @@ export const checkFactsSchema = z.object({
 export const pickPictureSchema = z.object({
   choice: z.number().int().nullable().describe("The number of the picture that clearly shows this fact, or null if none does or any is unsuitable."),
 });
+
+/** Checkpoints (owner, 2026-12-12): written answers, each with one marking point per mark. */
+export const longQuestionsSchema = z.object({
+  questions: z.array(
+    z.object({
+      topicKeys: z.array(z.string()).describe("The topic keys of this written question, exactly as given in its plan line."),
+      prompt: z.string(),
+      markingPoints: z
+        .array(z.object({ text: z.string().describe("One thing a full answer must show, worth 1 mark."), topicKey: z.string().describe("The topic this point shows.") }))
+        .describe("Exactly one per mark."),
+      modelAnswer: z.string().describe("A full-marks answer with its working, shown to the student after marking."),
+      explanation: z.string().describe("One line on what the question was checking."),
+      difficulty: z.number().int().describe("1 (easy) to 5 (hard)."),
+    }),
+  ),
+});
+export type LongQuestionsOutput = z.infer<typeof longQuestionsSchema>;
+
+export const markedLongSchema = z.object({
+  results: z.array(
+    z.object({
+      key: z.string().describe("The answer key, e.g. W1."),
+      readFromPhoto: z.string().nullable().describe("If the answer had photos: what you read from them, transcribed plainly (working included). Null if no photos."),
+      pointsMet: z.array(z.boolean()).describe("One per marking point, in order: true if the answer shows it."),
+      feedback: z.string().describe("One or two short, kind sentences to the student: what was good and what was missing. Empty if every point was met."),
+    }),
+  ),
+});
+export type MarkedLongOutput = z.infer<typeof markedLongSchema>;
