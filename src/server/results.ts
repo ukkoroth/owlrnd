@@ -63,7 +63,7 @@ export async function getResult(studentId: string, examId: string) {
   if (!goalReachedNow && !exam.testPrepId) {
     const mastery = coverageOf(track) === "all_mastered";
     // As the exam writer plans it: on a mastery track a strong topic not yet mastered is still to do.
-    const mix = strengths.map((t, i) => ({ key: `T${i + 1}`, name: t.name, strength: mastery && t.strength === "strong" && !t.mastered ? ("not_tested" as const) : t.strength }));
+    const mix = strengths.map((t, i) => ({ key: `T${i + 1}`, name: t.name, strength: mastery && t.strength === "strong" && !t.mastered ? ("not_tested" as const) : t.strength, answered: t.answered }));
     // The same choice the exam writer makes: an end-game paper on the active topics, else the usual mix.
     const endGame = endGamePlan(mix.filter((_, i) => !strengths[i]!.revisionOnly), exam.number + 1);
     nextFocus = endGame ? nextExamFocus(exam.number + 1, endGame, mix, true) : nextExamFocus(exam.number + 1, nextExamPlan(mix), mix);

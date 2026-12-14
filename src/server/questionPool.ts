@@ -96,7 +96,10 @@ export async function writePool(trackId: string, forExam?: PlanSlot[]): Promise<
   if (!tps.length) return { skipped: "no topics" };
   const keyed = tps.map((t, i) => ({ key: `T${i + 1}`, id: t.id, name: t.name, description: t.description, revisionOnly: t.revisionOnly }));
   const strengths = (await topicStrengths(student.id, [trackId])).get(trackId) ?? [];
-  const mix = keyed.map((t) => ({ key: t.key, name: t.name, strength: strengths.find((s) => s.id === t.id)?.strength ?? ("not_tested" as const), revision: t.revisionOnly }));
+  const mix = keyed.map((t) => {
+    const s = strengths.find((x) => x.id === t.id);
+    return { key: t.key, name: t.name, strength: s?.strength ?? ("not_tested" as const), answered: s?.answered ?? 0, revision: t.revisionOnly };
+  });
 
   const { pool } = await loadPool(trackId);
   const waiting = forExam ? [] : awaitingRewording(pool);

@@ -4,6 +4,44 @@ import { inSentence, nextExamFocus, nextExamPlan, type MixTopic } from "./examMi
 const t = (key: string, strength: MixTopic["strength"], name = key): MixTopic => ({ key, name, strength });
 const count = (plan: ReturnType<typeof nextExamPlan>, f: (s: (typeof plan)[number]) => boolean) => plan.filter(f).length;
 
+describe("nextExamPlan: least-asked topics first (2026-12-14)", () => {
+  const asked = (key: string, strength: MixTopic["strength"], answered: number): MixTopic => ({ key, name: key, strength, answered });
+
+  it("reaches topics at the end of the list that were never asked (the 12-topic mastery track)", () => {
+    // 3 needing work, 7 strong-but-not-mastered or untried (planned as not tested), the last 2 never asked.
+    const topics = [
+      asked("T1", "needs_work", 9), asked("T2", "needs_work", 8), asked("T3", "needs_work", 9),
+      asked("T4", "not_tested", 7), asked("T5", "not_tested", 9), asked("T6", "not_tested", 6), asked("T7", "not_tested", 7),
+      asked("T8", "not_tested", 4), asked("T9", "not_tested", 5), asked("T10", "not_tested", 1),
+      asked("T11", "not_tested", 0), asked("T12", "not_tested", 0),
+    ];
+    const keys = nextExamPlan(topics).map((s) => s.topicKey);
+    expect(keys).toContain("T11");
+    expect(keys).toContain("T12");
+    expect(keys).toContain("T10");
+  });
+
+  it("over several papers, leaves no topic out for more than 3 papers in a row (9 topics share 3 slots)", () => {
+    const answered = new Map(Array.from({ length: 12 }, (_, i) => [`T${i + 1}`, i < 10 ? 3 : 0]));
+    const strength = (k: string): MixTopic["strength"] => (["T1", "T2", "T3"].includes(k) ? "needs_work" : "not_tested");
+    const missedRun = new Map([...answered.keys()].map((k) => [k, 0]));
+    for (let paper = 0; paper < 8; paper++) {
+      const plan = nextExamPlan([...answered.keys()].map((k) => asked(k, strength(k), answered.get(k)!)));
+      for (const k of answered.keys()) {
+        const n = plan.filter((s) => s.topicKey === k).length;
+        answered.set(k, answered.get(k)! + n);
+        missedRun.set(k, n ? 0 : missedRun.get(k)! + 1);
+        expect(missedRun.get(k), `${k} after paper ${paper + 1}`).toBeLessThanOrEqual(3);
+      }
+    }
+  });
+
+  it("keeps track order between topics asked equally often", () => {
+    const plan = nextExamPlan([asked("A", "not_tested", 2), asked("B", "not_tested", 2), asked("C", "not_tested", 2), asked("D", "not_tested", 2)], { total: 2, mix: { needsWork: 0.5, notTested: 0.3, strong: 0.2 } });
+    expect(plan.map((s) => s.topicKey).sort()).toEqual(["A", "B"]);
+  });
+});
+
 describe("nextExamPlan (rules §4, later exams)", () => {
   it("is about 50% needs work, 30% not tested, 20% strong", () => {
     const plan = nextExamPlan([t("A", "needs_work"), t("B", "not_tested"), t("C", "strong")]);

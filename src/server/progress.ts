@@ -8,8 +8,9 @@ import { examQuestions, questions, topicResults, topics } from "./db/schema";
 /**
  * `done`: the angles answered right (domain/angles.ts); `mastered`: strong with every required angle done (owner,
  * 2026-12-11). Only tracks whose goal coverage is "all_mastered" need it, but it is worked out for every track.
+ * `answered`: how many answers the topic has had so far (the planner asks the least-asked topics first).
  */
-export type TopicWithStrength = { id: string; name: string; position: number; strength: Strength; revisionOnly: boolean; done: Set<Angle>; mastered: boolean };
+export type TopicWithStrength = { id: string; name: string; position: number; strength: Strength; revisionOnly: boolean; done: Set<Angle>; mastered: boolean; answered: number };
 
 /**
  * Every topic of the given tracks with the student's current strength (rules §4: last 5 answers per topic; once
@@ -41,9 +42,11 @@ export async function topicStrengths(studentId: string, trackIds: string[], tx: 
     byExam.set(r.topicId, groups);
   }
   for (const t of tps) {
-    const strength = strengthOverTime((byExam.get(t.id) ?? []).map((g) => g.results));
+    const groups = byExam.get(t.id) ?? [];
+    const strength = strengthOverTime(groups.map((g) => g.results));
     const done = doneAngles(byAngle.get(t.id) ?? []);
-    out.get(t.trackId)!.push({ id: t.id, name: t.name, position: t.position, strength, revisionOnly: t.revisionOnly, done, mastered: isMastered(strength === "strong", done) });
+    const answered = groups.reduce((n, g) => n + g.results.length, 0);
+    out.get(t.trackId)!.push({ id: t.id, name: t.name, position: t.position, strength, revisionOnly: t.revisionOnly, done, mastered: isMastered(strength === "strong", done), answered });
   }
   return out;
 }

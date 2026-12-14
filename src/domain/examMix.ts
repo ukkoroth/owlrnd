@@ -2,7 +2,8 @@ import { rules } from "@/config/rules";
 import { assignTypes, type PlanSlot } from "./examPlan";
 import type { Strength } from "./topicStrength";
 
-export type MixTopic = { key: string; name: string; strength: Strength };
+/** `answered`: answers the topic has had so far; within a strength group the least-asked topics come first. */
+export type MixTopic = { key: string; name: string; strength: Strength; answered?: number };
 export type Focus = Strength | "revision";
 export type MixSlot = PlanSlot & { focus: Focus; harder: boolean };
 
@@ -10,13 +11,15 @@ export type MixSlot = PlanSlot & { focus: Focus; harder: boolean };
  * Rules §4, later exams: about 50% needs-work topics, 30% not-tested topics and 20% strong topics as repeats.
  * A category with no topics gives its share to the others; when every topic is strong, all questions are on strong
  * topics at a harder level. At least half multiple choice, multiple choice first.
+ * Within a group, the topics asked least so far come first, then track order (2026-12-14: on a 12-topic mastery track
+ * the last two topics were never reached, as the group always started from its first topic).
  */
 export type MixOptions = { total: number; mix: { needsWork: number; notTested: number; strong: number } };
 
 export function nextExamPlan(topics: MixTopic[], opts: MixOptions = { total: rules.exam.maxQuestions, mix: rules.exam.mix }): MixSlot[] {
   if (!topics.length) return [];
   const groups: Record<Strength, MixTopic[]> = { needs_work: [], not_tested: [], strong: [] };
-  for (const t of topics) groups[t.strength].push(t);
+  for (const t of leastAskedFirst(topics)) groups[t.strength].push(t);
 
   const shares: Record<Strength, number> = { needs_work: opts.mix.needsWork, not_tested: opts.mix.notTested, strong: opts.mix.strong };
   const present = (Object.keys(groups) as Strength[]).filter((k) => groups[k].length);
@@ -43,6 +46,11 @@ export function nextExamPlan(topics: MixTopic[], opts: MixOptions = { total: rul
   return sortPaper(slots);
 }
 
+/** Topics asked least so far first; ties keep track order (a stable sort). */
+export function leastAskedFirst<T extends { answered?: number }>(topics: T[]): T[] {
+  return [...topics].sort((a, b) => (a.answered ?? 0) - (b.answered ?? 0));
+}
+
 const focusRank: Record<Focus, number> = { needs_work: 0, not_tested: 1, strong: 2, revision: 3 };
 function sortPaper(slots: MixSlot[]): MixSlot[] {
   const rank = (s: MixSlot) => (s.type === "multiple_choice" ? 0 : 1);
@@ -59,7 +67,7 @@ export function planWithRevision(active: MixTopic[], revision: MixTopic[], total
   if (!active.length) return nextExamPlan(revision, { total, mix: rules.exam.mix });
   const nRevision = Math.min(rules.exam.revisionQuestionsPerExam, total - 1);
   const activeSlots = nextExamPlan(active, { total: total - nRevision, mix: rules.exam.mix });
-  const byNeed = [...revision].sort((a, b) => focusRank[a.strength] - focusRank[b.strength]);
+  const byNeed = leastAskedFirst(revision).sort((a, b) => focusRank[a.strength] - focusRank[b.strength]);
   const revisionSlots: MixSlot[] = Array.from({ length: nRevision }, (_, i) => ({
     topicKey: byNeed[i % byNeed.length]!.key,
     type: "short",

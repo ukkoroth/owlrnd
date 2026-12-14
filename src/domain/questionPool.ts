@@ -86,7 +86,7 @@ export const needsTopUp = (unusedLeft: number, awaiting: number) => unusedLeft <
 /**
  * What a background top-up asks for, at most `rules.pool.batchMax` questions: first a new wording of each missed
  * question waiting for one (a "retry" slot, up to half the batch), then only the new questions the stock lacks:
- * each topic up to `rules.pool.stockPerTopic` for its strength (weak topics first), then the whole pool up to
+ * each topic up to `rules.pool.stockPerTopic` for its strength (weak topics first, then the least asked), then the whole pool up to
  * `rules.pool.examsAhead` exams, spread by the exam mix (rules §4). At least half multiple choice.
  * `stock`: unused questions per topic key now. Nothing lacking and nothing to reword: an empty plan, so no AI call.
  */
@@ -111,7 +111,7 @@ export function poolWritePlan(
   const target = (t: MixTopic, isRevision: boolean) => (isRevision ? rules.pool.stockPerTopic.revision : rules.pool.stockPerTopic[t.strength]);
   const rank = { needs_work: 0, not_tested: 1, strong: 2 } as const;
   const byNeed = [...active.map((t) => ({ t, rev: false })), ...revision.map((t) => ({ t, rev: true }))].sort(
-    (a, b) => Number(a.rev) - Number(b.rev) || rank[a.t.strength] - rank[b.t.strength],
+    (a, b) => Number(a.rev) - Number(b.rev) || rank[a.t.strength] - rank[b.t.strength] || (a.t.answered ?? 0) - (b.t.answered ?? 0),
   );
   const fresh: PlanSlot[] = [];
   const left = room - gaps.length;

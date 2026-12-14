@@ -63,6 +63,14 @@ describe("poolWritePlan", () => {
   const S = rules.pool.stockPerTopic;
   const count = (plan: { topicKey: string; retryOf?: string }[], k: string) => plan.filter((s) => s.topicKey === k && !s.retryOf).length;
 
+  it("stocks the least-asked topic first when there is room for only some (2026-12-14)", () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({ key: `N${i + 1}`, name: `n${i}`, strength: "not_tested" as const, answered: i < 10 ? 5 : 0 }));
+    const plan = poolWritePlan(many, [], [], new Map());
+    const firstTwelve = plan.slice(0, S.not_tested * 2).map((s) => s.topicKey);
+    expect(firstTwelve.filter((k) => k === "N11")).toHaveLength(S.not_tested);
+    expect(firstTwelve.filter((k) => k === "N12")).toHaveLength(S.not_tested);
+  });
+
   it("an empty pool: every topic up to its stock, weak topics most, then up to two exams' worth", () => {
     const plan = poolWritePlan(active, [], [], new Map());
     expect(plan).toHaveLength(rules.pool.examsAhead * rules.exam.maxQuestions);

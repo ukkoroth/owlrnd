@@ -68,6 +68,22 @@ When a track becomes active, or a material update is applied, one AI call reads 
 
 The book's long answers ("Distinguish between…", "Give reason…") are what checkpoints are for. When a topic has a long answer not yet practised, one of the two written answers is that book question, marked point by point like the others. The other written answer stays a two-topic question. The marking points follow v0.3.37's rules: one idea each, never repeated, and a point for every part asked.
 
+## Previous years' question papers (owner question, 2026-12-14)
+
+**Owner's question:** would this include previous years' question papers uploaded with the chapters?
+
+**Today:** an uploaded paper is read like any other page. Its text joins the material the questions are written from, but nothing makes sure its questions are practised, and it is not told apart from a chapter page.
+
+**With this plan:** yes, with three additions.
+
+- **Recognised as a paper.** The list job marks each page as chapter, exercise or past paper, and keeps the paper's year and board ("ICSE 2023, Q3(b)").
+- **Only the questions on the track's topics.** A full paper covers the whole syllabus. Questions on other chapters are left out, and the parent sees how many ("14 of 52 questions are on this track's topics").
+- **The same question in several years counts once,** shown as "asked in 2021, 2023 and 2024". Questions asked more often are practised first and come back more often, since a repeated question is the strongest hint of what the next paper will ask.
+
+The marks printed next to a question ([3]) tell its weight: a 3-mark question becomes a checkpoint written answer, and a 1-mark question an ordinary question.
+
+One upload can serve several tracks. A paper uploaded to one track could later be offered to the learner's other tracks on the same subject. That is not in this plan.
+
 ## Cost
 
 - **The list:** one call per track or material update. The material is about 20,000 characters and about 60 items come back: roughly $0.05–0.10.

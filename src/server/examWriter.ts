@@ -79,7 +79,10 @@ export async function planNextExam(trackId: string, studentId: string, keyed: { 
   // On a mastery track (owner, 2026-12-11), a strong topic not yet mastered is still being worked on: it is planned
   // with the topics still to do, not as a strong repeat.
   const planStrength = (s: (typeof strengths)[number] | undefined) => (!s ? "not_tested" : mastery && s.strength === "strong" && !s.mastered ? "not_tested" : s.strength);
-  const mixTopics = keyed.map((t) => ({ key: t.key, name: t.name, strength: planStrength(strengths.find((s) => s.id === t.id)), revision: !!t.revisionOnly }));
+  const mixTopics = keyed.map((t) => {
+    const s = strengths.find((x) => x.id === t.id);
+    return { key: t.key, name: t.name, strength: planStrength(s), answered: s?.answered ?? 0, revision: !!t.revisionOnly };
+  });
   const doneByTopic = new Map(keyed.map((t) => [t.key, strengths.find((s) => s.id === t.id)?.done ?? new Set<Angle>()]));
   // Near the end of the track, a short end-game paper on the topics left (rules §4, owner 2026-12-02). Otherwise
   // earlier topics kept as revision get about 2 questions and the rest follow the usual mix (rules §3, §4).
