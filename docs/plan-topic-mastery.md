@@ -1,6 +1,6 @@
 # Plan: topic mastery with multiple choice and short answers
 
-Status: approved and built (milestones 1–2 and the missing-pages warning, 2026-12-11); milestone 3 (book questions) not started; 4 parked.
+Status: approved and built (milestones 1–2 and the missing-pages warning, 2026-12-11); milestone 3 (book questions) parked by the owner 2026-12-14 (see plan-book-questions.md); 4 parked.
 
 ## Why
 

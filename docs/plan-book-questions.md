@@ -1,6 +1,6 @@
 # Book questions: practise every question in the uploaded pages (plan, 2026-12-14)
 
-Status: proposed, waiting for the owner's decisions. This is milestone 3 of `plan-topic-mastery.md` ("Facts"), cut down to the part that matters most: the questions printed in the book.
+Status: **parked** by the owner (2026-12-14): owlrnd keeps its present model (questions written from the uploaded pages) rather than working around the book's printed questions. Step 0 (the planner fix) is a bug in the present model and is tracked separately. This is milestone 3 of `plan-topic-mastery.md` ("Facts"), cut down to the part that matters most: the questions printed in the book.
 
 ## Why
 
