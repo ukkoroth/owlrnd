@@ -94,12 +94,16 @@ test("a checkpoint: the card says so, written answers take text and photos, and 
     await expect(page).toHaveURL(/\/marked$/);
 
     // Marked point by point: 2 of 3 typed, 3 of 3 from the photo, with what was read from it.
+    // Wait for the page to be laid out before looking for a question or a page button (both appear only then).
     const at = async (i: number) => {
-      while (!(await page.locator(`[data-question="${i}"]`).isVisible())) {
+      const q = page.locator(`[data-question="${i}"]`);
+      await expect(page.locator("[data-paged-for]")).toHaveAttribute("data-paged-for", /\d+x\d+/);
+      for (let turns = 0; turns < 6 && !(await q.isVisible()); turns++) {
         const next = page.getByRole("button", { name: "Next page" });
         await ((await next.isVisible()) ? next : page.getByRole("button", { name: "Previous page" })).click();
       }
-      return page.locator(`[data-question="${i}"]`);
+      await expect(q).toBeVisible();
+      return q;
     };
     const m1 = await at(0);
     await expect(m1.getByText("Partly correct · 2 of 3 marks")).toBeVisible();
