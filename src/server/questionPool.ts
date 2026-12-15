@@ -17,6 +17,7 @@ import { loadLearner } from "./learners";
 import { topicStrengths } from "./progress";
 import { queueVisuals } from "./visuals";
 import { anglesForPoolWrite, isAngle, wantsHarder, type Angle } from "@/domain/angles";
+import { shortMarking, subjectStyleOf } from "@/domain/subjectStyle";
 
 /**
  * The question pool (roadmap 23, owner 2026-11-18; domain/questionPool.ts). The pool is the track's own question
@@ -132,6 +133,7 @@ export async function writePool(trackId: string, forExam?: PlanSlot[]): Promise<
   const written = await withAiContext({ purpose: "write_pool", holder: holderRef(holder), studentId: student.id }, async () =>
     ai().writeQuestions({
       trackName: track.name ?? "",
+      subjectStyle: subjectStyleOf(track),
       audience: student.type === "self_managed" ? "learner" : "parent",
       level: student.type === "self_managed" ? `a learner preparing on their own for the exam in "${track.name ?? ""}"` : formatClass(student.className),
       topics: keyed,
@@ -154,7 +156,7 @@ export async function writePool(trackId: string, forExam?: PlanSlot[]): Promise<
     options: q.type === "multiple_choice" ? q.options.map((o) => o.trim()) : [],
     correctOption: q.type === "multiple_choice" ? q.correctIndex : null,
     expectedAnswer: q.type === "short" ? q.expectedAnswer!.trim() : null,
-    marks: q.type === "multiple_choice" ? rules.marks.multipleChoice : rules.marks.short,
+    ...(q.type === "multiple_choice" ? { marks: rules.marks.multipleChoice } : shortMarking(q, keyed.find((t) => t.key === q.topicKey)!.id)),
     difficulty: q.difficulty,
     explanation: q.explanation.trim(),
     variantOf: originalOf(i),

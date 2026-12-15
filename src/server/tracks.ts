@@ -220,6 +220,7 @@ export async function createTrack(input: { trackId: string; studentName: string 
         goalRunLength: p.goal!.runLength,
         goalProgress: 0,
         focusNotes: p.focusNotes,
+        subjectStyle: p.subjectStyle ?? null,
         nextExam: "writing",
         activatedAt: new Date(),
         // Topic mastery (owner, 2026-12-11): new tracks need every topic mastered, not only strong.

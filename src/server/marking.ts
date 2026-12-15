@@ -15,6 +15,7 @@ import { fileStore } from "./files";
 import type { LongAnswerToMark } from "./ai";
 import { enqueue } from "./jobs/queue";
 import { queueFacts } from "./facts";
+import { subjectStyleOf } from "@/domain/subjectStyle";
 import { topicStrengths } from "./progress";
 
 type QuestionMark = {
@@ -28,6 +29,10 @@ type QuestionMark = {
   points?: boolean[];
   readFromPhoto?: string | null;
   topics?: { topicId: string; correct: boolean }[];
+  /** Humanities (owner, 2026-12-15): "As per the textbook: …" when marks were given for other words. */
+  textbookNote?: string | null;
+  /** Humanities: parts the marker found in an older question written without them, stored on the question. */
+  partsFound?: string[];
 };
 
 type PhotoType = LongAnswerToMark["photos"][number]["mediaType"];
@@ -41,6 +46,9 @@ export async function markExamJob(payload: unknown) {
   const { examId } = payload as { examId: string };
   const [exam] = await db.select().from(exams).where(eq(exams.id, examId));
   if (!exam || exam.status !== "marking") return;
+
+  const [styleOf] = await db.select({ name: tracks.name, subjectStyle: tracks.subjectStyle }).from(tracks).where(eq(tracks.id, exam.trackId));
+  const style = subjectStyleOf(styleOf ?? { name: null });
 
   const rows = await db
     .select({ q: questions, a: answers })
@@ -81,19 +89,36 @@ export async function markExamJob(payload: unknown) {
       const given = (a?.text ?? "").trim();
       if (!given) result.push({ ...base, awarded: 0, correct: false, reason: null, by: "rule" }); // blank counts as wrong (§5)
       else if (exactMatch(q.expectedAnswer ?? "", given)) result.push({ ...base, awarded: q.marks, correct: true, reason: null, by: "rule" });
-      else toAi.push({ questionId: q.id, key: `A${toAi.length + 1}`, question: q.prompt, expected: q.expectedAnswer ?? "", given });
+      else
+        toAi.push({
+          questionId: q.id,
+          key: `A${toAi.length + 1}`,
+          question: q.prompt,
+          expected: q.expectedAnswer ?? "",
+          given,
+          style,
+          // Humanities short answers asking for several things (owner, 2026-12-15): a mark per part.
+          parts: style === "humanities" ? (q.markingPoints ?? []).map((p) => p.text) : [],
+        });
     }
   }
   if (toAi.length) {
     // Never limited by the daily limits or the budget: a submitted exam is always marked.
     const learner = await loadLearner(exam.studentId);
     const marked = await withAiContext({ purpose: "mark_answers", holder: learner ? holderRef(learner.holder) : null, studentId: exam.studentId }, () =>
-      ai().markAnswers(toAi.map(({ key, question, expected, given }) => ({ key, question, expected, given }))),
+      ai().markAnswers(toAi.map(({ key, question, expected, given, style, parts }) => ({ key, question, expected, given, style, parts }))),
     );
     for (const m of marked) {
       const src = toAi.find((t) => t.key === m.key)!;
       const q = rows.find((r) => r.q.id === src.questionId)!.q;
-      result.push({ questionId: q.id, topicId: q.topicId, awarded: m.correct ? q.marks : 0, correct: m.correct, reason: m.correct ? null : m.reason || null, by: "ai" });
+      if (m.partsMet?.length) {
+        // A mark per part; an older question gets the parts the marker found, and their marks, from now on.
+        const { awarded } = longResult(m.partsMet, m.partsMet.length);
+        if (m.partsFound?.length) q.marks = m.partsFound.length;
+        result.push({ questionId: q.id, topicId: q.topicId, awarded, correct: m.correct, reason: m.correct ? null : m.reason || null, by: "ai", points: m.partsMet, textbookNote: m.textbookNote ?? null, partsFound: m.partsFound ?? undefined });
+      } else {
+        result.push({ questionId: q.id, topicId: q.topicId, awarded: m.correct ? q.marks : 0, correct: m.correct, reason: m.correct ? null : m.reason || null, by: "ai", textbookNote: m.textbookNote ?? null });
+      }
     }
   }
 
@@ -138,6 +163,13 @@ export async function markExamJob(payload: unknown) {
     const [track] = await tx.select().from(tracks).where(eq(tracks.id, exam.trackId));
     const before = (await topicStrengths(exam.studentId, [exam.trackId], tx)).get(exam.trackId) ?? [];
 
+    // Parts found in an older humanities question are kept with it, so its marks and parts show on the marked paper.
+    for (const r of result.filter((r) => r.partsFound?.length)) {
+      await tx
+        .update(questions)
+        .set({ marks: r.partsFound!.length, markingPoints: r.partsFound!.map((text) => ({ text, topicId: r.topicId })) })
+        .where(eq(questions.id, r.questionId));
+    }
     await tx.insert(marks).values(
       result.map((r) => ({
         examId,
@@ -148,6 +180,7 @@ export async function markExamJob(payload: unknown) {
         markedBy: r.by,
         points: r.points ?? null,
         readFromPhoto: r.readFromPhoto ?? null,
+        textbookNote: r.textbookNote ?? null,
       })),
     );
     // A written answer gives a result for each topic it covers: right when all that topic's points were met.

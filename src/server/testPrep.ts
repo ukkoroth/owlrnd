@@ -36,6 +36,7 @@ import { enqueue } from "./jobs/queue";
 import type { JobContext } from "./jobs/worker";
 import { authorizeTrack, loadLearner, type AuthorizedLearner } from "./learners";
 import { queueVisuals, unskipVisuals } from "./visuals";
+import { shortMarking, subjectStyleOf } from "@/domain/subjectStyle";
 
 /**
  * Test prep (owner, 2026-12-10; docs/plan-test-prep.md). On a track that reached its goal the learner presses Test
@@ -414,6 +415,7 @@ export async function writeTestPrepJob(payload: unknown, ctx: JobContext) {
       written = await withAiContext({ purpose: "write_test_prep", holder: holderRef(learner.holder), studentId: learner.student.id }, async () =>
         ai().writeQuestions({
           trackName: track.name ?? "",
+          subjectStyle: subjectStyleOf(track),
           audience: learner.student.type === "self_managed" ? "learner" : "parent",
           level: await levelOf(learner, track.name ?? ""),
           topics: keyed,
@@ -442,7 +444,7 @@ export async function writeTestPrepJob(payload: unknown, ctx: JobContext) {
             options: q.type === "multiple_choice" ? q.options.map((o) => o.trim()) : [],
             correctOption: q.type === "multiple_choice" ? q.correctIndex : null,
             expectedAnswer: q.type === "short" ? q.expectedAnswer!.trim() : null,
-            marks: q.type === "multiple_choice" ? rules.marks.multipleChoice : rules.marks.short,
+            ...(q.type === "multiple_choice" ? { marks: rules.marks.multipleChoice } : shortMarking(q, keyed.find((t) => t.key === q.topicKey)!.id)),
             difficulty: q.difficulty,
             explanation: q.explanation.trim(),
           })),

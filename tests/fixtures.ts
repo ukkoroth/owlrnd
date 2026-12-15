@@ -144,7 +144,7 @@ export async function closeDb() {
   await p?.end();
 }
 
-export type FixtureQuestion = { type: "multiple_choice" | "short" | "long"; /** A written answer's marking points (checkpoints), each naming a topic by its index. */ points?: { text: string; topic: number }[]; prompt: string; options?: string[]; correct?: number; expected?: string; explanation?: string; /** A picture (domain/visualScene.ts), already drawn. */ visual?: unknown };
+export type FixtureQuestion = { type: "multiple_choice" | "short" | "long"; /** A written answer's marking points (checkpoints), or a humanities short answer's parts, each naming a topic by its index. */ points?: { text: string; topic: number }[]; prompt: string; options?: string[]; correct?: number; expected?: string; explanation?: string; /** A picture (domain/visualScene.ts), already drawn. */ visual?: unknown };
 
 /** An active track with one ready exam, written straight to the database (no AI). */
 export async function createTrackWithExam(
@@ -214,7 +214,8 @@ export async function createTrackWithExam(
         q.expected ?? null,
         q.explanation ?? `SECRET-EXPLANATION-${i + 1}`,
         q.visual ? JSON.stringify(q.visual) : null,
-        q.type === "long" ? (q.points?.length ?? 3) : 1,
+        // A humanities short answer with parts (owner, 2026-12-15) earns a mark per part.
+        q.type === "long" ? (q.points?.length ?? 3) : (q.points?.length ?? 1),
         q.type === "long" ? 3 : 2,
         q.points ? JSON.stringify(q.points.map((p) => ({ text: p.text, topicId: tp[p.topic]!.id }))) : null,
         q.type === "long" ? "explain" : null,

@@ -425,6 +425,18 @@ export const rules = {
     scoreOutOf: 10,
   },
 
+  /**
+   * Humanities marking (owner, 2026-12-15): on these subjects a short answer is marked for its idea, not the textbook's
+   * wording; any valid point that is true and relevant counts, even if the chapter doesn't give it; a question asking
+   * for several things gets a mark per part. Matched against the subject in the track name ("Geography: …"), case
+   * ignored, when the track has no stored style. Languages are not listed: they keep the default marking.
+   */
+  subjects: {
+    humanities: ["Geography", "History", "Civics", "History and civics", "Political science", "Economics", "Social studies", "Social science", "EVS", "Environmental studies", "Sociology"],
+    /** Most parts (marks) a humanities short answer may ask for. */
+    maxShortParts: 3,
+  },
+
   /** §7 Suggestions on the Today tab */
   suggestions: {
     max: 3,

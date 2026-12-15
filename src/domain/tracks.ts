@@ -1,4 +1,5 @@
 import { rules } from "@/config/rules";
+import type { SubjectStyle } from "./subjectStyle";
 
 export type Goal = { threshold: number; runLength: number };
 export type TopicDraft = { name: string; description: string };
@@ -18,6 +19,8 @@ export type TrackPreview = {
    * the page numbers. One or two sentences for the parent, shown as a warning in the preview panel; null otherwise.
    */
   materialWarning?: string | null;
+  /** "humanities" for geography, history, civics and the like (owner, 2026-12-15): their short answers are marked for the idea. */
+  subjectStyle?: SubjectStyle | null;
 };
 
 export const emptyPreview: TrackPreview = { name: null, topics: [], testDate: null, testLabel: null, goal: null, focusNotes: null, materialWarning: null };
@@ -120,6 +123,7 @@ export function sanitizePreview(raw: TrackPreview, today: string): TrackPreview 
     goal: isValidGoal(raw.goal) ? { threshold: raw.goal.threshold, runLength: raw.goal.runLength } : null,
     focusNotes: clip(raw.focusNotes, 500),
     materialWarning: clip(raw.materialWarning ?? null, 400),
+    subjectStyle: raw.subjectStyle === "humanities" || raw.subjectStyle === "science" ? raw.subjectStyle : null,
   };
 }
 

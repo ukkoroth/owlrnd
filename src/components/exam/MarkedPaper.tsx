@@ -29,6 +29,7 @@ export function MarkedPaper({ paper, backHref, backLabel = "Back to result", don
   const { areaRef, measureRef, pages, columns, page, setPage, pageCount } = usePaging(qs.length);
   const headings = useMemo(() => sectionHeadings(qs.map((q) => q.type)), [qs]);
   const isLast = page >= pageCount - 1;
+  const hasTextbookNote = qs.some((q) => q.textbookNote);
 
   const photos = photoBase ?? `/api/exam/${paper.id}/photos`;
   const render = (i: number, measure: boolean) =>
@@ -74,6 +75,11 @@ export function MarkedPaper({ paper, backHref, backLabel = "Back to result", don
             <span className="flex items-center gap-2">
               <span aria-hidden="true" className="h-4 w-4 rounded-full border-2 border-paper-wrong" /> Your wrong answer
             </span>
+            {hasTextbookNote && (
+              <span className="flex items-center gap-2">
+                <span aria-hidden="true" className="h-4 w-4 rounded-sm border-2 border-note-line bg-note-fill" /> As per the textbook
+              </span>
+            )}
             {pageCount > 1 && <span className="font-semibold">Page {page + 1} of {pageCount}</span>}
           </div>
           <div className="flex items-center gap-3">
@@ -99,16 +105,19 @@ export function MarkedPaper({ paper, backHref, backLabel = "Back to result", don
 }
 
 function Marked({ index, q, heading, measure }: { index: number; q: MarkedQuestion; heading?: string; measure: boolean }) {
+  // Humanities short answers asking for several things are marked part by part (owner, 2026-12-15).
+  const parts = q.type === "short" && q.points?.length ? q.points : null;
+  const partly = !q.correct && q.awarded > 0;
   return (
     <div data-measure={measure ? index : undefined} data-question={measure ? undefined : index} className="font-paper">
       {heading && <h2 className="mb-3 text-[15px] font-bold uppercase tracking-wide">{heading}</h2>}
       <div className="flex gap-3 text-[17px] leading-snug">
         <span className={`w-5 shrink-0 font-sans text-lg font-bold ${q.correct ? "text-paper-select" : "text-paper-wrong"}`} aria-hidden="true">
-          {q.correct ? "✓" : "✗"}
+          {q.correct ? "✓" : partly ? "½" : "✗"}
         </span>
         <span className="w-7 shrink-0 font-semibold">{index + 1}.</span>
         <p className="whitespace-pre-line">
-          <span className="sr-only">{q.correct ? "Correct. " : "Wrong. "}</span>
+          <span className="sr-only">{q.correct ? "Correct. " : partly ? "Partly correct. " : "Wrong. "}</span>
           <MathText text={q.prompt} />
         </p>
       </div>
@@ -146,8 +155,27 @@ function Marked({ index, q, heading, measure }: { index: number; q: MarkedQuesti
                 Answer: <span className="font-bold text-paper-select"><MathText text={q.expectedAnswer} /></span>
               </p>
             )}
+            {parts && (
+              <>
+                <p className={`mt-1.5 font-sans text-[15px] font-bold ${q.correct ? "text-paper-select" : "text-paper-wrong"}`}>{longLabel(q.awarded, q.marks)}</p>
+                <ul className="mt-1 space-y-1" aria-label="Parts">
+                  {parts.map((p, i) => (
+                    <li key={i} className="flex gap-2.5 text-[16px]">
+                      <span aria-hidden="true" className={`w-4 shrink-0 font-sans font-bold ${p.met ? "text-paper-select" : "text-paper-wrong"}`}>
+                        {p.met ? "✓" : "✗"}
+                      </span>
+                      <span>
+                        <span className="sr-only">{p.met ? "Given: " : "Missed: "}</span>
+                        <MathText text={p.text} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
         )}
+        {q.textbookNote && <TextbookNote text={q.textbookNote} />}
         {!q.correct && (
           <p className="mt-2.5 text-[16px]">
             <strong>Why:</strong> {q.reason ? <><MathText text={q.reason} />{" "}</> : ""}
@@ -157,6 +185,22 @@ function Marked({ index, q, heading, measure }: { index: number; q: MarkedQuesti
         {!q.correct && q.visual && <SceneView scene={q.visual} still={measure} className="mt-3" />}
       </div>
     </div>
+  );
+}
+
+/**
+ * Humanities (owner, 2026-12-15): marks were given for the idea, and this is how the textbook puts it. Amber, so it
+ * reads apart from the ticks and crosses.
+ */
+function TextbookNote({ text }: { text: string }) {
+  const body = text.replace(/^as per the textbook:\s*/i, "");
+  return (
+    <p className="mt-2.5 rounded border-l-4 border-note-line bg-note-fill px-3 py-2 text-[16px] text-note-text">
+      <span className="font-sans text-[12px] font-bold uppercase tracking-wider">As per the textbook</span>
+      <span className="mt-0.5 block">
+        <MathText text={body} />
+      </span>
+    </p>
   );
 }
 

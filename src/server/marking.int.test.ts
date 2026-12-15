@@ -10,7 +10,7 @@ import { writeExamJob } from "./examWriter";
 import { getPaper, saveAnswer, startExam, submitExam } from "./exams";
 import { markExamJob } from "./marking";
 import { topicStrengths } from "./progress";
-import { getResult } from "./results";
+import { getMarkedPaper, getResult } from "./results";
 
 beforeAll(() => {
   process.env.OWLRND_FAKE_AI = "1";
@@ -114,6 +114,68 @@ describe("marking (rules §6) and the next exam (rules §4)", () => {
     const ms = await db.select().from(marks).innerJoin(questions, eq(questions.id, marks.questionId)).where(eq(marks.examId, examId));
     const blankShort = ms.filter((m) => m.questions.type === "short" && m.marks.markedBy === "rule" && m.marks.verdict === "missed");
     expect(blankShort.length).toBeGreaterThan(0);
+  });
+
+  it("humanities (owner, 2026-12-15): marks the idea and each part, keeps found parts, and notes the textbook's words", async () => {
+    const { student, trackId, examId } = await family();
+    await db.update(tracks).set({ name: "Geography: Disasters" }).where(eq(tracks.id, trackId));
+    const shorts = (await db.select({ q: questions }).from(examQuestions).innerJoin(questions, eq(questions.id, examQuestions.questionId)).where(eq(examQuestions.examId, examId)))
+      .map((r) => r.q)
+      .filter((q) => q.type === "short");
+    expect(shorts.length).toBeGreaterThanOrEqual(3);
+    const [threeParts, otherWords, older] = shorts;
+    // A question written with 3 parts; one in the textbook's words given in other words; an older one without parts.
+    await db
+      .update(questions)
+      .set({ expectedAnswer: "Food, freshwater and clothes", marks: 3, markingPoints: ["Food", "Freshwater", "Clothes"].map((text) => ({ text, topicId: threeParts!.topicId })) })
+      .where(eq(questions.id, threeParts!.id));
+    await db.update(questions).set({ expectedAnswer: "Uncovered food and water" }).where(eq(questions.id, otherWords!.id));
+    await db.update(questions).set({ expectedAnswer: "Galena, Illinois" }).where(eq(questions.id, older!.id));
+
+    await startExam(student.id, examId);
+    const paper = (await getPaper(student.id, examId))!;
+    expect(paper.questions.find((q) => q.id === threeParts!.id)!.marks).toBe(3);
+    for (const q of paper.questions) {
+      const [full] = await db.select().from(questions).where(eq(questions.id, q.id));
+      const text =
+        q.id === threeParts!.id ? "food, freshwater and chargers" : q.id === otherWords!.id ? "in other words contaminated food and water" : q.id === older!.id ? "Galena in Ohio" : full!.expectedAnswer;
+      await saveAnswer(student.id, examId, q.id, q.type === "multiple_choice" ? { chosenOption: full!.correctOption, text: null } : { chosenOption: null, text });
+    }
+    await submitExam(student.id, examId);
+
+    const real = fake.fakeMarkAnswers;
+    const spy = vi.spyOn(fake, "fakeMarkAnswers").mockImplementation(async (answers) => {
+      const out = await real(answers);
+      // The marker splits the older question into the town and the state.
+      return out.map((m) => (answers.find((a) => a.key === m.key)!.expected === "Galena, Illinois" ? { ...m, correct: false, partsMet: [true, false], partsFound: ["Galena", "Illinois"] } : m));
+    });
+    onTestFinished(() => spy.mockRestore());
+    await markExamJob({ examId });
+    const sent = spy.mock.calls.flatMap((c) => c[0]);
+    expect(sent.every((a) => a.style === "humanities")).toBe(true);
+    expect(sent.find((a) => a.expected.startsWith("Food"))!.parts).toEqual(["Food", "Freshwater", "Clothes"]);
+
+    const markOf = async (id: string) => (await db.select().from(marks).where(and(eq(marks.examId, examId), eq(marks.questionId, id))))[0]!;
+    expect(await markOf(threeParts!.id)).toMatchObject({ marksAwarded: 2, verdict: "missed", points: [true, true, false] });
+    expect(await markOf(otherWords!.id)).toMatchObject({ marksAwarded: 1, verdict: "correct", textbookNote: "As per the textbook: Uncovered food and water. Write it this way in your exam." });
+    expect(await markOf(older!.id)).toMatchObject({ marksAwarded: 1, verdict: "missed", points: [true, false] });
+    const [olderNow] = await db.select().from(questions).where(eq(questions.id, older!.id));
+    expect(olderNow).toMatchObject({ marks: 2, markingPoints: [{ text: "Galena" }, { text: "Illinois" }] });
+
+    // A part-right answer is not yet right for the topic (as with checkpoints).
+    const tr = await db.select().from(topicResults).where(and(eq(topicResults.examId, examId), eq(topicResults.questionId, threeParts!.id)));
+    expect(tr.map((t) => t.correct)).toEqual([false]);
+    // Score: 8 one-mark questions right (the reworded one included), 2 of 3 and 1 of 2: 11 of 13 marks.
+    expect((await db.select().from(exams).where(eq(exams.id, examId)))[0]!.score).toBe(Math.round((11 / 13) * 10));
+
+    const mp = (await getMarkedPaper(student.id, examId))!;
+    const shown = mp.questions.find((q) => q.id === threeParts!.id)!;
+    expect(shown.points).toEqual([
+      { text: "Food", topic: "", met: true },
+      { text: "Freshwater", topic: "", met: true },
+      { text: "Clothes", topic: "", met: false },
+    ]);
+    expect(mp.questions.find((q) => q.id === otherWords!.id)!.textbookNote).toMatch(/^As per the textbook: Uncovered food and water/);
   });
 
   it("stops the track when the goal is reached, and writes no next exam", async () => {

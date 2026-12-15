@@ -23,6 +23,7 @@ import { sampleTrack } from "@/content/samples";
 import { assignAngles, assignAnglesFast, isAngle, wantsHarder, type Angle } from "@/domain/angles";
 import { coverageOf } from "@/domain/goals";
 import { checkpointDue, shortenPlan, writtenSlots, type LongQuestion, type WrittenSlot } from "@/domain/checkpoint";
+import { shortMarking, subjectStyleOf } from "@/domain/subjectStyle";
 
 const RETRIES_PER_EXAM = 2;
 const AVOID_LAST_EXAMS = 3; // rules §4: no identical question within 3 exams
@@ -257,6 +258,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
           return withAiContext({ purpose: "write_exam", holder: holderRef(holder), studentId: student.id }, async () =>
             ai().writeQuestions({
               trackName: track.name ?? "",
+              subjectStyle: subjectStyleOf(track),
               // A child's class, or (self-managed) the exam they are preparing for, which the track's name and material give.
               audience,
               level,
@@ -288,7 +290,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
             options: q.type === "multiple_choice" ? q.options.map((o) => o.trim()) : [],
             correctOption: q.type === "multiple_choice" ? q.correctIndex : null,
             expectedAnswer: q.type === "short" ? q.expectedAnswer!.trim() : null,
-            marks: q.type === "multiple_choice" ? rules.marks.multipleChoice : rules.marks.short,
+            ...(q.type === "multiple_choice" ? { marks: rules.marks.multipleChoice } : shortMarking(q, keyed.find((t) => t.key === q.topicKey)!.id)),
             difficulty: q.difficulty,
             explanation: q.explanation.trim(),
             angle: q.angle ?? null,

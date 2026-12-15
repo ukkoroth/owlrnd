@@ -9,6 +9,7 @@ const ready: TrackPreview = {
   goal: { threshold: 9, runLength: 3 },
   focusNotes: null,
   materialWarning: null,
+  subjectStyle: "science",
 };
 
 describe("goalLabel (rules §3)", () => {
@@ -68,6 +69,11 @@ describe("sanitizePreview (never trust the AI's fields as-is)", () => {
   const today = "2026-11-14";
   it("keeps a good preview", () => {
     expect(sanitizePreview(ready, today)).toEqual(ready);
+  });
+  it("keeps only a known subject style (owner, 2026-12-15)", () => {
+    expect(sanitizePreview({ ...ready, subjectStyle: "humanities" }, today).subjectStyle).toBe("humanities");
+    expect(sanitizePreview({ ...ready, subjectStyle: "arts" as never }, today).subjectStyle).toBeNull();
+    expect(sanitizePreview({ ...ready, subjectStyle: undefined }, today).subjectStyle).toBeNull();
   });
   it("drops past or invalid dates (and their label), bad goals, blank and duplicate topics", () => {
     const out = sanitizePreview(

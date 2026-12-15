@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 import type { StoredPreview, StoredUpdate } from "@/domain/tracks";
+import type { SubjectStyle } from "@/domain/subjectStyle";
 import type { Scene } from "@/domain/visualScene";
 import type { Angle } from "@/domain/angles";
 import type { CheckState, PieceLesson } from "@/domain/missingPiece";
@@ -315,6 +316,11 @@ export const tracks = pgTable(
      * mastery), null on older tracks, which keep rules.goal.coverage.
      */
     goalCoverage: text("goal_coverage").$type<"all_strong" | "all_tested" | "off" | "all_mastered">(),
+    /**
+     * How short answers are written and marked (owner, 2026-12-15): "humanities" marks the idea, part by part, with a
+     * note when the textbook words it differently. Null on older tracks: read from the track name (domain/subjectStyle).
+     */
+    subjectStyle: text("subject_style").$type<SubjectStyle>(),
   },
   (t) => [index("tracks_student_idx").on(t.studentId, t.status)],
 );
@@ -601,6 +607,8 @@ export const marks = pgTable(
     points: jsonb("points").$type<boolean[]>(),
     /** A written answer with photos: what the AI read from them, shown so a misread is easy to spot. */
     readFromPhoto: text("read_from_photo"),
+    /** Humanities (owner, 2026-12-15): marks given for the idea, with how the textbook puts it ("As per the textbook: …"). */
+    textbookNote: text("textbook_note"),
   },
   (t) => [primaryKey({ columns: [t.examId, t.questionId] })],
 );

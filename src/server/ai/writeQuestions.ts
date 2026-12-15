@@ -5,6 +5,8 @@ import { tooManyRepeats } from "@/domain/flashcards";
 import { AiError, generateStructured } from "./client";
 import { writtenExamSchema } from "./schemas";
 import type { Audience } from "./voice";
+import type { SubjectStyle } from "@/domain/subjectStyle";
+import { rules } from "@/config/rules";
 import { parseScene } from "@/domain/visualScene";
 import { SCENE_FORMAT } from "./drawVisuals";
 
@@ -28,6 +30,8 @@ export type WriteQuestionsInput = {
    * are new wordings of questions the learner missed.
    */
   bank?: boolean;
+  /** "humanities" (owner, 2026-12-15): short answers asking for several things list their parts, a mark each. */
+  subjectStyle?: SubjectStyle;
 };
 
 const PARENT_SYSTEM = `You write short practice exams for school students, like a printed exam paper. Each exam follows a plan that says, for every question in order, which topic it covers and whether it is multiple choice or a short answer.
@@ -65,7 +69,15 @@ const LEARNER_SYSTEM = PARENT_SYSTEM.replace("for school students,", "for learne
   .replace("Write clearly for a school-age child; content must be suitable for children.", "Write clearly, in the style of the exam they are preparing for; content must be suitable for students.")
   .replace("harder than usual for this class", "harder than usual for this exam");
 
-export const systemFor = (audience: Audience) => (audience === "parent" ? PARENT_SYSTEM : LEARNER_SYSTEM);
+/** Humanities papers (owner, 2026-12-15): marked for the idea, with a mark per part, like a geography or history paper. */
+const HUMANITIES = `
+
+Humanities paper. Short answers are marked for the idea, not the exact words, and each part asked for earns a mark:
+- A short answer that asks for several things ("Name three…", "Name the town and the state…", "State two causes…") lists them in "parts": the expected answer for each part, in the textbook's words, at most ${rules.subjects.maxShortParts} parts. The question says how many things to give. The expected answer still gives the whole answer in one line.
+- A short answer that asks for one thing has "parts": null. Multiple choice always has "parts": null.`;
+
+export const systemFor = (audience: Audience, style: SubjectStyle = "science") =>
+  (audience === "parent" ? PARENT_SYSTEM : LEARNER_SYSTEM) + (style === "humanities" ? HUMANITIES : "");
 
 function prompt(input: WriteQuestionsInput, previousErrors: string[] = []) {
   return [
@@ -112,7 +124,7 @@ export async function writeQuestions(input: WriteQuestionsInput): Promise<Writte
   let errors: string[] = [];
   for (let attempt = 0; attempt < 2; attempt++) {
     const out = await generateStructured({
-      system: systemFor(input.audience),
+      system: systemFor(input.audience, input.subjectStyle),
       messages: [{ role: "user", content: prompt(input, errors) }],
       schema: writtenExamSchema,
       effort: "high",

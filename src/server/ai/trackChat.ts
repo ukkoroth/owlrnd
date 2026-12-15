@@ -35,6 +35,7 @@ What a track has:
 - test date and what the test is called, only if the parent gives them.
 - goal: "X / 10 or better in N exams in a row, with every topic mastered". Suggest ${goalLabel({ threshold: rules.goal.defaultThreshold, runLength: rules.goal.defaultRunLength }, rules.goal.newTrackCoverage)} unless the parent asks for something else. When it is reached, the track stops until the parent adds topics. When you propose the goal, say in one short sentence that every topic must also be mastered: answered right when asked to recall it, apply it and explain it, not only to pick it from options. The parent can change X and N, but not this part.
 - focus notes: preferences the parent states about the questions (for example more calculations on one topic).
+- subject style: "humanities" for geography, history, civics, economics, social studies and the like (their short answers are marked for the idea and get a mark per part); "science" for sciences, maths and languages. Set it from the subject; you need not mention it to the parent.
 Each exam has up to ${rules.exam.maxQuestions} questions, multiple choice and short answers (a word or one sentence). There are no long written answers.
 
 How to chat:

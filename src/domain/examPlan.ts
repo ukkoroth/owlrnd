@@ -68,6 +68,8 @@ export type WrittenQuestion = {
   figure?: Scene | null;
   /** The figure as the AI wrote it (JSON text), before it is checked and parsed into `figure`. */
   figureJson?: string | null;
+  /** Humanities short answers asking for several things (owner, 2026-12-15): one acceptable answer per part, a mark each. */
+  parts?: string[] | null;
 };
 
 const samePrompt = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
@@ -109,7 +111,9 @@ export function validateWrittenExam(plan: PlanSlot[], questions: WrittenQuestion
     } else {
       if (q.options.length) errors.push(`${n}: short answers have no options.`);
       if (!q.expectedAnswer?.trim()) errors.push(`${n}: short answers need an expected answer.`);
+      if ((q.parts?.length ?? 0) > rules.subjects.maxShortParts) errors.push(`${n}: ask for at most ${rules.subjects.maxShortParts} parts.`);
     }
+    if (q.type === "multiple_choice" && q.parts?.length) errors.push(`${n}: multiple choice has no parts.`);
     const key = `${q.topicKey}|${q.type}`;
     want.set(key, (want.get(key) ?? 0) - 1);
   });

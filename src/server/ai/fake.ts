@@ -108,9 +108,27 @@ function titleCase(s: string) {
 
 /** Fake marking: right if the answer contains the expected answer's longest word. */
 export async function fakeMarkAnswers(answers: AnswerToMark[]): Promise<MarkedAnswer[]> {
+  const has = (given: string, expected: string) => {
+    const key = expected.toLowerCase().split(/\W+/).sort((x, y) => y.length - x.length)[0] ?? "";
+    return !!key && given.toLowerCase().includes(key);
+  };
   return answers.map((a) => {
-    const key = a.expected.toLowerCase().split(/\W+/).sort((x, y) => y.length - x.length)[0] ?? "";
-    const correct = !!key && a.given.toLowerCase().includes(key);
+    if (a.style === "humanities") {
+      // A mark per part; "in other words" in the answer stands for an idea the textbook words differently.
+      const partsMet = a.parts && a.parts.length >= 2 ? a.parts.map((p) => has(a.given, p)) : null;
+      const otherWords = a.given.toLowerCase().includes("in other words");
+      const correct = partsMet ? partsMet.every(Boolean) : otherWords || has(a.given, a.expected);
+      const credited = partsMet ? partsMet.some(Boolean) : correct;
+      return {
+        key: a.key,
+        correct,
+        reason: correct ? "" : `The answer is ${a.expected}.`,
+        partsMet,
+        partsFound: null,
+        textbookNote: credited && otherWords ? `As per the textbook: ${a.expected.trim().replace(/\.$/, "")}. Write it this way in your exam.` : null,
+      };
+    }
+    const correct = has(a.given, a.expected);
     return { key: a.key, correct, reason: correct ? "" : `The answer is ${a.expected}.` };
   });
 }

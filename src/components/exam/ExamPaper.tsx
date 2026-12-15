@@ -577,7 +577,11 @@ function Question(props: {
         <div>
           <p id={promptId} className="flex gap-3 text-[17px] leading-snug">
             <span className="w-7 shrink-0 font-semibold">{n}.</span>
-            <span className="whitespace-pre-line"><MathText text={q.prompt} /></span>
+            <span className="whitespace-pre-line">
+              <MathText text={q.prompt} />
+              {/* A humanities answer asking for several things earns a mark per part (owner, 2026-12-15). */}
+              {q.marks > 1 && <> <span className="whitespace-nowrap font-sans text-[14px] text-paper-muted">[{q.marks} marks]</span></>}
+            </span>
           </p>
           {q.figure && <FigureView scene={q.figure} className="mt-3 pl-10" />}
           <div className="mt-3 pl-10">

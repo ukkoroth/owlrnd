@@ -130,6 +130,8 @@ export type MarkedQuestion = {
   readFromPhoto: string | null;
   /** The written answer's photo ids, oldest first. */
   photos: string[];
+  /** Humanities (owner, 2026-12-15): marks given for the idea, with how the textbook puts it. */
+  textbookNote: string | null;
 };
 
 /** 4.1f. Answers are shown only once the exam is marked (AI §6). */
@@ -176,9 +178,14 @@ export async function getMarkedPaper(studentId: string, examId: string) {
         figure: q.figure ?? null,
         marks: q.marks,
         awarded: m.marksAwarded,
-        points: q.type === "long" ? (q.markingPoints ?? []).map((p, i) => ({ text: p.text, topic: names.get(p.topicId) ?? "", met: !!m.points?.[i] })) : null,
+        // Written answers, and humanities short answers marked part by part (owner, 2026-12-15).
+        points:
+          q.type === "long" || (q.type === "short" && m.points?.length)
+            ? (q.markingPoints ?? []).map((p, i) => ({ text: p.text, topic: q.type === "long" ? names.get(p.topicId) ?? "" : "", met: !!m.points?.[i] }))
+            : null,
         readFromPhoto: m.readFromPhoto,
         photos: photos.get(q.id) ?? [],
+        textbookNote: m.textbookNote,
       }),
     ),
   };
