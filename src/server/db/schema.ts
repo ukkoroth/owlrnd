@@ -48,6 +48,8 @@ export const parents = pgTable(
     consentVersion: text("consent_version"),
     /** The owner's override of the AI allowance for this family (rules.aiLimits.perAccountUsd when null). */
     aiLimitUsd: numeric("ai_limit_usd", { precision: 10, scale: 2, mode: "number" }),
+    /** The daily email about yesterday's practice (owner, 2026-12-17): on unless the parent turned it off. */
+    dailyEmail: boolean("daily_email").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("parents_email_unique").on(sql`lower(${t.email})`)],
@@ -690,6 +692,8 @@ export const consentRequests = pgTable(
     verificationLevel: text("verification_level"),
     /** The parent asked for a read-only progress view (the page comes in 0.2.x). */
     progressView: boolean("progress_view").notNull().default(false),
+    /** With the progress view, the daily email about yesterday's practice (owner, 2026-12-17); off once they stop it. */
+    dailyEmail: boolean("daily_email").notNull().default(true),
     policyVersion: text("policy_version"),
     codeHash: text("code_hash"),
     codeExpiresAt: timestamp("code_expires_at", { withTimezone: true }),
@@ -863,4 +867,27 @@ export const missingPieces = pgTable(
     index("missing_pieces_topic_idx").on(t.topicId, t.examNumber),
     uniqueIndex("missing_pieces_one_active").on(t.trackId).where(sql`status = 'active'`),
   ],
+);
+
+// ── Daily email to parents (owner, 2026-12-17; docs/plan-daily-email.md) ─────────
+
+export const dailyEmailStatus = pgEnum("daily_email_status", ["queued", "sent", "skipped_empty", "failed"]);
+
+/**
+ * One row per recipient per day covered: written when the day's email is queued, so a second tick or a retried job
+ * never sends it twice. `recipientId` is a parent's id ("parent") or a consent request's id ("consent").
+ */
+export const dailyEmails = pgTable(
+  "daily_emails",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    recipientKind: text("recipient_kind").$type<"parent" | "consent">().notNull(),
+    recipientId: uuid("recipient_id").notNull(),
+    /** The day the email covers, in the recipient's time zone. */
+    day: date("day", { mode: "string" }).notNull(),
+    status: dailyEmailStatus("status").notNull().default("queued"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("daily_emails_unique").on(t.recipientKind, t.recipientId, t.day)],
 );

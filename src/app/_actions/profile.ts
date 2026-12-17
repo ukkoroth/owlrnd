@@ -10,6 +10,7 @@ import { issueCode, pendingNewEmail, verifyCode } from "@/server/auth/codes";
 import { requireActor, SESSION_COOKIE } from "@/server/auth/current";
 import { hashPassword, verifyPassword } from "@/server/auth/passwords";
 import { revokeAllSessions } from "@/server/auth/sessions";
+import { setParentDailyEmail } from "@/server/dailyEmail";
 import { codeMessage, sendLimitMessage } from "@/lib/codeMessages";
 
 // The account holder's own profile (0.2 plan, M9): a parent's (5d) or a self-managed learner's (sm-5b). A
@@ -89,4 +90,13 @@ export async function deleteAccount(_prev: FormState, form: FormData): Promise<F
   if (!(await deleteOwnAccount(actor, account))) return { error: "This account can't be deleted from here." };
   (await cookies()).delete(SESSION_COOKIE);
   redirect("/sign-in?deleted=1");
+}
+
+/** The daily email about yesterday's practice (owner, 2026-12-17): a parent turns it on or off on their profile. */
+export async function setDailyEmail(form: FormData): Promise<void> {
+  const { actor } = await requireActor();
+  if (actor.kind !== "parent") redirect("/profile");
+  const on = text(form, "on") === "1";
+  await setParentDailyEmail(actor.parentId, on);
+  redirect(`/parent/profile?updated=${on ? "daily_on" : "daily_off"}`);
 }

@@ -12,6 +12,9 @@ export async function register() {
       const { startWorker } = await import("./server/jobs/worker");
       registerAllHandlers();
       startWorker({ concurrency: settings.JOB_CONCURRENCY });
+      // The daily email to parents (owner, 2026-12-17): keeps one tick queued while rules.dailyEmail is on.
+      const { ensureDailyEmailTick } = await import("./server/dailyEmail");
+      void ensureDailyEmailTick().catch((err) => console.error("[owlrnd jobs] daily email tick failed to start", err));
     }
   }
 }

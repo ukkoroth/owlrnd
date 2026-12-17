@@ -3,7 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Notice } from "@/components/forms";
 import { PageHeader, SectionLabel } from "@/components/PageHeader";
+import { setDailyEmail } from "@/app/_actions/profile";
+import { rules } from "@/config/rules";
 import { formatClass } from "@/domain/identity";
+import { hourLabel } from "@/domain/dailyEmail";
 import { requireShell } from "@/server/auth/current";
 import { db } from "@/server/db";
 import { students } from "@/server/db/schema";
@@ -14,6 +17,8 @@ const UPDATED: Record<string, string> = {
   name: "Your name has been updated.",
   email: "Your email has been changed. Sign-in codes now go to the new address.",
   password: "Your password has been changed. Other devices have been signed out.",
+  daily_on: "The daily email is on.",
+  daily_off: "The daily email is off.",
 };
 
 // 5d
@@ -58,6 +63,23 @@ export default async function ParentProfilePage({ searchParams }: { searchParams
           </Link>
         </section>
       </div>
+      {rules.dailyEmail.enabled && (
+        <section className="card mt-4">
+          <SectionLabel>Emails</SectionLabel>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="font-semibold">Daily email: {parent.dailyEmail ? "On" : "Off"}</p>
+              <p className="text-sm text-ink-muted">
+                At {hourLabel(rules.dailyEmail.sendHour)} after a day with practice: each child&apos;s exams, scores, topics and what comes next.
+              </p>
+            </div>
+            <form action={setDailyEmail}>
+              <input type="hidden" name="on" value={parent.dailyEmail ? "0" : "1"} />
+              <button className="btn-outline">{parent.dailyEmail ? "Turn off" : "Turn on"}</button>
+            </form>
+          </div>
+        </section>
+      )}
       <div className="mt-6 flex items-center justify-between border-t border-line pt-5">
         <form action="/api/auth/sign-out" method="post">
           <button className="btn-outline">Sign out</button>

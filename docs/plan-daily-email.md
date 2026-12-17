@@ -1,6 +1,21 @@
 # Daily email to parents: yesterday's practice (plan, 2026-12-17)
 
-Status: proposed, waiting for the owner's decisions (see the end). Sample: `tmp/digest-sample/daily-email.html` (not committed).
+Status: **built and parked** (owner, 2026-12-17): on branch `daily-email`, switched off (`rules.dailyEmail.enabled = false`). The owner's defaults below are the answers used. Samples: `tmp/digest-sample/` (not committed); live preview at `/dev/email/daily` (sample data, or `?parent=<id>&day=YYYY-MM-DD` for a real family, `&format=text` for the text part).
+
+### To turn it on
+
+1. In Postmark, create a message stream (e.g. `daily`) and set `POSTMARK_DAILY_STREAM=daily` on the server (default `outbound`).
+2. Optional first run for the owner only: set `DAILY_EMAIL_ONLY_TO=<owner's email>` (comma-separated list) on the server.
+3. Set `rules.dailyEmail.enabled = true`, merge and deploy. At start-up the server queues a tick every 15 minutes; the parent profile shows the "Daily email: On / Turn off" switch only while it is on.
+4. Remove `DAILY_EMAIL_ONLY_TO` to send to everyone.
+
+### What was built
+
+- Data (migration 0032): `parents.daily_email`, `consent_requests.daily_email` (both default on) and `daily_emails` (one row per recipient and day; unique, so nothing is sent twice).
+- `domain/dailyEmail.ts`: day windows by time zone (DST-safe), track stages (`currentStage`, `nextStage`, `examStage`), subject, plain text and HTML (escaped; tables and inline styles). Tests in `dailyEmail.test.ts`.
+- `server/dailyEmail.ts`: recipients (parents of parent-managed children; consenting parents with the progress view, without links), gathering the day (`buildDailyEmail`), the `daily_email_tick` and `send_daily_email` jobs, and the signed stop link. Tests in `dailyEmail.int.test.ts`.
+- `/email/stop` (a button, so mail scanners opening the link change nothing) and `/api/email/stop` (one-click POST from the `List-Unsubscribe` header).
+- `topicStrengths(…, asOf)` gives strengths at the start and end of the day.
 
 ## Why
 

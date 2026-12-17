@@ -8,6 +8,8 @@ const schema = z
     SMTP_URL: z.string().default("smtp://localhost:1025"),
     POSTMARK_SERVER_TOKEN: z.string().optional(),
     EMAIL_FROM: z.string().default("owlrnd <codes@example.com>"),
+    /** Postmark message stream for the daily email to parents (owner, 2026-12-17). Create a "daily" stream before turning it on. */
+    POSTMARK_DAILY_STREAM: z.string().default("outbound"),
     ANTHROPIC_MODEL: z.string().default("claude-opus-5-5"),
     /** "local" keeps uploads in STORAGE_DIR (development, tests); "s3" uses S3_BUCKET (production). */
     FILE_STORE: z.enum(["local", "s3"]).default("local"),

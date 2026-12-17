@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, lt } from "drizzle-orm";
 import { strengthOverTime, type Strength } from "@/domain/topicStrength";
 import { doneAngles, isAngle, isMastered, type Angle, type AngleResult } from "@/domain/angles";
 import { db } from "./db";
@@ -18,7 +18,13 @@ export type TopicWithStrength = { id: string; name: string; position: number; st
  * An exam's answers all share its submission time, so within an exam they go in paper order: which answers fall in
  * the last 5 must not depend on random row ids (found 2026-12-02 on a live track).
  */
-export async function topicStrengths(studentId: string, trackIds: string[], tx: Pick<typeof db, "select"> = db): Promise<Map<string, TopicWithStrength[]>> {
+export async function topicStrengths(
+  studentId: string,
+  trackIds: string[],
+  tx: Pick<typeof db, "select"> = db,
+  /** Strengths as they stood at this moment (the daily email's morning and night); default now. */
+  asOf?: Date,
+): Promise<Map<string, TopicWithStrength[]>> {
   const out = new Map<string, TopicWithStrength[]>(trackIds.map((id) => [id, []]));
   if (!trackIds.length) return out;
   const tps = await tx.select().from(topics).where(inArray(topics.trackId, trackIds)).orderBy(asc(topics.position));
@@ -28,7 +34,7 @@ export async function topicStrengths(studentId: string, trackIds: string[], tx: 
     .from(topicResults)
     .innerJoin(questions, eq(questions.id, topicResults.questionId))
     .leftJoin(examQuestions, and(eq(examQuestions.examId, topicResults.examId), eq(examQuestions.questionId, topicResults.questionId)))
-    .where(and(eq(topicResults.studentId, studentId), inArray(topicResults.topicId, tps.map((t) => t.id))))
+    .where(and(eq(topicResults.studentId, studentId), inArray(topicResults.topicId, tps.map((t) => t.id)), asOf ? lt(topicResults.answeredAt, asOf) : undefined))
     .orderBy(asc(topicResults.answeredAt), asc(topicResults.examId), asc(examQuestions.position), asc(topicResults.id));
   // Per topic, its answers grouped by exam, oldest first.
   const byExam = new Map<string, { examId: string | null; results: boolean[] }[]>();

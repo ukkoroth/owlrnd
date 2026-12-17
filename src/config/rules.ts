@@ -475,6 +475,22 @@ export const rules = {
      */
     writingGapMinutes: 15,
   },
+
+  /**
+   * Daily email to parents about yesterday's practice (owner, 2026-12-17; docs/plan-daily-email.md). Parked: built
+   * but off until the owner turns it on. Sent at `sendHour` in the recipient's time zone, covering the day before;
+   * after `latestHour` a missed day is skipped rather than sent late. No email on a day nobody practised.
+   */
+  dailyEmail: {
+    enabled: false,
+    sendHour: 7,
+    latestHour: 12,
+    tickMinutes: 15,
+    /** From this many marked exams on a track in a day, a line compares the first 3 with the last 3. */
+    firstLastFrom: 6,
+    /** Scores per row in the email's score strip. */
+    stripPerRow: 10,
+  },
 } as const;
 
 export type Rules = typeof rules;

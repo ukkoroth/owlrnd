@@ -18,8 +18,11 @@ export type CodeEmail = {
   ttlMinutes: number;
 };
 
-/** Any other plain-text email (invitations, owner notices). */
-export type PlainEmail = { to: string; subject: string; text: string };
+/**
+ * Any other email (invitations, owner notices). Plain text; the daily email (owner, 2026-12-17) also has an HTML
+ * part, extra headers (List-Unsubscribe) and its own Postmark message stream, so codes keep their sending reputation.
+ */
+export type PlainEmail = { to: string; subject: string; text: string; html?: string; headers?: Record<string, string>; messageStream?: string };
 
 export interface EmailSender {
   sendCode(email: CodeEmail): Promise<void>;
@@ -60,7 +63,7 @@ class ConsoleSender implements EmailSender {
   }
 
   async send(e: PlainEmail) {
-    console.info(`[owlrnd email] to=${e.to} subject="${e.subject}"\n${e.text}`);
+    console.info(`[owlrnd email] to=${e.to} subject="${e.subject}"${e.html ? " (with HTML)" : ""}\n${e.text}`);
   }
 }
 
@@ -76,7 +79,15 @@ class PostmarkSender implements EmailSender {
   }
 
   async send(e: PlainEmail) {
-    await this.client.sendEmail({ From: this.from, To: e.to, Subject: e.subject, TextBody: e.text, MessageStream: "outbound" });
+    await this.client.sendEmail({
+      From: this.from,
+      To: e.to,
+      Subject: e.subject,
+      TextBody: e.text,
+      HtmlBody: e.html,
+      Headers: e.headers ? Object.entries(e.headers).map(([Name, Value]) => ({ Name, Value })) : undefined,
+      MessageStream: e.messageStream ?? "outbound",
+    });
   }
 }
 
@@ -93,7 +104,7 @@ class SmtpSender implements EmailSender {
   }
 
   async send(e: PlainEmail) {
-    await this.transport.sendMail({ from: this.from, to: e.to, subject: e.subject, text: e.text });
+    await this.transport.sendMail({ from: this.from, to: e.to, subject: e.subject, text: e.text, html: e.html, headers: e.headers });
   }
 }
 

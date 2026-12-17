@@ -34,3 +34,8 @@ The things owlrnd stores and how they relate. Names are descriptive; choose your
 - **Goal progress:** consecutive exams in the track at or above X, newest backwards (rules §3).
 - **Activity:** completed exams per day in the student's time zone (rules §9).
 - **Suggestions:** computed when the dashboard loads (rules §7).
+
+## Daily email (owner, 2026-12-17; parked)
+
+- `parents.daily_email`, `consent_requests.daily_email`: whether the recipient wants the morning email about yesterday's practice (default on).
+- `daily_emails`: recipient (kind `parent` or `consent`, id), the day covered, status (`queued`, `sent`, `skipped_empty`, `failed`), sent at. Unique per recipient and day. See `docs/plan-daily-email.md`.

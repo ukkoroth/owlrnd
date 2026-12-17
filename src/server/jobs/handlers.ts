@@ -8,6 +8,7 @@ import { writePoolJob } from "../questionPool";
 import { drawVisualsJob } from "../visuals";
 import { writeTestPrepJob, writeTestSheetJob } from "../testPrep";
 import { deleteFilesJob } from "./files";
+import { dailyEmailTickJob, sendDailyEmailJob } from "../dailyEmail";
 import { factPicturesJob, writeFactsJob } from "../facts";
 import { registerHandler } from "./worker";
 
@@ -26,4 +27,6 @@ export function registerAllHandlers() {
   registerHandler("write_test_sheet", writeTestSheetJob);
   registerHandler("write_facts", writeFactsJob);
   registerHandler("fact_pictures", factPicturesJob);
+  registerHandler("daily_email_tick", dailyEmailTickJob);
+  registerHandler("send_daily_email", sendDailyEmailJob);
 }
