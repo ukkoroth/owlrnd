@@ -13,7 +13,7 @@ One email per parent covering all their children, sent the morning after any chi
 - **Subject:** "Yesterday on owlrnd: Scout did 2 exams · Jem had a quiet day".
 - **Opening:** the date, and one line saying who practised and for how long.
 - **One card per child who practised**, headed by their totals for the day (exams, time, points). Inside it, **one section per track practised**, since a learner often does many exams on one track in a day (owner, 2026-12-17):
-  - **the track's stage** as a tag (see "Track stages" below), and a line when the stage changed yesterday ("Moved to the end-game at exam 9");
+  - **Now → Next** under the track name (owner, 2026-12-17): the stage it is in as a solid tag, the next stage as a dashed tag, and what it takes to get there, e.g. "Now Building up → Next End-game when 1 more topic is strong (6 of 8)". From the end-game: "Goal reached after N more exams at 8 or more" (or topics still to master); from goal reached: "Test prep or new topics"; in test prep: "Mock test when N topics are cleared"; at a mock test: "Ready for the test at 8 or more", then "Completed at full marks". Also a line when the stage changed yesterday ("Moved to the end-game at exam 12");
   - exams, time and average score on that track;
   - **a score strip:** one cell per exam in order (exam number above, score inside, shaded with the activity-grid colours), so the day's trend shows at a glance. Checkpoints (marked ✎; scored out of 6 and shown scaled to 10, as stored) and mock tests are labelled in the strip. **Busy days** (sample `tmp/digest-sample/daily-email-busy-day.html`): the strip wraps in rows of 10, so 14 exams take two rows; a bar under the cells names the stage (owner, 2026-12-17), so a change part-way through the day (building up → end-game → goal reached) shows at the exam where it happened. Under the strip, one line compares the first 3 and last 3 exams' average;
   - **topics that changed over the day**, net from the morning to the night: became strong or mastered, and still needs work (with how often it was missed, e.g. "wrong in 4 of 6 exams"). No new AI call;
@@ -83,7 +83,7 @@ dailyEmail: { enabled: true, sendHour: 7, latestHour: 12, skipWhenEmpty: true, d
   - `points_events`;
   - `missing_pieces` emailed at;
   - minutes practised from `examSpans`.
-- Domain (pure, unit-tested): `dayWindow(date, tz)`, `trackStage(track, testPrep, plan)`, `summariseDay(rows) → DigestModel` (grouped child → track → exams in order), `subjectLine(model)`, and the "quiet day" and "nothing to send" decisions.
+- Domain (pure, unit-tested): `dayWindow(date, tz)`, `trackStage(track, testPrep, plan)` and `nextStage(stage, …) → { name, needs }`, `summariseDay(rows) → DigestModel` (grouped child → track → exams in order), `subjectLine(model)`, and the "quiet day" and "nothing to send" decisions.
 
 ### Rendering and sending
 
