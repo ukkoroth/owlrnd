@@ -12,17 +12,31 @@ One email per parent covering all their children, sent the morning after any chi
 
 - **Subject:** "Yesterday on owlrnd: Scout did 2 exams · Jem had a quiet day".
 - **Opening:** the date, and one line saying who practised and for how long.
-- **One card per child who practised:**
-  - time practised, points earned yesterday, and points in total;
-  - **exams marked:** track, exam number, time, minutes, and score. Checkpoint, end-game, test prep practice and mock test papers carry a tag;
-  - **topics that changed:** topics that became strong, mastered or "needs work" yesterday, each with one line (from the marking; no new AI call);
-  - **flashcards:** sessions per track, cards seen and how many the child got;
-  - **goals:** progress on each track practised ("2 of 3 exams · 9 of 10 topics strong"), or "Goal reached" or "Waiting for new topics";
-  - **missing piece:** found or cleared yesterday, one line pointing to the email already sent;
-  - **up next:** the exam that is ready, or one still "being prepared". An exam submitted but not yet marked says "Being marked".
-  - a button to the child's tracks.
+- **One card per child who practised**, headed by their totals for the day (exams, time, points). Inside it, **one section per track practised**, since a learner often does many exams on one track in a day (owner, 2026-12-17):
+  - **the track's stage** as a tag (see "Track stages" below), and a line when the stage changed yesterday ("Moved to the end-game at exam 9");
+  - exams, time and average score on that track;
+  - **a score strip:** one cell per exam in order (exam number above, score inside, shaded with the activity-grid colours), so the day's trend shows at a glance. Checkpoints and mock tests are labelled in the strip;
+  - **topics that changed over the day**, net from the morning to the night: became strong or mastered, and still needs work (with how often it was missed, e.g. "wrong in 4 of 6 exams"). No new AI call;
+  - goal progress, with where it was in the morning ("9 of 10 topics strong, was 6 of 10");
+  - flashcards on that track (sessions, cards, got);
+  - a missing piece found or cleared there: one line pointing to the email already sent.
+- **Up next** for the child (the exams ready, or "being prepared" or "being marked"), and a button to the child's tracks.
 - **Children who didn't practise:** one line ("No practice yesterday. Algebra exam 3 is ready when Jem is.") plus the day they last practised.
 - **Footer:** why they get it, the send time and time zone, and links to stop these emails and to email settings.
+
+### Track stages (as the rules have them today)
+
+| Stage | When | Tag |
+|---|---|---|
+| Building up | Active, before the end-game: exam 1 covers every topic evenly, then each paper is ~50% weak, 30% untested, 20% strong (§4). Every 4th exam is a checkpoint (§9f) | Building up |
+| End-game | Only a few topics not yet strong (mastered, on mastery tracks): short papers on what's left (§4) | End-game |
+| Goal reached | The run of good exams plus coverage (§3); no new exams until topics are added | Goal reached |
+| Test prep | Started after the goal: practice rounds until every weak topic is cleared (§9c) | Test prep · round N |
+| Mock test | Weak topics cleared: full papers like the real test | Mock test |
+| Ready for your test | Latest mock test at or above the goal score | Ready for the test |
+| Completed | Full marks on a mock test, or "Mark as completed" | Completed |
+
+Paused and archived tracks produce no exams, so they never appear. An exam's own status (ready, in progress, submitted, being marked, marked) shows only in "Up next".
 
 There is no AI in the email: everything comes from rows owlrnd already stores. This keeps it free and exact.
 
@@ -69,7 +83,7 @@ dailyEmail: { enabled: true, sendHour: 7, latestHour: 12, skipWhenEmpty: true, d
   - `points_events`;
   - `missing_pieces` emailed at;
   - minutes practised from `examSpans`.
-- Domain (pure, unit-tested): `dayWindow(date, tz)`, `summariseDay(rows) → DigestModel`, `subjectLine(model)`, and the "quiet day" and "nothing to send" decisions.
+- Domain (pure, unit-tested): `dayWindow(date, tz)`, `trackStage(track, testPrep, plan)`, `summariseDay(rows) → DigestModel` (grouped child → track → exams in order), `subjectLine(model)`, and the "quiet day" and "nothing to send" decisions.
 
 ### Rendering and sending
 
