@@ -1,6 +1,6 @@
 # Daily email to parents: yesterday's practice (plan, 2026-12-17)
 
-Status: **built and parked** (owner, 2026-12-17): on branch `daily-email`, switched off (`rules.dailyEmail.enabled = false`). The owner's defaults below are the answers used. Samples: `tmp/digest-sample/` (not committed); live preview at `/dev/email/daily` (sample data, or `?parent=<id>&day=YYYY-MM-DD` for a real family, `&format=text` for the text part).
+Status: **on, owner-only trial** (owner, 2026-12-18: DAILY_EMAIL_ONLY_TO=owner, default "outbound" stream until it goes to everyone). Was: **built and parked** (owner, 2026-12-17): on branch `daily-email`, switched off (`rules.dailyEmail.enabled = false`). The owner's defaults below are the answers used. Samples: `tmp/digest-sample/` (not committed); live preview at `/dev/email/daily` (sample data, or `?parent=<id>&day=YYYY-MM-DD` for a real family, `&format=text` for the text part).
 
 ### To turn it on
 

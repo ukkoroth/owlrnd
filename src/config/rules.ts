@@ -482,7 +482,7 @@ export const rules = {
    * after `latestHour` a missed day is skipped rather than sent late. No email on a day nobody practised.
    */
   dailyEmail: {
-    enabled: false,
+    enabled: true,
     sendHour: 7,
     latestHour: 12,
     tickMinutes: 15,
