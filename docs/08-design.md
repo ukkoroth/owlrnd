@@ -31,6 +31,7 @@ Never shrink exam text below 16px to fit (rules §5).
 | Input borders | `#A9BCE0` |
 | Pale fills (tags, untested topics) | `#DCE9FF`, `#E3ECFB` |
 | Needs work, errors, delete | `#B3261E` border, `#FBEAE8` fill, `#8C1D18` text |
+| Topic strip: mastered topic *(owner, 2026-12-18)* | `#2E7D32` (green); strong topics and the "how close to strong" fill inside a needs-work topic stay `#2563EB` |
 | The missing piece button (white text and bulb icon) | `#6D28D9`, hover `#5B21B6` |
 | The missing piece card note | `#FFF8EE` fill, `#B86E12` left border |
 

@@ -25,7 +25,7 @@ const config: Config = {
         /** The missing piece (owner, 2026-12-02): its button, and the amber note and green "right" boxes of its lesson. */
         piece: { DEFAULT: "#6D28D9", hover: "#5B21B6", ring: "#C4B5FD" },
         note: { fill: "#FFF8EE", line: "#B86E12", text: "#7A4508" },
-        ok: { fill: "#E3F1E0", text: "#22531C" },
+        ok: { DEFAULT: "#2E7D32", fill: "#E3F1E0", text: "#22531C" },
         /** Landing page only, hero only (landing hand-off 02-design.md). */
         amber: "#FFC94D",
         paper: {

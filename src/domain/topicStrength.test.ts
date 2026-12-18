@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { examTopicSummary, keepStrongWords, strengthOf, strengthOverTime } from "./topicStrength";
+import { examTopicSummary, keepStrongWords, maxRightAnswersToStrong, rightAnswersToStrong, strengthOf, strengthOverTime } from "./topicStrength";
+
+describe("rightAnswersToStrong (progress in the topic strip)", () => {
+  const seq = (s: string) => s.split("").map((c) => c === "1");
+  it("is 0 for a strong topic", () => expect(rightAnswersToStrong(seq("11110"), true)).toBe(0));
+  it("counts the sliding window: 3 of the last 5 right can still need 2", () => {
+    expect(rightAnswersToStrong(seq("0110010011"), false)).toBe(2); // last 5: 1 0 0 1 1
+  });
+  it("needs 4 after five misses and 3 when nothing is answered", () => {
+    expect(rightAnswersToStrong(seq("00000"), false)).toBe(4);
+    expect(rightAnswersToStrong([], false)).toBe(3);
+    expect(rightAnswersToStrong(seq("1"), false)).toBe(2);
+  });
+  it("never needs more than the maximum", () => {
+    for (const s of ["", "0", "00000", "1010101", "0000011", "11100000"]) expect(rightAnswersToStrong(seq(s), false)).toBeLessThanOrEqual(maxRightAnswersToStrong());
+  });
+});
 
 const R = true, W = false;
 

@@ -37,6 +37,27 @@ export function strengthOverTime(examsOldestFirst: boolean[][]): Strength {
   return strong ? "strong" : strengthOf(all);
 }
 
+/**
+ * How many right answers in a row a topic still needs to turn strong (0 when it is strong). The window slides, so
+ * a topic at 3 of 5 can still need 2: the next right answer may push an older right one out (owner, 2026-12-18).
+ */
+export function rightAnswersToStrong(resultsOldestFirst: boolean[], isStrongNow: boolean): number {
+  if (isStrongNow) return 0;
+  const all = [...resultsOldestFirst];
+  let n = 0;
+  while (strengthOf(all) !== "strong") {
+    all.push(true);
+    n++;
+  }
+  return n;
+}
+
+/** The most right answers in a row any topic can need: from nothing, or from a window of misses. */
+export function maxRightAnswersToStrong(): number {
+  const { window, minAnswered, strongShare } = rules.topicStrength;
+  return Math.max(minAnswered, Math.ceil(window * strongShare - 1e-9));
+}
+
 /** "4 of its last 5 questions right." in words, from the rule's settings (for learners). */
 export function strongRuleWords(): string {
   const { window, strongShare } = rules.topicStrength;

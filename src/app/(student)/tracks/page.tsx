@@ -45,7 +45,7 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
         <TracksOverview audience={{ kind: "learner" }} studentId={student.id} list={tracks} hasDraft={!!draft} created={!!created} timeZone={student.timeZone} decks={decks} />
         {tracks.length > 0 && (
           <div className="mt-3">
-            <StrengthLegend />
+            <StrengthLegend mastery={tracks.some((t) => coverageOf(t) === "all_mastered")} />
           </div>
         )}
       </>
@@ -140,7 +140,7 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
       )}
       {list.length > 0 && (
         <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
-          <StrengthLegend />
+          <StrengthLegend mastery={list.some((t) => coverageOf(t) === "all_mastered")} />
           <p className="text-sm text-ink-muted">A track stops when its goal is reached, until your parent adds topics.</p>
         </div>
       )}

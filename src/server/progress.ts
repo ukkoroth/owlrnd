@@ -1,6 +1,6 @@
 import "server-only";
 import { and, asc, eq, inArray, lt } from "drizzle-orm";
-import { strengthOverTime, type Strength } from "@/domain/topicStrength";
+import { rightAnswersToStrong, strengthOverTime, type Strength } from "@/domain/topicStrength";
 import { doneAngles, isAngle, isMastered, type Angle, type AngleResult } from "@/domain/angles";
 import { db } from "./db";
 import { examQuestions, questions, topicResults, topics } from "./db/schema";
@@ -9,8 +9,9 @@ import { examQuestions, questions, topicResults, topics } from "./db/schema";
  * `done`: the angles answered right (domain/angles.ts); `mastered`: strong with every required angle done (owner,
  * 2026-12-11). Only tracks whose goal coverage is "all_mastered" need it, but it is worked out for every track.
  * `answered`: how many answers the topic has had so far (the planner asks the least-asked topics first).
+ * `toStrong`: right answers in a row it still needs to turn strong (0 when strong), drawn as progress in the strip.
  */
-export type TopicWithStrength = { id: string; name: string; position: number; strength: Strength; revisionOnly: boolean; done: Set<Angle>; mastered: boolean; answered: number };
+export type TopicWithStrength = { id: string; name: string; position: number; strength: Strength; revisionOnly: boolean; done: Set<Angle>; mastered: boolean; answered: number; toStrong: number };
 
 /**
  * Every topic of the given tracks with the student's current strength (rules §4: last 5 answers per topic; once
@@ -52,7 +53,8 @@ export async function topicStrengths(
     const strength = strengthOverTime(groups.map((g) => g.results));
     const done = doneAngles(byAngle.get(t.id) ?? []);
     const answered = groups.reduce((n, g) => n + g.results.length, 0);
-    out.get(t.trackId)!.push({ id: t.id, name: t.name, position: t.position, strength, revisionOnly: t.revisionOnly, done, mastered: isMastered(strength === "strong", done), answered });
+    const toStrong = rightAnswersToStrong(groups.flatMap((g) => g.results), strength === "strong");
+    out.get(t.trackId)!.push({ id: t.id, name: t.name, position: t.position, strength, revisionOnly: t.revisionOnly, done, mastered: isMastered(strength === "strong", done), answered, toStrong });
   }
   return out;
 }
