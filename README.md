@@ -241,3 +241,7 @@ Copyright (C) 2026 Unni Koroth.
 In short: you may use, study, change and share owlrnd. If you run a modified version as a service that other people use over a network, you must offer those users the source code of your version under the same licence (section 13). The licence comes with no warranty.
 
 Third-party parts keep their own licences: npm dependencies (MIT, Apache-2.0, ISC, BSD, LGPL-3.0 for `libvips` in `sharp`), and the Inter and STIX Two Text fonts (SIL Open Font License).
+
+## Mobile app
+
+The iPhone and Android app is in [`mobile/`](mobile/README.md); how it works is in [`docs/plan-mobile-app.md`](docs/plan-mobile-app.md).

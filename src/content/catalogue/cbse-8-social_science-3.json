@@ -1,0 +1,2455 @@
+{
+ "id": "cbse-8-social_science-3",
+ "board": "cbse",
+ "classLevel": 8,
+ "subject": "social_science",
+ "number": 3,
+ "title": "The Rise of the Marathas",
+ "topics": [
+  {
+   "key": "maratha_roots",
+   "name": "Marathas and the bhakti saints",
+   "questions": [
+    {
+     "id": "maratha_roots-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "maratha_roots_a",
+     "prompt": "The Marathas come from which part of India?",
+     "options": [
+      "The Gangetic plain",
+      "The Malabar coast",
+      "The Deccan plateau",
+      "The Thar desert"
+     ],
+     "correctIndex": 2,
+     "explanation": "Their homeland is the Deccan plateau, in what is now Maharashtra."
+    },
+    {
+     "id": "maratha_roots-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "maratha_roots_b",
+     "prompt": "Which of these poets belonged to the bhakti tradition of Maharashtra?",
+     "options": [
+      "Tukaram",
+      "Mirabai",
+      "Andal",
+      "Surdas"
+     ],
+     "correctIndex": 0,
+     "explanation": "Tukaram composed devotional verses in Marathi. Mirabai belonged to Rajasthan, Andal to the Tamil country and Surdas to the north."
+    },
+    {
+     "id": "maratha_roots-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "maratha_roots_c",
+     "prompt": "Which city did the Yadava rulers of Maharashtra have as their capital?",
+     "answer": "Devagiri",
+     "accept": [
+      "Deogiri",
+      "Daulatabad",
+      "Devagiri (Daulatabad)",
+      "Devgiri"
+     ],
+     "explanation": "The Yadavas ruled from Devagiri, which is now called Daulatabad."
+    },
+    {
+     "id": "maratha_roots-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "maratha_roots_c",
+     "prompt": "The old Yadava capital, Devagiri, goes by another name today. What is it?",
+     "answer": "Daulatabad",
+     "accept": [
+      "Daulatabad, Maharashtra"
+     ],
+     "explanation": "Devagiri was later renamed Daulatabad."
+    },
+    {
+     "id": "maratha_roots-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "maratha_roots_d",
+     "prompt": "Name the dynasty that governed most of Maharashtra in the 13th century.",
+     "answer": "The Yadava dynasty",
+     "accept": [
+      "Yadava",
+      "Yadavas",
+      "Yadava dynasty",
+      "The Yadavas",
+      "Seuna Yadavas",
+      "Yadavas of Devagiri"
+     ],
+     "explanation": "The Yadavas were the main power in Maharashtra until the Khiljis defeated them in the early 14th century."
+    },
+    {
+     "id": "maratha_roots-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "maratha_roots_e",
+     "prompt": "What one word describes loving devotion to God, a path followed by saints all over India?",
+     "answer": "Bhakti",
+     "accept": [
+      "Bhakthi"
+     ],
+     "explanation": "Bhakti means devotion to the divine or to a chosen deity."
+    },
+    {
+     "id": "maratha_roots-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "maratha_roots_f",
+     "prompt": "Four people lived in a town in the 1600s. Whose way of worship is closest to the bhakti path?",
+     "options": [
+      "A merchant who pays others to perform costly rites",
+      "A scholar who debates grammar at the royal court",
+      "A noble who builds a fort and names it after a god",
+      "A weaver who sings his own Marathi verses to God"
+     ],
+     "correctIndex": 3,
+     "explanation": "Bhakti placed heartfelt devotion, often sung in everyday language, above outward ritual."
+    },
+    {
+     "id": "maratha_roots-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "maratha_roots_g",
+     "prompt": "Around 1650, a saint wants farmers who know only Marathi to understand the Bhagavad Gita. What would help most?",
+     "options": [
+      "Copying the Sanskrit text more neatly",
+      "Explaining its ideas in Marathi verse",
+      "Translating it into courtly Persian",
+      "Reading the Sanskrit aloud more slowly"
+     ],
+     "correctIndex": 1,
+     "explanation": "People can follow ideas only in a language they know, so putting the text into Marathi opened it to them."
+    },
+    {
+     "id": "maratha_roots-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "maratha_roots_g",
+     "prompt": "A potter in 17th-century Pune could not read Sanskrit, yet she knew the main ideas of the Upanishads. What work by Maharashtra's saints made this possible?",
+     "answer": "They translated such texts into Marathi.",
+     "accept": [
+      "Translation into Marathi",
+      "Translating texts into Marathi",
+      "Marathi translations",
+      "They translated the Upanishads into Marathi"
+     ],
+     "explanation": "Saints helped put Sanskrit works into Marathi, so people without Sanskrit could learn from them."
+    },
+    {
+     "id": "maratha_roots-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "maratha_roots_h",
+     "prompt": "A museum label says that the Khiljis of Delhi ended Yadava rule in the 17th century. Which century should the label give?",
+     "answer": "The 14th century",
+     "accept": [
+      "14th",
+      "14th century",
+      "Fourteenth century",
+      "1300s",
+      "Early 14th century"
+     ],
+     "explanation": "The Khiljis overcame the Yadavas early in the 14th century, about 300 years before Shivaji."
+    },
+    {
+     "id": "maratha_roots-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "maratha_roots_i",
+     "prompt": "Why did the bhakti saints' songs spread among so many ordinary people?",
+     "answer": "They were in the everyday languages that ordinary people spoke.",
+     "explanation": "Anyone could understand, remember and sing songs in their own language, so the songs travelled far."
+    },
+    {
+     "id": "maratha_roots-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "maratha_roots_i",
+     "prompt": "A saint could have written only in Sanskrit. Why would his message have reached fewer people?",
+     "answer": "Most ordinary people did not know Sanskrit, so they could not have understood it.",
+     "explanation": "Sanskrit was known mainly to the learned, while the spoken languages were shared by everyone in a region."
+    },
+    {
+     "id": "maratha_roots-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "maratha_roots_j",
+     "prompt": "How did the work of Maharashtra's saints later help the Marathas to become a political power?",
+     "answer": "It gave people a shared culture and awareness, which helped them to organise and unite.",
+     "explanation": "A common language, shared songs and, with some saints, social and political awareness brought people together."
+    },
+    {
+     "id": "maratha_roots-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "maratha_roots_k",
+     "prompt": "Which statement about the bhakti saints is correct?",
+     "options": [
+      "They all came from families of priests.",
+      "They came from many different sections of society.",
+      "They were found only in Maharashtra.",
+      "They taught that costly rituals matter most."
+     ],
+     "correctIndex": 1,
+     "explanation": "Saints came from varied backgrounds and from many parts of India, and they valued devotion above outward ritual."
+    },
+    {
+     "id": "maratha_roots-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "maratha_roots_l",
+     "prompt": "Which of these is NOT true of Maharashtra before Shivaji came to power?",
+     "options": [
+      "Some Maratha chiefs had tried to become independent.",
+      "The Khiljis had ended the rule of the Yadavas.",
+      "Devotional songs in Marathi were already popular.",
+      "Maratha chiefs had set up a lasting independent kingdom."
+     ],
+     "correctIndex": 3,
+     "explanation": "Some chiefs did try to become independent, but they failed. Shivaji was the one who brought the Marathas together."
+    },
+    {
+     "id": "maratha_roots-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "maratha_roots_m",
+     "prompt": "Assertion (A): The teachings of the bhakti saints reached people of all kinds, not only scholars.\nReason (R): The saints composed their songs and poems in the languages people spoke every day.",
+     "correctIndex": 0,
+     "explanation": "Both are true, and using everyday language is why people who were not scholars could follow the teachings."
+    }
+   ],
+   "cards": [
+    {
+     "id": "maratha_roots-c1",
+     "front": "Which language are the Marathas identified with?",
+     "answer": "Marathi",
+     "explanation": "Marathi has a long written tradition, going back to about the 12th century."
+    },
+    {
+     "id": "maratha_roots-c2",
+     "front": "Name three saints of Maharashtra's bhakti tradition.",
+     "answer": "Any three of Dnyaneshwar, Namdev, Tukaram and Ramdas",
+     "explanation": "Their verses and teachings in Marathi were loved by people from every walk of life."
+    },
+    {
+     "id": "maratha_roots-c3",
+     "front": "Bhakti or outward ritual: which mattered more to the bhakti saints?",
+     "answer": "Bhakti, or heartfelt devotion",
+     "explanation": "They taught that sincere love of God counts for more than ceremonies done for show."
+    },
+    {
+     "id": "maratha_roots-c4",
+     "front": "Who defeated the Yadavas of Devagiri in the early 14th century?",
+     "answer": "The Khiljis of Delhi",
+     "explanation": "This brought the rule of the Yadava dynasty in Maharashtra to an end."
+    },
+    {
+     "id": "maratha_roots-c5",
+     "front": "What is meant by the literary history of a language?",
+     "answer": "How its prose and poetry developed over time",
+     "explanation": "Marathi, for example, has had a continuous literary history for some 800 years."
+    }
+   ]
+  },
+  {
+   "key": "shivaji_rise",
+   "name": "Shivaji's early rise",
+   "questions": [
+    {
+     "id": "shivaji_rise-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "shivaji_rise_a",
+     "prompt": "Who were the parents of Chhatrapati Shivaji?",
+     "options": [
+      "Shahji and Jijabai",
+      "Shahji and Tarabai",
+      "Rajaram and Jijabai",
+      "Ekoji and Ahilyabai"
+     ],
+     "correctIndex": 0,
+     "explanation": "Shivaji was the son of Shahji Bhonsle and Jijabai. Rajaram was his son and Tarabai was Rajaram's queen."
+    },
+    {
+     "id": "shivaji_rise-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "shivaji_rise_b",
+     "prompt": "Which general did the Bijapur Sultanate send against Shivaji?",
+     "options": [
+      "Shaista Khan",
+      "Jai Singh",
+      "Afzal Khan",
+      "Mahadji Shinde"
+     ],
+     "correctIndex": 2,
+     "explanation": "Afzal Khan was Bijapur's experienced general. Shaista Khan and Jai Singh served the Mughals."
+    },
+    {
+     "id": "shivaji_rise-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "shivaji_rise_c",
+     "prompt": "What word is used for Shivaji's vision of a free and sovereign kingdom?",
+     "answer": "Swarajya",
+     "accept": [
+      "Swaraj",
+      "Svarajya",
+      "Swarājya",
+      "Hindavi Swarajya"
+     ],
+     "explanation": "Swarajya means self-rule: a kingdom that answers to no outside power."
+    },
+    {
+     "id": "shivaji_rise-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "shivaji_rise_c",
+     "prompt": "Literally it means 'one's own rule', and it was the goal Shivaji worked for. Give the term.",
+     "answer": "Swarajya",
+     "accept": [
+      "Swaraj",
+      "Svarajya",
+      "Swarājya",
+      "Hindavi Swarajya"
+     ],
+     "explanation": "The term joins 'swa' (one's own) and 'rajya' (rule or kingdom)."
+    },
+    {
+     "id": "shivaji_rise-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "shivaji_rise_d",
+     "prompt": "Near which hill fort did Shivaji and Afzal Khan have their famous meeting?",
+     "answer": "Pratapgad",
+     "accept": [
+      "Pratapgarh",
+      "Pratapgad fort",
+      "Pratapgad Fort",
+      "Pratapgadh"
+     ],
+     "explanation": "They met at the foot of Pratapgad, where thick forest hid the Maratha soldiers."
+    },
+    {
+     "id": "shivaji_rise-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "shivaji_rise_e",
+     "prompt": "What was the small claw-shaped weapon that Shivaji used against Afzal Khan?",
+     "answer": "Wagh nakh",
+     "accept": [
+      "Wāgh nakh",
+      "Bagh nakh",
+      "Tiger's claw",
+      "Tiger claw",
+      "Waghnakh",
+      "Vagh nakh",
+      "Baghnakh",
+      "Tiger claws"
+     ],
+     "explanation": "The wagh nakh, or tiger's claw, is a small weapon for fighting at very close range."
+    },
+    {
+     "id": "shivaji_rise-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "shivaji_rise_f",
+     "prompt": "Which of these plans is an example of guerrilla warfare?",
+     "options": [
+      "Two large armies line up and fight on an open plain",
+      "A big army surrounds a city until its food runs out",
+      "A fleet of heavy ships fires on a port for a whole week",
+      "30 fighters ambush a big column in a pass they know well"
+     ],
+     "correctIndex": 3,
+     "explanation": "Guerrilla warfare depends on small groups, surprise, speed and knowledge of the land."
+    },
+    {
+     "id": "shivaji_rise-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "shivaji_rise_g",
+     "prompt": "Around 1657, an adviser tells Shivaji to build a navy. Which argument fits the situation?",
+     "options": [
+      "Bijapur has a full-time navy that already guards our coast",
+      "The Mughals have asked us to join their large navy",
+      "Our lands now touch the west coast and must be protected",
+      "Our capital can be reached only by sea"
+     ],
+     "correctIndex": 2,
+     "explanation": "The kingdom had grown to the west coast, and a navy would secure its resources. Bijapur had no full-time naval force."
+    },
+    {
+     "id": "shivaji_rise-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "shivaji_rise_f",
+     "prompt": "A band of 40 hill fighters strikes a camp of 3,000 soldiers at dawn and vanishes along paths only they know. What is this kind of fighting called?",
+     "answer": "Guerrilla warfare",
+     "accept": [
+      "Guerilla warfare",
+      "Guerrilla",
+      "Guerilla",
+      "Guerrilla war",
+      "Guerrilla tactics",
+      "Ganimi kava",
+      "Guerilla tactics"
+     ],
+     "explanation": "A small group using speed, surprise and knowledge of the land against a bigger force is fighting a guerrilla war."
+    },
+    {
+     "id": "shivaji_rise-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 2,
+     "group": "shivaji_rise_h",
+     "prompt": "In 1640, a sultan rewards an officer by letting him collect and use the taxes of a group of villages. What is such a grant of land called?",
+     "answer": "A jagir",
+     "accept": [
+      "Jagir",
+      "Jāgīr",
+      "Jagirs",
+      "Jageer"
+     ],
+     "explanation": "A jagir was land given in return for service. Its holder could collect the taxes from it."
+    },
+    {
+     "id": "shivaji_rise-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "shivaji_rise_i",
+     "prompt": "Why did guerrilla warfare suit Shivaji's army?",
+     "answer": "His forces were smaller but knew the hills well, so they could surprise bigger armies.",
+     "explanation": "Surprise, speed and knowledge of the hills and forests made up for smaller numbers."
+    },
+    {
+     "id": "shivaji_rise-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "shivaji_rise_i",
+     "prompt": "Why would it have been risky for Shivaji's early army to face the Bijapur forces on an open plain?",
+     "answer": "On open ground a larger army could use its numbers, and the Marathas would lose the cover of the hills.",
+     "explanation": "The Marathas' strength lay in hidden positions and quick attacks, which a flat, open field does not allow."
+    },
+    {
+     "id": "shivaji_rise-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "shivaji_rise_j",
+     "prompt": "Why was Shivaji's decision to build a navy unusual for an Indian ruler of his time?",
+     "answer": "Other powers of the time, such as Bijapur and the Mughals, had little or no naval force.",
+     "explanation": "Bijapur had merchant ships but no full-time navy, and the Mughals made only limited use of theirs."
+    },
+    {
+     "id": "shivaji_rise-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "shivaji_rise_k",
+     "prompt": "Which statement about Shivaji's first campaigns is correct?",
+     "options": [
+      "He received his first forts from the Mughal emperor.",
+      "He took over forts that were neglected or empty.",
+      "He began them only after he was crowned at Raigad.",
+      "He began by marching against the city of Delhi."
+     ],
+     "correctIndex": 1,
+     "explanation": "From about the age of 16 he secured the Pune region by taking neglected and unoccupied forts and strengthening them."
+    },
+    {
+     "id": "shivaji_rise-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "shivaji_rise_l",
+     "prompt": "Which of these is NOT a feature of guerrilla warfare?",
+     "options": [
+      "Meeting the enemy's full army head-on",
+      "Attacking when the enemy is not ready",
+      "Moving quickly in small groups",
+      "Making use of hills and forests"
+     ],
+     "correctIndex": 0,
+     "explanation": "Guerrilla fighters avoid a direct battle against a stronger army and rely on surprise and the land."
+    },
+    {
+     "id": "shivaji_rise-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "shivaji_rise_m",
+     "prompt": "Assertion (A): Shivaji built a navy.\nReason (R): Shivaji began his military campaigns when he was about 16 years old.",
+     "correctIndex": 1,
+     "explanation": "Both are true, but his age at the start does not explain the navy. He built it to secure the west coast."
+    }
+   ],
+   "cards": [
+    {
+     "id": "shivaji_rise-c1",
+     "front": "In which year was Chhatrapati Shivaji born?",
+     "answer": "1630",
+     "explanation": "He was born into the Bhonsle clan."
+    },
+    {
+     "id": "shivaji_rise-c2",
+     "front": "Where did Shivaji grow up, and who guided him?",
+     "answer": "Pune, under his mother Jijabai and trusted officials",
+     "explanation": "His father Shahji was often away, serving the Deccan sultanates."
+    },
+    {
+     "id": "shivaji_rise-c3",
+     "front": "What had been troubling the people of the Pune region when Shivaji was young?",
+     "answer": "Frequent wars between the Deccan sultans",
+     "explanation": "The fighting brought great hardship to ordinary people."
+    },
+    {
+     "id": "shivaji_rise-c4",
+     "front": "Bijapur had ships. Why do we still say it had no real navy?",
+     "answer": "They were merchant ships, not a full-time naval force",
+     "explanation": "Trading ships carry goods. They could not guard the coast as a navy does."
+    },
+    {
+     "id": "shivaji_rise-c5",
+     "front": "How did the Marathas defeat Afzal Khan's army after his death?",
+     "answer": "By surprise attacks from hiding places in the hills",
+     "explanation": "The forests and hills around Pratapgad were ideal for guerrilla fighting."
+    }
+   ]
+  },
+  {
+   "key": "mughal_conflict",
+   "name": "Shivaji and the Mughals",
+   "questions": [
+    {
+     "id": "mughal_conflict-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "mughal_conflict_a",
+     "prompt": "Which rich Mughal port city did Shivaji raid twice?",
+     "options": [
+      "Surat",
+      "Agra",
+      "Muscat",
+      "Goa"
+     ],
+     "correctIndex": 0,
+     "explanation": "Surat, in present-day Gujarat, was a wealthy Mughal port. Goa was held by the Portuguese, and Agra is not a sea port."
+    },
+    {
+     "id": "mughal_conflict-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "mughal_conflict_b",
+     "prompt": "Which Rajput general did Aurangzeb send against Shivaji after the raid on Surat?",
+     "options": [
+      "Chhatrasal",
+      "Jai Singh",
+      "Shaista Khan",
+      "Afzal Khan"
+     ],
+     "correctIndex": 1,
+     "explanation": "Jai Singh was a respected Rajput general in Mughal service. Chhatrasal was a Bundela prince who opposed the Mughals."
+    },
+    {
+     "id": "mughal_conflict-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughal_conflict_c",
+     "prompt": "At which fort near Pune did Shivaji have to accept a treaty with the Mughals?",
+     "answer": "Purandar",
+     "accept": [
+      "Purandar Fort",
+      "Purandhar",
+      "Purandar fort"
+     ],
+     "explanation": "Jai Singh forced him to come to terms at Purandar, and the treaty carries the fort's name."
+    },
+    {
+     "id": "mughal_conflict-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughal_conflict_d",
+     "prompt": "Name the Mughal noble who lost some fingers when Shivaji raided his camp at night.",
+     "answer": "Shaista Khan",
+     "accept": [
+      "Shaista",
+      "Shayista Khan",
+      "Shaistakhan"
+     ],
+     "explanation": "Shaista Khan narrowly survived the raid and soon left Maharashtra."
+    },
+    {
+     "id": "mughal_conflict-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "mughal_conflict_e",
+     "prompt": "In which city was Shivaji kept under house arrest by Aurangzeb?",
+     "answer": "Agra",
+     "accept": [
+      "Agra city"
+     ],
+     "explanation": "He had gone to the Mughal court at Agra and was confined there after a quarrel."
+    },
+    {
+     "id": "mughal_conflict-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "mughal_conflict_e",
+     "prompt": "Shivaji and Sambhaji once slipped past Mughal guards inside large baskets. From which city did they escape?",
+     "answer": "Agra",
+     "accept": [
+      "Agra city"
+     ],
+     "explanation": "In 1666 they escaped from Agra hidden in baskets meant for gifts of fruit and sweets."
+    },
+    {
+     "id": "mughal_conflict-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mughal_conflict_f",
+     "prompt": "Which modern action is most like Shivaji's raid on Shaista Khan's camp?",
+     "options": [
+      "An army occupies a whole country for many years",
+      "A navy blocks every port along an enemy's coast",
+      "A small team hits one command post at night and leaves",
+      "Two governments hold talks to settle a border dispute"
+     ],
+     "correctIndex": 2,
+     "explanation": "The raid used only a few soldiers, struck one target by surprise and ended quickly."
+    },
+    {
+     "id": "mughal_conflict-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "mughal_conflict_g",
+     "prompt": "Meera arranges four events in Shivaji's life. Which order is right?",
+     "options": [
+      "Purandar treaty, Shaista Khan raided, Agra escape, Surat sacked",
+      "Agra escape, Surat sacked, Shaista Khan raided, Purandar treaty",
+      "Surat sacked, Agra escape, Purandar treaty, Shaista Khan raided",
+      "Shaista Khan raided, Surat sacked, Purandar treaty, Agra escape"
+     ],
+     "correctIndex": 3,
+     "explanation": "The first sack of Surat answered Shaista Khan's attacks. It brought Jai Singh and the Purandar treaty, and the visit to Agra followed."
+    },
+    {
+     "id": "mughal_conflict-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughal_conflict_f",
+     "prompt": "Commandos destroy a single enemy hideout and leave the village beside it unharmed. What modern term describes such an attack?",
+     "answer": "A surgical strike",
+     "accept": [
+      "Surgical strike",
+      "Surgical strikes"
+     ],
+     "explanation": "A surgical strike aims at one specific target and avoids harm to anything else."
+    },
+    {
+     "id": "mughal_conflict-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "mughal_conflict_g",
+     "prompt": "A timeline reads: first sack of Surat, then a gap, then the visit to Agra. Which agreement between Shivaji and Jai Singh belongs in the gap?",
+     "answer": "The Treaty of Purandar",
+     "accept": [
+      "Treaty of Purandar",
+      "Purandar",
+      "Purandar treaty",
+      "The Purandar treaty"
+     ],
+     "explanation": "After Surat, Jai Singh defeated Shivaji at Purandar. He then persuaded him to visit the Mughal court."
+    },
+    {
+     "id": "mughal_conflict-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughal_conflict_h",
+     "prompt": "Why did the sack of Surat make Aurangzeb send one of his best generals against Shivaji?",
+     "answer": "The raid on a rich Mughal city was a serious insult to the empire's power and prestige.",
+     "explanation": "An emperor who could not protect his wealthiest port looked weak, so Aurangzeb had to respond strongly."
+    },
+    {
+     "id": "mughal_conflict-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "mughal_conflict_h",
+     "prompt": "The Mughals lost a great deal of money at Surat. Why was the loss of reputation also serious?",
+     "answer": "It showed everyone that the powerful empire could not protect its own important city.",
+     "explanation": "An empire's authority rests partly on people believing that it is too strong to be challenged."
+    },
+    {
+     "id": "mughal_conflict-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughal_conflict_i",
+     "prompt": "Why were the guards at Agra not searching the gift baskets by the time Shivaji escaped?",
+     "answer": "They had found only fruits and sweets day after day, so they had stopped checking.",
+     "explanation": "Shivaji expected the guards to grow careless, and he planned his escape around it."
+    },
+    {
+     "id": "mughal_conflict-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mughal_conflict_j",
+     "prompt": "Which statement about Shivaji's raid on Surat is correct?",
+     "options": [
+      "He failed to carry away anything of value.",
+      "He took care not to attack places of worship.",
+      "He let the Mughals keep their prestige unharmed.",
+      "He raided it to help Shaista Khan."
+     ],
+     "correctIndex": 1,
+     "explanation": "He left religious places alone and spared the home of a charitable man, though he took enormous wealth from the city."
+    },
+    {
+     "id": "mughal_conflict-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mughal_conflict_k",
+     "prompt": "Which of these was NOT a result of the treaty at Purandar?",
+     "options": [
+      "The Mughals gave the port of Surat to Shivaji.",
+      "Shivaji gave up a large part of his kingdom.",
+      "Sambhaji had to enter the service of the Mughals.",
+      "Shivaji had to accept that he had been defeated."
+     ],
+     "correctIndex": 0,
+     "explanation": "The treaty went against Shivaji: he lost land and his son had to serve the Mughals. He did not receive Surat."
+    },
+    {
+     "id": "mughal_conflict-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mughal_conflict_l",
+     "prompt": "Assertion (A): Shivaji walked out of the Mughal court at Agra in anger.\nReason (R): Aurangzeb had given him the highest place of honour at the court.",
+     "correctIndex": 2,
+     "explanation": "He did leave in anger, but because he felt insulted by the way he was treated, not because he was honoured."
+    }
+   ],
+   "cards": [
+    {
+     "id": "mughal_conflict-c1",
+     "front": "How long did Shaista Khan's campaign in Shivaji's lands last?",
+     "answer": "About three years",
+     "explanation": "It ended after Shivaji's surprise night raid on his camp."
+    },
+    {
+     "id": "mughal_conflict-c2",
+     "front": "Why did Shivaji sack Surat?",
+     "answer": "To hit back for the Mughal attacks on his lands",
+     "explanation": "Shaista Khan's long invasion had done great damage, and Surat was a rich Mughal port."
+    },
+    {
+     "id": "mughal_conflict-c3",
+     "front": "How did people in England come to read about the raids on Surat?",
+     "answer": "Through the London Gazette, a newspaper",
+     "explanation": "European traders in Surat were affected by the raids, so the news travelled to Europe."
+    },
+    {
+     "id": "mughal_conflict-c4",
+     "front": "Who persuaded Shivaji to visit the Mughal court?",
+     "answer": "Jai Singh",
+     "explanation": "The visit went badly and ended with Shivaji under house arrest."
+    },
+    {
+     "id": "mughal_conflict-c5",
+     "front": "Did Aurangzeb ever capture Shivaji again after the escape from Agra?",
+     "answer": "No, never",
+     "explanation": "Shivaji returned home and was crowned a few years later, in 1674."
+    }
+   ]
+  },
+  {
+   "key": "coronation_south",
+   "name": "Coronation and the southern campaign",
+   "questions": [
+    {
+     "id": "coronation_south-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "coronation_south_a",
+     "prompt": "At which fort was Shivaji crowned?",
+     "options": [
+      "Pratapgad",
+      "Sindhudurg",
+      "Purandar",
+      "Raigad"
+     ],
+     "correctIndex": 3,
+     "explanation": "His coronation took place at the mountain fort of Raigad, which was his capital."
+    },
+    {
+     "id": "coronation_south-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "coronation_south_b",
+     "prompt": "What does the name 'dakshina-digvijaya' refer to?",
+     "options": [
+      "Shivaji's coronation as king",
+      "Shivaji's escape from Agra",
+      "Shivaji's conquest of the South",
+      "Shivaji's raids on Surat"
+     ],
+     "correctIndex": 2,
+     "explanation": "Dakshina means south and digvijaya means conquest, so the name refers to his southern campaign."
+    },
+    {
+     "id": "coronation_south-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "coronation_south_c",
+     "prompt": "In which year was Shivaji crowned Chhatrapati?",
+     "answer": "1674",
+     "accept": [
+      "1674 CE",
+      "In 1674",
+      "1674 AD"
+     ],
+     "explanation": "The coronation in 1674 formally made him an independent king."
+    },
+    {
+     "id": "coronation_south-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "coronation_south_c",
+     "prompt": "The ceremony at Raigad marks the formal start of the Maratha kingdom. Give its year.",
+     "answer": "1674",
+     "accept": [
+      "1674 CE",
+      "In 1674",
+      "1674 AD"
+     ],
+     "explanation": "Shivaji had ruled for years before it, but the kingdom formally began with his coronation in 1674."
+    },
+    {
+     "id": "coronation_south-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 4,
+     "group": "coronation_south_d",
+     "prompt": "What was the new era that Shivaji began at his coronation called?",
+     "answer": "Rajyabhisheka shaka",
+     "accept": [
+      "Rajyabhishek shaka",
+      "Rajyabhisheka Shaka",
+      "Rājyābhiṣheka shaka",
+      "Rajyabhishek Shak",
+      "Rajyabhisheka era",
+      "Shivaraj Abhishek Shaka"
+     ],
+     "explanation": "Rajyabhisheka means coronation and shaka means era, so its years were counted from his crowning."
+    },
+    {
+     "id": "coronation_south-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "coronation_south_e",
+     "prompt": "Which Bundela prince, inspired by Shivaji, set up an independent kingdom?",
+     "answer": "Chhatrasal",
+     "accept": [
+      "Chatrasal",
+      "Chhatrasal Bundela",
+      "Maharaja Chhatrasal"
+     ],
+     "explanation": "Chhatrasal fought the Mughals and founded an independent kingdom in Bundelkhand."
+    },
+    {
+     "id": "coronation_south-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "coronation_south_f",
+     "prompt": "Farhan shades a map to show lands Shivaji gained in his southern campaign. Which present-day areas should he shade?",
+     "options": [
+      "Southern Kerala and all of Sri Lanka",
+      "Coastal Odisha and parts of Bengal",
+      "Northern Tamil Nadu and parts of Karnataka",
+      "Eastern Gujarat and parts of Rajasthan"
+     ],
+     "correctIndex": 2,
+     "explanation": "The campaign added northern Tamil Nadu and parts of Karnataka. It did not reach Kerala or Sri Lanka, and the other areas are not in the South."
+    },
+    {
+     "id": "coronation_south-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "coronation_south_g",
+     "prompt": "A new king begins counting years from the day he was crowned. Which act of Shivaji does this resemble?",
+     "options": [
+      "Building the fort at Sindhudurg",
+      "Signing the treaty at Purandar",
+      "Setting up the Maratha navy",
+      "Starting the Rajyabhisheka shaka"
+     ],
+     "correctIndex": 3,
+     "explanation": "The Rajyabhisheka shaka was an era of his own, counted from his coronation."
+    },
+    {
+     "id": "coronation_south-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 2,
+     "group": "coronation_south_h",
+     "prompt": "Shivaji was born in 1630 and crowned in 1674. About how old was he at his coronation?",
+     "answer": "About 44 years",
+     "accept": [
+      "44",
+      "44 years",
+      "44 years old",
+      "forty-four",
+      "About 44"
+     ],
+     "explanation": "1674 − 1630 = 44."
+    },
+    {
+     "id": "coronation_south-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "coronation_south_h",
+     "prompt": "Shivaji died in 1680 at the age of about 50. For about how many years had he reigned as a crowned king?",
+     "answer": "About 6 years",
+     "accept": [
+      "6",
+      "6 years",
+      "six",
+      "six years",
+      "About 6"
+     ],
+     "explanation": "He was crowned in 1674, and 1680 − 1674 = 6."
+    },
+    {
+     "id": "coronation_south-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "coronation_south_i",
+     "prompt": "How did the lands won in the South help the Marathas when the Mughals later invaded the Deccan?",
+     "answer": "They gave the Marathas a distant base to fall back on and keep fighting from.",
+     "explanation": "Having territory far from the front meant that losing land in Maharashtra did not end the struggle."
+    },
+    {
+     "id": "coronation_south-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "coronation_south_i",
+     "prompt": "A kingdom holds land in only one small area. Why is it in more danger from an invasion than the Marathas were after 1677?",
+     "answer": "It has nowhere to retreat to, while the Marathas had far-off lands in the South to continue from.",
+     "explanation": "This is called strategic depth: space behind the front in which an army can regroup."
+    },
+    {
+     "id": "coronation_south-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "coronation_south_j",
+     "prompt": "What does Shivaji's order against the Dutch slave trade show about him as a ruler?",
+     "answer": "It shows that he cared for his people and would not let them be captured and sold.",
+     "explanation": "Europeans were selling Indians as slaves, and he used his power to protect people from this."
+    },
+    {
+     "id": "coronation_south-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "coronation_south_k",
+     "prompt": "Which statement about the slave trade in Shivaji's time is correct?",
+     "options": [
+      "Shivaji bought slaves from the Dutch for his navy.",
+      "Shivaji stopped the Dutch from trading in slaves.",
+      "Only the Dutch took part in it among Europeans.",
+      "Most Indian powers had already put an end to it."
+     ],
+     "correctIndex": 1,
+     "explanation": "During his southern campaign he forbade the Dutch from trading in slaves. Other Indian powers had not opposed the trade."
+    },
+    {
+     "id": "coronation_south-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "coronation_south_l",
+     "prompt": "Which of these is NOT a sign that a ruler is independent?",
+     "options": [
+      "Sending his son to serve another emperor",
+      "Being crowned with a royal title of his own",
+      "Minting coins that carry his own name",
+      "Beginning a new era from his coronation"
+     ],
+     "correctIndex": 0,
+     "explanation": "Serving another emperor shows a lower position. A crown, coins and an era of one's own all declare independence."
+    },
+    {
+     "id": "coronation_south-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "coronation_south_m",
+     "prompt": "Assertion (A): Shivaji's southern campaign took place before he was crowned.\nReason (R): The southern campaign brought parts of Karnataka and Tamil Nadu under his rule.",
+     "correctIndex": 3,
+     "explanation": "The campaign came in 1677, three years after the coronation of 1674. It did win lands in Karnataka and Tamil Nadu."
+    }
+   ],
+   "cards": [
+    {
+     "id": "coronation_south-c1",
+     "front": "What was Shivaji's formal title after he was crowned?",
+     "answer": "Shri Raja Shiva Chhatrapati",
+     "explanation": "He is remembered by the last part of this title, as Chhatrapati Shivaji Maharaj."
+    },
+    {
+     "id": "coronation_south-c2",
+     "front": "When did the southern campaign take place?",
+     "answer": "1677",
+     "explanation": "It came three years after the coronation."
+    },
+    {
+     "id": "coronation_south-c3",
+     "front": "Which Hindi poet travelled to Maharashtra and praised Shivaji in verse?",
+     "answer": "Bhushan",
+     "explanation": "Some of his poems about Shivaji are still well known."
+    },
+    {
+     "id": "coronation_south-c4",
+     "front": "With which ancient general did Europeans compare Shivaji?",
+     "answer": "Alexander",
+     "explanation": "The comparison shows how far his fame as a military leader had spread."
+    },
+    {
+     "id": "coronation_south-c5",
+     "front": "Where is Bundelkhand, the region Chhatrasal ruled?",
+     "answer": "Partly in Uttar Pradesh and partly in Madhya Pradesh",
+     "explanation": "The old region of Bundelkhand is now shared by these two states."
+    }
+   ]
+  },
+  {
+   "key": "deccan_wars",
+   "name": "After Shivaji: the Deccan wars",
+   "questions": [
+    {
+     "id": "deccan_wars-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "deccan_wars_a",
+     "prompt": "Who became Chhatrapati after Shivaji's death?",
+     "options": [
+      "Bajirao I",
+      "Ekoji",
+      "Sambhaji",
+      "Shahu"
+     ],
+     "correctIndex": 2,
+     "explanation": "Sambhaji, Shivaji's elder son, followed him. Shahu was Sambhaji's son and came later."
+    },
+    {
+     "id": "deccan_wars-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "deccan_wars_b",
+     "prompt": "Which two sultanates did Aurangzeb conquer during his long campaign in the Deccan as emperor?",
+     "options": [
+      "Bijapur and Golconda",
+      "Berar and Ahmadnagar",
+      "Malwa and Gujarat",
+      "Bengal and Jaunpur"
+     ],
+     "correctIndex": 0,
+     "explanation": "Aurangzeb took Bijapur, ruled by the Adil Shahis, and Golconda, ruled by the Qutb Shahis."
+    },
+    {
+     "id": "deccan_wars-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "deccan_wars_c",
+     "prompt": "To which fort did Rajaram move when the Mughals overran Maharashtra?",
+     "answer": "Gingee",
+     "accept": [
+      "Jinji",
+      "Senji",
+      "Gingee fort",
+      "Gingee Fort",
+      "Gingi"
+     ],
+     "explanation": "Rajaram moved south to Gingee and carried on the fight from there."
+    },
+    {
+     "id": "deccan_wars-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "deccan_wars_c",
+     "prompt": "Which stronghold in present-day Tamil Nadu became the Maratha base under Rajaram?",
+     "answer": "Gingee",
+     "accept": [
+      "Jinji",
+      "Senji",
+      "Gingee fort",
+      "Gingee Fort",
+      "Gingi"
+     ],
+     "explanation": "Gingee lay in the lands Shivaji had won in the South."
+    },
+    {
+     "id": "deccan_wars-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "deccan_wars_d",
+     "prompt": "Name the queen who led the Marathas after Rajaram died.",
+     "answer": "Tarabai",
+     "accept": [
+      "Tara Bai",
+      "Maharani Tarabai",
+      "Queen Tarabai"
+     ],
+     "explanation": "Tarabai, Rajaram's queen, took charge and carried the war into Mughal lands."
+    },
+    {
+     "id": "deccan_wars-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 4,
+     "group": "deccan_wars_e",
+     "prompt": "Which dynasty ruled the Sultanate of Golconda?",
+     "answer": "The Qutb Shahi dynasty",
+     "accept": [
+      "Qutb Shahi",
+      "Qutb Shahis",
+      "Qutub Shahi",
+      "Qutb Shahi dynasty",
+      "Qutub Shahi dynasty",
+      "Qutub Shahis"
+     ],
+     "explanation": "The Qutb Shahis ruled Golconda, while the Adil Shahis ruled Bijapur."
+    },
+    {
+     "id": "deccan_wars-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "deccan_wars_f",
+     "prompt": "Joseph lists the people who led the Marathas during the long war with Aurangzeb. Which order is right?",
+     "options": [
+      "Rajaram, Tarabai, Sambhaji",
+      "Tarabai, Sambhaji, Rajaram",
+      "Sambhaji, Tarabai, Rajaram",
+      "Sambhaji, Rajaram, Tarabai"
+     ],
+     "correctIndex": 3,
+     "explanation": "Sambhaji was executed, his half-brother Rajaram followed him, and Tarabai took over after Rajaram's death."
+    },
+    {
+     "id": "deccan_wars-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "deccan_wars_g",
+     "prompt": "An enemy sends nearly all its soldiers into your land and leaves its own home lightly guarded. What would Tarabai's strategy suggest?",
+     "options": [
+      "Keep every soldier inside your forts",
+      "Send armies to strike the enemy's home",
+      "Offer to serve the enemy's emperor",
+      "Leave the land and settle overseas"
+     ],
+     "correctIndex": 1,
+     "explanation": "Tarabai saw that Mughal lands in the north were exposed and sent armies there instead of only defending."
+    },
+    {
+     "id": "deccan_wars-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "deccan_wars_f",
+     "prompt": "A chart of Maratha leaders shows Sambhaji first and Rajaram second. Whose name belongs in third place, as the leader after Rajaram's death?",
+     "answer": "Tarabai",
+     "accept": [
+      "Tara Bai",
+      "Maharani Tarabai",
+      "Queen Tarabai"
+     ],
+     "explanation": "Tarabai led the Marathas in the early 18th century after her husband Rajaram died."
+    },
+    {
+     "id": "deccan_wars-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "deccan_wars_g",
+     "prompt": "In the early 1700s the main Mughal army was tied down in the Deccan. In which direction from the Deccan did Tarabai send her armies to take advantage of this?",
+     "answer": "North",
+     "accept": [
+      "Northward",
+      "Northwards",
+      "To the north",
+      "Towards the north",
+      "North India"
+     ],
+     "explanation": "With the emperor and his army in the Deccan, Mughal territories to the north were poorly defended."
+    },
+    {
+     "id": "deccan_wars-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "deccan_wars_h",
+     "prompt": "Why was Aurangzeb unable to leave the Deccan in the last years of his life?",
+     "answer": "The Marathas kept resisting from their forts, and he could not defeat them.",
+     "explanation": "He had come to win full control of the Deccan, but Maratha resistance never ended."
+    },
+    {
+     "id": "deccan_wars-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "deccan_wars_h",
+     "prompt": "Aurangzeb executed the Maratha king and captured the Maratha capital. Why did he still not win the war?",
+     "answer": "New leaders took over, and the Marathas kept fighting from their many forts.",
+     "explanation": "The resistance did not depend on one king or one city, so it continued under Rajaram and Tarabai."
+    },
+    {
+     "id": "deccan_wars-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "deccan_wars_i",
+     "prompt": "Why did the war between the Mughals and the Marathas spread to south India?",
+     "answer": "Rajaram moved his base to Gingee in the South, so the Mughals fought him there too.",
+     "explanation": "When the Chhatrapati moved to Gingee, the centre of the conflict moved with him."
+    },
+    {
+     "id": "deccan_wars-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "deccan_wars_j",
+     "prompt": "Which statement about the Mughal–Maratha wars is correct?",
+     "options": [
+      "Maratha resistance ended when Raigad was taken.",
+      "Aurangzeb died without crushing the Marathas.",
+      "Sambhaji captured Aurangzeb and held him at Raigad.",
+      "The Marathas fought only in their own homeland."
+     ],
+     "correctIndex": 1,
+     "explanation": "Aurangzeb spent his last years in the Deccan but never subdued the Marathas, who fought on even after losing Raigad."
+    },
+    {
+     "id": "deccan_wars-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "deccan_wars_k",
+     "prompt": "Which of these is NOT true of Tarabai?",
+     "options": [
+      "She sent armies into Mughal territory.",
+      "She led the Marathas in the early 18th century.",
+      "She helped to keep the Marathas independent.",
+      "She was the wife of Sambhaji."
+     ],
+     "correctIndex": 3,
+     "explanation": "Tarabai was the queen of Rajaram, Sambhaji's younger half-brother."
+    },
+    {
+     "id": "deccan_wars-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "deccan_wars_l",
+     "prompt": "Assertion (A): Tarabai sent large armies into Mughal lands in the north.\nReason (R): Aurangzeb and his army were in the Deccan, which left the north poorly guarded.",
+     "correctIndex": 0,
+     "explanation": "Both are true. She chose to strike in the north because the Mughal army was far away in the Deccan."
+    }
+   ],
+   "cards": [
+    {
+     "id": "deccan_wars-c1",
+     "front": "Who were Shivaji's two sons?",
+     "answer": "Sambhaji and Rajaram",
+     "explanation": "Each of them became Chhatrapati in turn."
+    },
+    {
+     "id": "deccan_wars-c2",
+     "front": "What happened to Sambhaji?",
+     "answer": "Aurangzeb captured and executed him",
+     "explanation": "His half-brother Rajaram then became Chhatrapati and continued the resistance."
+    },
+    {
+     "id": "deccan_wars-c3",
+     "front": "Which dynasty ruled Bijapur, and which ruled Golconda?",
+     "answer": "Adil Shahis: Bijapur. Qutb Shahis: Golconda",
+     "explanation": "Aurangzeb conquered both sultanates, leaving the Marathas as his main opponent in the Deccan."
+    },
+    {
+     "id": "deccan_wars-c4",
+     "front": "Why is Tarabai called the architect of the Marathas' northward expansion?",
+     "answer": "She planned and sent large armies into the north",
+     "explanation": "Her campaigns turned the Marathas from defending their land to gaining new territory."
+    },
+    {
+     "id": "deccan_wars-c5",
+     "front": "Roughly how long did the Mughal–Maratha wars after Shivaji's death last?",
+     "answer": "About 25 years, from 1682 to 1707",
+     "explanation": "They ended with Aurangzeb's death in 1707, and the Marathas were still unbeaten."
+    }
+   ]
+  },
+  {
+   "key": "peshwas_british",
+   "name": "Peshwas, Panipat and the British",
+   "questions": [
+    {
+     "id": "peshwas_british-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "peshwas_british_a",
+     "prompt": "In the Maratha state, what was the Peshwa's position?",
+     "options": [
+      "Prime minister",
+      "Naval commander",
+      "Chief justice",
+      "Village head"
+     ],
+     "correctIndex": 0,
+     "explanation": "Peshwa is a Persian word for prime minister. In time the Peshwas became more powerful than the Chhatrapati."
+    },
+    {
+     "id": "peshwas_british-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "peshwas_british_b",
+     "prompt": "Who led the Marathas when they won back Delhi in 1771?",
+     "options": [
+      "Bajirao I",
+      "Kanhoji Angre",
+      "Mahadji Shinde",
+      "Serfoji II"
+     ],
+     "correctIndex": 2,
+     "explanation": "Mahadji Shinde, also known as Mahadji Scindia, led them. Bajirao I had died long before."
+    },
+    {
+     "id": "peshwas_british-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "peshwas_british_c",
+     "prompt": "At which place did the Marathas suffer a terrible defeat by the Afghans in 1761?",
+     "answer": "Panipat",
+     "accept": [
+      "Panipat, Haryana",
+      "Battle of Panipat",
+      "Third Battle of Panipat"
+     ],
+     "explanation": "The defeat at Panipat was a heavy blow, though the Marathas recovered within about ten years."
+    },
+    {
+     "id": "peshwas_british-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "peshwas_british_c",
+     "prompt": "In which year did the Marathas lose the Battle of Panipat to the Afghans?",
+     "answer": "1761",
+     "accept": [
+      "1761 CE",
+      "In 1761",
+      "1761 AD"
+     ],
+     "explanation": "The battle was fought in 1761."
+    },
+    {
+     "id": "peshwas_british-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 4,
+     "group": "peshwas_british_d",
+     "prompt": "Which powerful official under the Peshwas brought several Indian powers together against the British?",
+     "answer": "Nana Phadnavis",
+     "accept": [
+      "Nana Fadnavis",
+      "Nana Phadnis",
+      "Nana Farnavis",
+      "Nana Fadnis"
+     ],
+     "explanation": "Nana Phadnavis formed an alliance that included the Marathas' old rivals Mysore and Hyderabad."
+    },
+    {
+     "id": "peshwas_british-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 4,
+     "group": "peshwas_british_e",
+     "prompt": "Under which Peshwa did the Marathas recover after their defeat at Panipat?",
+     "answer": "Madhavrao I",
+     "accept": [
+      "Madhavrao",
+      "Madhav Rao I",
+      "Madhavrao Peshwa",
+      "Peshwa Madhavrao I",
+      "Madhav Rao"
+     ],
+     "explanation": "Maratha power revived quickly in the time of Peshwa Madhavrao I."
+    },
+    {
+     "id": "peshwas_british-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "peshwas_british_f",
+     "prompt": "Around 1770, a Maratha chief honours the Chhatrapati but raises his own army and makes his own decisions. What does this show?",
+     "options": [
+      "The Chhatrapati controlled every decision",
+      "The British had already ended Maratha rule",
+      "The post of Peshwa had been abolished",
+      "Power had shifted from the centre to the chiefs"
+     ],
+     "correctIndex": 3,
+     "explanation": "In the 18th century the state became decentralised: the Chhatrapati was the head in name, while chiefs held much of the power."
+    },
+    {
+     "id": "peshwas_british-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "peshwas_british_g",
+     "prompt": "Ritu puts four events in order, earliest first. Which list is right?",
+     "options": [
+      "Delhi retaken, Panipat defeat, First and then Third Anglo-Maratha War",
+      "First Anglo-Maratha War, Panipat defeat, Delhi retaken, Third War",
+      "Panipat defeat, Delhi retaken, First and then Third Anglo-Maratha War",
+      "Panipat defeat, First and then Third Anglo-Maratha War, Delhi retaken"
+     ],
+     "correctIndex": 2,
+     "explanation": "The dates are 1761 for Panipat, 1771 for Delhi, 1775–1782 for the first war, and 1818 for the end of the third."
+    },
+    {
+     "id": "peshwas_british-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "peshwas_british_f",
+     "prompt": "In kingdom P every order comes from the king. In kingdom Q regional chiefs decide most matters themselves. Which one word describes the government of Q, and of the Marathas under the Peshwas?",
+     "answer": "Decentralised",
+     "accept": [
+      "Decentralized",
+      "Decentralised government",
+      "Decentralisation",
+      "Decentralization"
+     ],
+     "explanation": "In a decentralised state, power is spread among regional leaders instead of being held at the centre."
+    },
+    {
+     "id": "peshwas_british-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 2,
+     "group": "peshwas_british_g",
+     "prompt": "The Marathas lost at Panipat in 1761 and retook Delhi in 1771. How many years did this comeback take?",
+     "answer": "10 years",
+     "accept": [
+      "10",
+      "ten",
+      "ten years"
+     ],
+     "explanation": "1771 − 1761 = 10, a quick recovery after such a heavy defeat."
+    },
+    {
+     "id": "peshwas_british-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "peshwas_british_h",
+     "prompt": "Why were the British able to defeat the Marathas in the end?",
+     "answer": "The Marathas were divided among themselves, and the British had better organisation and technology.",
+     "explanation": "Disunity among the chiefs weakened the Marathas just when they faced a well-organised enemy."
+    },
+    {
+     "id": "peshwas_british-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "peshwas_british_h",
+     "prompt": "Suppose the Maratha chiefs had stayed united after 1800. Why would the British have found it harder to defeat them?",
+     "answer": "The British would have faced one strong combined force instead of divided chiefs.",
+     "explanation": "Quarrels between the chiefs were a major weakness that helped the British."
+    },
+    {
+     "id": "peshwas_british-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "peshwas_british_i",
+     "prompt": "Why do some historians say that the British took control of India from the Marathas and not really from the Mughals?",
+     "answer": "By the late 18th century the Marathas, not the Mughals, were the main power the British had to defeat.",
+     "explanation": "The Mughals had become weak by then, while the Marathas controlled large parts of India and fought three wars with the British."
+    },
+    {
+     "id": "peshwas_british-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "peshwas_british_j",
+     "prompt": "Which statement about the Marathas and the British is correct?",
+     "options": [
+      "Maratha power came to an end at Panipat in 1761.",
+      "The Marathas had the better of the First Anglo-Maratha War.",
+      "The British and the Marathas fought only one war.",
+      "The Third Anglo-Maratha War ended in a Maratha victory."
+     ],
+     "correctIndex": 1,
+     "explanation": "The Marathas came out ahead in the first war (1775–1782). The third war ended their power in 1818."
+    },
+    {
+     "id": "peshwas_british-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "peshwas_british_k",
+     "prompt": "Which of these places was NOT held by the Marathas during their brief control of the north-west?",
+     "options": [
+      "Kabul",
+      "Lahore",
+      "Attock",
+      "Peshawar"
+     ],
+     "correctIndex": 0,
+     "explanation": "The Marathas briefly held Lahore, Attock and Peshawar, but they never reached Kabul in Afghanistan."
+    },
+    {
+     "id": "peshwas_british-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "peshwas_british_l",
+     "prompt": "Assertion (A): The Marathas were defeated at Panipat in 1761.\nReason (R): Mahadji Shinde regained Delhi for the Marathas in 1771.",
+     "correctIndex": 1,
+     "explanation": "Both are true, but an event of 1771 cannot be the cause of a defeat ten years earlier."
+    }
+   ],
+   "cards": [
+    {
+     "id": "peshwas_british-c1",
+     "front": "Which two Peshwas, father and son, did most to spread Maratha power across India?",
+     "answer": "Bajirao I and Nanasaheb",
+     "explanation": "Under them the Marathas grew from a regional power into one felt across India."
+    },
+    {
+     "id": "peshwas_british-c2",
+     "front": "How many Anglo-Maratha wars were there, and in which year did the last one end?",
+     "answer": "Three. The last ended in 1818",
+     "explanation": "The first began in 1775, so the struggle was spread over more than 40 years."
+    },
+    {
+     "id": "peshwas_british-c3",
+     "front": "Which old rivals joined Nana Phadnavis against the British?",
+     "answer": "Mysore under Hyder Ali, and Hyderabad under its Nizam",
+     "explanation": "They put aside earlier quarrels to face a common opponent."
+    },
+    {
+     "id": "peshwas_british-c4",
+     "front": "What was one bad effect of the Maratha chiefs becoming too independent?",
+     "answer": "Indiscipline, and sometimes ill-treatment of people",
+     "explanation": "This was very different from the strict standards Shivaji had set."
+    },
+    {
+     "id": "peshwas_british-c5",
+     "front": "How did the idea of Swarajya matter long after Maratha rule ended?",
+     "answer": "It inspired Indians to believe they could rule themselves",
+     "explanation": "It was one of the early inspirations for the freedom movement."
+    }
+   ]
+  },
+  {
+   "key": "administration",
+   "name": "Administration, trade and justice",
+   "questions": [
+    {
+     "id": "administration-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "administration_a",
+     "prompt": "What was the ashta pradhana mandala?",
+     "options": [
+      "Shivaji's council of eight ministers",
+      "A tax paid by eight provinces",
+      "A chain of eight coastal forts",
+      "A gathering of eight village judges"
+     ],
+     "correctIndex": 0,
+     "explanation": "Ashta means eight and pradhana means minister. This council helped Shivaji to govern."
+    },
+    {
+     "id": "administration-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "administration_b",
+     "prompt": "Maratha trading ships sailed as far as the port of Mocha. In which present-day country is it?",
+     "options": [
+      "Oman",
+      "Yemen",
+      "Malaysia",
+      "Sri Lanka"
+     ],
+     "correctIndex": 1,
+     "explanation": "Mocha is in Yemen. The ships also went to Muscat in Oman and Malacca in Malaysia."
+    },
+    {
+     "id": "administration-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "administration_c",
+     "prompt": "What was the one-fourth share of revenue that the Marathas collected from provinces outside their direct rule called?",
+     "answer": "Chauth",
+     "accept": [
+      "Chouth",
+      "Chauthai",
+      "The chauth"
+     ],
+     "explanation": "Chauth comes from the word for a fourth part, which is 25 per cent."
+    },
+    {
+     "id": "administration-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "administration_c",
+     "prompt": "What percentage of a province's revenue was taken as chauth?",
+     "answer": "25 per cent",
+     "accept": [
+      "25%",
+      "25",
+      "25 percent",
+      "one-fourth",
+      "1/4",
+      "a quarter",
+      "twenty-five per cent"
+     ],
+     "explanation": "Chauth means a fourth part, and one-fourth is 25 per cent."
+    },
+    {
+     "id": "administration-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "administration_d",
+     "prompt": "Which title did the commander-in-chief hold in Shivaji's council?",
+     "answer": "Senapati",
+     "accept": [
+      "Senāpatī",
+      "The Senapati",
+      "Senapathi",
+      "Sarsenapati",
+      "Sarnobat"
+     ],
+     "explanation": "The word joins 'sena' (army) and 'pati' (head)."
+    },
+    {
+     "id": "administration-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "administration_e",
+     "prompt": "What was the title of the chief justice in Shivaji's council?",
+     "answer": "Nyayadhish",
+     "accept": [
+      "Nyāyādhīsh",
+      "Nyayadhisha",
+      "Nyayadheesh",
+      "The Nyayadhish"
+     ],
+     "explanation": "Nyaya means justice, and the Nyayadhish was its highest officer."
+    },
+    {
+     "id": "administration-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "administration_f",
+     "prompt": "A province has a revenue of ₹8,00,000. It pays chauth and also sardeshmukhi, a further 10 per cent of its revenue. How much does it pay in all?",
+     "options": [
+      "₹2,00,000",
+      "₹2,20,000",
+      "₹2,80,000",
+      "₹80,000"
+     ],
+     "correctIndex": 2,
+     "explanation": "Chauth is 25 per cent, or ₹2,00,000, and sardeshmukhi is 10 per cent, or ₹80,000. Together they make ₹2,80,000."
+    },
+    {
+     "id": "administration-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "administration_g",
+     "prompt": "A soldier in Shivaji's army dies in battle. What help could his family expect?",
+     "options": [
+      "A hereditary title and a tax-free fort for his son",
+      "A share of the chauth collected from the provinces",
+      "A seat for his son on the council of ministers",
+      "A pension for his widow and an army post for his son"
+     ],
+     "correctIndex": 3,
+     "explanation": "Shivaji gave pensions to the widows of fallen soldiers and offered their sons military posts."
+    },
+    {
+     "id": "administration-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "administration_f",
+     "prompt": "A province earns ₹40,000 in revenue. The Marathas collect 25 per cent as chauth and a further 10 per cent as sardeshmukhi. What is the total amount collected?",
+     "answer": "₹14,000",
+     "accept": [
+      "14000",
+      "14,000",
+      "Rs 14,000",
+      "Rs. 14,000",
+      "₹14000",
+      "14,000 rupees",
+      "14000 rupees",
+      "Rs 14000"
+     ],
+     "explanation": "Chauth is ₹10,000 and sardeshmukhi is ₹4,000, which adds up to ₹14,000."
+    },
+    {
+     "id": "administration-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "administration_h",
+     "prompt": "Two farmers in an 18th-century Maratha village quarrel over a field. Which local gathering of officials and leading men would settle the case?",
+     "answer": "The panchayat",
+     "accept": [
+      "Panchayat",
+      "Panchāyat",
+      "Village panchayat",
+      "Panchayath"
+     ],
+     "explanation": "The panchayat was the main body that gave justice. A person unhappy with its decision could appeal to a Maratha chief."
+    },
+    {
+     "id": "administration-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "administration_i",
+     "prompt": "Why did Shivaji move many of his officials from one place to another from time to time?",
+     "answer": "So that no official could build up enough local power to challenge the king.",
+     "explanation": "An official who stays in one place for long can gather followers and wealth and stop obeying orders."
+    },
+    {
+     "id": "administration-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "administration_i",
+     "prompt": "Under Shivaji, a government post no longer passed from father to son. How did this strengthen the king?",
+     "answer": "Officials depended on the king for their posts and pay, so families could not build up power of their own.",
+     "explanation": "Hereditary posts and lands gave some families lasting power. Paid officials could be appointed, moved or removed."
+    },
+    {
+     "id": "administration-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "administration_j",
+     "prompt": "Why might a province outside the Maratha kingdom have agreed to pay chauth?",
+     "answer": "In return the Marathas protected it and did not interfere in how it was run.",
+     "explanation": "The payment brought protection, and the province could still manage its own affairs."
+    },
+    {
+     "id": "administration-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "administration_k",
+     "prompt": "Which statement about Maratha justice is correct?",
+     "options": [
+      "A panchayat's decision could never be questioned.",
+      "The death penalty was used only sparingly.",
+      "Every case was heard by the Chhatrapati himself.",
+      "Towns such as Pune had no police to keep order."
+     ],
+     "correctIndex": 1,
+     "explanation": "The system was known for its moderation. Verdicts could be appealed, and a kotwal kept order in important towns."
+    },
+    {
+     "id": "administration-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "administration_l",
+     "prompt": "Which of these was NOT part of Shivaji's administration?",
+     "options": [
+      "Paying officials with hereditary land grants",
+      "Paying officials a salary from the treasury",
+      "Transferring officials from place to place",
+      "Taking advice from a council of ministers"
+     ],
+     "correctIndex": 0,
+     "explanation": "He ended hereditary posts and land assignments and paid his officials salaries instead."
+    },
+    {
+     "id": "administration-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "administration_m",
+     "prompt": "Assertion (A): The Marathas collected chauth from provinces that they did not rule directly.\nReason (R): The Marathas ran the internal administration of every province that paid chauth.",
+     "correctIndex": 2,
+     "explanation": "Chauth did come from provinces outside direct Maratha rule, but the Marathas left their internal administration alone."
+    }
+   ],
+   "cards": [
+    {
+     "id": "administration-c1",
+     "front": "In Shivaji's council, what did the Amatya and the Sumant look after?",
+     "answer": "Amatya: finance. Sumant: foreign affairs",
+     "explanation": "Each minister in the council of eight had a separate area of work."
+    },
+    {
+     "id": "administration-c2",
+     "front": "In Shivaji's council, what did the Sachiv and the Mantri look after?",
+     "answer": "Sachiv: land revenue. Mantri: intelligence",
+     "explanation": "The titles sound alike today, but the two ministers did very different work."
+    },
+    {
+     "id": "administration-c3",
+     "front": "What was sardeshmukhi?",
+     "answer": "A further 10 per cent collected on top of chauth",
+     "explanation": "With chauth at 25 per cent, the two together came to 35 per cent."
+    },
+    {
+     "id": "administration-c4",
+     "front": "What was the work of the kotwal in a Maratha town?",
+     "answer": "Keeping law and order, as the police do",
+     "explanation": "Important towns such as Pune and Indore had this arrangement."
+    },
+    {
+     "id": "administration-c5",
+     "front": "How did the Marathas help people and goods to move from place to place?",
+     "answer": "They kept up roads, bridges and river ferries",
+     "explanation": "Good transport helps trade. In Odisha, for example, there was a network of ferries."
+    }
+   ]
+  },
+  {
+   "key": "army_forts_navy",
+   "name": "Army, forts and navy",
+   "questions": [
+    {
+     "id": "army_forts_navy-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "army_forts_navy_a",
+     "prompt": "Which were the three parts of the Maratha armed forces?",
+     "options": [
+      "Infantry, elephants and navy",
+      "Cavalry, artillery and camels",
+      "Cavalry, chariots and infantry",
+      "Infantry, cavalry and navy"
+     ],
+     "correctIndex": 3,
+     "explanation": "The Marathas had foot soldiers, horse soldiers and a navy."
+    },
+    {
+     "id": "army_forts_navy-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "army_forts_navy_b",
+     "prompt": "Who led the Maratha navy to many victories in the 18th century?",
+     "options": [
+      "Mahadji Shinde",
+      "Nana Phadnavis",
+      "Kanhoji Angre",
+      "Madhavrao I"
+     ],
+     "correctIndex": 2,
+     "explanation": "Kanhoji Angre was the great Maratha naval commander. Mahadji Shinde was known for his land army."
+    },
+    {
+     "id": "army_forts_navy-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "army_forts_navy_c",
+     "prompt": "What were Maratha cavalrymen called if the state paid for their horses and equipment?",
+     "answer": "Bargirs",
+     "accept": [
+      "Bargir",
+      "Bārgīr",
+      "Bārgīrs",
+      "Bargeer",
+      "Bargeers"
+     ],
+     "explanation": "The state provided for the bargirs, while the shiledars paid for themselves."
+    },
+    {
+     "id": "army_forts_navy-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "army_forts_navy_c",
+     "prompt": "What name was given to Maratha horsemen who brought their own horses and equipment?",
+     "answer": "Shiledars",
+     "accept": [
+      "Shiledar",
+      "Shiledār",
+      "Shiledārs",
+      "Siledar",
+      "Siledars",
+      "Silahdar",
+      "Silahdars"
+     ],
+     "explanation": "Shiledars paid for their own horses and gear, unlike the bargirs."
+    },
+    {
+     "id": "army_forts_navy-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 4,
+     "group": "army_forts_navy_d",
+     "prompt": "What was the Portuguese word for the naval pass that Indian ships were made to buy?",
+     "answer": "Cartaz",
+     "accept": [
+      "Cartaze",
+      "Cartazes",
+      "The cartaz"
+     ],
+     "explanation": "Ships had to buy a cartaz from the Portuguese to sail without being seized."
+    },
+    {
+     "id": "army_forts_navy-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 4,
+     "group": "army_forts_navy_e",
+     "prompt": "Name the work in which Ramachandrapant Amatya explained the importance of forts.",
+     "answer": "Adnyapatra",
+     "accept": [
+      "Ādnyāpatra",
+      "Ajnapatra",
+      "Adnyapatra (The Royal Edict)",
+      "Agnyapatra",
+      "The Royal Edict",
+      "Royal Edict",
+      "Ajnyapatra"
+     ],
+     "explanation": "The Adnyapatra, or 'Royal Edict', calls forts the heart of the state."
+    },
+    {
+     "id": "army_forts_navy-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "army_forts_navy_f",
+     "prompt": "Santaji joins the Maratha cavalry on a horse his family bought, with a sword he paid for. What is he?",
+     "options": [
+      "A bargir",
+      "A kotwal",
+      "A shiledar",
+      "A peshwa"
+     ],
+     "correctIndex": 2,
+     "explanation": "A cavalryman who paid for his own horse and equipment was a shiledar."
+    },
+    {
+     "id": "army_forts_navy-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "army_forts_navy_g",
+     "prompt": "In 1715, Kanhoji Angre's ships stop a European trading vessel off the west coast. What are they most likely to demand?",
+     "options": [
+      "A pass issued by the Portuguese",
+      "A letter from the Mughal emperor",
+      "A promise to sell slaves in Goa",
+      "A pass issued by the Marathas"
+     ],
+     "correctIndex": 3,
+     "explanation": "The Marathas turned the European practice around and asked European ships to carry Maratha passes."
+    },
+    {
+     "id": "army_forts_navy-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "army_forts_navy_f",
+     "prompt": "Baji has no horse of his own, so the Maratha state gives him one and pays for his equipment. Which type of cavalryman is he?",
+     "answer": "A bargir",
+     "accept": [
+      "Bargir",
+      "Bārgīr",
+      "Bargirs",
+      "Bargeer"
+     ],
+     "explanation": "Bargirs were the cavalrymen whose horses and equipment came from the state."
+    },
+    {
+     "id": "army_forts_navy-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "army_forts_navy_g",
+     "prompt": "An Indian merchant's ship sails without buying a cartaz and is stopped by the Portuguese. What would they do to the ship?",
+     "answer": "They would seize it.",
+     "accept": [
+      "Seize it",
+      "Confiscate it",
+      "They would confiscate it",
+      "Capture it",
+      "It would be confiscated",
+      "It would be seized",
+      "Take it away",
+      "Seize the ship",
+      "Confiscate the ship",
+      "They would seize the ship",
+      "They would confiscate the ship"
+     ],
+     "explanation": "Europeans used their naval strength to force merchants to buy passes, and they took ships that had none."
+    },
+    {
+     "id": "army_forts_navy-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "army_forts_navy_h",
+     "prompt": "Why were hill forts so important to the Marathas?",
+     "answer": "They controlled key routes and gave the army a safe shelter.",
+     "explanation": "From a fort, a small force could watch the roads, strike quickly and return to safety."
+    },
+    {
+     "id": "army_forts_navy-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "army_forts_navy_h",
+     "prompt": "Aurangzeb's army was far larger, yet the Maratha state survived years of attack. How did forts make this possible?",
+     "answer": "Small forces could shelter and hold out in the forts, so the enemy could not take control of the land.",
+     "explanation": "Each fort had to be taken separately, which cost the invaders time, men and money."
+    },
+    {
+     "id": "army_forts_navy-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "army_forts_navy_i",
+     "prompt": "Why did Europeans call Kanhoji Angre a pirate?",
+     "answer": "He challenged their control of the sea and demanded passes from their ships, which frustrated them.",
+     "explanation": "The name shows the Europeans' annoyance. Kanhoji was a naval commander serving the Maratha state."
+    },
+    {
+     "id": "army_forts_navy-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "army_forts_navy_j",
+     "prompt": "Which statement about the Maratha forces is correct?",
+     "options": [
+      "They refused to use guns of any kind.",
+      "They used rockets as well as swords and lances.",
+      "They fought on horseback and had no foot soldiers.",
+      "They never tried European methods of training."
+     ],
+     "correctIndex": 1,
+     "explanation": "Swords and lances were the favourites, but the Marathas also used guns and rockets. Mahadji Shinde had a European-style army."
+    },
+    {
+     "id": "army_forts_navy-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "army_forts_navy_k",
+     "prompt": "Which of these was NOT a reason why forts mattered to the Marathas?",
+     "options": [
+      "They let the kingdom manage without soldiers.",
+      "They helped to guard important routes.",
+      "They sheltered troops during guerrilla wars.",
+      "They made it harder for invaders to win."
+     ],
+     "correctIndex": 0,
+     "explanation": "Forts were useful because soldiers held them. They did not take the place of an army."
+    },
+    {
+     "id": "army_forts_navy-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "army_forts_navy_l",
+     "prompt": "Assertion (A): Maratha warships were technologically more advanced than European ones.\nReason (R): Maratha naval commanders made clever use of the coast and of battle tactics.",
+     "correctIndex": 3,
+     "explanation": "European ships were the more advanced ones. The Marathas won many battles through tactics and knowledge of the coast."
+    }
+   ],
+   "cards": [
+    {
+     "id": "army_forts_navy-c1",
+     "front": "Which weapons did Maratha soldiers prefer?",
+     "answer": "Swords and lances",
+     "explanation": "They also used many guns, and rockets as well."
+    },
+    {
+     "id": "army_forts_navy-c2",
+     "front": "Why did 18th-century Marathas recruit European-style troops?",
+     "answer": "Such troops were well disciplined and had strong artillery",
+     "explanation": "Mahadji Shinde in particular built up a large army of this kind."
+    },
+    {
+     "id": "army_forts_navy-c3",
+     "front": "Name a sea fort of the Marathas near the Maharashtra–Goa border.",
+     "answer": "Sindhudurg",
+     "explanation": "It was one of several forts that guarded the west coast."
+    },
+    {
+     "id": "army_forts_navy-c4",
+     "front": "What gave Europeans their main strength in India in the early 18th century?",
+     "answer": "Their navies",
+     "explanation": "Control of the sea let them force Indian merchants to buy passes."
+    },
+    {
+     "id": "army_forts_navy-c5",
+     "front": "Bargir or shiledar: who depended on the state for his horse?",
+     "answer": "The bargir",
+     "explanation": "The shiledar brought his own horse and equipment."
+    }
+   ]
+  },
+  {
+   "key": "culture_women",
+   "name": "Culture, Ahilyabai and Thanjavur",
+   "questions": [
+    {
+     "id": "culture_women-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "culture_women_a",
+     "prompt": "Which script did the Marathas mainly use for writing letters?",
+     "options": [
+      "Gurmukhi",
+      "Grantha",
+      "Modi",
+      "Persian"
+     ],
+     "correctIndex": 2,
+     "explanation": "Modi is a flowing, joined-up form of Devanagari that can be written quickly."
+    },
+    {
+     "id": "culture_women-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "culture_women_b",
+     "prompt": "Serfoji II is remembered as a learned ruler of which place?",
+     "options": [
+      "Thanjavur",
+      "Nagpur",
+      "Indore",
+      "Pune"
+     ],
+     "correctIndex": 0,
+     "explanation": "Serfoji II was one of the Maratha rulers of Thanjavur, in present-day Tamil Nadu. The Holkars ruled Indore."
+    },
+    {
+     "id": "culture_women-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "culture_women_c",
+     "prompt": "Name the Holkar queen who rebuilt the Kashi Vishwanath temple in Varanasi.",
+     "answer": "Ahilyabai Holkar",
+     "accept": [
+      "Ahilyabai",
+      "Ahilya Bai Holkar",
+      "Ahilya Bai",
+      "Ahalyabai Holkar",
+      "Rani Ahilyabai Holkar",
+      "Ahilyadevi Holkar"
+     ],
+     "explanation": "Ahilyabai Holkar built and restored temples, ghats, wells and roads in many parts of India."
+    },
+    {
+     "id": "culture_women-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "culture_women_c",
+     "prompt": "Which 18th-century woman ruled the Indore region for about 30 years and encouraged weaving at Maheshwar?",
+     "answer": "Ahilyabai Holkar",
+     "accept": [
+      "Ahilyabai",
+      "Ahilya Bai Holkar",
+      "Ahilya Bai",
+      "Ahalyabai Holkar",
+      "Rani Ahilyabai Holkar",
+      "Ahilyadevi Holkar"
+     ],
+     "explanation": "She governed wisely after losing her husband and son, and the weaving she supported still thrives."
+    },
+    {
+     "id": "culture_women-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "culture_women_d",
+     "prompt": "In which language was the inscription on Shivaji's royal seal?",
+     "answer": "Sanskrit",
+     "accept": [
+      "Samskrit",
+      "Sanskrit language"
+     ],
+     "explanation": "Most seals of the time were in Persian, so choosing Sanskrit was a clear change."
+    },
+    {
+     "id": "culture_women-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 4,
+     "group": "culture_women_e",
+     "prompt": "What was the name of the centre of medicine that Serfoji II set up in Thanjavur?",
+     "answer": "Dhanwantari Mahal",
+     "accept": [
+      "Dhanvantari Mahal",
+      "Dhanwantri Mahal",
+      "Dhanvantri Mahal"
+     ],
+     "explanation": "It is named after Dhanwantari, the divine physician of Hindu tradition."
+    },
+    {
+     "id": "culture_women-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "culture_women_f",
+     "prompt": "A museum has two 17th-century royal seals, one in Persian and one in Sanskrit. Which is more likely to be Shivaji's, and why?",
+     "options": [
+      "The Persian one, as he wished to copy Mughal seals",
+      "The Sanskrit one, as every ruler then used Sanskrit",
+      "The Persian one, as it was the language of Maharashtra",
+      "The Sanskrit one, as he chose it over the usual Persian"
+     ],
+     "correctIndex": 3,
+     "explanation": "Persian seals were common then. Shivaji's use of Sanskrit expressed his own culture and authority."
+    },
+    {
+     "id": "culture_women-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "culture_women_g",
+     "prompt": "Around 1810, a poor traveller falls ill in Thanjavur and goes to Serfoji's medical centre. What will he find?",
+     "options": [
+      "Free care using Western medicine alone",
+      "Free care using Indian and Western medicine",
+      "Costly care using Indian medicine alone",
+      "Costly care meant only for the royal family"
+     ],
+     "correctIndex": 1,
+     "explanation": "The centre treated people free of charge and drew on both systems of medicine."
+    },
+    {
+     "id": "culture_women-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "culture_women_f",
+     "prompt": "A Maratha clerk finds a Persian word in an official letter and looks it up in the Rajya-Vyavahara-Kosha. In which language is the replacement word he finds there?",
+     "answer": "Sanskrit",
+     "accept": [
+      "Samskrit",
+      "Sanskrit language"
+     ],
+     "explanation": "The work listed Sanskrit equivalents for Persian words that were common in state letters."
+    },
+    {
+     "id": "culture_women-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "culture_women_h",
+     "prompt": "Lakshmi is studying a classical dance whose early stages took shape in Thanjavur in Serfoji II's time. Which dance is it?",
+     "answer": "Bharatanatyam",
+     "accept": [
+      "Bharatnatyam",
+      "Bharata Natyam",
+      "Bharat Natyam",
+      "Bharathanatyam"
+     ],
+     "explanation": "The early form of Bharatanatyam and modern Carnatic music both developed under his patronage."
+    },
+    {
+     "id": "culture_women-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "culture_women_i",
+     "prompt": "Why did Shivaji have the Rajya-Vyavahara-Kosha prepared?",
+     "answer": "To promote Marathi by replacing the Persian words used in official work.",
+     "explanation": "It gave Sanskrit equivalents for Persian terms, and the share of borrowed words in Maratha state letters fell."
+    },
+    {
+     "id": "culture_women-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "culture_women_i",
+     "prompt": "Most royal seals of the time were in Persian. Why was it important that Shivaji chose Sanskrit for his?",
+     "answer": "It showed that his rule was independent and proud of its own culture.",
+     "explanation": "A seal stands for a ruler's authority, so its language sends a message about who he is."
+    },
+    {
+     "id": "culture_women-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "culture_women_j",
+     "prompt": "Why is the culture of Thanjavur under the Marathas described as a blend?",
+     "answer": "Tamil, Telugu and Marathi traditions mixed freely there.",
+     "explanation": "The local people were Tamil, the earlier rulers had brought Telugu culture, and the new rulers brought Marathi."
+    },
+    {
+     "id": "culture_women-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "culture_women_k",
+     "prompt": "Which statement about Shivaji and religion is correct?",
+     "options": [
+      "He allowed only his own religion in his kingdom.",
+      "He was a devout Hindu who respected other faiths.",
+      "He took no interest in religion or temples.",
+      "He gave up his own faith to please his allies."
+     ],
+     "correctIndex": 1,
+     "explanation": "Shivaji followed his own faith sincerely, rebuilt temples and also respected other religions."
+    },
+    {
+     "id": "culture_women-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "culture_women_l",
+     "prompt": "Which of these is NOT true of Ahilyabai Holkar?",
+     "options": [
+      "She ruled for about thirty years.",
+      "She had wells and roads built.",
+      "She supported handloom weavers.",
+      "She commanded the Maratha navy."
+     ],
+     "correctIndex": 3,
+     "explanation": "The best-known naval commander was Kanhoji Angre. Ahilyabai is remembered for wise rule, public works and support for weaving."
+    },
+    {
+     "id": "culture_women-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "culture_women_m",
+     "prompt": "Assertion (A): Under the Marathas, the culture of Thanjavur brought together several languages and traditions.\nReason (R): Serfoji II set up a printing press.",
+     "correctIndex": 1,
+     "explanation": "Both are true, but the press does not explain the blend. It came from Tamil, Telugu and Marathi traditions meeting there."
+    }
+   ],
+   "cards": [
+    {
+     "id": "culture_women-c1",
+     "front": "Who began Maratha rule in Thanjavur?",
+     "answer": "Ekoji, Shivaji's half-brother",
+     "explanation": "He conquered the region in the late 17th century."
+    },
+    {
+     "id": "culture_women-c2",
+     "front": "What colour was Shivaji's flag, later used by all the Marathas?",
+     "answer": "Saffron",
+     "explanation": "The shared flag became a symbol of Maratha unity."
+    },
+    {
+     "id": "culture_women-c3",
+     "front": "What is the subject of much of Serfoji II's Marathi play Devendra Kuravanji?",
+     "answer": "The geography of the world",
+     "explanation": "It shows how widely he had read, for he knew several Indian and European languages."
+    },
+    {
+     "id": "culture_women-c4",
+     "front": "Where did Serfoji II have the history of the Bhonsle family inscribed?",
+     "answer": "On the walls of the Brihadishwara temple",
+     "explanation": "The Marathi inscription at Thanjavur is among the largest in India."
+    },
+    {
+     "id": "culture_women-c5",
+     "front": "What is special about traditional Thanjavur paintings?",
+     "answer": "Fine gold foil work that makes them glow",
+     "explanation": "The style flourished with the support of the Maratha rulers."
+    }
+   ]
+  }
+ ]
+}

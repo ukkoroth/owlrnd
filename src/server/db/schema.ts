@@ -8,6 +8,8 @@ import type { CheckState, PieceLesson } from "@/domain/missingPiece";
 import type { TestSheet } from "@/domain/testPrep";
 import type { FactPicture } from "@/domain/facts";
 import type { MarkingPoint } from "@/domain/checkpoint";
+import type { ItemMark, PaperItem } from "@/domain/chapterExams";
+import type { AnswerValue } from "@/domain/appApi";
 
 // Tables from docs/06-data.md, added milestone by milestone.
 
@@ -890,4 +892,58 @@ export const dailyEmails = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("daily_emails_unique").on(t.recipientKind, t.recipientId, t.day)],
+);
+
+// ── Mobile app: preloaded chapters (owner, 2026-12-22) ───────────────────────────────
+
+/** The board and class a learner practises in the app. Progress is kept per chapter, so changing either loses nothing. */
+export const appProfiles = pgTable("app_profiles", {
+  studentId: uuid("student_id")
+    .primaryKey()
+    .references(() => students.id, { onDelete: "cascade" }),
+  board: text("board").notNull().$type<"cbse">(),
+  classLevel: integer("class_level").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** An exam from the shared question bank (src/content/catalogue). The paper is kept as printed, so bank edits never change it. */
+export const chapterExams = pgTable(
+  "chapter_exams",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    /** CatalogueChapter.id, e.g. "cbse-8-science-2". */
+    chapterId: text("chapter_id").notNull(),
+    number: integer("number").notNull(),
+    status: text("status").$type<"in_progress" | "marking" | "marked">().notNull().default("in_progress"),
+    paper: jsonb("paper").$type<PaperItem[]>().notNull(),
+    answers: jsonb("answers").$type<Record<string, AnswerValue>>().notNull().default({}),
+    marks: jsonb("marks").$type<Record<string, ItemMark>>().notNull().default({}),
+    score: integer("score"),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    markedAt: timestamp("marked_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("chapter_exams_number").on(t.studentId, t.chapterId, t.number),
+    uniqueIndex("chapter_exams_one_open").on(t.studentId, t.chapterId).where(sql`status <> 'marked'`),
+  ],
+);
+
+/** A learner's place on each flashcard (rules.flashcards.boxDays). No row: not seen yet. */
+export const chapterCards = pgTable(
+  "chapter_cards",
+  {
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    chapterId: text("chapter_id").notNull(),
+    cardId: text("card_id").notNull(),
+    box: integer("box").notNull(),
+    dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
+    seenAt: timestamp("seen_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.studentId, t.chapterId, t.cardId] })],
 );

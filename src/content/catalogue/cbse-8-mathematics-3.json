@@ -1,0 +1,2369 @@
+{
+ "id": "cbse-8-mathematics-3",
+ "board": "cbse",
+ "classLevel": 8,
+ "subject": "mathematics",
+ "number": 3,
+ "title": "A Story of Numbers",
+ "topics": [
+  {
+   "key": "counting",
+   "name": "Counting and number systems",
+   "questions": [
+    {
+     "id": "counting-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "counting_one_to_one",
+     "prompt": "Which of these is a one-to-one mapping between goats and pebbles?",
+     "options": [
+      "One pebble is kept for every pair of goats that goes out to graze",
+      "A handful of pebbles is kept for the herd without matching them",
+      "One pebble is kept for each goat, and no pebble stands for two goats",
+      "One pebble is kept for the whole herd, however many goats it has"
+     ],
+     "correctIndex": 2,
+     "explanation": "In a one-to-one mapping every goat has its own pebble and no pebble is shared."
+    },
+    {
+     "id": "counting-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "counting_numeral_example",
+     "prompt": "Which of these is a numeral?",
+     "options": [
+      "The written symbol 48",
+      "A heap of 48 pebbles",
+      "The spoken word forty-eight",
+      "A herd of 48 cows"
+     ],
+     "correctIndex": 0,
+     "explanation": "A numeral is a written symbol for a number. The heap and the herd are collections, and the spoken word is a number name."
+    },
+    {
+     "id": "counting-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "counting_system_term",
+     "prompt": "What do we call a standard sequence of objects, names or symbols, kept in a fixed order and used for counting?",
+     "answer": "Number system",
+     "accept": [
+      "a number system",
+      "number systems"
+     ],
+     "explanation": "A fixed, standard sequence used to count collections is a number system."
+    },
+    {
+     "id": "counting-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "counting_system_term",
+     "prompt": "The sounds a, b, c said in order, sticks laid down one by one, and the signs 1, 2, 3 can each serve as a standard list to count with. What is the general term for such a list?",
+     "answer": "Number system",
+     "accept": [
+      "a number system",
+      "number systems"
+     ],
+     "explanation": "Objects, sounds and written signs can all form a number system, as long as the order is fixed."
+    },
+    {
+     "id": "counting-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "counting_numeral_term",
+     "prompt": "What is the word for a symbol that stands for a number in writing?",
+     "answer": "Numeral",
+     "accept": [
+      "numerals",
+      "a numeral"
+     ],
+     "explanation": "The symbols used in a written number system are called numerals."
+    },
+    {
+     "id": "counting-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "counting_letter_limit",
+     "prompt": "If only the single letters a to z are used as counting words, one letter per object, what is the size of the largest collection that can be counted?",
+     "answer": "26",
+     "accept": [
+      "26 objects",
+      "twenty-six",
+      "twenty six"
+     ],
+     "explanation": "There are 26 letters, so the sequence runs out after the 26th object."
+    },
+    {
+     "id": "counting-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "counting_matching",
+     "prompt": "Farida drops a seed into a jar as each hen leaves the coop and takes one out as each hen returns. At night 3 seeds are still in the jar. What does this tell her?",
+     "options": [
+      "3 hens have come back",
+      "She owns only 3 hens",
+      "3 extra hens have joined",
+      "3 hens have not come back"
+     ],
+     "correctIndex": 3,
+     "explanation": "Each seed stands for one hen that went out. A seed left in the jar means that hen has not returned."
+    },
+    {
+     "id": "counting-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "counting_letter_count",
+     "prompt": "A counting sequence uses a to z for 1 to 26 and then goes on aa, ab, ac, …, az, ba, bb and so on. Which number does ba stand for?",
+     "options": [
+      "28",
+      "53",
+      "52",
+      "54"
+     ],
+     "correctIndex": 1,
+     "explanation": "The strings aa to az cover the next 26 numbers, 27 to 52. So ba, which follows az, is 53."
+    },
+    {
+     "id": "counting-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "counting_matching",
+     "prompt": "Ravi and Latha each keep one stick per goat. They pair his sticks with hers until Ravi has none left, and Latha still has 6 unpaired sticks. How many more goats does Ravi need to own as many as Latha?",
+     "answer": "6",
+     "accept": [
+      "6 goats",
+      "six",
+      "six goats"
+     ],
+     "explanation": "Every unpaired stick is a goat of Latha's with no partner in Ravi's herd, so he needs 6 more."
+    },
+    {
+     "id": "counting-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 2,
+     "group": "counting_letter_count",
+     "prompt": "Joseph counts mangoes by saying the letters a, b, c, … in order, one for each mango. He says r at the last mango. How many mangoes are there?",
+     "answer": "18",
+     "accept": [
+      "18 mangoes",
+      "eighteen"
+     ],
+     "explanation": "The letter r is the 18th letter of the alphabet, so there are 18 mangoes."
+    },
+    {
+     "id": "counting-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 2,
+     "group": "counting_stick_limit",
+     "prompt": "Why is it inconvenient to use sticks for counting a very large collection?",
+     "answer": "One stick is needed for every object, so a large collection needs a huge number of sticks.",
+     "explanation": "The number of sticks grows as fast as the collection itself, so they become hard to gather, carry and count."
+    },
+    {
+     "id": "counting-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "counting_stick_limit",
+     "prompt": "A trader puts down one pebble for each sack of rice. This always works, yet it is a poor way to record 5,000 sacks. Why?",
+     "answer": "The trader would need 5,000 pebbles, one for each sack.",
+     "explanation": "With one object per item there is no shorter way to show a big number, so the record is as large as the collection."
+    },
+    {
+     "id": "counting-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "counting_fixed_order",
+     "prompt": "Why must the names used for counting always be said in the same order?",
+     "answer": "So that the last name said always stands for the same number of objects.",
+     "explanation": "If the order changed, the same collection could end on different names, and a name would no longer tell us how many there are."
+    },
+    {
+     "id": "counting-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "counting_what_counts",
+     "prompt": "Which statement about number systems is correct?",
+     "options": [
+      "A number system must be made up of written symbols",
+      "Objects, names or written symbols can each form a number system",
+      "Every number system uses the ten digits from 0 to 9",
+      "Nobody could count before written numerals were invented"
+     ],
+     "correctIndex": 1,
+     "explanation": "People counted with pebbles, body parts and names too. All that is needed is a standard sequence in a fixed order."
+    },
+    {
+     "id": "counting-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "counting_not_one_to_one",
+     "prompt": "Which of these is NOT a one-to-one mapping between children and caps?",
+     "options": [
+      "Five children wear five caps, a different cap on each child",
+      "Thirty caps are placed on thirty children's desks, one on each desk",
+      "Each child owns exactly one cap, and no cap has two owners",
+      "Two children take turns with one cap, and the others have their own"
+     ],
+     "correctIndex": 3,
+     "explanation": "When two children are matched with the same cap, the mapping is no longer one-to-one."
+    },
+    {
+     "id": "counting-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "counting_endless_sticks",
+     "prompt": "Assertion (A): A number system made of sticks can never run out of numbers.\nReason (R): However many sticks there are, one more can always be added.",
+     "correctIndex": 0,
+     "explanation": "Adding one more stick always gives the next number, which is exactly why this system has no end."
+    }
+   ],
+   "cards": [
+    {
+     "id": "counting-c1",
+     "front": "A shepherd has no words for numbers. How can he check that every sheep came home?",
+     "answer": "Match each sheep with one pebble kept from the morning",
+     "explanation": "If each pebble finds a sheep and no pebble is left over, all the sheep are back."
+    },
+    {
+     "id": "counting-c2",
+     "front": "What two features make a list of words useful for counting?",
+     "answer": "It is standard and its order is fixed",
+     "explanation": "Everyone then reaches the same last word for the same collection."
+    },
+    {
+     "id": "counting-c3",
+     "front": "What is the drawback of counting with only the letters of an alphabet?",
+     "answer": "The list ends after the last letter",
+     "explanation": "Numbers never end, so a counting sequence should not end either."
+    },
+    {
+     "id": "counting-c4",
+     "front": "How would you add two numbers shown as bundles of sticks?",
+     "answer": "Put the bundles together and count all the sticks",
+     "explanation": "Joining two collections is what addition means, so no written numbers are needed."
+    },
+    {
+     "id": "counting-c5",
+     "front": "Name some things that people in the Stone Age needed to count.",
+     "answer": "Animals, food, traded goods and passing days",
+     "explanation": "Counting helped them look after herds, share supplies and predict events such as the full moon."
+    }
+   ]
+  },
+  {
+   "key": "tally_groups",
+   "name": "Tally marks and counting in groups",
+   "questions": [
+    {
+     "id": "tally_groups-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "tally_groups_bones",
+     "prompt": "Which ancient bone with 29 notches was found in South Africa?",
+     "options": [
+      "Lebombo bone",
+      "Ishango bone",
+      "Bakairi bone",
+      "Bakhshali bone"
+     ],
+     "correctIndex": 0,
+     "explanation": "The Lebombo bone, about 44,000 years old, was found in South Africa and has 29 notches."
+    },
+    {
+     "id": "tally_groups-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "tally_groups_gumulgal_name",
+     "prompt": "In the Gumulgal language of Australia, urapon is 1 and ukasar is 2. Which is their name for 5?",
+     "options": [
+      "ukasar-urapon-urapon",
+      "urapon-ukasar-ukasar",
+      "ukasar-ukasar-urapon",
+      "ukasar-ukasar-ukasar"
+     ],
+     "correctIndex": 2,
+     "explanation": "They counted in twos, saying the twos first: 5 = 2 + 2 + 1."
+    },
+    {
+     "id": "tally_groups-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "tally_groups_tally_term",
+     "prompt": "What are marks cut into a bone or a cave wall, one for each thing counted, called?",
+     "answer": "Tally marks",
+     "accept": [
+      "tally",
+      "tallies",
+      "notches",
+      "tally mark"
+     ],
+     "explanation": "One mark for each object is a tally, one of the oldest ways of recording numbers."
+    },
+    {
+     "id": "tally_groups-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "tally_groups_tally_term",
+     "prompt": "A shopkeeper scratches one short line on a wall for each customer who comes in. What is this ancient kind of record made of?",
+     "answer": "Tally marks",
+     "accept": [
+      "tally",
+      "tallies",
+      "tally lines",
+      "notches"
+     ],
+     "explanation": "Each line stands for one customer, so the lines are tally marks."
+    },
+    {
+     "id": "tally_groups-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "tally_groups_ishango_place",
+     "prompt": "In which present-day country was the Ishango bone discovered?",
+     "answer": "Democratic Republic of Congo",
+     "accept": [
+      "Democratic Republic of the Congo",
+      "The Democratic Republic of Congo",
+      "The Democratic Republic of the Congo",
+      "DR Congo",
+      "DRC"
+     ],
+     "explanation": "The Ishango bone, more than 20,000 years old, comes from the Democratic Republic of Congo in Africa."
+    },
+    {
+     "id": "tally_groups-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "tally_groups_gumulgal_size",
+     "prompt": "What group size did the Gumulgal people use when forming their number names?",
+     "answer": "2",
+     "accept": [
+      "two",
+      "twos",
+      "2s",
+      "groups of 2",
+      "groups of two"
+     ],
+     "explanation": "Their names are built from the word for 2, with the word for 1 added when needed."
+    },
+    {
+     "id": "tally_groups-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "tally_groups_twos",
+     "prompt": "With urapon = 1 and ukasar = 2, suppose counting in twos is continued as far as needed. What is (ukasar-ukasar-ukasar-ukasar) + (ukasar-urapon)?",
+     "options": [
+      "ukasar said 4 times, then urapon",
+      "ukasar said 5 times",
+      "ukasar said 6 times",
+      "ukasar said 5 times, then urapon"
+     ],
+     "correctIndex": 3,
+     "explanation": "The sum is 8 + 3 = 11, and 11 is five 2s and one 1."
+    },
+    {
+     "id": "tally_groups-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "tally_groups_fives",
+     "prompt": "A guard draws a star for every five visitors and a line for each one left over. His page shows 4 stars and 3 lines. How many visitors came?",
+     "options": [
+      "7",
+      "17",
+      "23",
+      "43"
+     ],
+     "correctIndex": 2,
+     "explanation": "Four stars stand for 4 × 5 = 20 visitors, and the 3 lines make 23."
+    },
+    {
+     "id": "tally_groups-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "tally_groups_twos",
+     "prompt": "Suppose number names are made by saying ukasar for each 2 and then urapon for a leftover 1. How many times is ukasar said in the name for 15?",
+     "answer": "7",
+     "accept": [
+      "7 times",
+      "seven",
+      "seven times"
+     ],
+     "explanation": "15 = 7 × 2 + 1, so ukasar is said 7 times and urapon once."
+    },
+    {
+     "id": "tally_groups-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "tally_groups_fives",
+     "prompt": "Savita records numbers with a circle for 5 and a line for 1, using as few signs as possible. How many signs does she draw for 38?",
+     "answer": "10",
+     "accept": [
+      "10 signs",
+      "ten",
+      "ten signs"
+     ],
+     "explanation": "38 = 7 × 5 + 3, so she draws 7 circles and 3 lines, which is 10 signs."
+    },
+    {
+     "id": "tally_groups-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 2,
+     "group": "tally_groups_glance",
+     "prompt": "Why does a new symbol for every five marks make a tally record easier to read?",
+     "answer": "Most people cannot tell the size of a group of five or more at a glance without counting.",
+     "explanation": "Small groups are recognised at once, but a long row of single marks has to be counted one by one."
+    },
+    {
+     "id": "tally_groups-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "tally_groups_glance",
+     "prompt": "You can see at once that a plate has 3 laddoos, but you must count when it has 9. How might this have led people to start grouping their marks?",
+     "answer": "People can recognise only small collections at a glance, so they broke long rows into small groups.",
+     "explanation": "The eye takes in only about four objects at once, so replacing a group with one sign saves counting."
+    },
+    {
+     "id": "tally_groups-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "tally_groups_one_size",
+     "prompt": "Why does counting in groups of only one size, such as fives, become awkward for a number like 900?",
+     "answer": "The sign for five would have to be repeated 180 times.",
+     "explanation": "One group size shortens the record only a little. Large numbers need larger groups as well, since 900 ÷ 5 = 180."
+    },
+    {
+     "id": "tally_groups-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "tally_groups_three_peoples",
+     "prompt": "Which statement about the Gumulgal, the Bakairi and the Bushmen is correct?",
+     "options": [
+      "They all lived on the same continent and shared one language",
+      "They built number names in a similar way though they lived far apart",
+      "They are known to have learnt counting from one another by trade",
+      "They all formed their number names by counting in groups of ten"
+     ],
+     "correctIndex": 1,
+     "explanation": "The groups lived in Australia, South America and South Africa, yet all of them counted in twos."
+    },
+    {
+     "id": "tally_groups-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "tally_groups_group_sizes",
+     "prompt": "Which of these is NOT among the group sizes commonly used in number systems of the past?",
+     "options": [
+      "7",
+      "5",
+      "10",
+      "20"
+     ],
+     "correctIndex": 0,
+     "explanation": "Groups of 2, 5, 10 and 20 were common, probably helped by our hands, fingers and toes."
+    },
+    {
+     "id": "tally_groups-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "tally_groups_lebombo_age",
+     "prompt": "Assertion (A): The Lebombo bone is considered one of the oldest mathematical objects.\nReason (R): The Lebombo bone has the ten digits 0 to 9 carved on it.",
+     "correctIndex": 2,
+     "explanation": "The bone is about 44,000 years old, but it carries simple notches. Digits came tens of thousands of years later."
+    }
+   ],
+   "cards": [
+    {
+     "id": "tally_groups-c1",
+     "front": "How is a tally different from counting with sticks?",
+     "answer": "A mark is made instead of a stick being added",
+     "explanation": "Both use one item per object, but marks stay on the bone or wall."
+    },
+    {
+     "id": "tally_groups-c2",
+     "front": "What may the notches on the oldest tally bones have been used for?",
+     "answer": "Keeping a count or a calendar",
+     "explanation": "The 29 notches on one bone are close to the number of days from one new moon to the next."
+    },
+    {
+     "id": "tally_groups-c3",
+     "front": "Using ukasar for 2 and urapon for 1, how is 4 built?",
+     "answer": "ukasar-ukasar",
+     "explanation": "Four is two 2s, so the word for 2 is said twice."
+    },
+    {
+     "id": "tally_groups-c4",
+     "front": "What did the Gumulgal call any number above 6?",
+     "answer": "ras",
+     "explanation": "Their separate number names stopped at 6, and one word covered everything larger."
+    },
+    {
+     "id": "tally_groups-c5",
+     "front": "What is the gain in counting by groups instead of ones?",
+     "answer": "Fewer words or marks are needed",
+     "explanation": "One word or sign stands for a whole group, so numbers are shorter to say and write."
+    }
+   ]
+  },
+  {
+   "key": "roman",
+   "name": "Roman numerals",
+   "questions": [
+    {
+     "id": "roman-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "roman_symbol_value",
+     "prompt": "Which Roman symbol stands for 500?",
+     "options": [
+      "C",
+      "D",
+      "L",
+      "M"
+     ],
+     "correctIndex": 1,
+     "explanation": "D is 500. C is 100, L is 50 and M is 1000."
+    },
+    {
+     "id": "roman-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "roman_forty",
+     "prompt": "Which is the usual Roman numeral for 40?",
+     "options": [
+      "XL",
+      "LX",
+      "XC",
+      "VL"
+     ],
+     "correctIndex": 0,
+     "explanation": "40 is written as 10 less than 50, with X before L. LX is 60 and XC is 90."
+    },
+    {
+     "id": "roman-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "roman_fifty",
+     "prompt": "Which number does the Roman symbol L stand for?",
+     "answer": "50",
+     "accept": [
+      "fifty"
+     ],
+     "explanation": "L is the Roman symbol for 50, so five Xs need not be written."
+    },
+    {
+     "id": "roman-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "roman_between",
+     "prompt": "Which Roman landmark number lies between 100 and 1000?",
+     "answer": "500",
+     "accept": [
+      "D",
+      "500 (D)",
+      "five hundred"
+     ],
+     "explanation": "The Roman landmark numbers near there are 100 (C), 500 (D) and 1000 (M)."
+    },
+    {
+     "id": "roman-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "roman_landmark_term",
+     "prompt": "In a number system, what do we call the numbers that are given a new basic symbol of their own?",
+     "answer": "Landmark numbers",
+     "accept": [
+      "landmark number",
+      "landmarks"
+     ],
+     "explanation": "Landmark numbers have their own symbols, and other numbers are built by grouping them."
+    },
+    {
+     "id": "roman-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "roman_landmark_term",
+     "prompt": "I, V, X, L, C, D and M are the signs for 1, 5, 10, 50, 100, 500 and 1000. What name is given to these seven key numbers, from which all the others are built?",
+     "answer": "Landmark numbers",
+     "accept": [
+      "landmark number",
+      "landmarks"
+     ],
+     "explanation": "Each of these numbers has its own basic symbol, which makes it a landmark number."
+    },
+    {
+     "id": "roman-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "roman_to_roman",
+     "prompt": "A bridge was opened in 1946. How is this year written in Roman numerals?",
+     "options": [
+      "MDCCCXLVI",
+      "MCMLXVI",
+      "MCMXLVI",
+      "MCMXLIV"
+     ],
+     "correctIndex": 2,
+     "explanation": "1946 = 1000 + 900 + 40 + 6, which gives M, CM, XL and VI."
+    },
+    {
+     "id": "roman-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "roman_from_roman",
+     "prompt": "Which number is CDXXIX?",
+     "options": [
+      "431",
+      "449",
+      "629",
+      "429"
+     ],
+     "correctIndex": 3,
+     "explanation": "CD is 400, XX is 20 and IX is 9, so the number is 429."
+    },
+    {
+     "id": "roman-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "roman_to_roman",
+     "prompt": "Write 674 as a Roman numeral.",
+     "answer": "DCLXXIV",
+     "explanation": "674 = 500 + 100 + 50 + 20 + 4, which gives D, C, L, XX and IV."
+    },
+    {
+     "id": "roman-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "roman_from_roman",
+     "prompt": "An old clock tower has MMDCXLI bricks, according to a plaque. Write this number in Hindu numerals.",
+     "answer": "2641",
+     "accept": [
+      "2641 bricks",
+      "2,641"
+     ],
+     "explanation": "MM is 2000, DC is 600, XL is 40 and I is 1, so the number is 2641."
+    },
+    {
+     "id": "roman-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "roman_hard_to_multiply",
+     "prompt": "Why is it difficult to multiply numbers written in Roman numerals?",
+     "answer": "The product of two Roman landmark numbers is often not a landmark number, so it has to be regrouped.",
+     "explanation": "For example, V × V is 25, which has no symbol of its own and must be written as XXV."
+    },
+    {
+     "id": "roman-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 2,
+     "group": "roman_hard_to_multiply",
+     "prompt": "Why did people who wrote in Roman numerals use an abacus for their sums?",
+     "answer": "Roman numerals are not suited to calculation, especially multiplication and division.",
+     "explanation": "The numerals were good for recording numbers, but working with them on paper was slow and awkward."
+    },
+    {
+     "id": "roman-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "roman_endless_symbols",
+     "prompt": "Why can the seven Roman symbols from I to M not write larger and larger numbers conveniently?",
+     "answer": "Bigger numbers need new symbols, or M has to be repeated more and more times.",
+     "explanation": "There is no landmark symbol in this set above 1000, so 50,000 would already need fifty Ms."
+    },
+    {
+     "id": "roman-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "roman_roman_facts",
+     "prompt": "Which statement about the Roman number system is correct?",
+     "options": [
+      "It has no symbol for zero",
+      "It is a base-5 system because it uses V",
+      "In XX, the first X is worth ten times the second",
+      "Each landmark number is ten times the one before"
+     ],
+     "correctIndex": 0,
+     "explanation": "The Roman system has no zero. Its landmark numbers grow by 5 and by 2 in turn, so it has no single base, and both Xs in XX are worth ten."
+    },
+    {
+     "id": "roman-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "roman_wrong_match",
+     "prompt": "Which of these is NOT a correct match?",
+     "options": [
+      "IX = 9",
+      "XC = 110",
+      "LX = 60",
+      "CD = 400"
+     ],
+     "correctIndex": 1,
+     "explanation": "XC means 10 less than 100, which is 90. The numeral for 110 is CX."
+    },
+    {
+     "id": "roman-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "roman_two_thousand",
+     "prompt": "Assertion (A): The Roman numeral for 2000 is MM.\nReason (R): Roman numerals spread through Europe as the Roman empire grew.",
+     "correctIndex": 1,
+     "explanation": "Both facts are true, but 2000 is MM because M stands for 1000 and is taken twice, not because the empire grew."
+    }
+   ],
+   "cards": [
+    {
+     "id": "roman-c1",
+     "front": "What is the difference between VI and IV?",
+     "answer": "VI is 6 and IV is 4",
+     "explanation": "I after V adds one, while I before V takes one away."
+    },
+    {
+     "id": "roman-c2",
+     "front": "Write 99 in Roman numerals.",
+     "answer": "XCIX",
+     "explanation": "It is 90 followed by 9, that is, XC and then IX."
+    },
+    {
+     "id": "roman-c3",
+     "front": "What do five Cs make in Roman numerals?",
+     "answer": "D",
+     "explanation": "Five hundreds are 500, which has its own symbol."
+    },
+    {
+     "id": "roman-c4",
+     "front": "Find CLXXVI + LXXVIII and give the sum in Roman numerals.",
+     "answer": "CCLIV",
+     "explanation": "176 + 78 = 254, which is two hundreds, one fifty and four."
+    },
+    {
+     "id": "roman-c5",
+     "front": "Why were Roman numerals a big step beyond tally marks?",
+     "answer": "They group by several sizes, not just one",
+     "explanation": "Having signs for 1, 5, 10, 50 and so on lets fairly large numbers be written with few symbols."
+    }
+   ]
+  },
+  {
+   "key": "egyptian",
+   "name": "The Egyptian number system",
+   "questions": [
+    {
+     "id": "egyptian-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "egyptian_landmarks",
+     "prompt": "Which list shows the first four landmark numbers of the Egyptian system?",
+     "options": [
+      "1, 5, 10, 50",
+      "1, 10, 60, 600",
+      "1, 20, 360, 7200",
+      "1, 10, 100, 1000"
+     ],
+     "correctIndex": 3,
+     "explanation": "Each Egyptian landmark number is ten times the one before it, starting from 1."
+    },
+    {
+     "id": "egyptian-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "egyptian_repeat_symbol",
+     "prompt": "How did the ancient Egyptians write the number 300?",
+     "options": [
+      "The symbol for 3, followed by two zeros",
+      "The symbol for 3, in the third place from the right",
+      "The symbol for 100, drawn three times",
+      "The symbol for 100, with the symbol for 3 above it"
+     ],
+     "correctIndex": 2,
+     "explanation": "They repeated a landmark symbol as many times as it was needed. They had no separate symbol for 3 and no zero."
+    },
+    {
+     "id": "egyptian-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "egyptian_times_ten",
+     "prompt": "In the Egyptian system, how many times the previous landmark number is each new one?",
+     "answer": "10",
+     "accept": [
+      "10 times",
+      "ten",
+      "ten times"
+     ],
+     "explanation": "Ten groups of one landmark number make the next, so the landmark numbers are 1, 10, 100, 1000 and so on."
+    },
+    {
+     "id": "egyptian-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "egyptian_times_ten",
+     "prompt": "Which landmark number comes just after 10,000 in the Egyptian system?",
+     "answer": "1,00,000",
+     "accept": [
+      "100000",
+      "1 lakh",
+      "one lakh",
+      "a lakh",
+      "one hundred thousand",
+      "100 thousand",
+      "10^5"
+     ],
+     "explanation": "The next landmark number is ten times 10,000, which is one lakh."
+    },
+    {
+     "id": "egyptian-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "egyptian_egypt_date",
+     "prompt": "Around which year did the Egyptians develop their written number system?",
+     "answer": "3000 BCE",
+     "accept": [
+      "3000 BC",
+      "around 3000 BCE",
+      "about 3000 BCE",
+      "c. 3000 BCE"
+     ],
+     "explanation": "The system dates from around 3000 BCE, about 5,000 years ago."
+    },
+    {
+     "id": "egyptian-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "egyptian_nine_most",
+     "prompt": "In a fully grouped Egyptian numeral, what is the greatest number of times that one symbol can appear?",
+     "answer": "9",
+     "accept": [
+      "9 times",
+      "nine",
+      "nine times"
+     ],
+     "explanation": "Ten copies would be replaced by one symbol of the next landmark number, so nine is the most."
+    },
+    {
+     "id": "egyptian-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "egyptian_read_write",
+     "prompt": "An Egyptian numeral has three symbols for 1000, four symbols for 10 and six symbols for 1. Which number is it?",
+     "options": [
+      "346",
+      "3406",
+      "3046",
+      "3460"
+     ],
+     "correctIndex": 2,
+     "explanation": "3 × 1000 + 4 × 10 + 6 × 1 = 3046. There are no hundreds."
+    },
+    {
+     "id": "egyptian-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "egyptian_regroup",
+     "prompt": "While adding two Egyptian numerals, Nila gets 13 symbols for ten and 8 symbols for one. What should her final answer show?",
+     "options": [
+      "1 hundred, 3 tens and 8 ones",
+      "1 hundred, 13 tens and 8 ones",
+      "10 hundreds, 3 tens and 8 ones",
+      "1 hundred, 8 tens and 3 ones"
+     ],
+     "correctIndex": 0,
+     "explanation": "Ten of the 13 tens are replaced by one symbol for 100. That leaves 3 tens and 8 ones, which is 138."
+    },
+    {
+     "id": "egyptian-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "egyptian_read_write",
+     "prompt": "How many symbols in all are needed to write 5,203 as an Egyptian numeral?",
+     "answer": "10",
+     "accept": [
+      "10 symbols",
+      "ten",
+      "ten symbols"
+     ],
+     "explanation": "It needs 5 thousands, 2 hundreds and 3 ones, and 5 + 2 + 3 = 10."
+    },
+    {
+     "id": "egyptian-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "egyptian_regroup",
+     "prompt": "The Egyptian numerals for 268 and 157 are added, and the result is fully regrouped. How many symbols for ten does the answer have?",
+     "answer": "2",
+     "accept": [
+      "two",
+      "2 symbols"
+     ],
+     "explanation": "The sum is 425, which has 4 hundreds, 2 tens and 5 ones."
+    },
+    {
+     "id": "egyptian-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 2,
+     "group": "egyptian_no_ten_copies",
+     "prompt": "Why does no symbol appear ten or more times in a properly written Egyptian numeral?",
+     "answer": "Ten copies of a symbol equal the next landmark number, so one symbol of that number replaces them.",
+     "explanation": "Grouping always starts with the largest landmark number, so ten of a kind are always exchanged."
+    },
+    {
+     "id": "egyptian-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "egyptian_no_ten_copies",
+     "prompt": "Arun writes 120 with twelve Egyptian symbols for ten. Why is this not the proper numeral?",
+     "answer": "Ten of the tens make 100, so they should be replaced by one symbol for 100.",
+     "explanation": "After the exchange, 120 is one symbol for 100 and two symbols for 10."
+    },
+    {
+     "id": "egyptian-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "egyptian_needs_symbols",
+     "prompt": "Why would the Egyptian system need more and more symbols as numbers grew larger?",
+     "answer": "Every higher power of 10 needs a new symbol of its own.",
+     "explanation": "The value comes from the symbol and not from its place, so each new landmark number calls for a new sign."
+    },
+    {
+     "id": "egyptian-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "egyptian_order_free",
+     "prompt": "Which statement about Egyptian numerals is correct?",
+     "options": [
+      "A symbol is worth ten times more when moved one place left",
+      "There was a different symbol for each number from 1 to 9",
+      "The numeral for 100 needed three symbols, as ours does",
+      "Changing the order of the symbols would not change the total"
+     ],
+     "correctIndex": 3,
+     "explanation": "Each symbol has a fixed value and the values are added, so the total does not depend on order. One symbol was enough for 100."
+    },
+    {
+     "id": "egyptian-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "egyptian_egypt_not",
+     "prompt": "Which of these is NOT true of the Egyptian system?",
+     "options": [
+      "Its landmark numbers are powers of ten",
+      "It used a zero symbol to mark empty places",
+      "It repeats a symbol to show how many there are",
+      "It groups by the largest landmark number first"
+     ],
+     "correctIndex": 1,
+     "explanation": "It had no places to fill. If there were no hundreds, the symbol for 100 was simply left out."
+    },
+    {
+     "id": "egyptian-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "egyptian_ninety",
+     "prompt": "Assertion (A): The Egyptian numeral for 90 has fewer symbols than the numeral for 100.\nReason (R): Each Egyptian landmark number has a single symbol of its own.",
+     "correctIndex": 3,
+     "explanation": "The numeral for 100 is one symbol, but 90 needs the symbol for 10 nine times. So the assertion is false and the reason is true."
+    }
+   ],
+   "cards": [
+    {
+     "id": "egyptian-c1",
+     "front": "What makes the Egyptian landmark numbers different from the Roman ones?",
+     "answer": "They are all powers of 10",
+     "explanation": "The step is always ten times, whereas Roman steps are sometimes five times and sometimes two times."
+    },
+    {
+     "id": "egyptian-c2",
+     "front": "How would 42 look as an Egyptian numeral, described in words?",
+     "answer": "Four symbols for ten and two symbols for one",
+     "explanation": "42 is 4 tens and 2 ones, and each group is shown by repeating its symbol."
+    },
+    {
+     "id": "egyptian-c3",
+     "front": "What happens when an Egyptian numeral is multiplied by 10?",
+     "answer": "Each symbol changes to the next landmark symbol",
+     "explanation": "Ten times a landmark number is the next one, so ones become tens and tens become hundreds."
+    },
+    {
+     "id": "egyptian-c4",
+     "front": "How many symbols does the Egyptian numeral for 999 need?",
+     "answer": "27",
+     "explanation": "It has 9 hundreds, 9 tens and 9 ones, which shows how long some numerals became."
+    },
+    {
+     "id": "egyptian-c5",
+     "front": "Up to about what size did the Egyptian symbols work well?",
+     "answer": "About one crore (10^7)",
+     "explanation": "Beyond the largest symbol, new signs would have to be invented."
+    }
+   ]
+  },
+  {
+   "key": "base_n",
+   "name": "The idea of a base",
+   "questions": [
+    {
+     "id": "base_n-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "base_n_base_list",
+     "prompt": "Which list shows the landmark numbers of a base-6 system?",
+     "options": [
+      "1, 6, 12, 18, …",
+      "1, 6, 36, 216, …",
+      "6, 12, 18, 24, …",
+      "1, 6, 60, 600, …"
+     ],
+     "correctIndex": 1,
+     "explanation": "Each landmark number is 6 times the one before it, starting from 1. These are the powers of 6."
+    },
+    {
+     "id": "base_n-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "base_n_base_meaning",
+     "prompt": "What makes a number system a base-n system?",
+     "options": [
+      "Its landmark numbers are the multiples of n, starting from n",
+      "It has exactly n landmark numbers and no more",
+      "It can be used only for numbers up to n",
+      "Its landmark numbers are the powers of n, starting from 1"
+     ],
+     "correctIndex": 3,
+     "explanation": "Start with 1 and keep multiplying by n. The landmark numbers are then 1, n, n^2, n^3 and so on."
+    },
+    {
+     "id": "base_n-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "base_n_first_landmark",
+     "prompt": "What is the first landmark number of a base-n system, whatever the value of n?",
+     "answer": "1",
+     "accept": [
+      "one"
+     ],
+     "explanation": "The first landmark number is n^0, which is 1 for every base."
+    },
+    {
+     "id": "base_n-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "base_n_first_landmark",
+     "prompt": "Compare the landmark numbers of base-3, base-7 and base-10 systems. Which number is in all three lists?",
+     "answer": "1",
+     "accept": [
+      "one"
+     ],
+     "explanation": "Every list of powers starts with the power 0, which equals 1. The later powers of 3, 7 and 10 are all different."
+    },
+    {
+     "id": "base_n-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "base_n_decimal_term",
+     "prompt": "What is the other name for a base-10 number system?",
+     "answer": "Decimal number system",
+     "accept": [
+      "decimal",
+      "decimal system",
+      "the decimal system",
+      "the decimal number system"
+     ],
+     "explanation": "A system whose landmark numbers are powers of 10 is called decimal."
+    },
+    {
+     "id": "base_n-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "base_n_fourth_base3",
+     "prompt": "Beginning with 1, what is the fourth landmark number of a base-3 system?",
+     "answer": "27",
+     "accept": [
+      "twenty-seven",
+      "twenty seven",
+      "3^3"
+     ],
+     "explanation": "The landmark numbers are 1, 3, 9 and 27, so the fourth is 3^3 = 27."
+    },
+    {
+     "id": "base_n-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "base_n_grouping",
+     "prompt": "In a base-5 system with landmark numbers 1, 5, 25 and 125, how is 98 grouped, using the largest groups possible?",
+     "options": [
+      "Three 25s, four 5s and three 1s",
+      "Three 25s, three 5s and eight 1s",
+      "Four 25s and three 1s",
+      "Nineteen 5s and three 1s"
+     ],
+     "correctIndex": 0,
+     "explanation": "3 × 25 = 75 leaves 23, then 4 × 5 = 20 leaves 3. Five or more of any group would be exchanged for a bigger one."
+    },
+    {
+     "id": "base_n-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "base_n_landmark_product",
+     "prompt": "In a base-7 system, 7^2 and 7^3 are landmark numbers. Which landmark number is their product?",
+     "options": [
+      "7^6",
+      "14^5",
+      "7^5",
+      "49^5"
+     ],
+     "correctIndex": 2,
+     "explanation": "Multiplying powers of the same number adds the exponents: 7^2 × 7^3 = 7^5."
+    },
+    {
+     "id": "base_n-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "base_n_grouping",
+     "prompt": "A base-4 system has landmark numbers 1, 4, 16 and 64. When 125 is grouped with the largest groups first, how many 16s are used?",
+     "answer": "3",
+     "accept": [
+      "three",
+      "3 sixteens"
+     ],
+     "explanation": "One 64 leaves 61, and 61 = 3 × 16 + 13, so three 16s are used."
+    },
+    {
+     "id": "base_n-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "base_n_landmark_product",
+     "prompt": "A base-5 numeral shows two 25s and one 5. The number is multiplied by 5. How many 125s does the answer have?",
+     "answer": "2",
+     "accept": [
+      "two"
+     ],
+     "explanation": "Multiplying by 5 moves each group to the next landmark number, so the two 25s become two 125s. Check: 55 × 5 = 275 = 2 × 125 + 25."
+    },
+    {
+     "id": "base_n-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "base_n_product_reason",
+     "prompt": "Why is the product of two landmark numbers in a base-n system always another landmark number?",
+     "answer": "Both are powers of n, and the product of two powers of n is also a power of n.",
+     "explanation": "When powers of the same number are multiplied the exponents add, for example n^2 × n^3 = n^5."
+    },
+    {
+     "id": "base_n-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "base_n_product_reason",
+     "prompt": "In a base-3 system, 9 × 27 = 243, and 243 is a landmark number too. Why is this not just luck?",
+     "answer": "9 and 27 are powers of 3, so their product must also be a power of 3.",
+     "explanation": "9 × 27 = 3^2 × 3^3 = 3^5, and every power of 3 is a landmark number in base 3."
+    },
+    {
+     "id": "base_n-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "base_n_roman_no_base",
+     "prompt": "The Roman landmark numbers are 1, 5, 10, 50, 100, 500 and 1000. Why do they not form a system with a base?",
+     "answer": "The next landmark number is not always the same number of times the one before.",
+     "explanation": "The steps are 5 times, then 2 times, then 5 times again. A base needs one fixed multiplier."
+    },
+    {
+     "id": "base_n-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "base_n_any_base",
+     "prompt": "Which statement about bases is correct?",
+     "options": [
+      "Only 10 can be a base, as we have ten fingers",
+      "A base-5 system can show only multiples of 5",
+      "The landmark numbers of base 8 are 8, 16, 24, …",
+      "8 can be used as a base, just as 10 can"
+     ],
+     "correctIndex": 3,
+     "explanation": "Any whole number greater than 1 can be a base. The landmark numbers of base 8 are 1, 8, 64 and so on."
+    },
+    {
+     "id": "base_n-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "base_n_not_base",
+     "prompt": "Which of these can NOT be the landmark numbers of a system with a base?",
+     "options": [
+      "1, 2, 4, 8, …",
+      "1, 9, 81, 729, …",
+      "1, 4, 8, 12, …",
+      "1, 12, 144, 1728, …"
+     ],
+     "correctIndex": 2,
+     "explanation": "From 1 to 4 is 4 times, but from 4 to 8 is only 2 times. In the other lists the multiplier stays the same."
+    },
+    {
+     "id": "base_n-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "base_n_easy_regroup",
+     "prompt": "Assertion (A): Regrouping after an addition is simpler in a base-n system than in the Roman system.\nReason (R): In a base-n system, n of any landmark number always make the next one.",
+     "correctIndex": 0,
+     "explanation": "One exchange rule works at every step in a base-n system. In the Roman system, sometimes five and sometimes two of a kind are exchanged."
+    }
+   ],
+   "cards": [
+    {
+     "id": "base_n-c1",
+     "front": "How do you get the next landmark number in a base-9 system?",
+     "answer": "Multiply the present one by 9",
+     "explanation": "The multiplier stays the same at every step, and that fixed number is the base."
+    },
+    {
+     "id": "base_n-c2",
+     "front": "List the first four landmark numbers of base 4.",
+     "answer": "1, 4, 16, 64",
+     "explanation": "They are 4^0, 4^1, 4^2 and 4^3."
+    },
+    {
+     "id": "base_n-c3",
+     "front": "In a base-5 system, how many 25s are exchanged for one 125?",
+     "answer": "5",
+     "explanation": "In base 5, five of any landmark number always make the next one."
+    },
+    {
+     "id": "base_n-c4",
+     "front": "Name two advantages of a number system with a base.",
+     "answer": "Shorter numerals and easier calculation",
+     "explanation": "Regrouping follows one rule, and products of landmark numbers are landmark numbers."
+    },
+    {
+     "id": "base_n-c5",
+     "front": "On an abacus with decimal lines, what did each successive line stand for?",
+     "answer": "The next power of 10",
+     "explanation": "Counters were placed on the lines for ones, tens, hundreds and so on."
+    }
+   ]
+  },
+  {
+   "key": "mesopotamian",
+   "name": "The Mesopotamian system and place value",
+   "questions": [
+    {
+     "id": "mesopotamian-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "mesopotamian_time_units",
+     "prompt": "Which everyday fact still shows the influence of the Mesopotamian number system?",
+     "options": [
+      "A week has 7 days",
+      "An hour has 60 minutes",
+      "A year has 12 months",
+      "A centimetre has 10 millimetres"
+     ],
+     "correctIndex": 1,
+     "explanation": "The Mesopotamian system was base-60, and we still split hours and minutes into 60 parts."
+    },
+    {
+     "id": "mesopotamian-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "mesopotamian_two_symbols",
+     "prompt": "The Mesopotamians wrote the numbers 1 to 59 by repeating just two symbols. Which numbers did these stand for?",
+     "options": [
+      "1 and 10",
+      "1 and 5",
+      "1 and 20",
+      "5 and 10"
+     ],
+     "correctIndex": 0,
+     "explanation": "For example, 23 was written with two symbols for 10 and three symbols for 1."
+    },
+    {
+     "id": "mesopotamian-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mesopotamian_sexagesimal",
+     "prompt": "What special name is given to a base-60 number system?",
+     "answer": "Sexagesimal",
+     "accept": [
+      "sexagesimal system",
+      "the sexagesimal system",
+      "sexagesimal number system"
+     ],
+     "explanation": "Sexagesimal means based on 60, just as decimal means based on 10."
+    },
+    {
+     "id": "mesopotamian-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mesopotamian_positions",
+     "prompt": "In a Mesopotamian numeral, the group of symbols on the far right counts ones and the next counts 60s. What does the third group from the right count?",
+     "answer": "3600s",
+     "accept": [
+      "3600",
+      "3,600",
+      "60 × 60",
+      "groups of 3600",
+      "60^2"
+     ],
+     "explanation": "The positions stand for powers of 60, and 60 × 60 = 3600."
+    },
+    {
+     "id": "mesopotamian-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 4,
+     "group": "mesopotamian_positions",
+     "prompt": "A Mesopotamian numeral has four groups of symbols, with no empty positions. Each unit in the leftmost group is worth how much?",
+     "answer": "2,16,000",
+     "accept": [
+      "216000",
+      "60 × 60 × 60",
+      "60^3"
+     ],
+     "explanation": "The fourth position from the right stands for 60 × 60 × 60 = 2,16,000."
+    },
+    {
+     "id": "mesopotamian-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "mesopotamian_placeholder_term",
+     "prompt": "What do we call a symbol that is written in a numeral only to show that a position is empty?",
+     "answer": "Placeholder",
+     "accept": [
+      "a placeholder",
+      "placeholder symbol",
+      "a placeholder symbol"
+     ],
+     "explanation": "A placeholder keeps the other symbols in their correct positions. In our numerals, 0 does this job."
+    },
+    {
+     "id": "mesopotamian-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mesopotamian_base60",
+     "prompt": "How is 444 grouped in the Mesopotamian base-60 system?",
+     "options": [
+      "4 sixties and 44 ones",
+      "7 sixties and 24 ones",
+      "7 sixties and 4 ones",
+      "24 sixties and 7 ones"
+     ],
+     "correctIndex": 1,
+     "explanation": "7 × 60 = 420, and 444 − 420 = 24."
+    },
+    {
+     "id": "mesopotamian-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mesopotamian_time60",
+     "prompt": "A cycle race lasted 5,000 seconds. How long is this in hours, minutes and seconds?",
+     "options": [
+      "1 hour 23 minutes 20 seconds",
+      "1 hour 23 minutes 40 seconds",
+      "1 hour 33 minutes 20 seconds",
+      "1 hour 40 minutes 0 seconds"
+     ],
+     "correctIndex": 0,
+     "explanation": "5000 − 3600 = 1400 seconds, and 1400 = 23 × 60 + 20."
+    },
+    {
+     "id": "mesopotamian-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "mesopotamian_base60",
+     "prompt": "From left to right, the three groups in a Mesopotamian numeral stand for 3, 12 and 5. Which number is this in our numerals?",
+     "answer": "11525",
+     "accept": [
+      "11,525"
+     ],
+     "explanation": "3 × 3600 + 12 × 60 + 5 = 10800 + 720 + 5 = 11525."
+    },
+    {
+     "id": "mesopotamian-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mesopotamian_time60",
+     "prompt": "A train journey takes 2 hours 15 minutes 30 seconds. How many seconds is that?",
+     "answer": "8130 seconds",
+     "accept": [
+      "8130",
+      "8130 s",
+      "8130 sec"
+     ],
+     "explanation": "2 × 3600 + 15 × 60 + 30 = 7200 + 900 + 30 = 8130."
+    },
+    {
+     "id": "mesopotamian-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mesopotamian_blank_trouble",
+     "prompt": "Early Mesopotamian writers left a blank space for an empty position. Why could this confuse a reader?",
+     "answer": "The spacing was not uniform, so it was hard to tell whether positions were empty, or how many.",
+     "explanation": "Different writers left gaps of different sizes, so an ordinary gap and an empty position could look alike."
+    },
+    {
+     "id": "mesopotamian-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mesopotamian_blank_trouble",
+     "prompt": "On a Mesopotamian tablet, the same marks might be read as 62 or as 3602. What causes this doubt?",
+     "answer": "In 3602 the 60s position is empty, and only a blank space, which is easily missed, shows it.",
+     "explanation": "62 is one 60 and two 1s. 3602 is one 3600, no 60s and two 1s, so only the gap makes them different."
+    },
+    {
+     "id": "mesopotamian-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "mesopotamian_end_trouble",
+     "prompt": "Later Mesopotamians had a placeholder symbol, yet 1, 60 and 3600 could still look the same. Why?",
+     "answer": "The placeholder was mostly not written at the end of a numeral.",
+     "explanation": "Without a mark for empty positions on the right, a single symbol could mean one 1, one 60 or one 3600."
+    },
+    {
+     "id": "mesopotamian-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mesopotamian_position_use",
+     "prompt": "Which statement about the later Mesopotamian system is correct?",
+     "options": [
+      "It had 59 unrelated symbols for the numbers 1 to 59",
+      "Each higher power of 60 needed a new symbol",
+      "The position of a group of symbols showed its power of 60",
+      "It was a base-10 system, as it had a symbol for 10"
+     ],
+     "correctIndex": 2,
+     "explanation": "It was a place value system in base 60. The symbol for 10 was used only to build the numbers up to 59."
+    },
+    {
+     "id": "mesopotamian-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "mesopotamian_no_gap",
+     "prompt": "Which of these numbers does NOT need an empty position when written in base 60?",
+     "options": [
+      "3605",
+      "7215",
+      "10850",
+      "3725"
+     ],
+     "correctIndex": 3,
+     "explanation": "3725 = 1 × 3600 + 2 × 60 + 5, so every position is filled. Each of the other numbers has no 60s."
+    },
+    {
+     "id": "mesopotamian-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mesopotamian_placeholder_use",
+     "prompt": "Assertion (A): Later Mesopotamians used a special symbol for an empty position in the middle of a number.\nReason (R): They always wrote this symbol at the end of numbers such as 3600.",
+     "correctIndex": 2,
+     "explanation": "The placeholder was used mainly inside numbers and not at the end, so the reason is false."
+    }
+   ],
+   "cards": [
+    {
+     "id": "mesopotamian-c1",
+     "front": "What is a place value system?",
+     "answer": "One in which a symbol's position decides its value",
+     "explanation": "The same symbols can be used again in each position, so a few symbols can show any number."
+    },
+    {
+     "id": "mesopotamian-c2",
+     "front": "How many symbols in all did the Mesopotamians draw to write 47?",
+     "answer": "11",
+     "explanation": "They drew four symbols for 10 and seven symbols for 1."
+    },
+    {
+     "id": "mesopotamian-c3",
+     "front": "Why can 75 not stand in one position of a base-60 numeral?",
+     "answer": "60 of them make one unit of the next position",
+     "explanation": "75 is written as one 60 and fifteen 1s."
+    },
+    {
+     "id": "mesopotamian-c4",
+     "front": "By what other name is the Mesopotamian number system known?",
+     "answer": "The Babylonian number system",
+     "explanation": "Babylon was a great city of ancient Mesopotamia."
+    },
+    {
+     "id": "mesopotamian-c5",
+     "front": "What problem did place value solve?",
+     "answer": "The need for endless new symbols",
+     "explanation": "Moving a symbol to a new position gives it a new value, so large numbers need no new signs."
+    }
+   ]
+  },
+  {
+   "key": "mayan_chinese",
+   "name": "Mayan and Chinese number systems",
+   "questions": [
+    {
+     "id": "mayan_chinese-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "mayan_chinese_shell",
+     "prompt": "What did the Mayan symbol for zero look like?",
+     "options": [
+      "A seashell",
+      "A long bar",
+      "A round dot",
+      "A full moon"
+     ],
+     "correctIndex": 0,
+     "explanation": "The Mayans used a shell-like sign for an empty position. A dot meant 1 and a bar meant 5."
+    },
+    {
+     "id": "mayan_chinese-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mayan_chinese_zong_places",
+     "prompt": "Chinese rod numerals used upright signs (Zong) and flat signs (Heng) in turn. For which places were the Zong signs used?",
+     "options": [
+      "Tens, thousands, lakhs",
+      "Units, hundreds, ten thousands",
+      "Units, tens, hundreds",
+      "Thousands, ten thousands, lakhs"
+     ],
+     "correctIndex": 1,
+     "explanation": "Zong signs were used in the units place and then in every second place. Heng signs filled the places in between."
+    },
+    {
+     "id": "mayan_chinese-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mayan_chinese_mayan_landmarks",
+     "prompt": "The first two landmark numbers of the Mayan system are 1 and 20. What is the third?",
+     "answer": "360",
+     "accept": [
+      "three hundred and sixty",
+      "three hundred sixty"
+     ],
+     "explanation": "The third Mayan landmark number is 18 × 20 = 360, and not 400 as in a true base-20 system."
+    },
+    {
+     "id": "mayan_chinese-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 4,
+     "group": "mayan_chinese_mayan_landmarks",
+     "prompt": "After its third landmark number, the Mayan system goes on multiplying by 20. What is its fourth landmark number?",
+     "answer": "7200",
+     "accept": [
+      "7,200"
+     ],
+     "explanation": "The third landmark number is 360, and 360 × 20 = 7200."
+    },
+    {
+     "id": "mayan_chinese-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "mayan_chinese_rod_base",
+     "prompt": "What is the base of the Chinese rod numeral system?",
+     "answer": "10",
+     "accept": [
+      "ten",
+      "base 10",
+      "base-10",
+      "decimal"
+     ],
+     "explanation": "Rod numerals formed a decimal system, with places for ones, tens, hundreds and so on."
+    },
+    {
+     "id": "mayan_chinese-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "mayan_chinese_bar_value",
+     "prompt": "In Mayan numerals, what number does one bar stand for?",
+     "answer": "5",
+     "accept": [
+      "five"
+     ],
+     "explanation": "A dot is 1 and a bar is 5, so one bar with two dots is 7."
+    },
+    {
+     "id": "mayan_chinese-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mayan_chinese_read_mayan",
+     "prompt": "A Mayan numeral has a bar and two dots in the upper (20s) position, and three bars and one dot in the lower (1s) position. Which number is it?",
+     "options": [
+      "23",
+      "327",
+      "716",
+      "156"
+     ],
+     "correctIndex": 3,
+     "explanation": "The upper group is 7 and the lower group is 16, so the number is 7 × 20 + 16 = 156."
+    },
+    {
+     "id": "mayan_chinese-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "mayan_chinese_rods",
+     "prompt": "How would 5072 be shown in Chinese rod numerals, from left to right? Zong signs are used for units and hundreds, Heng signs for tens and thousands.",
+     "options": [
+      "5 in Zong, a blank, 7 in Zong, 2 in Heng",
+      "5 in Heng, 7 in Zong, 2 in Heng, a blank",
+      "5 in Heng, a blank, 7 in Heng, 2 in Zong",
+      "5 in Heng, 7 in Heng, a blank, 2 in Zong"
+     ],
+     "correctIndex": 2,
+     "explanation": "The 5 is in the thousands place (Heng), the hundreds place is empty, the 7 is in the tens place (Heng) and the 2 is in the units place (Zong)."
+    },
+    {
+     "id": "mayan_chinese-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mayan_chinese_read_mayan",
+     "prompt": "A Mayan numeral has two dots in the top (360s) position, a shell in the middle (20s) position and one bar in the bottom (1s) position. Which number is it?",
+     "answer": "725",
+     "accept": [
+      "seven hundred and twenty-five"
+     ],
+     "explanation": "2 × 360 + 0 × 20 + 5 × 1 = 725."
+    },
+    {
+     "id": "mayan_chinese-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mayan_chinese_rods",
+     "prompt": "A Chinese rod numeral reads, from left to right: 4 (Heng), 1 (Zong), a blank space, 7 (Zong). Which number is it in our numerals?",
+     "answer": "4107",
+     "accept": [
+      "4,107"
+     ],
+     "explanation": "The blank is the empty tens place, so there are 4 thousands, 1 hundred, 0 tens and 7 ones."
+    },
+    {
+     "id": "mayan_chinese-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mayan_chinese_alternate",
+     "prompt": "Why did the Chinese switch between upright and flat rod signs from one place to the next?",
+     "answer": "So that the digits in neighbouring places could be told apart easily.",
+     "explanation": "When the direction changes at each place, rods from one digit do not run into the rods of the next digit."
+    },
+    {
+     "id": "mayan_chinese-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "mayan_chinese_alternate",
+     "prompt": "Four upright rods lying close together could be read as 4, 13, 22 or 31. How does using flat rods in the tens place remove this doubt?",
+     "answer": "The flat rods clearly belong to the tens place and the upright rods to the units place.",
+     "explanation": "In 31, for example, three flat rods are followed by one upright rod, so the two digits cannot be mixed up."
+    },
+    {
+     "id": "mayan_chinese-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mayan_chinese_not_base20",
+     "prompt": "Why is the Mayan system not a true base-20 system?",
+     "answer": "Its third landmark number is 360 instead of 20 × 20 = 400.",
+     "explanation": "In a base-20 system every landmark number is 20 times the one before, but 360 is only 18 times 20."
+    },
+    {
+     "id": "mayan_chinese-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mayan_chinese_mayan_facts",
+     "prompt": "Which of these is true of Mayan numerals?",
+     "options": [
+      "Its symbol groups were in a row, with the ones on the left",
+      "It had no way to show that a position was empty",
+      "Its symbol groups were stacked, with the ones at the bottom",
+      "Its place value idea was borrowed from Mesopotamia"
+     ],
+     "correctIndex": 2,
+     "explanation": "Mayan numerals were read in a column, with larger values higher up. The Mayans developed place value on their own and had a sign for zero."
+    },
+    {
+     "id": "mayan_chinese-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mayan_chinese_rod_facts",
+     "prompt": "Which of these is NOT true of the Chinese rod numerals described from the 3rd century CE?",
+     "options": [
+      "They marked an empty place with a shell sign",
+      "They used position to show the value of a digit",
+      "They were based on groups of ten",
+      "They were used for doing calculations"
+     ],
+     "correctIndex": 0,
+     "explanation": "Rod numerals left a blank space for an empty place. The shell sign belongs to the Mayan system."
+    },
+    {
+     "id": "mayan_chinese-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "mayan_chinese_four_hundred",
+     "prompt": "Assertion (A): The Mayan numeral for 400 is a dot in the top position with two shells below it.\nReason (R): The third landmark number of the Mayan system is 360.",
+     "correctIndex": 3,
+     "explanation": "A dot above two shells means 1 × 360. As 400 = 1 × 360 + 2 × 20, its middle position needs two dots, so the assertion is false."
+    }
+   ],
+   "cards": [
+    {
+     "id": "mayan_chinese-c1",
+     "front": "How did the Mayans write 13?",
+     "answer": "Two bars and three dots",
+     "explanation": "Two bars make 10 and three dots make 3."
+    },
+    {
+     "id": "mayan_chinese-c2",
+     "front": "Where did the Mayan civilisation flourish?",
+     "answer": "Central America",
+     "explanation": "Its number system grew up independently of the systems in Asia."
+    },
+    {
+     "id": "mayan_chinese-c3",
+     "front": "Write 47 as groups of 20s and 1s, as a Mayan scribe would.",
+     "answer": "Two 20s and seven 1s",
+     "explanation": "The upper position shows 2 (two dots) and the lower position shows 7 (a bar and two dots)."
+    },
+    {
+     "id": "mayan_chinese-c4",
+     "front": "What would have made the Chinese rod system a fully developed place value system?",
+     "answer": "A symbol for zero",
+     "explanation": "It already had base 10 and positions, but it showed empty places with blanks."
+    },
+    {
+     "id": "mayan_chinese-c5",
+     "front": "Why might the Mayans have chosen 360 as a landmark number?",
+     "answer": "It may be linked to their calendar",
+     "explanation": "360 is close to the number of days in a year, though scholars are not certain."
+    }
+   ]
+  },
+  {
+   "key": "hindu_zero",
+   "name": "Hindu numerals and zero",
+   "questions": [
+    {
+     "id": "hindu_zero-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "hindu_zero_manuscript",
+     "prompt": "Which old Indian work has the first known use of ten digits, including zero, to write numbers?",
+     "options": [
+      "Yajurveda Samhita",
+      "Aryabhatiya",
+      "Brahmasphutasiddhanta",
+      "Bakhshali manuscript"
+     ],
+     "correctIndex": 3,
+     "explanation": "The Bakhshali manuscript shows numbers written with ten digits. The Yajurveda Samhita is much older but gives number names, not digits."
+    },
+    {
+     "id": "hindu_zero-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "hindu_zero_codified",
+     "prompt": "Who set down the rules for using zero as a number in 628 CE?",
+     "options": [
+      "Aryabhata",
+      "Brahmagupta",
+      "Al-Kindi",
+      "Fibonacci"
+     ],
+     "correctIndex": 1,
+     "explanation": "Brahmagupta gave the rules for arithmetic with zero in his Brahmasphutasiddhanta."
+    },
+    {
+     "id": "hindu_zero-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "hindu_zero_dot_zero",
+     "prompt": "What sign was used for zero in the Bakhshali manuscript?",
+     "answer": "A dot",
+     "accept": [
+      "dot",
+      "a small dot",
+      "the dot"
+     ],
+     "explanation": "Zero was first written as a dot. The round 0 came later."
+    },
+    {
+     "id": "hindu_zero-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "hindu_zero_dot_zero",
+     "prompt": "Our digit 0 is a small ring. In the earliest known Indian numerals with ten digits, which simple mark did the same job?",
+     "answer": "A dot",
+     "accept": [
+      "dot",
+      "a small dot",
+      "a point",
+      "point"
+     ],
+     "explanation": "The earliest known written zero in such numerals was a dot, which later grew into the ring we use."
+    },
+    {
+     "id": "hindu_zero-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "hindu_zero_algorithm_name",
+     "prompt": "The word 'algorithm' comes from the name of which Persian mathematician?",
+     "answer": "Al-Khwarizmi",
+     "accept": [
+      "Al-Khwārizmī",
+      "Al Khwarizmi",
+      "Khwarizmi",
+      "Al-Khowarizmi",
+      "Muhammad ibn Musa al-Khwarizmi"
+     ],
+     "explanation": "Al-Khwarizmi wrote a book on calculating with Hindu numerals around 825 CE."
+    },
+    {
+     "id": "hindu_zero-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "hindu_zero_europe_name",
+     "prompt": "Which Italian mathematician urged Europe to use Indian numerals around the year 1200?",
+     "answer": "Fibonacci",
+     "accept": [
+      "Leonardo of Pisa",
+      "Leonardo Fibonacci",
+      "Leonardo Pisano"
+     ],
+     "explanation": "Fibonacci made the case for these numerals, though Roman numerals stayed in wide use for centuries."
+    },
+    {
+     "id": "hindu_zero-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "hindu_zero_digit_value",
+     "prompt": "In the number 40,506, what is the value of the digit 5?",
+     "options": [
+      "5",
+      "500",
+      "50",
+      "5000"
+     ],
+     "correctIndex": 1,
+     "explanation": "The 5 is in the hundreds place, so it stands for 5 × 100 = 500."
+    },
+    {
+     "id": "hindu_zero-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "hindu_zero_lost_zero",
+     "prompt": "Copying the number 3050, a clerk leaves out the zero in the hundreds place and closes the gap. Which number will people read?",
+     "options": [
+      "35",
+      "305",
+      "3500",
+      "350"
+     ],
+     "correctIndex": 3,
+     "explanation": "The digits left are 3, 5 and 0. Without the zero, the 3 slips from the thousands place to the hundreds place."
+    },
+    {
+     "id": "hindu_zero-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "hindu_zero_digit_value",
+     "prompt": "In the number 8282, the value of the first 8 is how many times the value of the other 8?",
+     "answer": "100",
+     "accept": [
+      "100 times",
+      "hundred",
+      "a hundred times",
+      "one hundred",
+      "one hundred times"
+     ],
+     "explanation": "The first 8 is worth 8000 and the other is worth 80, and 8000 ÷ 80 = 100."
+    },
+    {
+     "id": "hindu_zero-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "hindu_zero_lost_zero",
+     "prompt": "Priya means to write 6007 but forgets both zeros and writes 67. By how much is her number too small?",
+     "answer": "5940",
+     "accept": [
+      "5,940"
+     ],
+     "explanation": "6007 − 67 = 5940. Without the zeros the 6 stands for sixty and not for six thousand."
+    },
+    {
+     "id": "hindu_zero-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "hindu_zero_ten_symbols",
+     "prompt": "Why can the Hindu system write any number, however large, with only ten symbols?",
+     "answer": "The value of a digit depends on its place, so the same digits can be used again in every place.",
+     "explanation": "Each place to the left is worth ten times more, so new symbols are never needed."
+    },
+    {
+     "id": "hindu_zero-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "hindu_zero_ten_symbols",
+     "prompt": "The Egyptians needed a new symbol for each higher power of 10, but we do not. What makes the difference?",
+     "answer": "In our system the position of a digit shows which power of 10 it counts.",
+     "explanation": "To show a higher power of 10 we just move a digit one place to the left and fill empty places with 0."
+    },
+    {
+     "id": "hindu_zero-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "hindu_zero_misleading_name",
+     "prompt": "Why is the name 'Arabic numerals' misleading for the digits 0 to 9?",
+     "answer": "The digits were developed in India, and Europe only learnt them through the Arab world.",
+     "explanation": "European scholars met the numerals in Arab works. Arab scholars themselves called them Hindu numerals."
+    },
+    {
+     "id": "hindu_zero-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "hindu_zero_zero_facts",
+     "prompt": "Which statement about zero is correct?",
+     "options": [
+      "It is a number that can be added, subtracted and multiplied",
+      "It only marks an empty place and is not a number",
+      "Adding it to a number makes the number ten times as large",
+      "Multiplying a number by it leaves the number unchanged"
+     ],
+     "correctIndex": 0,
+     "explanation": "Indian mathematicians treated zero as a number in its own right. Adding 0 changes nothing, and multiplying by 0 gives 0."
+    },
+    {
+     "id": "hindu_zero-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "hindu_zero_not_reason",
+     "prompt": "Which of these is NOT a feature of the Hindu number system?",
+     "options": [
+      "Ten symbols are enough for all numbers",
+      "Zero shows clearly which places are empty",
+      "A digit has the same value in every place",
+      "The landmark numbers are powers of ten"
+     ],
+     "correctIndex": 2,
+     "explanation": "The value of a digit changes with its place: 7 is worth seven in 27 but seventy in 72."
+    },
+    {
+     "id": "hindu_zero-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "hindu_zero_spread",
+     "prompt": "Assertion (A): Hindu numerals make use of place value.\nReason (R): Hindu numerals reached the Arab world by about 800 CE.",
+     "correctIndex": 1,
+     "explanation": "Both statements are true. But the numerals use place value because position decides what a digit is worth, not because of when they spread."
+    }
+   ],
+   "cards": [
+    {
+     "id": "hindu_zero-c1",
+     "front": "What two roles does zero play in our number system?",
+     "answer": "It marks empty places and is a number itself",
+     "explanation": "It keeps 305 different from 35, and we can also calculate with it."
+    },
+    {
+     "id": "hindu_zero-c2",
+     "front": "What did Aryabhata do with Hindu numerals around 499 CE?",
+     "answer": "He explained them and used them in scientific calculations",
+     "explanation": "He is the first mathematician known to have fully explained the system of ten symbols."
+    },
+    {
+     "id": "hindu_zero-c3",
+     "front": "What is any number plus 0? Any number times 0?",
+     "answer": "The number itself; 0",
+     "explanation": "These two rules help to make zero a number like any other in arithmetic."
+    },
+    {
+     "id": "hindu_zero-c4",
+     "front": "By what route did Indian numerals reach Europe?",
+     "answer": "Through the Arab world",
+     "explanation": "They were known to Arab scholars by about 800 CE and in Europe by about 1100 CE."
+    },
+    {
+     "id": "hindu_zero-c5",
+     "front": "Why is 507 never confused with 57 in our system?",
+     "answer": "The digit 0 fills the empty tens place",
+     "explanation": "Systems that left a blank space there could easily be misread."
+    }
+   ]
+  },
+  {
+   "key": "other_bases",
+   "name": "Place value in other bases",
+   "questions": [
+    {
+     "id": "other_bases-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "other_bases_digits_eight",
+     "prompt": "Which digits are used to write numbers in a base-8 place value system?",
+     "options": [
+      "0 to 8",
+      "0 to 9",
+      "1 to 8",
+      "0 to 7"
+     ],
+     "correctIndex": 3,
+     "explanation": "Eight digits are needed, and with zero included they run from 0 to 7."
+    },
+    {
+     "id": "other_bases-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "other_bases_places_two",
+     "prompt": "What are the places of a base-2 numeral worth, starting from the right?",
+     "options": [
+      "1, 2, 3, 4, …",
+      "2, 4, 6, 8, …",
+      "1, 2, 4, 8, …",
+      "1, 2, 10, 20, …"
+     ],
+     "correctIndex": 2,
+     "explanation": "The places are the powers of 2, and each is worth twice the one before."
+    },
+    {
+     "id": "other_bases-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "other_bases_digit_count",
+     "prompt": "How many different digits, counting zero, does a base-5 place value system need?",
+     "answer": "5",
+     "accept": [
+      "five",
+      "5 digits",
+      "five digits"
+     ],
+     "explanation": "The digits are 0, 1, 2, 3 and 4. Five of anything becomes one of the next place."
+    },
+    {
+     "id": "other_bases-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "other_bases_digit_count",
+     "prompt": "If people used base 12 with place value, how many separate digit symbols, including one for zero, would they need?",
+     "answer": "12",
+     "accept": [
+      "twelve",
+      "12 symbols",
+      "12 digits"
+     ],
+     "explanation": "A base-n place value system needs n digits, for the numbers 0 to n − 1. In base 12 these are 0 to 11."
+    },
+    {
+     "id": "other_bases-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "other_bases_binary_digits",
+     "prompt": "Which two digits are enough to write every number in base 2?",
+     "answer": "0 and 1",
+     "accept": [
+      "1 and 0",
+      "0, 1",
+      "zero and one",
+      "one and zero"
+     ],
+     "explanation": "In base 2, two of any place make one of the next, so each place holds only 0 or 1."
+    },
+    {
+     "id": "other_bases-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "other_bases_place_64",
+     "prompt": "In a base-8 numeral, how much is each unit in the third place from the right worth?",
+     "answer": "64",
+     "accept": [
+      "sixty-four",
+      "8 × 8",
+      "8^2"
+     ],
+     "explanation": "The places are worth 1, 8 and 64, since 8 × 8 = 64."
+    },
+    {
+     "id": "other_bases-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "other_bases_to_base",
+     "prompt": "How is the number forty-three written in base 5?",
+     "options": [
+      "83",
+      "133",
+      "123",
+      "331"
+     ],
+     "correctIndex": 1,
+     "explanation": "43 = 1 × 25 + 3 × 5 + 3 × 1, which gives the digits 1, 3 and 3."
+    },
+    {
+     "id": "other_bases-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "other_bases_from_base",
+     "prompt": "What number, in base 10, does the base-2 numeral 1101 stand for?",
+     "options": [
+      "13",
+      "7",
+      "11",
+      "26"
+     ],
+     "correctIndex": 0,
+     "explanation": "1 × 8 + 1 × 4 + 0 × 2 + 1 × 1 = 13."
+    },
+    {
+     "id": "other_bases-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "other_bases_to_base",
+     "prompt": "Write the base-10 number 100 as a base-8 numeral.",
+     "answer": "144",
+     "accept": [
+      "144 in base 8",
+      "144 (base 8)"
+     ],
+     "explanation": "100 = 1 × 64 + 4 × 8 + 4 × 1, so the digits are 1, 4 and 4."
+    },
+    {
+     "id": "other_bases-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "other_bases_from_base",
+     "prompt": "What is the base-10 value of the base-5 numeral 240?",
+     "answer": "70",
+     "accept": [
+      "seventy"
+     ],
+     "explanation": "2 × 25 + 4 × 5 + 0 × 1 = 50 + 20 = 70."
+    },
+    {
+     "id": "other_bases-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "other_bases_digit_too_big",
+     "prompt": "Why is the digit 5 never used in a base-5 place value system?",
+     "answer": "Five of any place are exchanged for one of the next place, so no place holds more than 4.",
+     "explanation": "Five itself is written 10 in base 5, meaning one 5 and no 1s."
+    },
+    {
+     "id": "other_bases-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "other_bases_digit_too_big",
+     "prompt": "Rohan says that 59 is a base-8 numeral. Why must he be wrong?",
+     "answer": "The digit 9 is not used in base 8, because eight of any place make one of the next.",
+     "explanation": "Base 8 uses only the digits 0 to 7. Nine would be written 11, that is, one 8 and one 1."
+    },
+    {
+     "id": "other_bases-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "other_bases_meaning_of_10",
+     "prompt": "Why does the numeral 10 stand for different numbers in base 2, base 5 and base 8?",
+     "answer": "The 1 is in the second place, and that place is worth the base itself.",
+     "explanation": "So 10 means two in base 2, five in base 5 and eight in base 8."
+    },
+    {
+     "id": "other_bases-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "other_bases_base_statements",
+     "prompt": "Which statement is correct?",
+     "options": [
+      "The base-5 numeral 100 stands for fifty",
+      "The base-8 numeral 10 stands for eight",
+      "Twenty is shorter to write in base 2 than in base 10",
+      "Base 8 needs a digit for the number eight"
+     ],
+     "correctIndex": 1,
+     "explanation": "In base 8, 10 means one 8 and no 1s. The base-5 numeral 100 is twenty-five, and twenty in base 2 is 10100."
+    },
+    {
+     "id": "other_bases-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "other_bases_not_nine",
+     "prompt": "Which of these does NOT stand for the number nine?",
+     "options": [
+      "12 in base 8",
+      "14 in base 5",
+      "21 in base 4",
+      "1001 in base 2"
+     ],
+     "correctIndex": 0,
+     "explanation": "12 in base 8 is 8 + 2 = 10. The others are 5 + 4, 2 × 4 + 1 and 8 + 1, which are all nine."
+    },
+    {
+     "id": "other_bases-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "other_bases_thirty_two",
+     "prompt": "Assertion (A): In base 2, thirty-two is written as 1 followed by five zeros.\nReason (R): 32 is equal to 2^5.",
+     "correctIndex": 0,
+     "explanation": "The sixth place from the right in base 2 is worth 2^5 = 32, so one 32 and nothing else is written 100000."
+    }
+   ],
+   "cards": [
+    {
+     "id": "other_bases-c1",
+     "front": "What does the base-5 numeral 32 mean?",
+     "answer": "Three 5s and two 1s, which is seventeen",
+     "explanation": "Read each digit with its place value: 3 × 5 + 2."
+    },
+    {
+     "id": "other_bases-c2",
+     "front": "Write the numbers one to four in base 2.",
+     "answer": "1, 10, 11, 100",
+     "explanation": "The places are worth 1, 2 and 4."
+    },
+    {
+     "id": "other_bases-c3",
+     "front": "How do you change a base-10 number to base 8?",
+     "answer": "Group it into 64s, 8s and 1s, largest first",
+     "explanation": "For numbers from 512 upwards, begin with an even higher power of 8. The number of each group gives the digits."
+    },
+    {
+     "id": "other_bases-c4",
+     "front": "Why do most people count in base 10?",
+     "answer": "Probably because we have ten fingers",
+     "explanation": "If we had eight fingers we might be using base 8 today."
+    },
+    {
+     "id": "other_bases-c5",
+     "front": "In a base-5 numeral, what does adding a zero at the right end do?",
+     "answer": "It multiplies the number by 5",
+     "explanation": "Every digit moves one place to the left, where it is worth five times as much."
+    }
+   ]
+  }
+ ]
+}

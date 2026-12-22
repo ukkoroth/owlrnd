@@ -1,0 +1,1368 @@
+{
+ "id": "cbse-8-science-1",
+ "board": "cbse",
+ "classLevel": 8,
+ "subject": "science",
+ "number": 1,
+ "title": "Exploring the Investigative World of Science",
+ "topics": [
+  {
+   "key": "testable_questions",
+   "name": "Asking testable questions",
+   "questions": [
+    {
+     "id": "testable_questions-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "tq_a",
+     "prompt": "Which of these questions can be answered by doing a simple experiment?",
+     "options": [
+      "Is a mango a better fruit than a banana?",
+      "Is blue a more beautiful colour than green?",
+      "Does salt water take longer to freeze than plain water?",
+      "Should everyone enjoy cold weather?"
+     ],
+     "correctIndex": 2,
+     "explanation": "You can freeze both kinds of water and time them. The other questions depend on what each person likes or believes."
+    },
+    {
+     "id": "testable_questions-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "tq_b",
+     "prompt": "Which of these is the most focused question about how plants grow?",
+     "options": [
+      "Does a bean seedling grow taller by a window than in a dark cupboard?",
+      "What is so special about the way that plants grow?",
+      "How do all the plants in the world manage to grow?",
+      "Why is it so interesting to watch a plant growing?"
+     ],
+     "correctIndex": 0,
+     "explanation": "It names one kind of plant, two places to compare and a result to measure, so an experiment can be planned from it."
+    },
+    {
+     "id": "testable_questions-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "tq_c",
+     "prompt": "What do we call a question that can be answered by carrying out an experiment?",
+     "answer": "A testable question",
+     "accept": [
+      "testable",
+      "scientific question",
+      "scientific",
+      "investigable question",
+      "investigable"
+     ],
+     "explanation": "A question is testable when observations or measurements can answer it."
+    },
+    {
+     "id": "testable_questions-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "tq_c",
+     "prompt": "Fill in the blank: before planning an experiment, a scientist checks that the question is ______, which means that measurements or observations could settle it.",
+     "answer": "testable",
+     "accept": [
+      "testable question",
+      "scientific",
+      "investigable"
+     ],
+     "explanation": "If no observation or measurement could settle a question, it is not testable and no experiment can be planned for it."
+    },
+    {
+     "id": "testable_questions-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "tq_d",
+     "prompt": "\"This is the best film of the year.\" What one word describes a statement like this, which rests on personal likes and not on measurement?",
+     "answer": "Opinion",
+     "accept": [
+      "an opinion",
+      "personal opinion",
+      "view",
+      "preference"
+     ],
+     "explanation": "People can disagree about an opinion without anyone being wrong, so an experiment cannot settle it."
+    },
+    {
+     "id": "testable_questions-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "tq_e",
+     "prompt": "What do we call the strong wish to know how and why things happen, with which science begins?",
+     "answer": "Curiosity",
+     "accept": [
+      "being curious",
+      "wonder",
+      "inquisitiveness"
+     ],
+     "explanation": "Curiosity makes us ask questions, and those questions can lead to investigations."
+    },
+    {
+     "id": "testable_questions-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "tq_f",
+     "prompt": "Meera's idlis are sometimes soft and sometimes hard. Which question should she choose for an experiment?",
+     "options": [
+      "Are idlis the best breakfast for a school day?",
+      "Do idlis turn out softer if the batter rests for longer?",
+      "Why do some people find cooking so difficult?",
+      "Should idlis be eaten with sambar or with chutney?"
+     ],
+     "correctIndex": 1,
+     "explanation": "She can change the resting time and check the softness. The other questions do not help her test what makes idlis soft."
+    },
+    {
+     "id": "testable_questions-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "tq_g",
+     "prompt": "Arjun asks, \"What is good for clothes?\" Which new version of his question can he test?",
+     "options": [
+      "Which clothes are really good and which clothes are bad?",
+      "Why do people care so much about having clean clothes?",
+      "Is washing clothes a more boring job than ironing them?",
+      "Does warm water remove a turmeric stain better than cold water?"
+     ],
+     "correctIndex": 3,
+     "explanation": "The new version says what to change (the water temperature) and what to look at (how much of the stain is left)."
+    },
+    {
+     "id": "testable_questions-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "tq_h",
+     "prompt": "Read these questions. (P) Is cricket more fun than kabaddi? (Q) Does a ball bounce higher on concrete than on grass? (R) Is red the best colour for a ball? Write the letter of the one that can be answered by measuring.",
+     "answer": "Q",
+     "accept": [
+      "(Q)",
+      "question Q",
+      "Does a ball bounce higher on concrete than on grass?"
+     ],
+     "explanation": "The height of a bounce can be measured on both surfaces. Fun and best colour are matters of personal choice."
+    },
+    {
+     "id": "testable_questions-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "tq_h",
+     "prompt": "Three students each suggest a question. (P) Do wet clothes dry faster in wind? (Q) Does sugar dissolve faster in hot water? (R) Is tea nicer than coffee? Write the letter of the question that an experiment cannot settle.",
+     "answer": "R",
+     "accept": [
+      "(R)",
+      "question R",
+      "Is tea nicer than coffee?"
+     ],
+     "explanation": "Which drink is nicer depends on the person. Drying time and dissolving time can both be measured."
+    },
+    {
+     "id": "testable_questions-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "tq_i",
+     "prompt": "Why can an experiment not settle the question \"Is classical music better than film music?\"",
+     "answer": "Because \"better\" here depends on personal taste, so there is no agreed thing to measure.",
+     "explanation": "A testable question needs something that can be observed or measured in the same way by everyone."
+    },
+    {
+     "id": "testable_questions-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "tq_i",
+     "prompt": "Why is \"Which of these mangoes is the heaviest?\" easier to investigate than \"Which of these mangoes is the nicest?\"",
+     "answer": "Because mass can be measured and is the same for everyone, while what is nicest is a matter of opinion.",
+     "explanation": "A balance gives everyone the same reading, but people may honestly disagree about which mango is nicest."
+    },
+    {
+     "id": "testable_questions-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "tq_j",
+     "prompt": "Why is \"Does the amount of light affect the height of a seedling?\" a better start for an experiment than \"What makes plants happy?\"",
+     "answer": "Because it tells us what to change (the light) and what to measure (the height).",
+     "explanation": "A focused question already points to the plan of the experiment. A vague one does not."
+    },
+    {
+     "id": "testable_questions-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "tq_k",
+     "prompt": "Which statement is correct?",
+     "options": [
+      "A simple question about daily life can be a scientific question.",
+      "A question is scientific only if it is asked in a laboratory.",
+      "A question is scientific only if its answer is already known.",
+      "Every question that begins with \"Why\" can be tested."
+     ],
+     "correctIndex": 0,
+     "explanation": "What matters is whether evidence can answer the question, not where it is asked or how it begins."
+    },
+    {
+     "id": "testable_questions-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "tq_l",
+     "prompt": "Which of these is NOT a question that a kitchen experiment can answer?",
+     "options": [
+      "Does dough rise faster in a warm place?",
+      "Does water boil sooner in a covered pan?",
+      "Do cut apples turn brown more slowly when kept cold?",
+      "Is cooking a nobler job than farming?"
+     ],
+     "correctIndex": 3,
+     "explanation": "Which job is nobler is a matter of values. The other three can be answered by observing or timing."
+    },
+    {
+     "id": "testable_questions-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "tq_m",
+     "prompt": "Assertion (A): \"Does sugar dissolve faster in hot water than in cold water?\" is a testable question.\nReason (R): The time that sugar takes to dissolve can be measured in both hot and cold water.",
+     "correctIndex": 0,
+     "explanation": "The question is testable exactly because the dissolving times can be measured and compared."
+    }
+   ],
+   "cards": [
+    {
+     "id": "testable_questions-c1",
+     "front": "How can you tell whether a question is testable?",
+     "answer": "Ask whether an observation or a measurement could answer it.",
+     "explanation": "If you can say what you would change and what you would look for, the question is testable."
+    },
+    {
+     "id": "testable_questions-c2",
+     "front": "Turn this into a testable question: \"Are paper boats good?\"",
+     "answer": "For example: Does a bigger paper boat carry more coins before sinking?",
+     "explanation": "The new question gives one thing to change (boat size) and one thing to count (coins)."
+    },
+    {
+     "id": "testable_questions-c3",
+     "front": "Which words in a question often warn you that it is about opinion?",
+     "answer": "Words such as best, nicest, beautiful or boring",
+     "explanation": "These words mean different things to different people, so there is no shared way to measure them."
+    },
+    {
+     "id": "testable_questions-c4",
+     "front": "What does a \"What happens if…?\" question suggest you do?",
+     "answer": "Change something and observe the effect",
+     "explanation": "For example, \"What happens if I add salt to the ice?\" leads straight to a small experiment."
+    },
+    {
+     "id": "testable_questions-c5",
+     "front": "Do you need a laboratory to begin a scientific investigation?",
+     "answer": "No, it can begin anywhere, even in a kitchen or a garden",
+     "explanation": "Curiosity, a clear question and careful observation are enough to begin many investigations."
+    }
+   ]
+  },
+  {
+   "key": "variables",
+   "name": "What to change, measure and keep the same",
+   "questions": [
+    {
+     "id": "variables-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "va_a",
+     "prompt": "An experiment asks whether sugar dissolves faster in hotter water. What should be changed on purpose?",
+     "options": [
+      "The time taken to dissolve",
+      "The temperature of the water",
+      "The amount of sugar added",
+      "The amount of water used"
+     ],
+     "correctIndex": 1,
+     "explanation": "The question is about hotter water, so the temperature is changed. The time is the result, and the amounts stay the same."
+    },
+    {
+     "id": "variables-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "va_b",
+     "prompt": "An experiment asks how the wing width of a paper plane affects how far it flies. Which of these is the result to be measured?",
+     "options": [
+      "The width of the plane's wings",
+      "The kind of paper that is used",
+      "The height it is thrown from",
+      "The distance that the plane flies"
+     ],
+     "correctIndex": 3,
+     "explanation": "The question asks how far the plane flies, so the distance is the result. The wing width is what is changed."
+    },
+    {
+     "id": "variables-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "va_c",
+     "prompt": "What is the general name for anything in an experiment that can be changed, measured or kept the same?",
+     "answer": "Variable",
+     "accept": [
+      "variables",
+      "a variable",
+      "factor",
+      "factors"
+     ],
+     "explanation": "Variables include things such as temperature, time, size and amount."
+    },
+    {
+     "id": "variables-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "va_c",
+     "prompt": "Temperature, size and time can each take different values in an experiment. Which word beginning with \"v\" do scientists use for such things?",
+     "answer": "Variables",
+     "accept": [
+      "variable",
+      "a variable"
+     ],
+     "explanation": "The word comes from \"vary\", which means to change."
+    },
+    {
+     "id": "variables-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "va_d",
+     "prompt": "Fill in the blank: conditions that must not change during an experiment are said to be kept ______.",
+     "answer": "constant",
+     "accept": [
+      "the same",
+      "same",
+      "fixed",
+      "controlled",
+      "unchanged",
+      "steady"
+     ],
+     "explanation": "Conditions kept constant cannot be the cause of a difference in the results."
+    },
+    {
+     "id": "variables-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "va_e",
+     "prompt": "Some observations are not numbers. For example, you may check whether a seed has sprouted. What are the two possible answers to such a check?",
+     "answer": "Yes or no",
+     "accept": [
+      "yes and no",
+      "yes/no",
+      "yes, no",
+      "no or yes"
+     ],
+     "explanation": "A check with only two possible answers can still be a useful result, as long as it is made in the same way each time."
+    },
+    {
+     "id": "variables-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "va_f",
+     "prompt": "Kabir drops a rubber ball on the same floor from 50 cm, 100 cm and 150 cm, and notes how high it bounces each time. What is he changing on purpose?",
+     "options": [
+      "The height of the drop",
+      "The height of the bounce",
+      "The type of the ball",
+      "The type of the floor"
+     ],
+     "correctIndex": 0,
+     "explanation": "He chooses the three drop heights himself. The bounce height is the result, and the ball and floor stay the same."
+    },
+    {
+     "id": "variables-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "va_g",
+     "prompt": "Sana has two glasses of water and wants to know whether stirring makes salt dissolve faster. What must be the same for both glasses?",
+     "options": [
+      "Whether or not the glass is stirred",
+      "The time the salt takes to dissolve",
+      "The amount and temperature of the water",
+      "The result she writes for each glass"
+     ],
+     "correctIndex": 2,
+     "explanation": "The amount and temperature of the water could also affect dissolving, so they are kept the same. Only the stirring should differ."
+    },
+    {
+     "id": "variables-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "va_f",
+     "prompt": "Leela gives three similar seedlings 10 mL, 20 mL and 30 mL of water a day. After two weeks she measures how tall each one is. What is she changing on purpose?",
+     "answer": "The amount of water",
+     "accept": [
+      "amount of water",
+      "water",
+      "the water",
+      "quantity of water",
+      "volume of water",
+      "the amount of water given"
+     ],
+     "explanation": "She decides how much water each seedling gets. The height is what she measures at the end."
+    },
+    {
+     "id": "variables-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "va_h",
+     "prompt": "Rohan hangs masses of 100 g, 200 g and 300 g in turn from the same rubber band and uses a ruler each time. What is the result that he is measuring?",
+     "answer": "The length of the rubber band",
+     "accept": [
+      "length of the rubber band",
+      "length",
+      "the length",
+      "the stretch of the rubber band",
+      "stretch",
+      "how much the rubber band stretches",
+      "how far the rubber band stretches"
+     ],
+     "explanation": "He chooses the masses, and the ruler shows how long the band becomes with each one."
+    },
+    {
+     "id": "variables-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "va_i",
+     "prompt": "Anu plans to compare two glues by noting which one \"seems stronger\". Why would it be better to record the mass each glued joint can hold before it breaks?",
+     "answer": "Because a measured mass can be compared exactly, while \"seems stronger\" is only a personal judgement.",
+     "explanation": "Numbers let anyone compare the glues in the same way, whoever does the test."
+    },
+    {
+     "id": "variables-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "va_i",
+     "prompt": "Nitin grows plants in two kinds of soil and plans to note which plant \"looks better\". Why would measuring the heights in centimetres be a better plan?",
+     "answer": "Because heights are numbers that can be compared exactly, while \"looks better\" depends on the person looking.",
+     "explanation": "A good result to record is one that different people would report in the same way."
+    },
+    {
+     "id": "variables-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "va_j",
+     "prompt": "To find out whether warmth affects how dough rises, Gita puts one bowl of dough in a warm place. Why does she also need a similar bowl in a cool place?",
+     "answer": "So that she can compare the two and see whether the warmth makes a difference.",
+     "explanation": "With only one temperature there is nothing to compare, so the effect of warmth cannot be seen."
+    },
+    {
+     "id": "variables-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "va_k",
+     "prompt": "A student tests how the amount of light affects the growth of seedlings. Which of these should NOT be kept the same for all the seedlings?",
+     "options": [
+      "The amount of water",
+      "The amount of light",
+      "The type of soil used",
+      "The size of the pot"
+     ],
+     "correctIndex": 1,
+     "explanation": "Light is what is being tested, so it must differ. The other conditions could also affect growth, so they stay the same."
+    },
+    {
+     "id": "variables-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "va_l",
+     "prompt": "Which statement about experiments is correct?",
+     "options": [
+      "A result is useful only if it is a number with a unit.",
+      "The condition that is changed need not be written down.",
+      "A result can be a yes/no observation or a measured number.",
+      "The more conditions we change at once, the more we learn."
+     ],
+     "correctIndex": 2,
+     "explanation": "Whether something happened is a real result, just as a measurement is. The changed condition must be noted, and only one should be changed at a time."
+    },
+    {
+     "id": "variables-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "va_m",
+     "prompt": "Assertion (A): In an experiment on how water temperature affects the time sugar takes to dissolve, the dissolving time is the result.\nReason (R): The experimenter decides the dissolving time before the experiment starts.",
+     "correctIndex": 2,
+     "explanation": "The experimenter chooses the temperatures, not the dissolving times. The times are found out by doing the experiment."
+    }
+   ],
+   "cards": [
+    {
+     "id": "variables-c1",
+     "front": "Name the three jobs to sort out when planning an experiment.",
+     "answer": "What to change, what to measure, and what to keep the same",
+     "explanation": "Once these three are clear, the plan of the experiment is almost ready."
+    },
+    {
+     "id": "variables-c2",
+     "front": "You test whether thicker candles burn for longer. What do you change and what do you measure?",
+     "answer": "Change the thickness; measure the burning time",
+     "explanation": "The wax, the candle's height and the place should stay the same."
+    },
+    {
+     "id": "variables-c3",
+     "front": "Which part of an experiment do you choose, and which part do you find out?",
+     "answer": "You choose what to change; you find out the result",
+     "explanation": "For a ball dropped from different heights, you pick the heights and discover the bounces."
+    },
+    {
+     "id": "variables-c4",
+     "front": "Give one result that is a yes/no check and one that is a number, for a floating test.",
+     "answer": "Does it float? (yes/no); how many coins does it hold? (number)",
+     "explanation": "Both kinds of result are useful. Numbers allow finer comparison."
+    },
+    {
+     "id": "variables-c5",
+     "front": "Why list all the conditions before starting an experiment?",
+     "answer": "To spot everything that could affect the result",
+     "explanation": "Conditions you forget about may change without your noticing and confuse the results."
+    }
+   ]
+  },
+  {
+   "key": "fair_tests",
+   "name": "Planning a fair test",
+   "questions": [
+    {
+     "id": "fair_tests-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "ft_a",
+     "prompt": "Which plan is a fair test of whether cloth dries faster in sunlight than in shade?",
+     "options": [
+      "A wet towel in the sun and a wet handkerchief in the shade",
+      "Two equal wet pieces of one cloth, both placed in the sun",
+      "A wet piece of cloth in the sun and a damp piece in the shade",
+      "Two equal wet pieces of one cloth, one in the sun and one in the shade"
+     ],
+     "correctIndex": 3,
+     "explanation": "Only the place differs, so any difference in drying time comes from the place."
+    },
+    {
+     "id": "fair_tests-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "ft_b",
+     "prompt": "What makes an experiment a fair test?",
+     "options": [
+      "Every student in the class gets a turn.",
+      "Only one condition is changed at a time.",
+      "The result is the one that was expected.",
+      "All the conditions are changed together."
+     ],
+     "correctIndex": 1,
+     "explanation": "In a fair test one condition is changed and the others stay the same, so we know what caused any difference."
+    },
+    {
+     "id": "fair_tests-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ft_c",
+     "prompt": "What do we call an experiment in which one condition is changed and all the others are kept the same?",
+     "answer": "A fair test",
+     "accept": [
+      "fair test",
+      "controlled experiment",
+      "a controlled experiment",
+      "fair experiment"
+     ],
+     "explanation": "It is called fair because nothing except the changed condition can give one trial an advantage."
+    },
+    {
+     "id": "fair_tests-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ft_c",
+     "prompt": "In a good race all runners start from the same line at the same signal. What two-word name is given to an experiment planned with the same care, so that only one thing can cause a difference?",
+     "answer": "Fair test",
+     "accept": [
+      "a fair test",
+      "controlled experiment"
+     ],
+     "explanation": "Just as the runners share the same start, the trials in a fair test share all conditions but one."
+    },
+    {
+     "id": "fair_tests-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "ft_d",
+     "prompt": "How many conditions should be different between two trials that are being compared in a well-planned experiment?",
+     "answer": "One",
+     "accept": [
+      "1",
+      "only one",
+      "just one",
+      "one condition"
+     ],
+     "explanation": "If just one condition differs, it must be the cause of a clear difference in the results."
+    },
+    {
+     "id": "fair_tests-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "ft_e",
+     "prompt": "Fill in the blank: doing the same trial again in the same way, to check that the result agrees, is called ______ the trial.",
+     "answer": "repeating",
+     "accept": [
+      "repetition",
+      "replicating",
+      "repeat"
+     ],
+     "explanation": "If repeated trials agree, we can trust the result more."
+    },
+    {
+     "id": "fair_tests-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "ft_f",
+     "prompt": "Farhan compares two brands of soap on equal stains. He uses cold water with brand A and hot water with brand B. How should he improve his plan?",
+     "options": [
+      "Use water of the same temperature with both brands",
+      "Use even hotter water with brand B than before",
+      "Use a different kind of cloth with each brand",
+      "Use a larger piece of soap for brand A only"
+     ],
+     "correctIndex": 0,
+     "explanation": "Water temperature can also affect cleaning. It must be the same so that only the brand differs."
+    },
+    {
+     "id": "fair_tests-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "ft_g",
+     "prompt": "Divya wants to find out whether the height of a ramp affects how far a toy car rolls. Which set of trials should she do?",
+     "options": [
+      "Three different cars and one floor, with three ramp heights",
+      "The same car on three floors, with three ramp heights",
+      "The same car and the same floor, with three ramp heights",
+      "The same car and the same floor, with one ramp height"
+     ],
+     "correctIndex": 2,
+     "explanation": "The ramp height must change while the car and floor stay the same. With one height there is nothing to compare."
+    },
+    {
+     "id": "fair_tests-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ft_f",
+     "prompt": "Ishaan compares how fast ice melts in two rooms. He puts a small ice cube in the warm room and a large ice cube in the cool room. Which condition has he wrongly allowed to differ?",
+     "answer": "The size of the ice cubes",
+     "accept": [
+      "size",
+      "the size",
+      "size of the ice",
+      "size of the ice cube",
+      "the size of the ice cube",
+      "amount of ice",
+      "the amount of ice",
+      "mass of the ice"
+     ],
+     "explanation": "A small cube melts sooner than a large one in the same room, so the cubes must be equal to compare the rooms."
+    },
+    {
+     "id": "fair_tests-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "ft_h",
+     "prompt": "Pooja times how long 5 g of sugar takes to dissolve in three cups. Cup 1: 100 mL at 20 °C. Cup 2: 100 mL at 60 °C. Cup 3: 200 mL at 60 °C. Which two cups should she compare to find the effect of temperature alone?",
+     "answer": "Cups 1 and 2",
+     "accept": [
+      "1 and 2",
+      "cup 1 and cup 2",
+      "1, 2",
+      "1 & 2",
+      "2 and 1",
+      "cups 2 and 1"
+     ],
+     "explanation": "Cups 1 and 2 hold the same amount of water and differ only in temperature. Cups 1 and 3 differ in both."
+    },
+    {
+     "id": "fair_tests-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ft_i",
+     "prompt": "Why should only one condition be changed at a time in an experiment?",
+     "answer": "Because then any difference in the result must be due to that one condition.",
+     "explanation": "If several conditions change together, we cannot tell which of them caused the difference."
+    },
+    {
+     "id": "fair_tests-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "ft_i",
+     "prompt": "Neha gave one plant more water and also more sunlight than another similar plant, and it grew taller. Why can she not say that the extra water was the cause?",
+     "answer": "Because the extra sunlight could have been the cause, since two conditions were changed.",
+     "explanation": "To find the effect of water alone, both plants should have had the same sunlight."
+    },
+    {
+     "id": "fair_tests-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ft_j",
+     "prompt": "Why is it wise to do the same trial three or four times instead of just once?",
+     "answer": "Because one result may be wrong by chance or mistake, and repeats show whether it can be trusted.",
+     "explanation": "When several careful trials give nearly the same result, a mistake is less likely."
+    },
+    {
+     "id": "fair_tests-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "ft_k",
+     "prompt": "Which statement about fair tests is correct?",
+     "options": [
+      "A fair test can be done only with costly laboratory equipment.",
+      "If two conditions differ, we cannot tell which one caused the result.",
+      "A test is fair only if its result matches what we predicted.",
+      "In a fair test, the result must be the same in every trial."
+     ],
+     "correctIndex": 1,
+     "explanation": "With two differences, either could be the cause. Fairness depends on the plan, not on the equipment or on the result."
+    },
+    {
+     "id": "fair_tests-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "ft_l",
+     "prompt": "A class tests which brand of paper towel soaks up the most water. Which step does NOT help to make the test fair?",
+     "options": [
+      "Using a bigger sheet for the cheaper brand",
+      "Using sheets of the same size for each brand",
+      "Dipping each sheet for the same length of time",
+      "Letting each sheet drip for the same length of time"
+     ],
+     "correctIndex": 0,
+     "explanation": "A bigger sheet can soak up more water simply because of its size, so the brands would not be compared fairly."
+    },
+    {
+     "id": "fair_tests-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "ft_m",
+     "prompt": "Assertion (A): A fair test can be done at home without a laboratory.\nReason (R): In a fair test, only one condition is changed at a time.",
+     "correctIndex": 1,
+     "explanation": "Both statements are true. But a home is suitable because many tests need only simple things, not because one condition is changed at a time."
+    }
+   ],
+   "cards": [
+    {
+     "id": "fair_tests-c1",
+     "front": "You want to compare two kinds of kite paper. Name three things to keep the same.",
+     "answer": "For example: kite size, string and wind",
+     "explanation": "Then a difference in how well the kites fly must come from the paper."
+    },
+    {
+     "id": "fair_tests-c2",
+     "front": "What is wrong with testing two seeds in different soils and different amounts of light?",
+     "answer": "Two conditions differ, so the cause of any difference is unclear",
+     "explanation": "Choose either soil or light to test first, and keep the other the same."
+    },
+    {
+     "id": "fair_tests-c3",
+     "front": "You want to test two conditions, heat and stirring. How do you do it fairly?",
+     "answer": "Test them in separate experiments, one at a time",
+     "explanation": "First change only the heat, then change only the stirring."
+    },
+    {
+     "id": "fair_tests-c4",
+     "front": "Three repeats give 20 s, 21 s and 20 s. What does this tell you?",
+     "answer": "The results agree closely, so they can be trusted more",
+     "explanation": "Repeats that are far apart would mean that something was not being kept the same or was measured badly."
+    },
+    {
+     "id": "fair_tests-c5",
+     "front": "Does \"fair\" in fair test mean that the result pleases everyone?",
+     "answer": "No, it means that the comparison is a just one",
+     "explanation": "A fair test may well give a result that nobody expected or wanted."
+    }
+   ]
+  },
+  {
+   "key": "observing_recording",
+   "name": "Observing, measuring and recording",
+   "questions": [
+    {
+     "id": "observing_recording-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "ob_a",
+     "prompt": "Asha covers a burning candle with a jar. Which of her notes is an observation and not an explanation or a prediction?",
+     "options": [
+      "The flame went out because of the jar.",
+      "The flame will last longer in a big jar.",
+      "The flame went out after 12 seconds.",
+      "The flame needs something from the air."
+     ],
+     "correctIndex": 2,
+     "explanation": "She saw the flame go out and timed it. The other notes give a cause or say what will happen."
+    },
+    {
+     "id": "observing_recording-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "ob_b",
+     "prompt": "Which entry in a notebook is a complete record of a measurement?",
+     "options": [
+      "Temperature of water: 45 °C",
+      "Temperature of water: 45",
+      "Temperature of water: quite hot",
+      "Temperature of water: above °C"
+     ],
+     "correctIndex": 0,
+     "explanation": "A complete record of a measurement has both a number and a unit."
+    },
+    {
+     "id": "observing_recording-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ob_c",
+     "prompt": "What must be written along with the number to give a measurement a clear meaning?",
+     "answer": "The unit",
+     "accept": [
+      "unit",
+      "units",
+      "a unit",
+      "its unit",
+      "unit of measurement"
+     ],
+     "explanation": "The number 5 alone could mean 5 cm or 5 m. The unit makes it clear."
+    },
+    {
+     "id": "observing_recording-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ob_c",
+     "prompt": "A notebook entry says only \"mass of the stone = 25\". What is missing from this entry?",
+     "answer": "The unit",
+     "accept": [
+      "unit",
+      "units",
+      "a unit",
+      "unit of mass",
+      "grams",
+      "gram",
+      "g",
+      "the unit of mass"
+     ],
+     "explanation": "Without a unit such as grams or kilograms, nobody can tell how heavy the stone is."
+    },
+    {
+     "id": "observing_recording-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "ob_d",
+     "prompt": "Which instrument is used to measure how hot the water in a beaker is?",
+     "answer": "Thermometer",
+     "accept": [
+      "a thermometer",
+      "laboratory thermometer",
+      "digital thermometer"
+     ],
+     "explanation": "A thermometer measures temperature, usually in degrees Celsius (°C) in school experiments."
+    },
+    {
+     "id": "observing_recording-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "ob_e",
+     "prompt": "What do we call something that is noticed with the senses or with an instrument during an experiment?",
+     "answer": "An observation",
+     "accept": [
+      "observation",
+      "observations",
+      "data"
+     ],
+     "explanation": "Seeing a colour change, smelling smoke and reading a scale are all observations."
+    },
+    {
+     "id": "observing_recording-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "ob_f",
+     "prompt": "Joseph times a toy car on the same ramp five times: 2.1 s, 2.2 s, 2.1 s, 6.5 s, 2.2 s. What should he do about the fourth reading?",
+     "options": [
+      "Rub it out and tell nobody that it happened",
+      "Change it to 2.2 s so that it matches the rest",
+      "Change the other four readings to match it",
+      "Keep a note of it and repeat the trial to check"
+     ],
+     "correctIndex": 3,
+     "explanation": "A reading far from the others may be a mistake, so it should be checked. Readings must never be altered or hidden."
+    },
+    {
+     "id": "observing_recording-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "ob_g",
+     "prompt": "Vikram heats some water and wants to show how its temperature changes with time. Which record would be the most useful?",
+     "options": [
+      "A sentence saying that the water got hot",
+      "A table of the temperature at every minute",
+      "A neat drawing of the pan on the stove",
+      "A note of the final temperature only"
+     ],
+     "correctIndex": 1,
+     "explanation": "Regular readings in a table show how the temperature changed all the way through, not only how it ended."
+    },
+    {
+     "id": "observing_recording-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ob_f",
+     "prompt": "A ball is dropped four times from the same height. The bounces measure 48 cm, 49 cm, 84 cm and 48 cm. Which reading should be checked by repeating the trial?",
+     "answer": "84 cm",
+     "accept": [
+      "84",
+      "84cm",
+      "the third reading",
+      "third",
+      "the third",
+      "84 centimetres"
+     ],
+     "explanation": "The other three readings are close together, but 84 cm is far from them. It may have been 48 written the wrong way round."
+    },
+    {
+     "id": "observing_recording-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 2,
+     "group": "ob_h",
+     "prompt": "A candle is 15.0 cm tall when it is lit and 11.5 cm tall one hour later. By how much did its height decrease?",
+     "answer": "3.5 cm",
+     "accept": [
+      "3.5",
+      "3.5cm",
+      "3.5 centimetres",
+      "35 mm"
+     ],
+     "explanation": "15.0 cm − 11.5 cm = 3.5 cm."
+    },
+    {
+     "id": "observing_recording-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ob_i",
+     "prompt": "Why should readings be written down during an experiment and not the next day?",
+     "answer": "Because we may forget or mix up the details if we rely on memory.",
+     "explanation": "Notes made at once are more accurate than what we remember later."
+    },
+    {
+     "id": "observing_recording-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ob_i",
+     "prompt": "Sameer watched a seedling for three weeks but made no notes until the last day. Why might his report be unreliable?",
+     "answer": "Because he may have forgotten or wrongly remembered what he saw on the earlier days.",
+     "explanation": "A short dated note each day would have kept a true record of the changes."
+    },
+    {
+     "id": "observing_recording-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "ob_j",
+     "prompt": "While testing how fast a tablet dissolves, Priya notices an unusual smell. Why should she note it even though she was only measuring time?",
+     "answer": "Because an unexpected observation may help to explain the result or lead to a new question.",
+     "explanation": "We cannot always tell in advance which details will turn out to matter."
+    },
+    {
+     "id": "observing_recording-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "ob_k",
+     "prompt": "Which statement about observations is correct?",
+     "options": [
+      "An observation counts only if it is a number.",
+      "Readings that do not fit our prediction can be left out.",
+      "An unexpected observation should be recorded too.",
+      "An observation is a guess about why something happened."
+     ],
+     "correctIndex": 2,
+     "explanation": "A record should show all that was noticed, whether or not it was expected. Colours, smells and sounds count too."
+    },
+    {
+     "id": "observing_recording-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "ob_l",
+     "prompt": "Farida studies an old slice of bread. Which of her notes is NOT an observation?",
+     "options": [
+      "The bread has some grey-green patches on it.",
+      "The widest patch on the bread is 2 cm across.",
+      "The bread has a sour smell on the third day.",
+      "The patches grew because the bread was damp."
+     ],
+     "correctIndex": 3,
+     "explanation": "Saying why the patches grew is an explanation. The other notes tell only what was seen, measured or smelt."
+    },
+    {
+     "id": "observing_recording-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "ob_m",
+     "prompt": "Assertion (A): The record of a measurement is complete even if its unit is left out.\nReason (R): The same number stands for different amounts in different units.",
+     "correctIndex": 3,
+     "explanation": "5 g and 5 kg are very different amounts, so a number without its unit is not a proper record."
+    }
+   ],
+   "cards": [
+    {
+     "id": "observing_recording-c1",
+     "front": "What is the difference between an observation and an explanation?",
+     "answer": "An observation says what happened; an explanation says why",
+     "explanation": "\"The leaf turned yellow\" is an observation. \"It turned yellow for lack of water\" is an explanation."
+    },
+    {
+     "id": "observing_recording-c2",
+     "front": "You are timing an ice cube as it melts. Which instrument do you need, and which unit suits it?",
+     "answer": "A stopwatch or clock; seconds or minutes",
+     "explanation": "Choose the instrument and unit that suit what you are measuring."
+    },
+    {
+     "id": "observing_recording-c3",
+     "front": "Why are results often written in a table?",
+     "answer": "It keeps the readings in order and makes them easy to compare",
+     "explanation": "Each column has a heading with its unit, so patterns are easier to notice."
+    },
+    {
+     "id": "observing_recording-c4",
+     "front": "Apart from sight, which other senses can give observations?",
+     "answer": "Hearing, smell and touch, when it is safe",
+     "explanation": "Never taste or closely sniff unknown substances. Safety comes first."
+    },
+    {
+     "id": "observing_recording-c5",
+     "front": "Name three things worth writing at the top of an experiment record.",
+     "answer": "For example: the date, the question and the conditions used",
+     "explanation": "With these details, you or someone else can repeat the experiment later."
+    }
+   ]
+  },
+  {
+   "key": "conclusions",
+   "name": "Drawing conclusions and asking more",
+   "questions": [
+    {
+     "id": "conclusions-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "co_a",
+     "prompt": "Equal amounts of water were heated on the same flame in the same pan. With a lid the water boiled in 6 minutes, and without a lid in 8 minutes. Which conclusion fits these results?",
+     "options": [
+      "The lid made no difference to the time.",
+      "The water boiled sooner with the lid on.",
+      "The water boiled sooner without the lid.",
+      "Any liquid with a lid boils in 6 minutes."
+     ],
+     "correctIndex": 1,
+     "explanation": "6 minutes is less than 8 minutes, so the lid shortened the time. Nothing was tested about other liquids."
+    },
+    {
+     "id": "conclusions-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "co_b",
+     "prompt": "What is the conclusion of an experiment?",
+     "options": [
+      "A list of all the materials that were used",
+      "A guess made before the experiment begins",
+      "An answer to the question, based on the results",
+      "The question that the experiment is about"
+     ],
+     "correctIndex": 2,
+     "explanation": "The conclusion uses the results to answer the question that was asked at the start."
+    },
+    {
+     "id": "conclusions-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "co_c",
+     "prompt": "What one word means the observations and measurements that support a conclusion?",
+     "answer": "Evidence",
+     "accept": [
+      "data",
+      "proof",
+      "the evidence"
+     ],
+     "explanation": "A conclusion is only as strong as the evidence behind it."
+    },
+    {
+     "id": "conclusions-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "co_c",
+     "prompt": "A friend claims that plants grow faster when music is played to them. Fill in the blank: before accepting this claim, a scientist would ask for ______ from careful tests.",
+     "answer": "evidence",
+     "accept": [
+      "data",
+      "proof",
+      "results",
+      "observations"
+     ],
+     "explanation": "A scientific claim is accepted because evidence supports it, not because someone says it."
+    },
+    {
+     "id": "conclusions-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "co_d",
+     "prompt": "What do we call the statement at the end of an experiment that uses the results to answer the question?",
+     "answer": "Conclusion",
+     "accept": [
+      "the conclusion",
+      "a conclusion",
+      "inference"
+     ],
+     "explanation": "It should say only what the results really show."
+    },
+    {
+     "id": "conclusions-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "co_e",
+     "prompt": "Fill in the blank: finding an answer step by step, by asking a question, testing, observing and concluding, is called a scientific ______.",
+     "answer": "investigation",
+     "accept": [
+      "method",
+      "inquiry",
+      "enquiry",
+      "process"
+     ],
+     "explanation": "The steps are followed in a planned way, so that others can check or repeat the work."
+    },
+    {
+     "id": "conclusions-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "co_f",
+     "prompt": "Twenty bean seeds were kept at 10 °C and twenty at 25 °C, with all else the same. After five days, 3 had sprouted at 10 °C and 18 at 25 °C. Which conclusion is best supported?",
+     "options": [
+      "More of these seeds sprouted in five days at 25 °C than at 10 °C.",
+      "Bean seeds are not able to sprout at all below 25 °C.",
+      "The seeds of every plant sprout best at exactly 25 °C.",
+      "Temperature has no effect on how these seeds sprout."
+     ],
+     "correctIndex": 0,
+     "explanation": "The results compare one kind of seed at two temperatures. Some did sprout at 10 °C, and other plants and temperatures were not tested."
+    },
+    {
+     "id": "conclusions-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "co_g",
+     "prompt": "Zoya finds that sugar dissolves faster in hot water than in cold water. Which new question grows out of her result and can also be tested?",
+     "options": [
+      "Is sugar nicer to eat than salt is?",
+      "Is hot tea a better drink than cold tea?",
+      "Should people put less sugar in their tea?",
+      "Does salt also dissolve faster in hot water?"
+     ],
+     "correctIndex": 3,
+     "explanation": "It takes her result one step further, and dissolving times can be measured. The other questions depend on taste or judgement."
+    },
+    {
+     "id": "conclusions-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "co_h",
+     "prompt": "Equal ice cubes are placed on a steel plate, a wooden board and a folded blanket in the same room. They melt in 9, 25 and 40 minutes in that order. On which surface does ice melt the fastest?",
+     "answer": "The steel plate",
+     "accept": [
+      "steel",
+      "steel plate",
+      "on the steel plate",
+      "on steel"
+     ],
+     "explanation": "The shortest melting time, 9 minutes, was on steel, so melting was fastest there."
+    },
+    {
+     "id": "conclusions-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "co_h",
+     "prompt": "A paper spinner takes 2.0 s to fall with no paper clip, 1.6 s with one clip and 1.3 s with two clips, always from the same height. Does adding clips make it fall faster or more slowly?",
+     "answer": "Faster",
+     "accept": [
+      "it falls faster",
+      "quicker",
+      "more quickly",
+      "it makes it fall faster"
+     ],
+     "explanation": "The time to fall gets shorter as clips are added, and a shorter time over the same height means a faster fall."
+    },
+    {
+     "id": "conclusions-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "co_i",
+     "prompt": "Manav finds that one costly cell lasts longer in a torch than one cheap cell. He concludes that costly cells always last longer. Why is his conclusion not justified?",
+     "answer": "Because he tested only one cell of each kind, which is too little evidence for all cells.",
+     "explanation": "To say more, he should test several cells of several brands in the same torch."
+    },
+    {
+     "id": "conclusions-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "co_i",
+     "prompt": "Ritu sees that one watered bean seed in the dark sprouts sooner than one in the light. She writes, \"All seeds sprout sooner in the dark.\" Why does her evidence not support this?",
+     "answer": "Because she tested only one pair of seeds of one kind, so she cannot speak for all seeds.",
+     "explanation": "A conclusion should not go beyond what was tested. Many seeds of many kinds would be needed for such a claim."
+    },
+    {
+     "id": "conclusions-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "co_j",
+     "prompt": "The results of a careful experiment do not match what you predicted. Why should you not change the results to match?",
+     "answer": "Because the results show what really happened, so it is the prediction that must be rethought.",
+     "explanation": "Changing results hides the truth. An unexpected result can lead to a better understanding."
+    },
+    {
+     "id": "conclusions-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "co_k",
+     "prompt": "Which statement about results and conclusions is correct?",
+     "options": [
+      "An experiment has failed if its result does not match our prediction.",
+      "A result that goes against our prediction can still teach us something.",
+      "One experiment is always enough to prove a rule for every case.",
+      "Once a question has been answered, there is nothing more to ask."
+     ],
+     "correctIndex": 1,
+     "explanation": "A surprise shows that our idea needs another look. Answers often lead to new questions."
+    },
+    {
+     "id": "conclusions-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "co_l",
+     "prompt": "Which of these is NOT a good reason to accept a scientific conclusion?",
+     "options": [
+      "The tests behind it were fair and were repeated.",
+      "Other people did the same test and got the same result.",
+      "Most people have believed it for a long time.",
+      "The measurements that were recorded support it."
+     ],
+     "correctIndex": 2,
+     "explanation": "Many people can share a mistaken belief. Fair, repeated tests and clear measurements are evidence."
+    },
+    {
+     "id": "conclusions-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "co_m",
+     "prompt": "Assertion (A): Scientists sometimes change an explanation that was accepted earlier.\nReason (R): New evidence can show that an earlier explanation was wrong or incomplete.",
+     "correctIndex": 0,
+     "explanation": "Scientific ideas rest on evidence, so new evidence is the reason why an explanation may be changed."
+    }
+   ],
+   "cards": [
+    {
+     "id": "conclusions-c1",
+     "front": "What should you check before writing a conclusion?",
+     "answer": "That it answers the question and says only what the results show",
+     "explanation": "A conclusion that goes further than the results is really a guess."
+    },
+    {
+     "id": "conclusions-c2",
+     "front": "Two shirts dry in 50 min and 51 min in one trial each. Can you be sure that the first kind dries faster?",
+     "answer": "No, the difference is too small to be sure from one trial",
+     "explanation": "Small differences can come from timing or chance. Repeat the test to see whether the difference stays."
+    },
+    {
+     "id": "conclusions-c3",
+     "front": "An experiment is finished and the conclusion is written. What often comes next?",
+     "answer": "New questions that can be investigated",
+     "explanation": "Each answer can raise fresh questions, so science keeps moving forward."
+    },
+    {
+     "id": "conclusions-c4",
+     "front": "Why do scientists share how they did an experiment, and not only the result?",
+     "answer": "So that others can repeat it and check the result",
+     "explanation": "A result that several people can get again is more trustworthy."
+    },
+    {
+     "id": "conclusions-c5",
+     "front": "Put these in order: conclude, observe, ask, test.",
+     "answer": "Ask, test, observe, conclude",
+     "explanation": "In practice, the conclusion often sends you back to asking something new."
+    }
+   ]
+  }
+ ]
+}

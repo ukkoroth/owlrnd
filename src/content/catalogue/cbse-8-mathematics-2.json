@@ -1,0 +1,2361 @@
+{
+ "id": "cbse-8-mathematics-2",
+ "board": "cbse",
+ "classLevel": 8,
+ "subject": "mathematics",
+ "number": 2,
+ "title": "Power Play",
+ "topics": [
+  {
+   "key": "exponential_form",
+   "name": "Bases, exponents and exponential form",
+   "questions": [
+    {
+     "id": "exponential_form-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "exponential_form_a",
+     "prompt": "In 7^5, which number is the base and which is the exponent?",
+     "options": [
+      "The base is 5 and the exponent is 7",
+      "The base is 7 and the exponent is 35",
+      "The base is 7 and the exponent is 5",
+      "The base is 35 and the exponent is 1"
+     ],
+     "correctIndex": 2,
+     "explanation": "The base is the number being multiplied, 7, and the exponent 5 tells how many 7s are multiplied together."
+    },
+    {
+     "id": "exponential_form-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "exponential_form_b",
+     "prompt": "What is the exponential form of 6 × 6 × 6 × 6 × 6?",
+     "options": [
+      "6^5",
+      "5^6",
+      "6^4",
+      "30^1"
+     ],
+     "correctIndex": 0,
+     "explanation": "The number 6 appears as a factor five times, so the base is 6 and the exponent is 5."
+    },
+    {
+     "id": "exponential_form-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "exponential_form_c",
+     "prompt": "In the expression 9^4, what is the number 9 called?",
+     "answer": "Base",
+     "accept": [
+      "the base"
+     ],
+     "explanation": "The base is the number that is multiplied by itself."
+    },
+    {
+     "id": "exponential_form-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "exponential_form_d",
+     "prompt": "What do we call the raised number that tells how many times the base is used as a factor?",
+     "answer": "Exponent",
+     "accept": [
+      "the exponent",
+      "power",
+      "the power",
+      "index"
+     ],
+     "explanation": "The exponent, also called the power, counts how many equal factors are multiplied."
+    },
+    {
+     "id": "exponential_form-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "exponential_form_e",
+     "prompt": "The base of a power is less than 0 and its exponent is an odd counting number. Which sign does the value have?",
+     "answer": "Negative",
+     "accept": [
+      "it is negative",
+      "minus",
+      "minus sign",
+      "a negative sign"
+     ],
+     "explanation": "The minus signs cancel in pairs, and an odd number of them leaves one minus sign over."
+    },
+    {
+     "id": "exponential_form-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "exponential_form_e",
+     "prompt": "A negative number is raised to an even exponent such as 4 or 10. What sign does the result have?",
+     "answer": "Positive",
+     "accept": [
+      "plus",
+      "a positive sign",
+      "plus sign"
+     ],
+     "explanation": "An even number of minus signs can all be paired, and each pair gives a positive product."
+    },
+    {
+     "id": "exponential_form-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "exponential_form_f",
+     "prompt": "What is the value of (−2)^3 × (−3)^2?",
+     "options": [
+      "72",
+      "−36",
+      "36",
+      "−72"
+     ],
+     "correctIndex": 3,
+     "explanation": "(−2)^3 = −8 and (−3)^2 = 9, so the product is −8 × 9 = −72."
+    },
+    {
+     "id": "exponential_form-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "exponential_form_g",
+     "prompt": "Which of these shows 1400 as a product of powers of its prime factors?",
+     "options": [
+      "2^2 × 5^2 × 7",
+      "2^3 × 5^2 × 7",
+      "2^3 × 5 × 7^2",
+      "2^3 × 5^3 × 7"
+     ],
+     "correctIndex": 1,
+     "explanation": "1400 = 2 × 2 × 2 × 5 × 5 × 7, which has three 2s, two 5s and one 7."
+    },
+    {
+     "id": "exponential_form-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "exponential_form_g",
+     "prompt": "Write 1125 as a product of powers of its prime factors, in exponential form.",
+     "answer": "3^2 × 5^3",
+     "accept": [
+      "5^3 × 3^2",
+      "3^2 x 5^3",
+      "5^3 x 3^2"
+     ],
+     "explanation": "1125 = 3 × 3 × 5 × 5 × 5, so there are two 3s and three 5s."
+    },
+    {
+     "id": "exponential_form-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 2,
+     "group": "exponential_form_h",
+     "prompt": "Find the value of 3 × 2^5.",
+     "answer": "96",
+     "explanation": "Only the 2 is raised to the power 5, so work out 2^5 = 32 first and then 3 × 32 = 96."
+    },
+    {
+     "id": "exponential_form-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "exponential_form_i",
+     "prompt": "Meera says that 2^5 = 10. Why is she wrong?",
+     "answer": "The exponent 5 means that five 2s are multiplied together, which gives 32; she multiplied 2 by 5.",
+     "explanation": "2^5 = 2 × 2 × 2 × 2 × 2 = 32, while 2 × 5 = 10 is five 2s added together."
+    },
+    {
+     "id": "exponential_form-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "exponential_form_i",
+     "prompt": "A friend works out 4^3 and gets 12. What has the friend misunderstood about the exponent?",
+     "answer": "The exponent 3 tells us to multiply three 4s together, giving 64, not to multiply 4 by 3.",
+     "explanation": "4^3 = 4 × 4 × 4 = 64. Adding three 4s is what gives 12."
+    },
+    {
+     "id": "exponential_form-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "exponential_form_j",
+     "prompt": "Why is (−5)^6 a positive number even though its base is negative?",
+     "answer": "Its six negative factors make three pairs, and the product of each pair is positive.",
+     "explanation": "A negative number times a negative number is positive, so an even number of negative factors gives a positive product."
+    },
+    {
+     "id": "exponential_form-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "exponential_form_k",
+     "prompt": "Which statement about swapping the base and the exponent of a power is correct?",
+     "options": [
+      "It never changes the value, as with 2^4 and 4^2",
+      "It usually changes the value, as with 2^5 and 5^2",
+      "It always makes the value larger, as with 5^2 and 2^5",
+      "It changes the value for every two different numbers"
+     ],
+     "correctIndex": 1,
+     "explanation": "2^5 = 32 but 5^2 = 25. The pair 2^4 and 4^2, both 16, is a rare case where the value stays the same."
+    },
+    {
+     "id": "exponential_form-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "exponential_form_l",
+     "prompt": "Which of these is NOT equal to 64?",
+     "options": [
+      "(−2)^6",
+      "(−8)^2",
+      "4^3",
+      "(−4)^3"
+     ],
+     "correctIndex": 3,
+     "explanation": "(−4)^3 = −64 because three negative factors give a negative product. The other three are all 64."
+    },
+    {
+     "id": "exponential_form-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "exponential_form_m",
+     "prompt": "Assertion (A): (−1)^73 is a negative number.\nReason (R): The product of an odd number of negative factors is negative.",
+     "correctIndex": 0,
+     "explanation": "There are 73 negative factors, and 73 is odd, which is exactly why the product is negative."
+    }
+   ],
+   "cards": [
+    {
+     "id": "exponential_form-c1",
+     "front": "In y^8, what does the 8 tell you?",
+     "answer": "How many y's are multiplied together",
+     "explanation": "y^8 is a short way of writing eight factors of y multiplied together. It does not mean 8 × y."
+    },
+    {
+     "id": "exponential_form-c2",
+     "front": "How do you say 3^7 in words?",
+     "answer": "3 raised to the power 7",
+     "explanation": "It can also be read as the 7th power of 3. It stands for seven 3s multiplied together."
+    },
+    {
+     "id": "exponential_form-c3",
+     "front": "What is the value of (−1)^50?",
+     "answer": "1",
+     "explanation": "50 is even, so the 50 minus signs cancel in pairs and leave 1."
+    },
+    {
+     "id": "exponential_form-c4",
+     "front": "Write a × a × a × b × b in exponential form.",
+     "answer": "a^3 × b^2",
+     "explanation": "Count each letter separately: three factors of a and two factors of b."
+    },
+    {
+     "id": "exponential_form-c5",
+     "front": "What is 200 in prime factors, using exponents?",
+     "answer": "2^3 × 5^2",
+     "explanation": "200 = 8 × 25, with 8 = 2^3 and 25 = 5^2."
+    }
+   ]
+  },
+  {
+   "key": "exponential_growth",
+   "name": "Exponential and linear growth",
+   "questions": [
+    {
+     "id": "exponential_growth-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "exponential_growth_a",
+     "prompt": "Which of these is an example of exponential growth?",
+     "options": [
+      "A count of bacteria that doubles every hour",
+      "A savings box that gains ₹50 every week",
+      "A plant that gets 2 cm taller every day",
+      "A staircase that rises 15 cm at every step"
+     ],
+     "correctIndex": 0,
+     "explanation": "In exponential growth the quantity is multiplied by the same number at each step. The other three add a fixed amount."
+    },
+    {
+     "id": "exponential_growth-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "exponential_growth_b",
+     "prompt": "Which list of numbers shows linear growth?",
+     "options": [
+      "5, 10, 20, 40",
+      "3, 9, 27, 81",
+      "5, 9, 13, 17",
+      "2, 6, 18, 54"
+     ],
+     "correctIndex": 2,
+     "explanation": "5, 9, 13, 17 goes up by 4 each time. The other lists are multiplied by 2 or 3 at each step."
+    },
+    {
+     "id": "exponential_growth-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "exponential_growth_c",
+     "prompt": "What is the name for growth in which the same fixed amount is added at every step?",
+     "answer": "Linear growth",
+     "accept": [
+      "linear",
+      "additive growth",
+      "additive"
+     ],
+     "explanation": "Linear growth is additive: every step brings the same increase."
+    },
+    {
+     "id": "exponential_growth-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "exponential_growth_c",
+     "prompt": "What kind of growth multiplies a quantity by the same number, greater than 1, at each step?",
+     "answer": "Exponential growth",
+     "accept": [
+      "exponential",
+      "multiplicative growth",
+      "multiplicative"
+     ],
+     "explanation": "Exponential growth is multiplicative, so the increases themselves keep getting bigger."
+    },
+    {
+     "id": "exponential_growth-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "exponential_growth_d",
+     "prompt": "A quantity doubles at every step. How many times its starting value is it after 10 steps?",
+     "answer": "1024",
+     "accept": [
+      "1024 times",
+      "1024 times as large",
+      "2^10"
+     ],
+     "explanation": "Ten doublings multiply the quantity by 2^10 = 1024."
+    },
+    {
+     "id": "exponential_growth-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "exponential_growth_e",
+     "prompt": "A quantity triples at every step. How many times its starting value is it after 3 steps?",
+     "answer": "27",
+     "accept": [
+      "27 times",
+      "27 times as large",
+      "3^3"
+     ],
+     "explanation": "Three triplings multiply it by 3 × 3 × 3 = 27."
+    },
+    {
+     "id": "exponential_growth-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "exponential_growth_f",
+     "prompt": "A card sheet 0.02 cm thick is folded in half again and again. Which expression gives its thickness in cm after 8 folds?",
+     "options": [
+      "0.02 × 2 × 8",
+      "0.02 × 2^8",
+      "0.02 × 8^2",
+      "0.02 + 2^8"
+     ],
+     "correctIndex": 1,
+     "explanation": "Every fold doubles the thickness, so after 8 folds it has been multiplied by 2 eight times."
+    },
+    {
+     "id": "exponential_growth-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "exponential_growth_g",
+     "prompt": "A water plant doubles the area it covers every day. It fills a tank on day 20. On which day did it cover a quarter of the tank?",
+     "options": [
+      "Day 19",
+      "Day 10",
+      "Day 5",
+      "Day 18"
+     ],
+     "correctIndex": 3,
+     "explanation": "Going back one day halves the area: half on day 19 and a quarter on day 18."
+    },
+    {
+     "id": "exponential_growth-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "exponential_growth_f",
+     "prompt": "A strip of foil is 0.01 cm thick. How thick is it, in cm, after being folded in half 7 times?",
+     "answer": "1.28 cm",
+     "accept": [
+      "1.28"
+     ],
+     "explanation": "The thickness doubles 7 times: 0.01 × 2^7 = 0.01 × 128 = 1.28 cm."
+    },
+    {
+     "id": "exponential_growth-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "exponential_growth_h",
+     "prompt": "A video has 3 views at noon. The total number of views becomes 4 times as large every hour. How many views does it have at 4 p.m.?",
+     "answer": "768",
+     "accept": [
+      "768 views"
+     ],
+     "explanation": "Four hours pass, so the views are 3 × 4^4 = 3 × 256 = 768."
+    },
+    {
+     "id": "exponential_growth-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "exponential_growth_i",
+     "prompt": "Algae in a tank doubles its area every day and covers the whole tank on day 15. Why was the tank only half covered on day 14?",
+     "answer": "The area doubles from day 14 to day 15, so on day 14 it must have been half of the full tank.",
+     "explanation": "Undoing one doubling means halving, so one day before full it was half full."
+    },
+    {
+     "id": "exponential_growth-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "exponential_growth_i",
+     "prompt": "The number of pupils who know a rumour doubles every hour from 9 a.m., and the whole school knows it at 3 p.m. Why is it wrong to say that half the school knew it at noon?",
+     "answer": "Because the number doubles each hour, half the school knew it just one hour before the end, at 2 p.m.",
+     "explanation": "With doubling, half of the final number is reached one step before the end, not halfway through the time."
+    },
+    {
+     "id": "exponential_growth-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "exponential_growth_j",
+     "prompt": "Plan A gives you ₹100 more every week. Plan B starts at ₹1 and doubles every week. Why does Plan B get ahead of Plan A in the end?",
+     "answer": "Plan B's weekly increase keeps doubling, while Plan A's increase stays fixed at ₹100.",
+     "explanation": "A fixed increase is linear growth. Doubling is exponential growth, so its increases soon pass ₹100 and keep growing."
+    },
+    {
+     "id": "exponential_growth-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "exponential_growth_k",
+     "prompt": "Which of these is NOT exponential growth?",
+     "options": [
+      "A cell culture that triples in number every day",
+      "The thickness of paper folded in half repeatedly",
+      "A taxi fare that rises by ₹18 for every kilometre",
+      "A message each new reader sends to 5 new people"
+     ],
+     "correctIndex": 2,
+     "explanation": "The taxi fare adds the same ₹18 each time, so it grows linearly. In the others, each step multiplies."
+    },
+    {
+     "id": "exponential_growth-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "exponential_growth_l",
+     "prompt": "Which statement comparing linear and exponential growth is correct?",
+     "options": [
+      "Repeated doubling may start slowly, but it passes any fixed increase in the end",
+      "Exponential growth is ahead of linear growth at every step from the start",
+      "Linear growth multiplies by a fixed number, so it passes doubling in the end",
+      "Both grow by the same amount at each step if their starting values are equal"
+     ],
+     "correctIndex": 0,
+     "explanation": "Doubling from a small start can lag behind at first, but its increases keep growing while a fixed increase does not."
+    },
+    {
+     "id": "exponential_growth-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "exponential_growth_m",
+     "prompt": "Assertion (A): A quantity that doubles at every step becomes 32 times as large in 5 steps.\nReason (R): In linear growth, a fixed amount is added at every step.",
+     "correctIndex": 1,
+     "explanation": "Both are true, since 2^5 = 32. But the fact about linear growth does not explain the result of doubling."
+    }
+   ],
+   "cards": [
+    {
+     "id": "exponential_growth-c1",
+     "front": "Does exponential growth add or multiply at each step?",
+     "answer": "It multiplies",
+     "explanation": "The quantity is multiplied by the same number each time. Linear growth adds the same amount instead."
+    },
+    {
+     "id": "exponential_growth-c2",
+     "front": "A sheet of paper is v cm thick. How thick is it after 6 folds in half?",
+     "answer": "64v cm",
+     "explanation": "Each fold doubles the thickness, and 2^6 = 64."
+    },
+    {
+     "id": "exponential_growth-c3",
+     "front": "Lilies double daily and fill a pond on day 12. When was the pond half full?",
+     "answer": "Day 11",
+     "explanation": "One day earlier means one doubling fewer, which is half the amount."
+    },
+    {
+     "id": "exponential_growth-c4",
+     "front": "Climbing a ladder with steps 25 cm apart: is your height growing linearly or exponentially?",
+     "answer": "Linearly",
+     "explanation": "Each step adds the same 25 cm to your height."
+    },
+    {
+     "id": "exponential_growth-c5",
+     "front": "A quantity doubles 3 times, then triples 2 times. By what number has it been multiplied?",
+     "answer": "72",
+     "explanation": "2^3 × 3^2 = 8 × 9 = 72. Doing the triplings first gives the same result."
+    }
+   ]
+  },
+  {
+   "key": "product_laws",
+   "name": "Multiplying powers and power of a power",
+   "questions": [
+    {
+     "id": "product_laws-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "product_laws_a",
+     "prompt": "Which rule is right for multiplying two powers with the same base?",
+     "options": [
+      "n^a × n^b = n^(a × b)",
+      "n^a × n^b = (n × n)^(a + b)",
+      "n^a × n^b = (n + n)^(a + b)",
+      "n^a × n^b = n^(a + b)"
+     ],
+     "correctIndex": 3,
+     "explanation": "a factors of n and b more factors of n make a + b factors of n altogether."
+    },
+    {
+     "id": "product_laws-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "product_laws_b",
+     "prompt": "Which single power is the same as (6^3)^4?",
+     "options": [
+      "6^7",
+      "6^12",
+      "6^81",
+      "18^4"
+     ],
+     "correctIndex": 1,
+     "explanation": "(6^3)^4 means four groups of three 6s, which is 3 × 4 = 12 sixes multiplied."
+    },
+    {
+     "id": "product_laws-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "product_laws_c",
+     "prompt": "Two powers with the same base are multiplied. What do we do with their exponents?",
+     "answer": "Add them",
+     "accept": [
+      "add",
+      "we add them",
+      "they are added",
+      "addition",
+      "add the exponents"
+     ],
+     "explanation": "The exponents count equal factors, and multiplying puts all those factors together."
+    },
+    {
+     "id": "product_laws-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "product_laws_c",
+     "prompt": "Which operation on the numbers 5 and 9 gives the exponent when a^5 × a^9 is written as one power?",
+     "answer": "Addition",
+     "accept": [
+      "add",
+      "adding",
+      "add them",
+      "plus",
+      "sum"
+     ],
+     "explanation": "Five factors of a and nine factors of a make 5 + 9 = 14 factors."
+    },
+    {
+     "id": "product_laws-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "product_laws_d",
+     "prompt": "To write (k^2)^6 as a single power of k, what do we do with the two exponents?",
+     "answer": "Multiply them",
+     "accept": [
+      "multiply",
+      "multiplication",
+      "they are multiplied",
+      "we multiply them",
+      "multiply the exponents"
+     ],
+     "explanation": "There are 6 groups with 2 factors of k in each, so there are 2 × 6 = 12 factors."
+    },
+    {
+     "id": "product_laws-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "product_laws_e",
+     "prompt": "What exponent does a number have when it is written with no exponent, like the t in t × t^4?",
+     "answer": "1",
+     "accept": [
+      "one"
+     ],
+     "explanation": "t means one factor of t, so t = t^1 and t × t^4 = t^5."
+    },
+    {
+     "id": "product_laws-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "product_laws_f",
+     "prompt": "Simplify 5^3 × 5^4 × 5.",
+     "options": [
+      "5^8",
+      "5^7",
+      "5^12",
+      "125^8"
+     ],
+     "correctIndex": 0,
+     "explanation": "The last 5 is 5^1, so the exponents add to 3 + 4 + 1 = 8."
+    },
+    {
+     "id": "product_laws-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "product_laws_g",
+     "prompt": "How is 9^5 written as a power of 3?",
+     "options": [
+      "3^7",
+      "3^15",
+      "3^10",
+      "3^25"
+     ],
+     "correctIndex": 2,
+     "explanation": "9 = 3^2, so 9^5 = (3^2)^5 = 3^10."
+    },
+    {
+     "id": "product_laws-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "product_laws_f",
+     "prompt": "Write 7^2 × 7 × 7^6 as a single power of 7.",
+     "answer": "7^9",
+     "accept": [
+      "7 to the power 9",
+      "7 raised to the power 9"
+     ],
+     "explanation": "7 on its own is 7^1, so the exponents add to 2 + 1 + 6 = 9."
+    },
+    {
+     "id": "product_laws-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "product_laws_g",
+     "prompt": "Write 8^4 × 4^3 as a single power of 2.",
+     "answer": "2^18",
+     "accept": [
+      "2 to the power 18",
+      "2 raised to the power 18"
+     ],
+     "explanation": "8^4 = (2^3)^4 = 2^12 and 4^3 = (2^2)^3 = 2^6, so the product is 2^(12 + 6)."
+    },
+    {
+     "id": "product_laws-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "product_laws_h",
+     "prompt": "Why is 4^2 × 4^3 equal to 4^5 and not 4^6?",
+     "answer": "Two 4s multiplied by three 4s makes five 4s multiplied together, so the exponents are added.",
+     "explanation": "4^2 × 4^3 = (4 × 4) × (4 × 4 × 4), which has five factors."
+    },
+    {
+     "id": "product_laws-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "product_laws_h",
+     "prompt": "Rohan writes 10^4 × 10^2 = 10^8. Why can this not be right?",
+     "answer": "Four 10s and two 10s make only six 10s multiplied together, so the product is 10^6.",
+     "explanation": "10000 × 100 = 1000000, which is 10^6. Rohan multiplied the exponents instead of adding them."
+    },
+    {
+     "id": "product_laws-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "product_laws_i",
+     "prompt": "Why do (5^2)^3 and (5^3)^2 have the same value?",
+     "answer": "Both are six 5s multiplied together, because 2 × 3 and 3 × 2 are both 6.",
+     "explanation": "Three groups of two 5s and two groups of three 5s contain the same number of factors."
+    },
+    {
+     "id": "product_laws-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "product_laws_j",
+     "prompt": "Which of these is NOT equal to 2^12?",
+     "options": [
+      "(2^3)^4",
+      "2^5 × 2^7",
+      "4^6",
+      "2^6 × 2^2"
+     ],
+     "correctIndex": 3,
+     "explanation": "2^6 × 2^2 = 2^8, because the exponents are added. Each of the others has twelve 2s multiplied together."
+    },
+    {
+     "id": "product_laws-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "product_laws_k",
+     "prompt": "Which is a correct way to write the sum 3^4 + 3^4?",
+     "options": [
+      "3^8",
+      "2 × 3^4",
+      "6^4",
+      "3^16"
+     ],
+     "correctIndex": 1,
+     "explanation": "Two equal numbers are added, so the sum is twice 3^4, or 162. Exponents are added only when powers are multiplied."
+    },
+    {
+     "id": "product_laws-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "product_laws_l",
+     "prompt": "Assertion (A): 2^3 × 2^4 = 2^7\nReason (R): To multiply powers of the same base, we multiply their exponents.",
+     "correctIndex": 2,
+     "explanation": "The product is 2^7 because the exponents are added, 3 + 4 = 7. Multiplying them would wrongly give 2^12."
+    }
+   ],
+   "cards": [
+    {
+     "id": "product_laws-c1",
+     "front": "What is x^3 × x^8 as one power?",
+     "answer": "x^11",
+     "explanation": "The bases are the same, so add the exponents: 3 + 8 = 11."
+    },
+    {
+     "id": "product_laws-c2",
+     "front": "What is (m^4)^5 as one power?",
+     "answer": "m^20",
+     "explanation": "A power of a power: multiply the exponents, 4 × 5 = 20."
+    },
+    {
+     "id": "product_laws-c3",
+     "front": "Write 25^3 as a power of 5.",
+     "answer": "5^6",
+     "explanation": "25 = 5^2, so 25^3 = (5^2)^3 = 5^6."
+    },
+    {
+     "id": "product_laws-c4",
+     "front": "Can the rule for adding exponents be used on 2^3 × 5^4?",
+     "answer": "No",
+     "explanation": "The bases 2 and 5 are different, so the factors cannot be counted together as one base."
+    },
+    {
+     "id": "product_laws-c5",
+     "front": "You know 2^5 = 32. What quick product gives 2^10?",
+     "answer": "32 × 32 = 1024",
+     "explanation": "2^10 = 2^5 × 2^5, so squaring 32 gives the answer."
+    }
+   ]
+  },
+  {
+   "key": "same_exponent",
+   "name": "Powers with the same exponent",
+   "questions": [
+    {
+     "id": "same_exponent-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "same_exponent_a",
+     "prompt": "The powers m^a and n^a have the same exponent. What is their product?",
+     "options": [
+      "(m + n)^a",
+      "(m × n)^a",
+      "(m × n)^(a + a)",
+      "(m × n)^(a × a)"
+     ],
+     "correctIndex": 1,
+     "explanation": "Each m can be paired with an n, which makes a pairs of (m × n)."
+    },
+    {
+     "id": "same_exponent-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "same_exponent_b",
+     "prompt": "Which single power is equal to 12^5 ÷ 3^5?",
+     "options": [
+      "9^5",
+      "4^0",
+      "4^10",
+      "4^5"
+     ],
+     "correctIndex": 3,
+     "explanation": "The exponents are the same, so divide the bases: 12 ÷ 3 = 4, and keep the exponent 5."
+    },
+    {
+     "id": "same_exponent-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "same_exponent_c",
+     "prompt": "Two powers with different bases but equal exponents are multiplied and written as one power. What happens to the exponent?",
+     "answer": "It stays the same",
+     "accept": [
+      "stays the same",
+      "same",
+      "it remains the same",
+      "remains the same",
+      "unchanged",
+      "it does not change",
+      "nothing"
+     ],
+     "explanation": "Only the bases are multiplied. The exponent still counts the same number of pairs."
+    },
+    {
+     "id": "same_exponent-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "same_exponent_c",
+     "prompt": "The quotient r^7 ÷ s^7 is written as one power with base (r ÷ s). What is its exponent?",
+     "answer": "7",
+     "accept": [
+      "seven"
+     ],
+     "explanation": "There are seven factors of r over seven factors of s, which makes seven factors of (r ÷ s)."
+    },
+    {
+     "id": "same_exponent-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "same_exponent_d",
+     "prompt": "Which one power has the same value as 2^6 × 7^6?",
+     "answer": "14^6",
+     "accept": [
+      "14 to the power 6",
+      "14 raised to the power 6"
+     ],
+     "explanation": "The exponents are equal, so multiply the bases, 2 × 7 = 14, and keep the exponent 6."
+    },
+    {
+     "id": "same_exponent-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "same_exponent_e",
+     "prompt": "Write (5k)^3 without brackets.",
+     "answer": "125k^3",
+     "accept": [
+      "125 × k^3",
+      "5^3 × k^3",
+      "5^3k^3",
+      "125 x k^3"
+     ],
+     "explanation": "The exponent applies to both factors, so (5k)^3 = 5^3 × k^3 = 125k^3."
+    },
+    {
+     "id": "same_exponent-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "same_exponent_f",
+     "prompt": "What is the value of 2^4 × 5^4?",
+     "options": [
+      "1,000",
+      "2,401",
+      "10,000",
+      "10,00,00,000"
+     ],
+     "correctIndex": 2,
+     "explanation": "2^4 × 5^4 = (2 × 5)^4 = 10^4 = 10,000."
+    },
+    {
+     "id": "same_exponent-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "same_exponent_g",
+     "prompt": "Simplify (20^3 ÷ 4^3) × 2^3.",
+     "options": [
+      "10^3",
+      "10^6",
+      "32^3",
+      "2.5^3"
+     ],
+     "correctIndex": 0,
+     "explanation": "20^3 ÷ 4^3 = 5^3, and 5^3 × 2^3 = 10^3."
+    },
+    {
+     "id": "same_exponent-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "same_exponent_f",
+     "prompt": "Find the value of 5^6 × 2^6.",
+     "answer": "10,00,000",
+     "accept": [
+      "10^6",
+      "10 lakh",
+      "1 million",
+      "ten lakh",
+      "one million"
+     ],
+     "explanation": "5^6 × 2^6 = (5 × 2)^6 = 10^6, which is 10 lakh."
+    },
+    {
+     "id": "same_exponent-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "same_exponent_h",
+     "prompt": "Find the value of 45^3 ÷ 15^3.",
+     "answer": "27",
+     "explanation": "45^3 ÷ 15^3 = (45 ÷ 15)^3 = 3^3 = 27."
+    },
+    {
+     "id": "same_exponent-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "same_exponent_i",
+     "prompt": "Why is 3^5 × 4^5 equal to 12^5?",
+     "answer": "The factors can be regrouped into five pairs of 3 × 4, and each pair is 12.",
+     "explanation": "Changing the order of factors does not change a product, so five 3s and five 4s make five 12s."
+    },
+    {
+     "id": "same_exponent-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "same_exponent_i",
+     "prompt": "Nisha says that 2^3 × 6^3 = 12^6. Why is her exponent wrong?",
+     "answer": "Three 2s and three 6s make only three pairs of 2 × 6, so the product is 12^3.",
+     "explanation": "The exponent counts the pairs. 8 × 216 = 1728, which is 12^3."
+    },
+    {
+     "id": "same_exponent-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "same_exponent_j",
+     "prompt": "Why can 2^3 × 5^4 not be written as a power of 10?",
+     "answer": "There are three 2s but four 5s, so one 5 has no 2 to pair with; the product is 10^3 × 5.",
+     "explanation": "Each 10 needs one 2 and one 5. The product is 8 × 625 = 5000, which is not a power of 10."
+    },
+    {
+     "id": "same_exponent-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "same_exponent_k",
+     "prompt": "Which of these is NOT equal to 6^8?",
+     "options": [
+      "2^4 × 3^4",
+      "2^8 × 3^8",
+      "(6^4)^2",
+      "36^4"
+     ],
+     "correctIndex": 0,
+     "explanation": "2^4 × 3^4 = 6^4, because the exponent stays 4. The other three are all 6^8."
+    },
+    {
+     "id": "same_exponent-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "same_exponent_l",
+     "prompt": "Which statement about cubing sums and products is correct?",
+     "options": [
+      "(2 + 5)^3 = 2^3 + 5^3, and (2 × 5)^3 = 2^3 × 5^3",
+      "(2 + 5)^3 = 2^3 + 5^3, but (2 × 5)^3 is not 2^3 × 5^3",
+      "(2 × 5)^3 = 2^3 × 5^3, but (2 + 5)^3 is not 2^3 + 5^3",
+      "(2 × 5)^3 = 2 × 5^3, since only the last number is cubed"
+     ],
+     "correctIndex": 2,
+     "explanation": "(2 × 5)^3 and 2^3 × 5^3 are both 1000. But (2 + 5)^3 = 343, while 2^3 + 5^3 = 133."
+    },
+    {
+     "id": "same_exponent-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "same_exponent_m",
+     "prompt": "Assertion (A): 10^6 ÷ 5^6 = 5^6\nReason (R): When n is not 0, m^a ÷ n^a = (m ÷ n)^a.",
+     "correctIndex": 3,
+     "explanation": "The rule is true, and it gives 10^6 ÷ 5^6 = (10 ÷ 5)^6 = 2^6, not 5^6."
+    }
+   ],
+   "cards": [
+    {
+     "id": "same_exponent-c1",
+     "front": "What is 4^3 × 25^3 as a power of 100?",
+     "answer": "100^3",
+     "explanation": "The exponents match, so multiply the bases: 4 × 25 = 100."
+    },
+    {
+     "id": "same_exponent-c2",
+     "front": "What is 18^7 ÷ 6^7 as one power?",
+     "answer": "3^7",
+     "explanation": "The exponents match, so divide the bases, 18 ÷ 6 = 3, and keep the 7."
+    },
+    {
+     "id": "same_exponent-c3",
+     "front": "Is (3p)^2 the same as 3p^2?",
+     "answer": "No",
+     "explanation": "(3p)^2 = 9p^2, because the 3 is squared too. In 3p^2 only p is squared."
+    },
+    {
+     "id": "same_exponent-c4",
+     "front": "When may you multiply the bases of two powers and keep the exponent?",
+     "answer": "When their exponents are equal",
+     "explanation": "Equal exponents let every factor of one base pair up with a factor of the other."
+    },
+    {
+     "id": "same_exponent-c5",
+     "front": "Split 15^4 into powers of 3 and 5.",
+     "answer": "3^4 × 5^4",
+     "explanation": "15 = 3 × 5, so four 15s contain four 3s and four 5s."
+    }
+   ]
+  },
+  {
+   "key": "counting_codes",
+   "name": "Counting combinations and codes",
+   "questions": [
+    {
+     "id": "counting_codes-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "counting_codes_a",
+     "prompt": "Farida has 5 kurtas and 4 dupattas. How do you find how many outfits of one kurta and one dupatta she can make?",
+     "options": [
+      "5 + 4",
+      "5^4",
+      "5 × 4",
+      "4^5"
+     ],
+     "correctIndex": 2,
+     "explanation": "Each of the 5 kurtas can go with any of the 4 dupattas, so there are 5 × 4 = 20 outfits."
+    },
+    {
+     "id": "counting_codes-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "counting_codes_b",
+     "prompt": "A lock has a 3-digit code using the digits 0 to 9, and digits may repeat. How many codes are possible?",
+     "options": [
+      "10^3",
+      "3^10",
+      "9^3",
+      "10 × 3"
+     ],
+     "correctIndex": 0,
+     "explanation": "Each of the 3 places has 10 choices, so there are 10 × 10 × 10 = 10^3 codes."
+    },
+    {
+     "id": "counting_codes-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "counting_codes_c",
+     "prompt": "How many choices are there for one place of a code made from the digits 0 to 9?",
+     "answer": "10",
+     "accept": [
+      "ten",
+      "10 choices"
+     ],
+     "explanation": "The digits 0, 1, 2, up to 9 are ten digits, because 0 counts too."
+    },
+    {
+     "id": "counting_codes-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "counting_codes_d",
+     "prompt": "A code may use any digit from 0 to 9 or any capital letter from A to Z. How many choices does each place have?",
+     "answer": "36",
+     "accept": [
+      "36 choices",
+      "thirty-six"
+     ],
+     "explanation": "There are 10 digits and 26 letters, and a place holds one of them, so 10 + 26 = 36."
+    },
+    {
+     "id": "counting_codes-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "counting_codes_e",
+     "prompt": "Every shirt can be worn with every pair of trousers. Which operation on the two numbers of items gives the number of outfits?",
+     "answer": "Multiplication",
+     "accept": [
+      "multiply",
+      "multiplying",
+      "multiply them",
+      "product"
+     ],
+     "explanation": "Each shirt gives as many outfits as there are trousers, so the two numbers are multiplied."
+    },
+    {
+     "id": "counting_codes-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "counting_codes_e",
+     "prompt": "You know how many symbols are allowed in each place of a code. What do you do with these numbers to count all the codes?",
+     "answer": "Multiply them",
+     "accept": [
+      "multiply",
+      "multiplication",
+      "multiply them together",
+      "multiply them all",
+      "find their product"
+     ],
+     "explanation": "Every choice in one place can go with every choice in the other places."
+    },
+    {
+     "id": "counting_codes-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "counting_codes_f",
+     "prompt": "A parking token has 2 capital letters (A to Z) followed by 3 digits (0 to 9). Letters and digits may repeat. How many tokens are possible?",
+     "options": [
+      "26 × 2 + 10 × 3",
+      "26^2 + 10^3",
+      "2^26 × 3^10",
+      "26^2 × 10^3"
+     ],
+     "correctIndex": 3,
+     "explanation": "Two places have 26 choices each and three places have 10 choices each, and all the choices are multiplied."
+    },
+    {
+     "id": "counting_codes-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "counting_codes_g",
+     "prompt": "A club gives each of its 45,000 members a different code made only of the digits 0 to 9. All codes have the same length. What is the smallest length that works?",
+     "options": [
+      "4 digits",
+      "5 digits",
+      "6 digits",
+      "9 digits"
+     ],
+     "correctIndex": 1,
+     "explanation": "4 digits give only 10^4 = 10,000 codes, but 5 digits give 10^5 = 1,00,000, which is enough."
+    },
+    {
+     "id": "counting_codes-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "counting_codes_f",
+     "prompt": "A library tag has 1 capital letter (A to Z) followed by 2 digits (0 to 9). Digits may repeat. How many different tags are possible?",
+     "answer": "2600",
+     "accept": [
+      "2600 tags"
+     ],
+     "explanation": "There are 26 × 10 × 10 = 2600 tags."
+    },
+    {
+     "id": "counting_codes-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "counting_codes_h",
+     "prompt": "A quiz has 6 true-or-false questions. In how many different ways can all 6 be answered?",
+     "answer": "64",
+     "accept": [
+      "64 ways",
+      "2^6"
+     ],
+     "explanation": "Each question has 2 choices, so there are 2^6 = 64 ways."
+    },
+    {
+     "id": "counting_codes-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "counting_codes_i",
+     "prompt": "Why does adding one more digit to a number lock give 10 times as many codes?",
+     "answer": "Each old code can be followed by any of the 10 digits, so it becomes 10 new codes.",
+     "explanation": "For example, the code 47 on a 2-digit lock becomes 470, 471, up to 479 on a 3-digit lock."
+    },
+    {
+     "id": "counting_codes-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "counting_codes_i",
+     "prompt": "Lock P has 4 letter wheels from A to Z, and Lock Q has 5 such wheels. Why does Q have 26 times as many codes as P?",
+     "answer": "Every code of P can be joined with any of 26 letters on the extra wheel, giving 26 codes of Q.",
+     "explanation": "P has 26^4 codes and Q has 26^5, which is 26 × 26^4."
+    },
+    {
+     "id": "counting_codes-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "counting_codes_j",
+     "prompt": "Zoya says a lock with two wheels, each marked 0 to 9, has only 90 codes: 10 to 99. Why is her count too small?",
+     "answer": "She left out the 10 codes that start with 0, from 00 to 09.",
+     "explanation": "A code may begin with 0, unlike an ordinary 2-digit number, so there are 10 × 10 = 100 codes."
+    },
+    {
+     "id": "counting_codes-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "counting_codes_k",
+     "prompt": "Which of these is NOT counted by 10^4?",
+     "options": [
+      "The whole numbers from 0 to 9999",
+      "The numbers from 1000 to 9999",
+      "The codes on a lock with 4 wheels marked 0 to 9",
+      "The 4-digit PINs that may start with 0"
+     ],
+     "correctIndex": 1,
+     "explanation": "From 1000 to 9999 there are only 9000 numbers, because the first digit cannot be 0."
+    },
+    {
+     "id": "counting_codes-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "counting_codes_l",
+     "prompt": "A digit lock is changed from 3 places to 6 places. Which statement about its number of codes is correct?",
+     "options": [
+      "It becomes 2 times as large",
+      "It becomes 30 times as large",
+      "It becomes larger by 1000 codes",
+      "It becomes 1000 times as large"
+     ],
+     "correctIndex": 3,
+     "explanation": "It goes from 10^3 to 10^6 codes, and 10^6 ÷ 10^3 = 1000. Doubling the places does not double the codes."
+    },
+    {
+     "id": "counting_codes-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "counting_codes_m",
+     "prompt": "Assertion (A): With repeats allowed, there are 26^3 codes made of 3 letters from A to Z.\nReason (R): Each of the 3 places can be filled in 26 ways, whatever is in the other places.",
+     "correctIndex": 0,
+     "explanation": "Having 26 free choices in each of 3 places is exactly why the count is 26 × 26 × 26."
+    }
+   ],
+   "cards": [
+    {
+     "id": "counting_codes-c1",
+     "front": "Two wheels are marked 1 to 6 each. How many codes can they show?",
+     "answer": "36",
+     "explanation": "Each of the 6 numbers on one wheel can go with 6 on the other: 6 × 6 = 36."
+    },
+    {
+     "id": "counting_codes-c2",
+     "front": "How many PINs have 6 digits, each from 0 to 9?",
+     "answer": "10^6, or 10 lakh",
+     "explanation": "Each of the 6 places has 10 choices."
+    },
+    {
+     "id": "counting_codes-c3",
+     "front": "3 soups, 4 main dishes, 2 sweets: how many meals with one of each?",
+     "answer": "24",
+     "explanation": "Multiply the numbers of choices: 3 × 4 × 2 = 24."
+    },
+    {
+     "id": "counting_codes-c4",
+     "front": "Which has more codes: 5 digits (0 to 9) or 5 letters (A to Z)?",
+     "answer": "5 letters",
+     "explanation": "26 choices per place beat 10 choices per place, so 26^5 is greater than 10^5."
+    },
+    {
+     "id": "counting_codes-c5",
+     "front": "A counting problem looks too big. What is a good first step?",
+     "answer": "Solve a smaller version first",
+     "explanation": "Counting codes for 2 places, then 3, shows the pattern that works for any number of places."
+    }
+   ]
+  },
+  {
+   "key": "dividing_powers",
+   "name": "Dividing powers and the exponent 0",
+   "questions": [
+    {
+     "id": "dividing_powers-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "dividing_powers_a",
+     "prompt": "Which rule is right for dividing powers with the same base, when n is not 0?",
+     "options": [
+      "n^a ÷ n^b = n^(a − b)",
+      "n^a ÷ n^b = n^(a ÷ b)",
+      "n^a ÷ n^b = n^(b − a)",
+      "n^a ÷ n^b = 1^(a − b)"
+     ],
+     "correctIndex": 0,
+     "explanation": "b of the factors on top cancel with the b factors below, which leaves a − b factors of n."
+    },
+    {
+     "id": "dividing_powers-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "dividing_powers_b",
+     "prompt": "What is the value of 8^0?",
+     "options": [
+      "0",
+      "8",
+      "1",
+      "80"
+     ],
+     "correctIndex": 2,
+     "explanation": "Any non-zero number raised to the power 0 is 1."
+    },
+    {
+     "id": "dividing_powers-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "dividing_powers_c",
+     "prompt": "One power is divided by another with the same base. What do we do with the exponents?",
+     "answer": "Subtract them",
+     "accept": [
+      "subtract",
+      "subtraction",
+      "we subtract them",
+      "they are subtracted",
+      "subtract the exponents",
+      "take away"
+     ],
+     "explanation": "Dividing cancels equal factors, so the second exponent is taken away from the first."
+    },
+    {
+     "id": "dividing_powers-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "dividing_powers_c",
+     "prompt": "Which operation on 11 and 4 gives the exponent when c^11 ÷ c^4 is written as one power of c?",
+     "answer": "Subtraction",
+     "accept": [
+      "subtract",
+      "subtracting",
+      "subtract them",
+      "minus",
+      "difference"
+     ],
+     "explanation": "Four of the eleven factors cancel, leaving 11 − 4 = 7 factors."
+    },
+    {
+     "id": "dividing_powers-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "dividing_powers_d",
+     "prompt": "What value do we get when any non-zero number is raised to the exponent 0?",
+     "answer": "1",
+     "accept": [
+      "one"
+     ],
+     "explanation": "For example, 6^0 = 6^(3 − 3) = 6^3 ÷ 6^3 = 1."
+    },
+    {
+     "id": "dividing_powers-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "dividing_powers_e",
+     "prompt": "In the rule n^a ÷ n^b = n^(a − b), which number is the base n not allowed to be?",
+     "answer": "0",
+     "accept": [
+      "zero",
+      "n cannot be 0"
+     ],
+     "explanation": "If n were 0, we would be dividing by 0, which has no meaning."
+    },
+    {
+     "id": "dividing_powers-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "dividing_powers_f",
+     "prompt": "Simplify 6^9 ÷ 6^3.",
+     "options": [
+      "6^3",
+      "6^6",
+      "1^6",
+      "6^12"
+     ],
+     "correctIndex": 1,
+     "explanation": "The bases are the same, so subtract the exponents: 9 − 3 = 6."
+    },
+    {
+     "id": "dividing_powers-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "dividing_powers_g",
+     "prompt": "A rope is 2^7 cm long. It is cut in half, and half is kept, again and again. After how many cuts is the kept piece 2^3 cm long?",
+     "options": [
+      "3",
+      "10",
+      "16",
+      "4"
+     ],
+     "correctIndex": 3,
+     "explanation": "Each cut divides the length by 2 and lowers the exponent by 1. From 7 to 3 takes 4 cuts."
+    },
+    {
+     "id": "dividing_powers-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "dividing_powers_f",
+     "prompt": "Write 11^14 ÷ 11^6 as a single power of 11.",
+     "answer": "11^8",
+     "accept": [
+      "11 to the power 8",
+      "11 raised to the power 8"
+     ],
+     "explanation": "Subtract the exponents: 14 − 6 = 8."
+    },
+    {
+     "id": "dividing_powers-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "dividing_powers_h",
+     "prompt": "Find the value of (5^9 × 5^2) ÷ 5^8.",
+     "answer": "125",
+     "explanation": "The exponents give 9 + 2 − 8 = 3, and 5^3 = 125."
+    },
+    {
+     "id": "dividing_powers-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "dividing_powers_i",
+     "prompt": "How does 7^4 ÷ 7^4 show that 7^0 must be 1?",
+     "answer": "A number divided by itself is 1, and subtracting the exponents gives 7^(4 − 4) = 7^0.",
+     "explanation": "The same division gives 1 and 7^0, so the two must be equal."
+    },
+    {
+     "id": "dividing_powers-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "dividing_powers_i",
+     "prompt": "Sameer thinks 9^0 is 0 because there are no 9s. Why does the rule for dividing powers give 1 instead?",
+     "answer": "The rule gives 9^2 ÷ 9^2 = 9^0, and a non-zero number divided by itself is 1.",
+     "explanation": "Any equal powers of 9 can be used. Their quotient is always 1, never 0."
+    },
+    {
+     "id": "dividing_powers-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "dividing_powers_j",
+     "prompt": "Why does the rule n^a ÷ n^b = n^(a − b) fail when n = 0?",
+     "answer": "If n is 0, then n^b is 0, and dividing by 0 is not defined.",
+     "explanation": "0 multiplied by itself is still 0, so the rule would ask for 0 ÷ 0."
+    },
+    {
+     "id": "dividing_powers-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "dividing_powers_k",
+     "prompt": "Which of these is NOT equal to 1?",
+     "options": [
+      "(5 × 3)^0",
+      "5^0 × 3^0",
+      "5 × 3^0",
+      "5^3 ÷ 5^3"
+     ],
+     "correctIndex": 2,
+     "explanation": "In 5 × 3^0 only the 3 has the exponent 0, so the value is 5 × 1 = 5."
+    },
+    {
+     "id": "dividing_powers-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "dividing_powers_l",
+     "prompt": "Which of these calculations is correct?",
+     "options": [
+      "4^10 ÷ 4^2 = 4^8",
+      "4^10 ÷ 4^2 = 4^5",
+      "4^10 − 4^2 = 4^8",
+      "4^10 ÷ 4^2 = 1^8"
+     ],
+     "correctIndex": 0,
+     "explanation": "When dividing, the exponents are subtracted and the base stays 4. The rule is for dividing powers, not for subtracting them."
+    },
+    {
+     "id": "dividing_powers-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "dividing_powers_m",
+     "prompt": "Assertion (A): 2^0 + 3^0 = 2\nReason (R): Any non-zero number raised to the exponent 0 is equal to the number itself.",
+     "correctIndex": 2,
+     "explanation": "The sum is 1 + 1 = 2. A non-zero number raised to the exponent 0 is 1, not the number itself."
+    }
+   ],
+   "cards": [
+    {
+     "id": "dividing_powers-c1",
+     "front": "What is z^10 ÷ z^3 as one power (z not 0)?",
+     "answer": "z^7",
+     "explanation": "Three of the ten factors cancel, so subtract: 10 − 3 = 7."
+    },
+    {
+     "id": "dividing_powers-c2",
+     "front": "What is (−25)^0?",
+     "answer": "1",
+     "explanation": "Every non-zero number, positive or negative, raised to the power 0 is 1."
+    },
+    {
+     "id": "dividing_powers-c3",
+     "front": "Halving something 6 times is the same as dividing it by which number?",
+     "answer": "2^6, or 64",
+     "explanation": "Each halving divides by 2, and six of them divide by 2 six times."
+    },
+    {
+     "id": "dividing_powers-c4",
+     "front": "What is 10^8 ÷ 10^7?",
+     "answer": "10",
+     "explanation": "The exponent is 8 − 7 = 1, and 10^1 is just 10."
+    },
+    {
+     "id": "dividing_powers-c5",
+     "front": "2^3, 2^2, 2^1, 2^0: what is done to the value at each step?",
+     "answer": "It is divided by 2",
+     "explanation": "The values are 8, 4, 2, 1. The pattern also shows why 2^0 is 1."
+    }
+   ]
+  },
+  {
+   "key": "negative_exponents",
+   "name": "Negative exponents",
+   "questions": [
+    {
+     "id": "negative_exponents-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "negative_exponents_a",
+     "prompt": "Which number is equal to 5^-2?",
+     "options": [
+      "−25",
+      "−10",
+      "1/10",
+      "1/25"
+     ],
+     "correctIndex": 3,
+     "explanation": "A negative exponent means 1 divided by the power, so 5^-2 = 1/5^2 = 1/25."
+    },
+    {
+     "id": "negative_exponents-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "negative_exponents_b",
+     "prompt": "Which power is the same as 1/6^4?",
+     "options": [
+      "4^-6",
+      "6^-4",
+      "6^4",
+      "−6^4"
+     ],
+     "correctIndex": 1,
+     "explanation": "1 divided by n^a is n^-a, so 1/6^4 = 6^-4."
+    },
+    {
+     "id": "negative_exponents-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "negative_exponents_c",
+     "prompt": "Write 7^-3 as a fraction, using a positive exponent.",
+     "answer": "1/7^3",
+     "accept": [
+      "1 ÷ 7^3",
+      "1 over 7^3"
+     ],
+     "explanation": "n^-a = 1/n^a, so 7^-3 = 1/7^3."
+    },
+    {
+     "id": "negative_exponents-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "negative_exponents_c",
+     "prompt": "How is 2^-9 written as 1 over a power of 2?",
+     "answer": "1/2^9",
+     "accept": [
+      "1 ÷ 2^9",
+      "1 over 2^9"
+     ],
+     "explanation": "The negative exponent becomes a positive exponent below the line."
+    },
+    {
+     "id": "negative_exponents-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "negative_exponents_d",
+     "prompt": "What fraction is 4^-1 equal to?",
+     "answer": "1/4",
+     "accept": [
+      "one fourth",
+      "a quarter",
+      "one quarter"
+     ],
+     "explanation": "An exponent of −1 means 1 divided by the number."
+    },
+    {
+     "id": "negative_exponents-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "negative_exponents_e",
+     "prompt": "If n is not 0, what do you get when n^a is multiplied by n^-a?",
+     "answer": "1",
+     "accept": [
+      "one",
+      "n^0"
+     ],
+     "explanation": "The exponents add to a + (−a) = 0, and n^0 = 1."
+    },
+    {
+     "id": "negative_exponents-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "negative_exponents_f",
+     "prompt": "Simplify 3^-6 × 3^4.",
+     "options": [
+      "3^-2",
+      "3^2",
+      "3^-10",
+      "3^-24"
+     ],
+     "correctIndex": 0,
+     "explanation": "Add the exponents: −6 + 4 = −2, so the product is 3^-2."
+    },
+    {
+     "id": "negative_exponents-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "negative_exponents_g",
+     "prompt": "How many times as large as 5^-1 is 5^2?",
+     "options": [
+      "25 times",
+      "10 times",
+      "125 times",
+      "5 times"
+     ],
+     "correctIndex": 2,
+     "explanation": "5^2 ÷ 5^-1 = 5^(2 + 1) = 5^3 = 125. You can check that 1/5 × 125 = 25."
+    },
+    {
+     "id": "negative_exponents-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "negative_exponents_f",
+     "prompt": "Work out 2^-5 × 2^8 and give your answer as a whole number.",
+     "answer": "8",
+     "accept": [
+      "eight"
+     ],
+     "explanation": "The exponents add to −5 + 8 = 3, and 2^3 = 8."
+    },
+    {
+     "id": "negative_exponents-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "negative_exponents_h",
+     "prompt": "Write the value of (2^-3)^2 as a fraction without exponents.",
+     "answer": "1/64",
+     "accept": [
+      "one sixty-fourth"
+     ],
+     "explanation": "Multiply the exponents: −3 × 2 = −6, and 2^-6 = 1/2^6 = 1/64."
+    },
+    {
+     "id": "negative_exponents-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "negative_exponents_i",
+     "prompt": "Why is 2^-3 not a negative number?",
+     "answer": "2^-3 means 1/2^3, which is 1/8, and that is greater than 0.",
+     "explanation": "The minus sign is in the exponent. It tells us to divide 1 by the power, not to make the value negative."
+    },
+    {
+     "id": "negative_exponents-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "negative_exponents_i",
+     "prompt": "Kabir writes 10^-4 = −40. What is wrong with his idea of a minus sign in the exponent?",
+     "answer": "The minus sign means 1 divided by 10^4, so the value is the small positive number 1/10000.",
+     "explanation": "The exponent does not multiply the base, and its minus sign does not make the answer negative."
+    },
+    {
+     "id": "negative_exponents-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "negative_exponents_j",
+     "prompt": "A ribbon 2^3 cm long is halved 5 times. Why is its final length 2^-2 cm?",
+     "answer": "Halving 5 times divides the length by 2^5, and 2^3 ÷ 2^5 = 2^(3 − 5) = 2^-2.",
+     "explanation": "8 cm halved 5 times is 4, 2, 1, 1/2, 1/4 cm, and 1/4 = 2^-2."
+    },
+    {
+     "id": "negative_exponents-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "negative_exponents_k",
+     "prompt": "Three of these powers have the value 1/16. Which one does NOT?",
+     "options": [
+      "2^-4",
+      "4^-2",
+      "16^-1",
+      "8^-2"
+     ],
+     "correctIndex": 3,
+     "explanation": "8^-2 = 1/8^2 = 1/64. The other three all come to 1/16."
+    },
+    {
+     "id": "negative_exponents-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "negative_exponents_l",
+     "prompt": "Which statement about 7^-3 is correct?",
+     "options": [
+      "It is greater than 7^-2",
+      "It is less than 7^-2",
+      "It is less than 0",
+      "It is equal to −7^3"
+     ],
+     "correctIndex": 1,
+     "explanation": "7^-3 = 1/343 and 7^-2 = 1/49. Dividing 1 by a larger number gives a smaller positive number."
+    },
+    {
+     "id": "negative_exponents-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "negative_exponents_m",
+     "prompt": "Assertion (A): 4^-2 is less than 0.\nReason (R): When n is not 0, n^-a = 1/n^a.",
+     "correctIndex": 3,
+     "explanation": "The rule is true, and it gives 4^-2 = 1/16, which is greater than 0."
+    }
+   ],
+   "cards": [
+    {
+     "id": "negative_exponents-c1",
+     "front": "What does a minus sign in an exponent tell you to do?",
+     "answer": "Take 1 divided by the power",
+     "explanation": "For example, 3^-2 = 1/3^2 = 1/9."
+    },
+    {
+     "id": "negative_exponents-c2",
+     "front": "What is 1/10^-3?",
+     "answer": "10^3, or 1000",
+     "explanation": "10^-3 is 1/1000, and 1 divided by 1/1000 is 1000."
+    },
+    {
+     "id": "negative_exponents-c3",
+     "front": "What is (−2)^-2 as a fraction?",
+     "answer": "1/4",
+     "explanation": "(−2)^-2 = 1/(−2)^2 = 1/4, because (−2) × (−2) = 4."
+    },
+    {
+     "id": "negative_exponents-c4",
+     "front": "What is p^2 ÷ p^6 as one power (p not 0)?",
+     "answer": "p^-4",
+     "explanation": "Subtract the exponents: 2 − 6 = −4. It is the same as 1/p^4."
+    },
+    {
+     "id": "negative_exponents-c5",
+     "front": "Moving from 3^1 to 3^0 to 3^-1, what happens to the value each time?",
+     "answer": "It is divided by 3",
+     "explanation": "The values are 3, 1, 1/3. The pattern goes on in the same way below the exponent 0."
+    }
+   ]
+  },
+  {
+   "key": "scientific_notation",
+   "name": "Powers of 10 and scientific notation",
+   "questions": [
+    {
+     "id": "scientific_notation-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "scientific_notation_a",
+     "prompt": "Which of these numbers is written in scientific notation?",
+     "options": [
+      "47 × 10^5",
+      "4.7 × 10^6",
+      "0.47 × 10^7",
+      "4.7 × 6^10"
+     ],
+     "correctIndex": 1,
+     "explanation": "The coefficient must be at least 1 and less than 10, and it must be multiplied by a power of 10."
+    },
+    {
+     "id": "scientific_notation-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "scientific_notation_b",
+     "prompt": "Which of these is 3082 in expanded form using powers of 10?",
+     "options": [
+      "(3 × 10^3) + (8 × 10^2) + (2 × 10^0)",
+      "(3 × 10^4) + (8 × 10^2) + (2 × 10^1)",
+      "(3 × 10^2) + (8 × 10^1) + (2 × 10^0)",
+      "(3 × 10^3) + (8 × 10^1) + (2 × 10^0)"
+     ],
+     "correctIndex": 3,
+     "explanation": "3 is in the thousands place, 8 in the tens place and 2 in the units place. The hundreds digit is 0."
+    },
+    {
+     "id": "scientific_notation-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "scientific_notation_c",
+     "prompt": "Scientific notation is also known by what other name?",
+     "answer": "Standard form",
+     "accept": [
+      "scientific form",
+      "standard notation",
+      "the standard form"
+     ],
+     "explanation": "Scientific notation, scientific form and standard form all mean the same way of writing numbers."
+    },
+    {
+     "id": "scientific_notation-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "scientific_notation_d",
+     "prompt": "In 6.4 × 10^9, what is the number 6.4 called?",
+     "answer": "Coefficient",
+     "accept": [
+      "the coefficient"
+     ],
+     "explanation": "In scientific notation the coefficient is multiplied by a power of 10."
+    },
+    {
+     "id": "scientific_notation-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "scientific_notation_e",
+     "prompt": "In scientific notation, the coefficient must be smaller than which number?",
+     "answer": "10",
+     "accept": [
+      "ten"
+     ],
+     "explanation": "If the coefficient reached 10, the exponent could go up by 1 instead."
+    },
+    {
+     "id": "scientific_notation-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "scientific_notation_e",
+     "prompt": "What is the smallest coefficient a positive number can have in scientific notation?",
+     "answer": "1",
+     "accept": [
+      "one"
+     ],
+     "explanation": "The coefficient has exactly one non-zero digit before the decimal point, so it is at least 1."
+    },
+    {
+     "id": "scientific_notation-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "scientific_notation_f",
+     "prompt": "A probe has travelled 4,05,00,000 km. What is this distance in scientific notation?",
+     "options": [
+      "40.5 × 10^6 km",
+      "4.05 × 10^6 km",
+      "4.05 × 10^7 km",
+      "4.5 × 10^7 km"
+     ],
+     "correctIndex": 2,
+     "explanation": "The decimal point moves 7 places to give 4.05. The form 40.5 × 10^6 has the same value, but 40.5 is not less than 10."
+    },
+    {
+     "id": "scientific_notation-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "scientific_notation_g",
+     "prompt": "What does the digit 6 stand for in 48.265?",
+     "options": [
+      "6 × 10^-2",
+      "6 × 10^-1",
+      "6 × 10^-3",
+      "6 × 10^2"
+     ],
+     "correctIndex": 0,
+     "explanation": "The 6 is in the second place after the decimal point, the hundredths place, so it stands for 6 × 10^-2."
+    },
+    {
+     "id": "scientific_notation-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "scientific_notation_f",
+     "prompt": "Write 7,20,000 in scientific notation.",
+     "answer": "7.2 × 10^5",
+     "accept": [
+      "7.2 x 10^5",
+      "7.20 × 10^5"
+     ],
+     "explanation": "7,20,000 = 7.2 × 1,00,000, and 1,00,000 = 10^5."
+    },
+    {
+     "id": "scientific_notation-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "scientific_notation_g",
+     "prompt": "Which number is (5 × 10^3) + (2 × 10^1) + (9 × 10^-1)?",
+     "answer": "5020.9",
+     "accept": [
+      "5,020.9"
+     ],
+     "explanation": "5000 + 20 + 0.9 = 5020.9. The hundreds and units digits are 0."
+    },
+    {
+     "id": "scientific_notation-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "scientific_notation_h",
+     "prompt": "Why is 36 × 10^4 not in scientific notation, even though its value is 3,60,000?",
+     "answer": "The coefficient 36 is not less than 10; it should be written as 3.6 × 10^5.",
+     "explanation": "In scientific notation the coefficient is at least 1 and less than 10."
+    },
+    {
+     "id": "scientific_notation-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "scientific_notation_h",
+     "prompt": "Devika writes 58,00,000 as 0.58 × 10^7. Why is this not accepted as standard form?",
+     "answer": "The coefficient 0.58 is less than 1; the standard form is 5.8 × 10^6.",
+     "explanation": "The value is right, but the coefficient must be at least 1."
+    },
+    {
+     "id": "scientific_notation-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "scientific_notation_i",
+     "prompt": "A city's population is given as 3 × 10^5. Why is a mistake of 1 in the exponent worse than a mistake of 1 in the 3?",
+     "answer": "Changing the exponent by 1 makes the number 10 times as big or as small; changing 3 to 4 adds only a third.",
+     "explanation": "4 × 10^5 is 4 lakh, which is fairly close to 3 lakh, but 3 × 10^6 is 30 lakh."
+    },
+    {
+     "id": "scientific_notation-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "scientific_notation_j",
+     "prompt": "Which of these is NOT equal to 6.3 × 10^4?",
+     "options": [
+      "6300 × 10^2",
+      "63 × 10^3",
+      "0.63 × 10^5",
+      "63,000"
+     ],
+     "correctIndex": 0,
+     "explanation": "6300 × 10^2 = 6,30,000, which is ten times too big. The other three are all 63,000."
+    },
+    {
+     "id": "scientific_notation-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "scientific_notation_k",
+     "prompt": "Which of these comparisons is correct?",
+     "options": [
+      "8.5 × 10^6 is greater than 1.2 × 10^7",
+      "4.1 × 10^5 is equal to 41 × 10^5",
+      "2 × 10^8 is greater than 9 × 10^7",
+      "9.9 × 10^3 is greater than 1 × 10^4"
+     ],
+     "correctIndex": 2,
+     "explanation": "In scientific notation, compare the exponents first: 10^8 beats 10^7, whatever the coefficients are."
+    },
+    {
+     "id": "scientific_notation-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "scientific_notation_l",
+     "prompt": "Assertion (A): 5.2 × 10^3 is equal to 5200.\nReason (R): In scientific notation, the coefficient is at least 1 and less than 10.",
+     "correctIndex": 1,
+     "explanation": "Both are true. But 5.2 × 10^3 equals 5200 because 5.2 × 1000 = 5200, not because of the limits on the coefficient."
+    }
+   ],
+   "cards": [
+    {
+     "id": "scientific_notation-c1",
+     "front": "Write 90,400 in scientific notation.",
+     "answer": "9.04 × 10^4",
+     "explanation": "90,400 = 9.04 × 10,000. The zero between 9 and 4 must be kept."
+    },
+    {
+     "id": "scientific_notation-c2",
+     "front": "What ordinary number is 1.06 × 10^5?",
+     "answer": "1,06,000",
+     "explanation": "1.06 × 1,00,000 = 1,06,000."
+    },
+    {
+     "id": "scientific_notation-c3",
+     "front": "Which power of 10 goes with the units place?",
+     "answer": "10^0",
+     "explanation": "10^0 = 1, so a units digit such as 7 is 7 × 10^0."
+    },
+    {
+     "id": "scientific_notation-c4",
+     "front": "Which power of 10 goes with the first place after the decimal point?",
+     "answer": "10^-1",
+     "explanation": "That is the tenths place, and 1/10 = 10^-1."
+    },
+    {
+     "id": "scientific_notation-c5",
+     "front": "Two numbers are in scientific notation. What do you compare first?",
+     "answer": "Their exponents",
+     "explanation": "The number with the larger exponent is larger. Compare the coefficients only if the exponents are equal."
+    }
+   ]
+  },
+  {
+   "key": "large_numbers",
+   "name": "Naming, comparing and estimating large numbers",
+   "questions": [
+    {
+     "id": "large_numbers-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "large_numbers_a",
+     "prompt": "Which power of 10 is equal to one crore?",
+     "options": [
+      "10^5",
+      "10^6",
+      "10^7",
+      "10^9"
+     ],
+     "correctIndex": 2,
+     "explanation": "One crore is 1,00,00,000, a 1 followed by 7 zeros."
+    },
+    {
+     "id": "large_numbers-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "large_numbers_b",
+     "prompt": "Which two names stand for the same number?",
+     "options": [
+      "1 arab and 1 billion",
+      "1 lakh and 1 million",
+      "1 crore and 1 billion",
+      "1 kharab and 1 trillion"
+     ],
+     "correctIndex": 0,
+     "explanation": "One arab and one billion are both 10^9. A lakh is 10^5, a million 10^6, a crore 10^7, a kharab 10^11 and a trillion 10^12."
+    },
+    {
+     "id": "large_numbers-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "large_numbers_c",
+     "prompt": "How many lakhs make one million?",
+     "answer": "10",
+     "accept": [
+      "ten",
+      "10 lakhs",
+      "10 lakh"
+     ],
+     "explanation": "One million is 10^6 and one lakh is 10^5, and 10^6 ÷ 10^5 = 10."
+    },
+    {
+     "id": "large_numbers-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "large_numbers_c",
+     "prompt": "One billion is equal to how many crores?",
+     "answer": "100",
+     "accept": [
+      "hundred",
+      "one hundred",
+      "a hundred",
+      "100 crores",
+      "100 crore"
+     ],
+     "explanation": "One billion is 10^9 and one crore is 10^7, and 10^9 ÷ 10^7 = 100."
+    },
+    {
+     "id": "large_numbers-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "large_numbers_d",
+     "prompt": "Write one lakh as a power of 10.",
+     "answer": "10^5",
+     "accept": [
+      "10 to the power 5",
+      "10 raised to the power 5"
+     ],
+     "explanation": "One lakh is 1,00,000, a 1 followed by 5 zeros."
+    },
+    {
+     "id": "large_numbers-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "large_numbers_e",
+     "prompt": "What is 10^12 called in the international number system?",
+     "answer": "Trillion",
+     "accept": [
+      "one trillion",
+      "1 trillion",
+      "a trillion"
+     ],
+     "explanation": "A thousand billion is a trillion: 10^3 × 10^9 = 10^12."
+    },
+    {
+     "id": "large_numbers-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "large_numbers_f",
+     "prompt": "A factory packs 5 × 10^4 pencils in each container and fills 4 × 10^3 containers. How many pencils is that?",
+     "options": [
+      "2 × 10^7",
+      "9 × 10^7",
+      "2 × 10^12",
+      "2 × 10^8"
+     ],
+     "correctIndex": 3,
+     "explanation": "5 × 4 = 20 and 10^4 × 10^3 = 10^7, so the total is 20 × 10^7 = 2 × 10^8."
+    },
+    {
+     "id": "large_numbers-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "large_numbers_g",
+     "prompt": "A store has 8 × 10^9 grains of rice in sacks of about 2 × 10^5 grains each. About how many sacks are there?",
+     "options": [
+      "6 × 10^4",
+      "4 × 10^4",
+      "4 × 10^14",
+      "4 × 10^5"
+     ],
+     "correctIndex": 1,
+     "explanation": "8 ÷ 2 = 4 and 10^9 ÷ 10^5 = 10^4, so there are about 4 × 10^4 sacks."
+    },
+    {
+     "id": "large_numbers-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "large_numbers_f",
+     "prompt": "A city has 3 × 10^6 people, and each uses about 200 litres of water a day. How many litres is that in a day? Use scientific notation.",
+     "answer": "6 × 10^8 litres",
+     "accept": [
+      "6 × 10^8",
+      "6 x 10^8",
+      "6 x 10^8 litres",
+      "6 × 10^8 l",
+      "6 × 10^8 liters"
+     ],
+     "explanation": "3 × 10^6 × 2 × 10^2 = 6 × 10^8 litres."
+    },
+    {
+     "id": "large_numbers-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "large_numbers_g",
+     "prompt": "A machine stamps 2 bottle caps every second without stopping. How many seconds does it need for 10^9 caps? Use scientific notation.",
+     "answer": "5 × 10^8 seconds",
+     "accept": [
+      "5 × 10^8",
+      "5 x 10^8",
+      "5 x 10^8 seconds",
+      "5 × 10^8 s",
+      "5 × 10^8 sec"
+     ],
+     "explanation": "10^9 ÷ 2 = 0.5 × 10^9 = 5 × 10^8 seconds."
+    },
+    {
+     "id": "large_numbers-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "large_numbers_h",
+     "prompt": "A forest has about 10^6 sparrows and 10^6 mynas. Harish says that makes 10^12 birds. Why is he wrong?",
+     "answer": "The two numbers must be added, not multiplied, so there are 2 × 10^6 birds.",
+     "explanation": "Adding exponents belongs to multiplying powers. One million and one million make two million."
+    },
+    {
+     "id": "large_numbers-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "large_numbers_h",
+     "prompt": "Two towns have 10^5 people each. Why is their combined population not 10^10?",
+     "answer": "Combining adds the populations, and 10^5 + 10^5 = 2 × 10^5.",
+     "explanation": "One lakh and one lakh make two lakhs. 10^10 would be the product, not the sum."
+    },
+    {
+     "id": "large_numbers-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "large_numbers_i",
+     "prompt": "Two pupils estimate how many breaths a person takes in a year. Both work correctly but get different answers. Why can both be reasonable?",
+     "answer": "They may have assumed different sensible values, such as the number of breaths in a minute.",
+     "explanation": "An estimate depends on the assumptions made for unknown quantities, so sensible answers can differ."
+    },
+    {
+     "id": "large_numbers-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "large_numbers_j",
+     "prompt": "Which of these is NOT equal to 10^9?",
+     "options": [
+      "100 crore",
+      "100 lakh",
+      "1000 million",
+      "1 arab"
+     ],
+     "correctIndex": 1,
+     "explanation": "100 lakh is 10^2 × 10^5 = 10^7, which is one crore. The other three are all 10^9."
+    },
+    {
+     "id": "large_numbers-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "large_numbers_k",
+     "prompt": "Which statement about 10^6 seconds and 10^9 seconds is correct?",
+     "options": [
+      "10^9 seconds is 3 times as long as 10^6 seconds",
+      "10^9 seconds is 1.5 times as long as 10^6 seconds",
+      "10^9 seconds is 30 times as long as 10^6 seconds",
+      "10^9 seconds is 1000 times as long as 10^6 seconds"
+     ],
+     "correctIndex": 3,
+     "explanation": "10^9 ÷ 10^6 = 10^3 = 1000. That is why 10^6 seconds is about 12 days, but 10^9 seconds is over 31 years."
+    },
+    {
+     "id": "large_numbers-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "large_numbers_l",
+     "prompt": "Assertion (A): Walking 8 km every day, a person needs more than 10 years to cover 40,000 km.\nReason (R): 40,000 ÷ 8 = 5000, and 5000 days is more than 13 years.",
+     "correctIndex": 0,
+     "explanation": "The number of days needed is the distance divided by the distance per day, so the calculation is the reason."
+    }
+   ],
+   "cards": [
+    {
+     "id": "large_numbers-c1",
+     "front": "How many zeros does one arab have when written out?",
+     "answer": "9",
+     "explanation": "One arab is 10^9, which is 100 crore."
+    },
+    {
+     "id": "large_numbers-c2",
+     "front": "How many arabs make one kharab?",
+     "answer": "100",
+     "explanation": "One kharab is 10^11 and one arab is 10^9, so the ratio is 10^2."
+    },
+    {
+     "id": "large_numbers-c3",
+     "front": "What are two good steps before working out an estimate?",
+     "answer": "Guess, then make sensible assumptions",
+     "explanation": "The guess gives you something to compare with, and the assumptions fill in values you do not know."
+    },
+    {
+     "id": "large_numbers-c4",
+     "front": "About how many days is 10^5 seconds?",
+     "answer": "A little over 1 day",
+     "explanation": "One day has 24 × 60 × 60 = 86,400 seconds, just under 10^5."
+    },
+    {
+     "id": "large_numbers-c5",
+     "front": "Which is larger, 10 million or 10 lakh, and how many times?",
+     "answer": "10 million, 10 times",
+     "explanation": "10 million is 10^7 and 10 lakh is 10^6."
+    }
+   ]
+  }
+ ]
+}

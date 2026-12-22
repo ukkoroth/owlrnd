@@ -1,0 +1,2434 @@
+{
+ "id": "cbse-8-social_science-1",
+ "board": "cbse",
+ "classLevel": 8,
+ "subject": "social_science",
+ "number": 1,
+ "title": "Natural Resources and Their Use",
+ "topics": [
+  {
+   "key": "nature_resource",
+   "name": "When Nature becomes a resource",
+   "questions": [
+    {
+     "id": "nature_resource-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "nature_resource_a",
+     "prompt": "Which of these is a natural resource?",
+     "options": [
+      "A plastic bucket from a factory",
+      "A steel tap fitted in a kitchen",
+      "Groundwater drawn from a well",
+      "A glass bottle sold in a shop"
+     ],
+     "correctIndex": 2,
+     "explanation": "Groundwater occurs in Nature and is valuable to people. The other three are goods that people have manufactured."
+    },
+    {
+     "id": "nature_resource-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "nature_resource_b",
+     "prompt": "Which set gives the three conditions that something in Nature must meet to be called a resource?",
+     "options": [
+      "Technology can reach it, extraction is affordable, and society accepts it",
+      "It is rare, it is costly to buy, and it is found in only one country",
+      "It is a living thing, it grows quickly, and people can eat it",
+      "It lies on land, it has a private owner, and it can be sold abroad"
+     ],
+     "correctIndex": 0,
+     "explanation": "A resource must be within reach of our technology, worth the cost of extracting, and acceptable to the culture of the people."
+    },
+    {
+     "id": "nature_resource-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "nature_resource_c",
+     "prompt": "What do we call an element of Nature once people use it to meet a need or to make something?",
+     "answer": "A natural resource",
+     "accept": [
+      "resource",
+      "a resource",
+      "natural resource",
+      "resources",
+      "natural resources"
+     ],
+     "explanation": "Things in Nature exist without us. They are called resources when humans put them to use."
+    },
+    {
+     "id": "nature_resource-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "nature_resource_c",
+     "prompt": "Air, soil, coal and timber all occur in Nature and are valued by people. What common name covers them all?",
+     "answer": "Natural resources",
+     "accept": [
+      "natural resource",
+      "resources",
+      "resource"
+     ],
+     "explanation": "Materials found in Nature that people value are natural resources."
+    },
+    {
+     "id": "nature_resource-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "nature_resource_d",
+     "prompt": "Complete the rule: a resource must be technologically accessible, economically feasible and ____ acceptable.",
+     "answer": "Culturally",
+     "accept": [
+      "cultural"
+     ],
+     "explanation": "Even if something can be extracted cheaply, it is not treated as a resource where people's culture does not accept its use."
+    },
+    {
+     "id": "nature_resource-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "nature_resource_e",
+     "prompt": "What single word names all the living and non-living things around us that humans did not create?",
+     "answer": "Nature",
+     "accept": [
+      "the natural world",
+      "natural world",
+      "natural environment",
+      "the natural environment"
+     ],
+     "explanation": "Nature covers life and non-life in our surroundings that was not made by people."
+    },
+    {
+     "id": "nature_resource-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "nature_resource_f",
+     "prompt": "A gas field lies under the sea. Engineers can drill it and nobody objects, but bringing up the gas would cost far more than it would sell for. Why is it not treated as a resource now?",
+     "options": [
+      "The technology to reach it does not exist",
+      "Using the gas is culturally unacceptable",
+      "The gas was not formed by Nature",
+      "Extracting it is not economically feasible"
+     ],
+     "correctIndex": 3,
+     "explanation": "The technology and the acceptance are there, but the cost is higher than the return, so the economic condition fails."
+    },
+    {
+     "id": "nature_resource-08",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "nature_resource_f",
+     "prompt": "A metal ore lies under the ocean floor. Buyers would pay very well for it and nobody objects, but no machine can work at that depth. Which condition is not met: technological, economic or cultural?",
+     "answer": "Technological",
+     "accept": [
+      "technology",
+      "technological condition",
+      "technological accessibility",
+      "the technological condition",
+      "it is not technologically accessible"
+     ],
+     "explanation": "No available machine can reach the ore, so it is not technologically accessible."
+    },
+    {
+     "id": "nature_resource-09",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "nature_resource_g",
+     "prompt": "Valuable trees stand in a sacred grove beside a good road. The villagers will not let anyone fell them. What keeps this timber from being treated as a resource there?",
+     "options": [
+      "The technology to cut trees is missing",
+      "Cultural acceptance is missing",
+      "The cost of transport is too high",
+      "The trees are not a part of Nature"
+     ],
+     "correctIndex": 1,
+     "explanation": "The trees could be cut and moved easily, but the community holds the grove sacred, so using the timber is not culturally acceptable."
+    },
+    {
+     "id": "nature_resource-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 2,
+     "group": "nature_resource_h",
+     "prompt": "Meena traces her things back to Nature: her wooden stool to trees and her steel spoon to iron ore. To which fossil fuel can she most likely trace her plastic comb?",
+     "answer": "Petroleum",
+     "accept": [
+      "crude oil",
+      "oil",
+      "mineral oil",
+      "natural gas",
+      "petroleum oil"
+     ],
+     "explanation": "Most plastics are made from chemicals obtained from petroleum, so even plastic goods begin in Nature."
+    },
+    {
+     "id": "nature_resource-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "nature_resource_i",
+     "prompt": "A tree growing wild is a part of Nature. Why do we call it a resource when a carpenter uses its wood?",
+     "answer": "Because people are now using it to meet a need or to make something.",
+     "explanation": "Human use is what turns an element of Nature into a resource."
+    },
+    {
+     "id": "nature_resource-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "nature_resource_i",
+     "prompt": "Wind has always blown over a certain hill. Why did people begin to call it a resource only after windmills were built there?",
+     "answer": "Because an element of Nature becomes a resource when humans put it to use.",
+     "explanation": "The wind itself did not change. It became a resource because people began to use it."
+    },
+    {
+     "id": "nature_resource-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "nature_resource_j",
+     "prompt": "Why might an oil deposit that is not counted as a resource today become one thirty years from now?",
+     "answer": "Because better technology or lower costs may make it possible and worthwhile to extract.",
+     "explanation": "Whether something is a resource depends on our technology, costs and culture, and these change over time."
+    },
+    {
+     "id": "nature_resource-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "nature_resource_k",
+     "prompt": "Which statement about Nature and resources is correct?",
+     "options": [
+      "Something we cannot yet reach may not be a resource",
+      "Everything that exists in Nature is always a resource",
+      "Only things that are sold for money can be resources",
+      "A thing stops being part of Nature when people use it"
+     ],
+     "correctIndex": 0,
+     "explanation": "Being part of Nature is not enough. We must also be able to reach the thing, afford to extract it and accept its use."
+    },
+    {
+     "id": "nature_resource-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "nature_resource_l",
+     "prompt": "Which of these is NOT found in Nature but has to be manufactured by people?",
+     "options": [
+      "Marble",
+      "Petroleum",
+      "Cement",
+      "Timber"
+     ],
+     "correctIndex": 2,
+     "explanation": "Cement is manufactured by people from materials such as limestone. The other three occur in Nature."
+    },
+    {
+     "id": "nature_resource-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "nature_resource_m",
+     "prompt": "Assertion (A): A community may not treat the trees of its sacred grove as a resource.\nReason (R): For something to be called a resource, its use must be culturally acceptable.",
+     "correctIndex": 0,
+     "explanation": "Cutting trees in a sacred grove is not acceptable to the community, so the cultural condition is not met. The reason explains the assertion."
+    }
+   ],
+   "cards": [
+    {
+     "id": "nature_resource-c1",
+     "front": "What turns an element of Nature into a resource?",
+     "answer": "Human use",
+     "explanation": "A river or a tree exists without us. It becomes a resource when people use it to live or to make things."
+    },
+    {
+     "id": "nature_resource-c2",
+     "front": "Name the three tests for calling something a resource.",
+     "answer": "Technologically accessible, economically feasible, culturally acceptable",
+     "explanation": "If any one of the three fails, the thing stays a part of Nature but is not treated as a resource."
+    },
+    {
+     "id": "nature_resource-c3",
+     "front": "In the study of resources, what does 'exploitation' mean?",
+     "answer": "Extracting, using and consuming natural resources",
+     "explanation": "In everyday speech the word sounds negative, but here it simply describes taking and using resources."
+    },
+    {
+     "id": "nature_resource-c4",
+     "front": "Give an example of something valuable that culture may keep from being used.",
+     "answer": "Trees in a sacred grove",
+     "explanation": "The wood may be useful and easy to cut, but the community protects it."
+    },
+    {
+     "id": "nature_resource-c5",
+     "front": "Is every natural thing a resource?",
+     "answer": "No",
+     "explanation": "Oil too deep to reach, for example, is natural but cannot be used with present technology."
+    }
+   ]
+  },
+  {
+   "key": "use_groups",
+   "name": "Resources for life, materials and energy",
+   "questions": [
+    {
+     "id": "use_groups-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "use_groups_a",
+     "prompt": "Which group has only resources that are essential for life?",
+     "options": [
+      "Gold, marble and coal",
+      "Air, water and soil",
+      "Air, petroleum and gold",
+      "Water, iron and marble"
+     ],
+     "correctIndex": 1,
+     "explanation": "We need air to breathe, water to drink and soil to grow food. Gold, marble, iron, coal and petroleum are useful, but life does not depend on them."
+    },
+    {
+     "id": "use_groups-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "use_groups_b",
+     "prompt": "Resources are sorted into three groups: essential for life, for materials and for energy. What is this sorting based on?",
+     "options": [
+      "The time they take to form",
+      "The region where they are found",
+      "The price at which they sell",
+      "The use people make of them"
+     ],
+     "correctIndex": 3,
+     "explanation": "Each of the three groups names a purpose, so the sorting is based on use."
+    },
+    {
+     "id": "use_groups-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "use_groups_c",
+     "prompt": "What do we call the process of sorting things into groups by the features they share?",
+     "answer": "Categorisation",
+     "accept": [
+      "categorization",
+      "categorising",
+      "categorizing",
+      "classification",
+      "classifying",
+      "grouping"
+     ],
+     "explanation": "Categorisation puts things with shared characteristics together and gives each group a name."
+    },
+    {
+     "id": "use_groups-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "use_groups_c",
+     "prompt": "Before sorting things into groups, we choose a shared characteristic to sort by. What is such a characteristic called?",
+     "answer": "A criterion",
+     "accept": [
+      "criterion",
+      "criteria",
+      "a criteria"
+     ],
+     "explanation": "A criterion is the characteristic we sort by, such as use or the ability to be renewed."
+    },
+    {
+     "id": "use_groups-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "use_groups_d",
+     "prompt": "Sorted by use, resources fall into three groups. One is essential for life and one is for energy. What is the third group for?",
+     "answer": "Materials",
+     "accept": [
+      "for materials",
+      "resources for materials",
+      "making materials",
+      "material",
+      "making things",
+      "making objects"
+     ],
+     "explanation": "Resources such as wood, marble and gold give us materials from which objects are made."
+    },
+    {
+     "id": "use_groups-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "use_groups_e",
+     "prompt": "Which resource essential for life do we take in from the atmosphere with every breath?",
+     "answer": "Air",
+     "accept": [
+      "oxygen",
+      "the air"
+     ],
+     "explanation": "We take air from the atmosphere, and life could not go on without it."
+    },
+    {
+     "id": "use_groups-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "use_groups_f",
+     "prompt": "A river gives a town its drinking water, and its flow also turns the turbines of a power station. How should the river be categorised by use?",
+     "options": [
+      "As essential for life and for energy",
+      "Only as essential for life",
+      "Only as a resource for energy",
+      "Only as a resource for making materials"
+     ],
+     "correctIndex": 0,
+     "explanation": "People drink the water and also get electricity from its flow, so it fits two groups at once."
+    },
+    {
+     "id": "use_groups-08",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "use_groups_f",
+     "prompt": "Rafiq's grandmother carves toys from some pieces of wood and burns the other pieces in her stove. To which use group does the wood in the stove belong?",
+     "answer": "Resources for energy",
+     "accept": [
+      "energy",
+      "for energy",
+      "energy resources",
+      "energy resource",
+      "resource for energy"
+     ],
+     "explanation": "Burning wood gives heat, which is a form of energy. The same wood carved into toys would be a material."
+    },
+    {
+     "id": "use_groups-09",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "use_groups_g",
+     "prompt": "A sculptor shapes marble into a statuette. Which activity uses a natural resource for the same purpose?",
+     "options": [
+      "Burning coal to make electricity",
+      "Drinking water from a spring",
+      "Beating gold into a necklace",
+      "Using wind to turn a turbine"
+     ],
+     "correctIndex": 2,
+     "explanation": "Marble and gold are both being used as materials to make objects. The other activities use resources for energy or to stay alive."
+    },
+    {
+     "id": "use_groups-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 2,
+     "group": "use_groups_h",
+     "prompt": "Asha lists four natural resources under the heading 'Sources of energy': sunlight, marble, natural gas and wind. Which one should she remove?",
+     "answer": "Marble",
+     "accept": [
+      "marble stone"
+     ],
+     "explanation": "Marble is used for building and carving. The other three can all supply energy."
+    },
+    {
+     "id": "use_groups-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "use_groups_i",
+     "prompt": "Why does it help when everybody uses the same names for the categories of resources?",
+     "answer": "People can discuss many things clearly without describing each of them every time.",
+     "explanation": "A shared name carries a shared meaning, so a word or two is enough."
+    },
+    {
+     "id": "use_groups-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "use_groups_i",
+     "prompt": "A class agrees on what 'energy resource' means before starting its group projects. Why is this a useful first step?",
+     "answer": "Everyone will understand the term in the same way, so they can communicate clearly.",
+     "explanation": "If each group used its own meaning, their lists could not be compared or discussed easily."
+    },
+    {
+     "id": "use_groups-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "use_groups_j",
+     "prompt": "Why are air, water and soil put in a different use group from gold and marble?",
+     "answer": "Because life cannot go on without air, water and soil, while gold and marble are used to make things.",
+     "explanation": "The groups are based on use. Some resources keep us alive, and others give us materials."
+    },
+    {
+     "id": "use_groups-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "use_groups_k",
+     "prompt": "Which statement about grouping resources by use is correct?",
+     "options": [
+      "Each resource can belong to only one use group",
+      "All energy resources are dug out of the ground",
+      "Material resources are used only to make useful tools",
+      "One resource can belong to more than one use group"
+     ],
+     "correctIndex": 3,
+     "explanation": "Water, for example, keeps us alive and also gives energy. Sunlight and wind are not dug up, and materials are used for beautiful things too."
+    },
+    {
+     "id": "use_groups-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "use_groups_l",
+     "prompt": "Which statement about resources essential for life is NOT correct?",
+     "options": [
+      "They include air, water and soil",
+      "People can do without them for many years",
+      "The growing of food crops depends on them",
+      "They are taken from Nature"
+     ],
+     "correctIndex": 1,
+     "explanation": "Life cannot continue without these resources, so nobody could do without them for years."
+    },
+    {
+     "id": "use_groups-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "use_groups_m",
+     "prompt": "Assertion (A): Wood can be used only as a resource for materials.\nReason (R): Wood can be burned to give heat for cooking.",
+     "correctIndex": 3,
+     "explanation": "Wood gives materials for furniture and also energy when burned, so the assertion is false while the reason is true."
+    }
+   ],
+   "cards": [
+    {
+     "id": "use_groups-c1",
+     "front": "Name the three groups we get when resources are sorted by use.",
+     "answer": "Essential for life, for materials, for energy",
+     "explanation": "The groups answer the question: what do we need this resource for?"
+    },
+    {
+     "id": "use_groups-c2",
+     "front": "Give three natural sources of energy other than coal.",
+     "answer": "Sunlight, wind, flowing water (also petroleum, natural gas)",
+     "explanation": "Energy for homes, transport and industry can come from many different sources in Nature."
+    },
+    {
+     "id": "use_groups-c3",
+     "front": "Wood can be a chair or a carved figure. Which two purposes of materials does this show?",
+     "answer": "Usefulness and beauty",
+     "explanation": "People turn materials into things they need and into things they enjoy looking at."
+    },
+    {
+     "id": "use_groups-c4",
+     "front": "Why do scientists put things into named categories?",
+     "answer": "To talk about many things with one short name",
+     "explanation": "A name with a shared meaning saves describing the whole set every time."
+    },
+    {
+     "id": "use_groups-c5",
+     "front": "Can a resource fit two use groups at once?",
+     "answer": "Yes",
+     "explanation": "Water is needed for drinking, and flowing water can also produce electricity."
+    }
+   ]
+  },
+  {
+   "key": "restoration",
+   "name": "Restoration, regeneration and ecosystems",
+   "questions": [
+    {
+     "id": "restoration-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "restoration_a",
+     "prompt": "Which of these is an example of restoration?",
+     "options": [
+      "Clearing a forest to build a housing colony",
+      "Digging a mine deeper to reach more ore",
+      "Turning a river aside to supply water to a factory",
+      "Bringing a polluted lake back to its healthy state"
+     ],
+     "correctIndex": 3,
+     "explanation": "Restoration means bringing something damaged back to the healthy state it had before."
+    },
+    {
+     "id": "restoration-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "restoration_b",
+     "prompt": "Which of these is an ecosystem service?",
+     "options": [
+      "People getting drinking water from a municipal tanker",
+      "People getting clean water that a forest has filtered",
+      "A machine in a factory cleaning used water",
+      "A shop selling bottled water to travellers"
+     ],
+     "correctIndex": 1,
+     "explanation": "An ecosystem service is a benefit people get from Nature's own working. The others are done by people or machines."
+    },
+    {
+     "id": "restoration-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "restoration_c",
+     "prompt": "What is the term for returning something damaged to the healthy condition it had originally?",
+     "answer": "Restoration",
+     "accept": [
+      "restoring",
+      "restore",
+      "ecological restoration"
+     ],
+     "explanation": "Restoration repairs damage, as when a cut heals or a burnt forest recovers."
+    },
+    {
+     "id": "restoration-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "restoration_c",
+     "prompt": "Nature does more than repair damage. It can also create new life and the conditions for life to flourish. What is this ability called?",
+     "answer": "Regeneration",
+     "accept": [
+      "regenerating",
+      "regenerate",
+      "natural regeneration"
+     ],
+     "explanation": "Regeneration goes further than restoration, because it brings new life."
+    },
+    {
+     "id": "restoration-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "restoration_d",
+     "prompt": "What term is used for a benefit that humans receive from a natural process, such as insects pollinating our crops?",
+     "answer": "Ecosystem service",
+     "accept": [
+      "ecosystem services",
+      "an ecosystem service"
+     ],
+     "explanation": "When a natural process helps people, the benefit is called an ecosystem service."
+    },
+    {
+     "id": "restoration-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "restoration_e",
+     "prompt": "By what process do bacteria, fungi and insects break down a dead tree and return it to the soil?",
+     "answer": "Decomposition",
+     "accept": [
+      "decomposing",
+      "decay",
+      "decaying",
+      "rotting"
+     ],
+     "explanation": "Decomposition turns dead matter into food for the soil, so new plants can grow."
+    },
+    {
+     "id": "restoration-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "restoration_f",
+     "prompt": "Bees living in a small wood visit a farmer's mustard flowers, and her crop improves. What is the farmer receiving from the wood?",
+     "options": [
+      "A non-renewable resource",
+      "A government service",
+      "An ecosystem service",
+      "A restoration project"
+     ],
+     "correctIndex": 2,
+     "explanation": "The bees pollinate naturally, and the farmer benefits, so this is an ecosystem service."
+    },
+    {
+     "id": "restoration-08",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "restoration_f",
+     "prompt": "Tree roots hold the soil in place on a remote island where nobody lives, farms or visits. Is this better called an ecosystem function or an ecosystem service?",
+     "answer": "Ecosystem function",
+     "accept": [
+      "function",
+      "an ecosystem function",
+      "ecosystem functions"
+     ],
+     "explanation": "The roots do their natural work, but no people benefit from it, so it is a function and not a service."
+    },
+    {
+     "id": "restoration-09",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "restoration_g",
+     "prompt": "Suppose one mature tree gives 275 litres of oxygen a day and one person needs 350 litres a day. What is the smallest number of such trees that would meet the daily need of 5 people?",
+     "options": [
+      "7 trees",
+      "5 trees",
+      "6 trees",
+      "4 trees"
+     ],
+     "correctIndex": 0,
+     "explanation": "Five people need 5 × 350 = 1750 litres. Six trees give only 1650 litres, while seven give 1925 litres."
+    },
+    {
+     "id": "restoration-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "restoration_h",
+     "prompt": "A damaged grassland is to be restored to its original state. Should the volunteers plant the grasses that once grew there or fast-growing trees from another country?",
+     "answer": "The grasses that once grew there",
+     "accept": [
+      "grasses",
+      "the grasses",
+      "native grasses",
+      "the original grasses",
+      "original grasses",
+      "grass",
+      "the grasses that grew there"
+     ],
+     "explanation": "Restoring an ecosystem means bringing back its original plants, because the local animals depend on them."
+    },
+    {
+     "id": "restoration-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "restoration_i",
+     "prompt": "Why is a dead tree lying in a forest not really waste?",
+     "answer": "Because it decomposes and enriches the soil, which helps new plants grow.",
+     "explanation": "In Nature's cycles, what is dead becomes food for something living."
+    },
+    {
+     "id": "restoration-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "restoration_i",
+     "prompt": "Leaves fall in a forest every year and nobody sweeps them away. Why do they not pile up for ever?",
+     "answer": "Because bacteria, fungi and insects break them down and they become part of the soil.",
+     "explanation": "Decomposers keep the cycle going by turning dead leaves into food for the soil."
+    },
+    {
+     "id": "restoration-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "restoration_j",
+     "prompt": "Fallen leaves do little harm to a flowing river, but many factory wastes can kill it. Why?",
+     "answer": "Because many factory wastes cannot decay into food for living things, so they collect and poison the water.",
+     "explanation": "Leaves fit into Nature's cycle. Wastes that cannot decay disturb the cycle of restoration and regeneration."
+    },
+    {
+     "id": "restoration-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "restoration_k",
+     "prompt": "What is true about how Nature recovers from damage?",
+     "options": [
+      "Nature can always heal itself, however great the damage",
+      "Too much disturbance can stop Nature healing itself",
+      "Nature can never recover once it has been disturbed",
+      "Nature can recover only when people plant new trees"
+     ],
+     "correctIndex": 1,
+     "explanation": "A forest can recover from a fire without help, but heavy and constant damage can break the natural cycle."
+    },
+    {
+     "id": "restoration-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "restoration_l",
+     "prompt": "Which of these is NOT an ecosystem function of a forest?",
+     "options": [
+      "Filtering water",
+      "Preventing soil erosion",
+      "Giving animals a home",
+      "Making chemical waste"
+     ],
+     "correctIndex": 3,
+     "explanation": "Chemical waste comes from human activities such as industry. The other three are part of the natural working of a forest."
+    },
+    {
+     "id": "restoration-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "restoration_m",
+     "prompt": "Assertion (A): A dead tree in an undisturbed forest does not go to waste.\nReason (R): Living trees produce oxygen.",
+     "correctIndex": 1,
+     "explanation": "Both statements are true. But a dead tree is not wasted because it decomposes and feeds the soil, not because living trees give oxygen."
+    }
+   ],
+   "cards": [
+    {
+     "id": "restoration-c1",
+     "front": "Restoration or regeneration: which one means creating new life, and not only repair?",
+     "answer": "Regeneration",
+     "explanation": "Restoration brings back a healthy state. Regeneration adds new life and the conditions for it to thrive."
+    },
+    {
+     "id": "restoration-c2",
+     "front": "What is an ecosystem function?",
+     "answer": "Something an ecosystem does naturally",
+     "explanation": "Producing oxygen and filtering water are examples. They go on whether or not people benefit."
+    },
+    {
+     "id": "restoration-c3",
+     "front": "When does an ecosystem function become an ecosystem service?",
+     "answer": "When humans benefit from it",
+     "explanation": "A forest filters water anyway. It is a service when people get clean water because of it."
+    },
+    {
+     "id": "restoration-c4",
+     "front": "Which living things return a dead tree to the soil?",
+     "answer": "Bacteria, fungi and insects",
+     "explanation": "They feed on the dead wood and break it down, which enriches the soil."
+    },
+    {
+     "id": "restoration-c5",
+     "front": "To restore a cleared forest, which kinds of trees should be planted?",
+     "answer": "The kinds that grew there originally",
+     "explanation": "Local birds and animals depend on them for food and shelter, so life can return."
+    }
+   ]
+  },
+  {
+   "key": "renewable",
+   "name": "Renewable and non-renewable resources",
+   "questions": [
+    {
+     "id": "renewable-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "renewable_a",
+     "prompt": "Which group has only renewable resources?",
+     "options": [
+      "Sunlight, wind and flowing water",
+      "Coal, petroleum and iron",
+      "Timber, copper and wind",
+      "Sunlight, gold and natural gas"
+     ],
+     "correctIndex": 0,
+     "explanation": "Nature keeps supplying sunlight, wind and flowing water. Each of the other groups has at least one metal or fossil fuel, which cannot be renewed."
+    },
+    {
+     "id": "renewable-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "renewable_b",
+     "prompt": "What makes a resource non-renewable?",
+     "options": [
+      "It is found only in a few countries",
+      "It can be used only to produce energy",
+      "It forms far more slowly than people use it",
+      "It costs much more to buy than other resources"
+     ],
+     "correctIndex": 2,
+     "explanation": "Non-renewable resources take very long to form, so what we use is not replaced in time."
+    },
+    {
+     "id": "renewable-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "renewable_c",
+     "prompt": "What do we call resources that Nature can replace over time, provided we use them with care?",
+     "answer": "Renewable resources",
+     "accept": [
+      "renewable",
+      "renewable resource",
+      "renewables"
+     ],
+     "explanation": "Forests, rivers, wind and sunlight are renewable as long as natural cycles are not disturbed."
+    },
+    {
+     "id": "renewable-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "renewable_c",
+     "prompt": "Copper, gold and petroleum take very long to form and cannot be replaced as fast as we use them. To which category do they belong?",
+     "answer": "Non-renewable resources",
+     "accept": [
+      "non-renewable",
+      "nonrenewable",
+      "non renewable",
+      "non-renewable resource",
+      "nonrenewable resources",
+      "non-renewables"
+     ],
+     "explanation": "Metals, minerals and fossil fuels are non-renewable because Nature cannot refill them at our speed of use."
+    },
+    {
+     "id": "renewable-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "renewable_d",
+     "prompt": "Coal and petroleum formed from the remains of ancient living things. What are such fuels called?",
+     "answer": "Fossil fuels",
+     "accept": [
+      "fossil fuel"
+     ],
+     "explanation": "They formed over millions of years from plant and animal remains, so they are called fossil fuels."
+    },
+    {
+     "id": "renewable-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "renewable_e",
+     "prompt": "The ice and snow of the Himalayas feed the rivers of the plains. Which two-word nickname, taken from a tall storage structure, is given to these mountains?",
+     "answer": "Water tower",
+     "accept": [
+      "the water tower",
+      "water towers",
+      "water tower of Asia",
+      "the water tower of Asia"
+     ],
+     "explanation": "Like a town's water tower, the Himalayas store water high up and supply it to people living below."
+    },
+    {
+     "id": "renewable-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "renewable_f",
+     "prompt": "A village forest grows about 40 tonnes of new wood a year. The villagers cut 55 tonnes a year. What will happen if this goes on?",
+     "options": [
+      "The forest will stay about the same size",
+      "The forest will shrink and may be used up",
+      "The trees will grow faster to keep up",
+      "The forest will become a little larger"
+     ],
+     "correctIndex": 1,
+     "explanation": "Each year 15 tonnes more is cut than grows, so the forest keeps getting smaller."
+    },
+    {
+     "id": "renewable-08",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "renewable_f",
+     "prompt": "A forest adds 120 tonnes of timber a year. A company plans to harvest 150 tonnes a year. By how many tonnes a year must it reduce its plan so that it takes no more than the forest grows?",
+     "answer": "30 tonnes",
+     "accept": [
+      "30",
+      "thirty",
+      "thirty tonnes",
+      "30 tonnes a year",
+      "30 tonnes per year",
+      "30 t"
+     ],
+     "explanation": "150 − 120 = 30, so the harvest must fall by 30 tonnes a year to match the growth."
+    },
+    {
+     "id": "renewable-09",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "renewable_g",
+     "prompt": "Which change replaces a non-renewable source of energy with a renewable one?",
+     "options": [
+      "Running a pump on diesel instead of petrol",
+      "Making electricity from natural gas instead of coal",
+      "Cooking on coal instead of firewood",
+      "Heating water with sunlight instead of natural gas"
+     ],
+     "correctIndex": 3,
+     "explanation": "Natural gas is a fossil fuel and sunlight is renewable. The other changes all end with the use of a fossil fuel."
+    },
+    {
+     "id": "renewable-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "renewable_h",
+     "prompt": "A coalfield has 600 million tonnes left. If 20 million tonnes are mined every year, for how many years will the coal last?",
+     "answer": "30 years",
+     "accept": [
+      "30",
+      "thirty",
+      "thirty years"
+     ],
+     "explanation": "600 ÷ 20 = 30. No new coal will form in that time, so the coalfield will be exhausted."
+    },
+    {
+     "id": "renewable-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "renewable_i",
+     "prompt": "A forest is a renewable resource. Why can it still disappear because of logging?",
+     "answer": "Because trees may be cut faster than new ones can grow.",
+     "explanation": "A resource stays renewable only if we take it no faster than Nature replaces it."
+    },
+    {
+     "id": "renewable-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "renewable_i",
+     "prompt": "Many fishing communities did not fish in the season when fish lay eggs. Why did this keep fish available year after year?",
+     "answer": "Because the fish could breed and replace the ones that had been caught.",
+     "explanation": "Giving fish time to breed protects their natural cycle, so their numbers do not collapse."
+    },
+    {
+     "id": "renewable-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "renewable_j",
+     "prompt": "In parts of the Himalayas, glaciers are shrinking. Why is this a worry for people who live far away in the plains?",
+     "answer": "Because their rivers are fed by glaciers, so they may have less water in future.",
+     "explanation": "Glaciers store water as ice. When they melt faster than snow replaces them, less is left to feed the rivers."
+    },
+    {
+     "id": "renewable-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "renewable_k",
+     "prompt": "Which claim about renewable and non-renewable resources is true?",
+     "options": [
+      "A renewable resource can never run out",
+      "Metals are renewable because they can be melted down",
+      "A renewable resource can run out if it is overused",
+      "All sources of energy are non-renewable"
+     ],
+     "correctIndex": 2,
+     "explanation": "Forests, fish and groundwater can be used up if we take them too fast. Melting a metal reuses it but does not create more in Nature."
+    },
+    {
+     "id": "renewable-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "renewable_l",
+     "prompt": "Which of these sources of energy is NOT renewable?",
+     "options": [
+      "Natural gas",
+      "Wind",
+      "Sunlight",
+      "Flowing water"
+     ],
+     "correctIndex": 0,
+     "explanation": "Natural gas is a fossil fuel that takes millions of years to form. Nature keeps supplying the other three."
+    },
+    {
+     "id": "renewable-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "renewable_m",
+     "prompt": "Assertion (A): Coal is a non-renewable resource.\nReason (R): New coal forms in the ground within a few years.",
+     "correctIndex": 2,
+     "explanation": "Coal is non-renewable, so the assertion is true. The reason is false, because coal takes millions of years to form."
+    }
+   ],
+   "cards": [
+    {
+     "id": "renewable-c1",
+     "front": "What condition must be met for a renewable resource to stay renewable?",
+     "answer": "It must not be used faster than Nature can replace it",
+     "explanation": "Cutting trees or pumping water too fast breaks the natural cycle of renewal."
+    },
+    {
+     "id": "renewable-c2",
+     "front": "Are metals such as iron and gold renewable?",
+     "answer": "No",
+     "explanation": "Their ores formed over very long periods and are not replaced as we mine them."
+    },
+    {
+     "id": "renewable-c3",
+     "front": "What happened to tuna when fishing became a large business?",
+     "answer": "Overfishing made their numbers fall sharply",
+     "explanation": "Fish are renewable, but only if enough are left to breed."
+    },
+    {
+     "id": "renewable-c4",
+     "front": "Name two human causes of the rise in temperature that melts glaciers.",
+     "answer": "Burning fossil fuels and cutting down forests",
+     "explanation": "Burning fuels adds gases that trap heat, and fewer trees are left to absorb them."
+    },
+    {
+     "id": "renewable-c5",
+     "front": "Why must India use its coal carefully?",
+     "answer": "Its reserves are limited and are not replaced",
+     "explanation": "Demand for electricity is rising, and the coal has to last until cleaner sources are widely available."
+    }
+   ]
+  },
+  {
+   "key": "distribution",
+   "name": "Uneven distribution of resources",
+   "questions": [
+    {
+     "id": "distribution-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "distribution_a",
+     "prompt": "How are natural resources spread over the Earth?",
+     "options": [
+      "Evenly, in all countries and regions",
+      "Unevenly between countries but evenly within each",
+      "Unevenly, both between and within countries",
+      "Evenly on land but unevenly under the sea"
+     ],
+     "correctIndex": 2,
+     "explanation": "Some countries have far more of a resource than others, and even inside one country some regions have more."
+    },
+    {
+     "id": "distribution-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "distribution_b",
+     "prompt": "Jharia, Bokaro and Raniganj in eastern India are well known for which resource?",
+     "options": [
+      "Coal",
+      "Petroleum",
+      "Bauxite",
+      "Gold"
+     ],
+     "correctIndex": 0,
+     "explanation": "These places are among India's important coalfields."
+    },
+    {
+     "id": "distribution-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "distribution_c",
+     "prompt": "Which fuel is extracted both at Digboi in Assam and at Mumbai High in the Arabian Sea?",
+     "answer": "Petroleum",
+     "accept": [
+      "oil",
+      "crude oil",
+      "mineral oil",
+      "petroleum oil",
+      "petroleum and natural gas",
+      "oil and natural gas",
+      "oil and gas"
+     ],
+     "explanation": "Digboi and Mumbai High are both oilfields, one on land and the other offshore."
+    },
+    {
+     "id": "distribution-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "distribution_c",
+     "prompt": "Keonjhar in Odisha, Bailadila in Chhattisgarh and Ballari in Karnataka are known for the ore of which metal?",
+     "answer": "Iron",
+     "accept": [
+      "iron ore"
+     ],
+     "explanation": "All three are important iron ore areas, used to supply the steel industry."
+    },
+    {
+     "id": "distribution-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "distribution_d",
+     "prompt": "Which famous steel of early India, made with special skill, was traded to distant lands and used for fine blades?",
+     "answer": "Wootz steel",
+     "accept": [
+      "wootz",
+      "wutz steel",
+      "wootz iron"
+     ],
+     "explanation": "Wootz steel shows how a natural resource joined with human knowledge can give a unique product."
+    },
+    {
+     "id": "distribution-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "distribution_e",
+     "prompt": "What is it called when people are forced to leave their homes, for example to make way for a mine?",
+     "answer": "Displacement",
+     "accept": [
+      "being displaced",
+      "displaced",
+      "forced displacement",
+      "displacement of people"
+     ],
+     "explanation": "Displacement is one of the costs that local people may pay when resources are extracted."
+    },
+    {
+     "id": "distribution-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "distribution_f",
+     "prompt": "A steel plant opens near an iron ore mine in a thinly populated district. Which change is most likely to follow?",
+     "options": [
+      "The ore spreads to the nearby districts",
+      "The iron ore becomes a renewable resource",
+      "People no longer need roads and schools",
+      "Jobs increase and a township grows nearby"
+     ],
+     "correctIndex": 3,
+     "explanation": "Industries near resources give work, and settlements with shops and services grow around them."
+    },
+    {
+     "id": "distribution-08",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "distribution_f",
+     "prompt": "A new mine brings jobs, a hospital and better roads to a hill district, but 300 families have to leave their homes. Which of these four effects is a cost to local people?",
+     "answer": "300 families have to leave their homes",
+     "accept": [
+      "families leaving their homes",
+      "loss of homes",
+      "displacement",
+      "300 families lose their homes",
+      "families lose their homes",
+      "leaving their homes",
+      "families have to leave their homes"
+     ],
+     "explanation": "Jobs, a hospital and roads are benefits. Losing their homes is the price some local people pay."
+    },
+    {
+     "id": "distribution-09",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "distribution_g",
+     "prompt": "Country P has much oil but little farmland. Country Q has rich farmland but no oil. What is this difference most likely to encourage?",
+     "options": [
+      "Less contact between the two countries",
+      "Trade between the two countries",
+      "Equal farmland in the two countries",
+      "The same industries in both countries"
+     ],
+     "correctIndex": 1,
+     "explanation": "Each has what the other lacks, so P can sell oil and buy food while Q does the opposite."
+    },
+    {
+     "id": "distribution-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "distribution_h",
+     "prompt": "Making steel needs iron ore and coal. Town A has only sand, Town B has iron ore with coal close by, and Town C has only bauxite. Which town is the best place for a steel plant?",
+     "answer": "Town B",
+     "accept": [
+      "B"
+     ],
+     "explanation": "Town B has both raw materials near each other, so less has to be carried over long distances."
+    },
+    {
+     "id": "distribution-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "distribution_i",
+     "prompt": "Why are many factories set up close to the mines or forests that supply them?",
+     "answer": "Because being near the raw material saves the cost and time of transport.",
+     "explanation": "Raw materials such as ore are heavy, so moving them far is expensive."
+    },
+    {
+     "id": "distribution-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "distribution_i",
+     "prompt": "Why do small settlements often turn into busy townships after an industry comes to the area?",
+     "answer": "Because the industry creates jobs, which attract people, shops and services.",
+     "explanation": "Workers need homes, markets, schools and transport, so other kinds of work grow too."
+    },
+    {
+     "id": "distribution-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "distribution_j",
+     "prompt": "Why have countries often fought over places rich in oil or minerals?",
+     "answer": "Because such resources are valuable and unevenly spread, so countries want to control them.",
+     "explanation": "If every country had enough of each resource, there would be less reason to fight for control."
+    },
+    {
+     "id": "distribution-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "distribution_k",
+     "prompt": "Which statement about the effects of mining is correct?",
+     "options": [
+      "Mining can create jobs and still harm some local people",
+      "Mining always benefits everyone who lives near the mine",
+      "Mining never gives work to the people of the area",
+      "Mining affects only the people who own the mine"
+     ],
+     "correctIndex": 0,
+     "explanation": "A mine may bring work and facilities, but it may also displace families or threaten places sacred to them."
+    },
+    {
+     "id": "distribution-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "distribution_l",
+     "prompt": "Which of these is NOT a likely result of the uneven distribution of resources?",
+     "options": [
+      "Trade between different regions",
+      "Conflict over the control of resources",
+      "Every region having the same industries",
+      "Settlements growing near resources"
+     ],
+     "correctIndex": 2,
+     "explanation": "Since regions have different resources, their industries differ too."
+    },
+    {
+     "id": "distribution-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "distribution_m",
+     "prompt": "Assertion (A): Local communities sometimes oppose mining projects in their area.\nReason (R): Mining projects can displace people and threaten their sacred places.",
+     "correctIndex": 0,
+     "explanation": "Losing homes or sacred places is a common ground for opposing such projects, so the reason explains the assertion."
+    }
+   ],
+   "cards": [
+    {
+     "id": "distribution-c1",
+     "front": "Name four things shaped by the uneven spread of resources.",
+     "answer": "Settlements, trade, relations between countries, conflicts",
+     "explanation": "People settle, trade and sometimes fight depending on where resources are found."
+    },
+    {
+     "id": "distribution-c2",
+     "front": "Give two benefits an industry can bring to a resource-rich area.",
+     "answer": "Jobs and better facilities",
+     "explanation": "A township often grows around the industry, with roads, shops and schools."
+    },
+    {
+     "id": "distribution-c3",
+     "front": "Give two costs that local people may bear when resources are extracted.",
+     "answer": "Loss of homes and threat to sacred places",
+     "explanation": "These costs can lead to conflict, so they must be weighed against the benefits."
+    },
+    {
+     "id": "distribution-c4",
+     "front": "Besides the resource itself, what is needed to create a product like wootz steel?",
+     "answer": "Human knowledge and skill",
+     "explanation": "Many places had iron ore, but only skilled smiths could turn it into this special steel."
+    },
+    {
+     "id": "distribution-c5",
+     "front": "Which resource is mined at Neyveli, Korba and Singareni?",
+     "answer": "Coal",
+     "explanation": "Neyveli has lignite, a kind of brown coal. Korba and Singareni are also important coalfields."
+    }
+   ]
+  },
+  {
+   "key": "sharing_plenty",
+   "name": "Shared rivers and the paradox of plenty",
+   "questions": [
+    {
+     "id": "sharing_plenty-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "sharing_plenty_a",
+     "prompt": "Among which group of states and union territories is the water of the Kaveri shared?",
+     "options": [
+      "Karnataka, Maharashtra, Telangana and Goa",
+      "Karnataka, Tamil Nadu, Kerala and Puducherry",
+      "Odisha, Tamil Nadu, Telangana and Puducherry",
+      "Punjab, Haryana, Rajasthan and Delhi"
+     ],
+     "correctIndex": 1,
+     "explanation": "The Kaveri and its tributaries drain parts of Karnataka, Kerala, Tamil Nadu and Puducherry, so all four share its water."
+    },
+    {
+     "id": "sharing_plenty-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "sharing_plenty_b",
+     "prompt": "Which situation is an example of the 'paradox of plenty'?",
+     "options": [
+      "A region poor in resources has fast economic growth",
+      "A region with heavy rainfall has frequent floods",
+      "A region with many people has very few towns",
+      "A region rich in resources has slow economic growth"
+     ],
+     "correctIndex": 3,
+     "explanation": "It is a paradox because we expect plenty of resources to bring wealth, yet growth stays slow."
+    },
+    {
+     "id": "sharing_plenty-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sharing_plenty_c",
+     "prompt": "Economists have another name for the 'paradox of plenty', one that makes natural wealth sound like bad luck. What is it?",
+     "answer": "Resource curse",
+     "accept": [
+      "natural resource curse",
+      "the resource curse",
+      "the natural resource curse",
+      "curse of resources"
+     ],
+     "explanation": "It is called a curse because rich natural resources seem to go along with slow development."
+    },
+    {
+     "id": "sharing_plenty-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sharing_plenty_c",
+     "prompt": "A country has huge mineral reserves, yet its economy grows more slowly than those of countries with few minerals. What do economists call this puzzling situation?",
+     "answer": "Paradox of plenty",
+     "accept": [
+      "the paradox of plenty",
+      "resource curse",
+      "natural resource curse",
+      "the resource curse",
+      "the natural resource curse"
+     ],
+     "explanation": "Plenty of resources with little growth is known as the paradox of plenty, or the natural resource curse."
+    },
+    {
+     "id": "sharing_plenty-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "sharing_plenty_d",
+     "prompt": "On which river does Tamil Nadu's Mettur dam stand?",
+     "answer": "Kaveri",
+     "accept": [
+      "Cauvery",
+      "Kaveri river",
+      "river Kaveri",
+      "Cauvery river",
+      "the Kaveri",
+      "Kavery"
+     ],
+     "explanation": "The Mettur dam stores the water of the Kaveri for use in Tamil Nadu."
+    },
+    {
+     "id": "sharing_plenty-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sharing_plenty_e",
+     "prompt": "The Yarlung Tsangpo of Tibet enters India and later flows into Bangladesh. By what name is this river known in Assam?",
+     "answer": "Brahmaputra",
+     "accept": [
+      "the Brahmaputra",
+      "Brahmaputra river",
+      "river Brahmaputra",
+      "Bramhaputra",
+      "Luit"
+     ],
+     "explanation": "The same river has different names in different countries, which shows that rivers do not stop at borders."
+    },
+    {
+     "id": "sharing_plenty-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sharing_plenty_f",
+     "prompt": "Country M sells raw iron ore at a low price and buys back costly machines. How can it gain more value from each tonne of its ore?",
+     "options": [
+      "By building industries that turn ore into steel goods",
+      "By digging out and selling its raw ore at a faster rate",
+      "By buying a larger number of machines from abroad",
+      "By lowering the price of its raw iron ore"
+     ],
+     "correctIndex": 0,
+     "explanation": "Finished goods are worth more than raw ore, so making them at home keeps more value in the country."
+    },
+    {
+     "id": "sharing_plenty-08",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sharing_plenty_f",
+     "prompt": "State A sells a tonne of raw bauxite. State B turns a tonne of the same bauxite into aluminium vessels and sells them. Which state sells the product of higher value?",
+     "answer": "State B",
+     "accept": [
+      "B"
+     ],
+     "explanation": "Turning a raw resource into a finished product adds value to it."
+    },
+    {
+     "id": "sharing_plenty-09",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "sharing_plenty_g",
+     "prompt": "A state upstream plans a new dam on a shared river. Farmers in the state downstream fear they will get less water. What is the fairest first step?",
+     "options": [
+      "The upstream state stores all the water it can",
+      "The downstream state gives up farming by the river",
+      "The states negotiate how the water will be shared",
+      "Each state builds a dam without telling the other"
+     ],
+     "correctIndex": 2,
+     "explanation": "The river belongs to neither state alone, so a fair agreement on sharing is needed."
+    },
+    {
+     "id": "sharing_plenty-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "sharing_plenty_h",
+     "prompt": "For ten years a country earns well from oil but builds no industries or schools. When the oil runs out, it is poor again. Was its oil wealth a lasting benefit or a temporary windfall?",
+     "answer": "A temporary windfall",
+     "accept": [
+      "temporary windfall",
+      "windfall",
+      "temporary",
+      "a windfall"
+     ],
+     "explanation": "The money came for a short time and was not used to build anything that would keep earning."
+    },
+    {
+     "id": "sharing_plenty-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sharing_plenty_i",
+     "prompt": "Why are large mineral reserves not enough to make a country prosperous?",
+     "answer": "Because it also needs industries, skills and good planning to turn them into valuable products.",
+     "explanation": "Raw resources bring limited income. Knowledge and good governance turn them into lasting wealth."
+    },
+    {
+     "id": "sharing_plenty-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sharing_plenty_i",
+     "prompt": "Why has India, on the whole, escaped the resource curse?",
+     "answer": "Because it invested in industries that turn its natural resources into goods of higher value.",
+     "explanation": "Developing industries lets a country earn from finished products, and not only from raw materials."
+    },
+    {
+     "id": "sharing_plenty-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sharing_plenty_j",
+     "prompt": "Why can the use of a river in one state cause tension with another state?",
+     "answer": "Because the river flows through both, so what one state uses affects the water left for the other.",
+     "explanation": "Rivers follow the land and not political boundaries, so their water has to be shared."
+    },
+    {
+     "id": "sharing_plenty-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sharing_plenty_k",
+     "prompt": "What is true about natural resources and the wealth of a country?",
+     "options": [
+      "The country with the most resources is always the richest",
+      "A country with few minerals can never become prosperous",
+      "Every country that has resources suffers from the curse",
+      "Good governance helps turn resources into lasting wealth"
+     ],
+     "correctIndex": 3,
+     "explanation": "Resources are only a starting point. Knowledge, governance and planning decide what a country gains from them."
+    },
+    {
+     "id": "sharing_plenty-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sharing_plenty_l",
+     "prompt": "Which step would NOT help a country overcome the resource curse?",
+     "options": [
+      "Investing in new technology and industries",
+      "Depending only on the sale of raw materials",
+      "Training people in useful skills",
+      "Planning for the long term"
+     ],
+     "correctIndex": 1,
+     "explanation": "Selling only raw materials keeps earnings low. The other steps help a country make products of higher value."
+    },
+    {
+     "id": "sharing_plenty-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "sharing_plenty_m",
+     "prompt": "Assertion (A): Having plenty of natural resources does not guarantee that a country will be rich.\nReason (R): Rivers and mineral belts often cross political boundaries.",
+     "correctIndex": 1,
+     "explanation": "Both statements are true, but the first is so because a country also needs industries, skills and good governance, not because resources cross boundaries."
+    }
+   ],
+   "cards": [
+    {
+     "id": "sharing_plenty-c1",
+     "front": "Why is the 'paradox of plenty' called a paradox?",
+     "answer": "Being rich in resources goes along with slow growth",
+     "explanation": "We expect the opposite, that natural wealth will make a country rich."
+    },
+    {
+     "id": "sharing_plenty-c2",
+     "front": "What usually has a higher value: a raw resource or a product made from it?",
+     "answer": "The product made from it",
+     "explanation": "Industry adds value by using skill, labour and technology."
+    },
+    {
+     "id": "sharing_plenty-c3",
+     "front": "What decides whether natural resources become a lasting benefit?",
+     "answer": "Knowledge, good governance and planning",
+     "explanation": "Without these, the income may be only a short-lived windfall."
+    },
+    {
+     "id": "sharing_plenty-c4",
+     "front": "Which four Indian states and union territories share the Kaveri?",
+     "answer": "Karnataka, Tamil Nadu, Kerala, Puducherry",
+     "explanation": "Sharing the water peacefully has needed careful negotiation."
+    },
+    {
+     "id": "sharing_plenty-c5",
+     "front": "Why do shared rivers need agreements?",
+     "answer": "Rivers cross borders",
+     "explanation": "Use of water upstream changes how much reaches the people downstream."
+    }
+   ]
+  },
+  {
+   "key": "water_soil",
+   "name": "Groundwater and soil under stress",
+   "questions": [
+    {
+     "id": "water_soil-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "water_soil_a",
+     "prompt": "What is the main reason for the fall in groundwater levels in many Indian states?",
+     "options": [
+      "Rivers no longer carry any water to the sea",
+      "Trees hold all the rainwater in their leaves",
+      "Rain has completely stopped falling in these states",
+      "Water is pumped out faster than it is refilled"
+     ],
+     "correctIndex": 3,
+     "explanation": "When more is taken out each year than soaks back in, the level keeps dropping."
+    },
+    {
+     "id": "water_soil-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "water_soil_b",
+     "prompt": "Which practice is a traditional way of keeping soil healthy?",
+     "options": [
+      "Adding more chemical fertiliser",
+      "Adding cow dung to the field",
+      "Growing one crop all the time",
+      "Spraying pesticide every week"
+     ],
+     "correctIndex": 1,
+     "explanation": "Cow dung is a natural fertiliser that feeds the soil. The other practices can wear the soil out or harm it."
+    },
+    {
+     "id": "water_soil-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "water_soil_c",
+     "prompt": "What is the upper surface of the water stored underground called? It sinks when wells take out too much.",
+     "answer": "Water table",
+     "accept": [
+      "the water table",
+      "groundwater table",
+      "groundwater level",
+      "ground water table"
+     ],
+     "explanation": "The water table marks the level below which the ground is full of water."
+    },
+    {
+     "id": "water_soil-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "water_soil_c",
+     "prompt": "Borewells and tube wells bring up water stored below the surface. What is this water called?",
+     "answer": "Groundwater",
+     "accept": [
+      "ground water",
+      "underground water"
+     ],
+     "explanation": "Rainwater that soaks into the ground collects there as groundwater."
+    },
+    {
+     "id": "water_soil-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "water_soil_d",
+     "prompt": "What name is given to the change in Indian farming, from the 1960s, that greatly raised the output of wheat and rice?",
+     "answer": "Green Revolution",
+     "accept": [
+      "the Green Revolution"
+     ],
+     "explanation": "High-yielding seeds, irrigation and chemical inputs raised grain output and helped India feed itself."
+    },
+    {
+     "id": "water_soil-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "water_soil_e",
+     "prompt": "Farmers sometimes cover the soil around plants with straw or dry leaves to keep it moist. What is this practice called?",
+     "answer": "Mulching",
+     "accept": [
+      "mulch"
+     ],
+     "explanation": "The cover slows down evaporation, and it enriches the soil as it decays."
+    },
+    {
+     "id": "water_soil-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "water_soil_f",
+     "prompt": "Rain refills a village's groundwater by 80 units a year, but the village pumps out 110 units a year. How will the stored groundwater have changed after 5 years?",
+     "options": [
+      "30 units less",
+      "550 units less",
+      "150 units less",
+      "150 units more"
+     ],
+     "correctIndex": 2,
+     "explanation": "The yearly loss is 110 − 80 = 30 units, and 30 × 5 = 150 units over five years."
+    },
+    {
+     "id": "water_soil-08",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "water_soil_f",
+     "prompt": "In one district, 60 units of groundwater are refilled each year and farmers pump out 95 units. By how many units a year must pumping be cut to stop the level from falling?",
+     "answer": "35 units",
+     "accept": [
+      "35",
+      "thirty-five",
+      "thirty five",
+      "35 units a year",
+      "35 units per year"
+     ],
+     "explanation": "Pumping must come down to 60 units, and 95 − 60 = 35."
+    },
+    {
+     "id": "water_soil-09",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "water_soil_g",
+     "prompt": "The water table under Harpreet's paddy field is sinking. Which change would do most to help it recover?",
+     "options": [
+      "Growing millets, which need less water than paddy",
+      "Growing a second crop of paddy every year",
+      "Digging the borewell deeper for the same paddy",
+      "Buying a stronger pump to flood the field faster"
+     ],
+     "correctIndex": 0,
+     "explanation": "Paddy needs a great deal of water, so a crop that needs less cuts the pumping. A deeper well or stronger pump only takes out more."
+    },
+    {
+     "id": "water_soil-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "water_soil_h",
+     "prompt": "A school leads the rain from its roof into a storage tank and lets the overflow soak into a pit. What is this practice called?",
+     "answer": "Rainwater harvesting",
+     "accept": [
+      "water harvesting",
+      "rain water harvesting",
+      "harvesting rainwater",
+      "rainwater harvest"
+     ],
+     "explanation": "Rain is collected for use and also helped to refill the groundwater."
+    },
+    {
+     "id": "water_soil-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "water_soil_i",
+     "prompt": "Farmers in some states get free electricity for their pumps. Why does this tend to lower the water table?",
+     "answer": "Because pumping costs them nothing extra, so there is little reason to limit it.",
+     "explanation": "When a pump is free to run, more water is often drawn than the crop needs."
+    },
+    {
+     "id": "water_soil-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "water_soil_i",
+     "prompt": "High-yielding wheat and paddy gave much more grain. Why did they also increase the pumping of groundwater?",
+     "answer": "Because they need more water than the traditional varieties did.",
+     "explanation": "Rain and canals were often not enough for these crops, so farmers drew water from below the ground."
+    },
+    {
+     "id": "water_soil-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "water_soil_j",
+     "prompt": "Why can heavy use of fertilisers and pesticides on fields make well water unsafe to drink?",
+     "answer": "Because the chemicals dissolve and seep down into the groundwater.",
+     "explanation": "Water soaking through the soil carries the chemicals with it, and people who drink it may fall ill."
+    },
+    {
+     "id": "water_soil-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "water_soil_k",
+     "prompt": "Which statement about the Green Revolution is correct?",
+     "options": [
+      "It raised food output without harming Nature",
+      "It raised food output but strained water and soil",
+      "It used new seeds that needed no irrigation at all",
+      "It ended the use of chemical fertilisers"
+     ],
+     "correctIndex": 1,
+     "explanation": "India became self-sufficient in food grain, but the methods used much groundwater and many chemicals."
+    },
+    {
+     "id": "water_soil-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "water_soil_l",
+     "prompt": "Which of these is NOT a way to raise groundwater levels?",
+     "options": [
+      "Reviving old ponds and tanks",
+      "Collecting rainwater in pits",
+      "Treating and reusing water",
+      "Pumping water for longer hours"
+     ],
+     "correctIndex": 3,
+     "explanation": "Longer pumping takes out more water. The other steps either refill the ground or reduce how much is drawn."
+    },
+    {
+     "id": "water_soil-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "water_soil_m",
+     "prompt": "Assertion (A): Groundwater in most of Punjab is classed as over-exploited.\nReason (R): Traditional seeds needed more water than the high-yielding varieties.",
+     "correctIndex": 2,
+     "explanation": "Most of Punjab does draw groundwater faster than it is refilled. The reason is false, because it was the high-yielding varieties that needed more water."
+    }
+   ],
+   "cards": [
+    {
+     "id": "water_soil-c1",
+     "front": "What does 'over-exploited' mean for groundwater?",
+     "answer": "It is drawn much faster than it is refilled",
+     "explanation": "About four-fifths of Punjab's area falls in this class."
+    },
+    {
+     "id": "water_soil-c2",
+     "front": "Name three things that led to over-pumping in Punjab.",
+     "answer": "Thirsty high-yielding seeds, more paddy and wheat, free power",
+     "explanation": "Together they made farmers draw far more water than the rain could replace."
+    },
+    {
+     "id": "water_soil-c3",
+     "front": "How can falling groundwater raise a farmer's costs?",
+     "answer": "Water must be pumped up from greater depths",
+     "explanation": "Deeper wells and longer pumping cost more, and in the end the water may run out."
+    },
+    {
+     "id": "water_soil-c4",
+     "front": "Name three traditional ways to care for soil.",
+     "answer": "Cow dung manure, mulching, multi-cropping",
+     "explanation": "These feed the soil, keep it moist and avoid tiring it with one crop."
+    },
+    {
+     "id": "water_soil-c5",
+     "front": "What did the Green Revolution do for India's food supply?",
+     "answer": "It made India self-sufficient in food grain",
+     "explanation": "The gain was real, but the damage to water and soil will take time to repair."
+    }
+   ]
+  },
+  {
+   "key": "sustainable_ways",
+   "name": "Sustainable farming and building",
+   "questions": [
+    {
+     "id": "sustainable_ways-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "sustainable_ways_a",
+     "prompt": "Which Indian state became fully organic in its farming in 2016?",
+     "options": [
+      "Sikkim",
+      "Kerala",
+      "Punjab",
+      "Goa"
+     ],
+     "correctIndex": 0,
+     "explanation": "All the farmland of Sikkim was certified organic by 2016."
+    },
+    {
+     "id": "sustainable_ways-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "sustainable_ways_b",
+     "prompt": "Which choice of building material is likely to cause the least pollution?",
+     "options": [
+      "Cement from a distant factory",
+      "New plastic panels from a factory",
+      "Mud blocks made near the site",
+      "Steel sheets from a distant plant"
+     ],
+     "correctIndex": 2,
+     "explanation": "Mud blocks need little fuel to make and are not carried far. The other materials are made in factories that use much energy."
+    },
+    {
+     "id": "sustainable_ways-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sustainable_ways_c",
+     "prompt": "What is the traditional Indian science of the study and care of plants and trees called? Its Sanskrit name joins the words for 'tree' and 'science of life'.",
+     "answer": "Vrikshayurveda",
+     "accept": [
+      "Vṛikṣhāyurveda",
+      "Vriksha Ayurveda",
+      "Vrikshayurved",
+      "Vrukshayurveda",
+      "Vriksh Ayurveda",
+      "Vrksayurveda",
+      "Vrikshayurvedha"
+     ],
+     "explanation": "Vriksha means tree and ayurveda means the science of life or health."
+    },
+    {
+     "id": "sustainable_ways-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 4,
+     "group": "sustainable_ways_c",
+     "prompt": "Around the 10th century CE, a scholar set down India's traditional knowledge of plant care in a well-known text. Who was he?",
+     "answer": "Surapala",
+     "accept": [
+      "Surpala",
+      "Sura Pala",
+      "Surapāla"
+     ],
+     "explanation": "Surapala's text brought together advice on soils, seeds, watering and pests."
+    },
+    {
+     "id": "sustainable_ways-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "sustainable_ways_d",
+     "prompt": "What is farming called when it uses compost and natural pest repellents and avoids factory-made chemicals?",
+     "answer": "Organic farming",
+     "accept": [
+      "organic",
+      "organic agriculture"
+     ],
+     "explanation": "Organic farming feeds the soil with natural matter and does not depend on chemical inputs."
+    },
+    {
+     "id": "sustainable_ways-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sustainable_ways_e",
+     "prompt": "Which national body in India sets guidelines to limit the pollution from industries such as cement?",
+     "answer": "Central Pollution Control Board",
+     "accept": [
+      "CPCB",
+      "the Central Pollution Control Board",
+      "Pollution Control Board",
+      "the CPCB"
+     ],
+     "explanation": "The Central Pollution Control Board gives factories rules to reduce dust and other pollution."
+    },
+    {
+     "id": "sustainable_ways-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sustainable_ways_f",
+     "prompt": "After years of using chemicals, Tenzin's family switches to compost. In the first year the harvest falls. What is the most likely reason?",
+     "options": [
+      "Compost is harmful to most food crops",
+      "The soil is still recovering from the chemicals",
+      "Crops cannot grow without pesticides",
+      "Compost takes away all the water stored in the soil"
+     ],
+     "correctIndex": 1,
+     "explanation": "Soil life takes some years to return after long use of chemicals, so yields may dip before they improve."
+    },
+    {
+     "id": "sustainable_ways-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sustainable_ways_g",
+     "prompt": "Lakshmi has grown only cotton for ten years and her soil is getting poorer. Which change fits India's traditional farming knowledge?",
+     "options": [
+      "Growing cotton alone with double the chemical fertiliser",
+      "Growing cotton alone with a stronger pesticide",
+      "Growing cotton alone with much more watering",
+      "Growing pulses and other crops in turn with cotton"
+     ],
+     "correctIndex": 3,
+     "explanation": "Changing the crop from season to season helps the soil recover. Growing the same crop again and again tires it."
+    },
+    {
+     "id": "sustainable_ways-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sustainable_ways_g",
+     "prompt": "On the same field, Arjun grows groundnut in one season, millet in the next and pulses after that. What is this practice called?",
+     "answer": "Crop rotation",
+     "accept": [
+      "rotation of crops",
+      "rotating crops",
+      "crop rotations"
+     ],
+     "explanation": "Growing different crops one after another on the same land keeps the soil healthy."
+    },
+    {
+     "id": "sustainable_ways-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "sustainable_ways_h",
+     "prompt": "A farming family earned ₹2,00,000 a year. After it turned to organic farming, its income rose by 20 per cent. What is its new yearly income in rupees?",
+     "answer": "₹2,40,000",
+     "accept": [
+      "2,40,000",
+      "240000",
+      "₹240000",
+      "Rs 2,40,000",
+      "Rs. 2,40,000",
+      "2,40,000 rupees",
+      "240000 rupees",
+      "2.4 lakh",
+      "2.4 lakh rupees",
+      "₹2.4 lakh"
+     ],
+     "explanation": "20 per cent of ₹2,00,000 is ₹40,000, and ₹2,00,000 + ₹40,000 = ₹2,40,000."
+    },
+    {
+     "id": "sustainable_ways-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sustainable_ways_i",
+     "prompt": "Why may crops growing beside a cement factory give a smaller harvest?",
+     "answer": "Because fine dust settles on their leaves and hinders their growth.",
+     "explanation": "Leaves need light to make food, and a layer of dust keeps some of it out."
+    },
+    {
+     "id": "sustainable_ways-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sustainable_ways_i",
+     "prompt": "Why are people who live close to a cement factory at greater risk of lung disease?",
+     "answer": "Because they breathe in the fine dust that the factory releases.",
+     "explanation": "The dust is so fine that it goes deep into the lungs and damages them."
+    },
+    {
+     "id": "sustainable_ways-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sustainable_ways_j",
+     "prompt": "Why can a farmer who changes to organic methods earn more even if the harvest is no larger?",
+     "answer": "Because organic produce sells at a higher price and there are no costly chemicals to buy.",
+     "explanation": "Income depends on the price and the costs as well as on the size of the harvest."
+    },
+    {
+     "id": "sustainable_ways-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sustainable_ways_k",
+     "prompt": "Which statement about building materials is correct?",
+     "options": [
+      "Traditional materials have no place in modern buildings",
+      "Mud buildings always fall down within a few years",
+      "Traditional materials can be combined with new technology",
+      "Sustainable materials must be brought from far away"
+     ],
+     "correctIndex": 2,
+     "explanation": "Modern buildings have been made of mud with special techniques, and some old mud structures have stood for centuries."
+    },
+    {
+     "id": "sustainable_ways-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sustainable_ways_l",
+     "prompt": "Which of these is NOT a practice taught in Vrikshayurveda?",
+     "options": [
+      "Using factory-made pesticides",
+      "Growing suitable plants together",
+      "Choosing plants to suit the soil",
+      "Treating seeds before planting"
+     ],
+     "correctIndex": 0,
+     "explanation": "This old science uses natural repellents and helpful plants against pests. Factory-made pesticides came many centuries later."
+    },
+    {
+     "id": "sustainable_ways-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sustainable_ways_m",
+     "prompt": "Assertion (A): A farm that turns organic always gets a bigger harvest in the very first year.\nReason (R): Soil needs time to recover after many years of chemical use.",
+     "correctIndex": 3,
+     "explanation": "The assertion is false, since harvests often fall at first. The reason is true, and it is why the change needs patience."
+    }
+   ],
+   "cards": [
+    {
+     "id": "sustainable_ways-c1",
+     "front": "Name three less polluting alternatives to cement.",
+     "answer": "Stone and mud, plant-based materials, recycled plastic waste",
+     "explanation": "Cement making is one of the most polluting industries, so other materials are being developed."
+    },
+    {
+     "id": "sustainable_ways-c2",
+     "front": "How did Vrikshayurveda deal with pests?",
+     "answer": "Natural repellents and growing helpful plants together",
+     "explanation": "This controls pests without poisoning the soil or the water."
+    },
+    {
+     "id": "sustainable_ways-c3",
+     "front": "Why does gentle ploughing help the soil?",
+     "answer": "It keeps moisture in and protects living things in the soil",
+     "explanation": "Earthworms, fungi and bacteria keep soil fertile, and deep disturbance harms them."
+    },
+    {
+     "id": "sustainable_ways-c4",
+     "front": "Name two gains Sikkim saw after going organic, apart from farm income.",
+     "answer": "More biodiversity and more tourism",
+     "explanation": "Useful insects and birds came back, and visitors came to see the farms."
+    },
+    {
+     "id": "sustainable_ways-c5",
+     "front": "Name two features of a sustainable building material.",
+     "answer": "Less pollution in making it, and suited to the local climate",
+     "explanation": "It should also give work to local people if possible."
+    }
+   ]
+  },
+  {
+   "key": "stewardship",
+   "name": "Solar energy and stewardship",
+   "questions": [
+    {
+     "id": "stewardship-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "stewardship_a",
+     "prompt": "What does it mean to be a steward of natural resources?",
+     "options": [
+      "To own them and sell them for profit",
+      "To use them before others can do so",
+      "To care for them and use them wisely",
+      "To stop everyone from using them"
+     ],
+     "correctIndex": 2,
+     "explanation": "A steward looks after something for others, including the people who will come later."
+    },
+    {
+     "id": "stewardship-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "stewardship_b",
+     "prompt": "With which country did India launch an international solar alliance in 2015?",
+     "options": [
+      "France",
+      "Japan",
+      "Germany",
+      "Brazil"
+     ],
+     "correctIndex": 0,
+     "explanation": "India and France started the alliance together to spread the use of solar power."
+    },
+    {
+     "id": "stewardship-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "stewardship_c",
+     "prompt": "Which huge solar park in the Rajasthan desert has become a symbol of India's plans for solar power?",
+     "answer": "Bhadla Solar Park",
+     "accept": [
+      "Bhadla",
+      "the Bhadla Solar Park",
+      "Bhadla park"
+     ],
+     "explanation": "The Bhadla Solar Park is one of the largest in the world."
+    },
+    {
+     "id": "stewardship-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "stewardship_c",
+     "prompt": "Which organisation, begun in 2015 by India and France, brings sunny countries together to make more use of the Sun's energy?",
+     "answer": "International Solar Alliance",
+     "accept": [
+      "ISA",
+      "the International Solar Alliance",
+      "International Alliance for Solar Energy",
+      "IASE",
+      "Solar Alliance"
+     ],
+     "explanation": "The alliance helps countries with plenty of sunshine through shared knowledge and affordable finance."
+    },
+    {
+     "id": "stewardship-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 4,
+     "group": "stewardship_d",
+     "prompt": "Which idea in the Bhagavad Gita asks people to rise above personal desires and work for the good of all?",
+     "answer": "Lokasangraha",
+     "accept": [
+      "loka sangraha",
+      "lokasamgraha",
+      "lokasangrah",
+      "loksangrah",
+      "loksangraha",
+      "loka-sangraha"
+     ],
+     "explanation": "Lokasangraha means acting for the welfare of everyone, a useful idea when we share natural resources."
+    },
+    {
+     "id": "stewardship-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "stewardship_e",
+     "prompt": "What do we call the fall in the variety of plants, animals and other living things on Earth?",
+     "answer": "Biodiversity loss",
+     "accept": [
+      "loss of biodiversity",
+      "biodiversity decline",
+      "decline in biodiversity",
+      "loss of bio-diversity"
+     ],
+     "explanation": "Biodiversity is the variety of life, and careless use of resources is reducing it."
+    },
+    {
+     "id": "stewardship-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "stewardship_f",
+     "prompt": "A housing society wants to use less fossil fuel. Which step should it take?",
+     "options": [
+      "Buy a bigger diesel generator for its lifts",
+      "Heat water with coal instead of electricity",
+      "Keep the corridor lights on through the day",
+      "Put solar panels on the roof for its lights"
+     ],
+     "correctIndex": 3,
+     "explanation": "Solar panels replace electricity that is often made by burning coal. The other steps use more fossil fuel."
+    },
+    {
+     "id": "stewardship-08",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "stewardship_f",
+     "prompt": "A school uses 400 units of electricity a month. Its solar panels supply 260 units of this. How many units must still come from other sources?",
+     "answer": "140 units",
+     "accept": [
+      "140",
+      "one hundred and forty",
+      "140 units a month",
+      "140 units per month"
+     ],
+     "explanation": "400 − 260 = 140 units."
+    },
+    {
+     "id": "stewardship-09",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "stewardship_g",
+     "prompt": "In one city, some areas have piped water all day while others wait for a tanker twice a week. Which problem does this show?",
+     "options": [
+      "Overuse of a fossil fuel",
+      "Unfair access to a resource",
+      "Loss of biodiversity in the city",
+      "Harm from chemical fertilisers"
+     ],
+     "correctIndex": 1,
+     "explanation": "Everyone needs clean water, but here some sections of society get much less than others."
+    },
+    {
+     "id": "stewardship-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "stewardship_h",
+     "prompt": "At the present rate of use, a coal stock will last 40 years. If the amount used each year is halved, for how many years will it last?",
+     "answer": "80 years",
+     "accept": [
+      "80",
+      "eighty",
+      "eighty years"
+     ],
+     "explanation": "Using half as much each year makes the same stock last twice as long: 40 × 2 = 80."
+    },
+    {
+     "id": "stewardship-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "stewardship_i",
+     "prompt": "Coal is still available in India. Why should we use it sparingly all the same?",
+     "answer": "Because it cannot be replaced, and it must last until cleaner sources can take over.",
+     "explanation": "Careful use stretches a non-renewable resource and gives time to develop alternatives."
+    },
+    {
+     "id": "stewardship-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "stewardship_i",
+     "prompt": "Why does replacing diesel pumps with solar pumps help future generations?",
+     "answer": "Because it saves a limited fuel and causes less pollution, while sunlight will not run out.",
+     "explanation": "Moving to renewable energy leaves more resources and cleaner air for those who come later."
+    },
+    {
+     "id": "stewardship-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "stewardship_j",
+     "prompt": "Rich and poor people may live in the same polluted city. Why do poorer families often suffer more from its dirty air?",
+     "answer": "Because they have fewer means to protect themselves from it.",
+     "explanation": "Many live or work close to traffic and factories and cannot afford to move or to buy air purifiers."
+    },
+    {
+     "id": "stewardship-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "stewardship_k",
+     "prompt": "Which statement about stewardship is correct?",
+     "options": [
+      "It means using resources with care for the future",
+      "It means that we must never use any natural resource",
+      "It is a duty of the government alone",
+      "It matters only for non-renewable resources"
+     ],
+     "correctIndex": 0,
+     "explanation": "Stewardship is wise use, not a ban. It is everyone's duty and covers renewable resources as well."
+    },
+    {
+     "id": "stewardship-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "stewardship_l",
+     "prompt": "Which of these is NOT a result of the careless use of natural resources?",
+     "options": [
+      "Climate change",
+      "Air pollution",
+      "Cleaner rivers",
+      "Biodiversity loss"
+     ],
+     "correctIndex": 2,
+     "explanation": "Careless use makes rivers dirtier. The other three are harms that scientists have linked to it."
+    },
+    {
+     "id": "stewardship-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "stewardship_m",
+     "prompt": "Assertion (A): Using more solar power can help India's coal last longer.\nReason (R): Solar power can take the place of some of the electricity made by burning coal.",
+     "correctIndex": 0,
+     "explanation": "Each unit from sunlight that replaces a unit from coal saves some coal, so the reason explains the assertion."
+    }
+   ],
+   "cards": [
+    {
+     "id": "stewardship-c1",
+     "front": "What is the wise way to use non-renewable resources?",
+     "answer": "Use them sparingly and move to renewable sources",
+     "explanation": "This makes them last longer while better alternatives are developed."
+    },
+    {
+     "id": "stewardship-c2",
+     "front": "What is the wise way to use renewable resources?",
+     "answer": "Take no more than Nature can renew",
+     "explanation": "Even forests and groundwater can be lost if we use them too fast."
+    },
+    {
+     "id": "stewardship-c3",
+     "front": "How does India help other countries through the solar alliance?",
+     "answer": "By sharing expertise and arranging affordable finance",
+     "explanation": "Many developing countries have strong sunshine but lack money and technology for solar projects."
+    },
+    {
+     "id": "stewardship-c4",
+     "front": "Name three kinds of harm caused by irresponsible use of resources.",
+     "answer": "Pollution, biodiversity loss, climate change",
+     "explanation": "Scientists warn that these are happening faster than before."
+    },
+    {
+     "id": "stewardship-c5",
+     "front": "Why does lokasangraha matter for natural resources?",
+     "answer": "It asks us to act for everyone's wellbeing",
+     "explanation": "If each person took only what suited them, little would be left for others or for the future."
+    }
+   ]
+  }
+ ]
+}
