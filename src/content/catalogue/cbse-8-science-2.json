@@ -1,0 +1,2393 @@
+{
+ "id": "cbse-8-science-2",
+ "board": "cbse",
+ "classLevel": 8,
+ "subject": "science",
+ "number": 2,
+ "title": "The Invisible Living World: Beyond Our Naked Eye",
+ "topics": [
+  {
+   "key": "microscopes",
+   "name": "Lenses, microscopes and slides",
+   "questions": [
+    {
+     "id": "microscopes-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "ms_a",
+     "prompt": "Which piece of glass will make the letters of a newspaper look larger?",
+     "options": [
+      "One that is thin in the middle and has a thick edge",
+      "One that is flat and equally thick all over",
+      "One that bulges in the middle and has a thin edge",
+      "One that is flat with a rough, frosted surface"
+     ],
+     "correctIndex": 2,
+     "explanation": "Glass that bulges in the middle works as a magnifying lens. Flat glass does not magnify, and glass that is thinner in the middle makes things look smaller."
+    },
+    {
+     "id": "microscopes-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "ms_b",
+     "prompt": "What did Robert Hooke's book Micrographia, published in 1665, show its readers?",
+     "options": [
+      "Detailed drawings of things seen under a microscope",
+      "The first clear descriptions of living bacteria",
+      "Photographs of onion cells stained with safranin",
+      "Drawings of microbes that turn milk into curd"
+     ],
+     "correctIndex": 0,
+     "explanation": "Hooke drew what he saw through his microscope, including the tiny compartments in cork."
+    },
+    {
+     "id": "microscopes-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "ms_c",
+     "prompt": "Which Dutch scientist was the first to see bacteria clearly, using lenses he had made himself?",
+     "answer": "Antonie van Leeuwenhoek",
+     "accept": [
+      "Leeuwenhoek",
+      "van Leeuwenhoek",
+      "Anton van Leeuwenhoek",
+      "Antoni van Leeuwenhoek"
+     ],
+     "explanation": "Leeuwenhoek made better lenses, so his microscopes could show bacteria and blood cells."
+    },
+    {
+     "id": "microscopes-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ms_c",
+     "prompt": "Which scientist is remembered as the Father of Microbiology?",
+     "answer": "Antonie van Leeuwenhoek",
+     "accept": [
+      "Leeuwenhoek",
+      "van Leeuwenhoek",
+      "Anton van Leeuwenhoek",
+      "Antoni van Leeuwenhoek"
+     ],
+     "explanation": "He earned this title because he was the first to observe and describe microscopic living things such as bacteria."
+    },
+    {
+     "id": "microscopes-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ms_d",
+     "prompt": "Who first used the word 'cell' in science, after looking at a thin slice of cork?",
+     "answer": "Robert Hooke",
+     "accept": [
+      "Hooke"
+     ],
+     "explanation": "The small empty compartments in cork reminded Robert Hooke of a honeycomb, and he named them cells."
+    },
+    {
+     "id": "microscopes-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ms_e",
+     "prompt": "Safranin and methylene blue are used to colour cells on a slide. What is the general name for such a substance?",
+     "answer": "Stain",
+     "accept": [
+      "a stain",
+      "stains",
+      "dye",
+      "a dye",
+      "dyes"
+     ],
+     "explanation": "A stain colours the parts of a cell so that they stand out under the microscope."
+    },
+    {
+     "id": "microscopes-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "ms_f",
+     "prompt": "Meera leaves her onion peel slide on the table for an hour. The cells dry up and are hard to see. Which step did she most likely miss?",
+     "options": [
+      "Putting a few drops of safranin on the peel",
+      "Rinsing the extra stain off the peel",
+      "Washing the onion bulb before cutting it",
+      "Putting a drop of glycerin on the peel"
+     ],
+     "correctIndex": 3,
+     "explanation": "Glycerin keeps the mounted cells from drying out. Staining and rinsing affect colour, not drying."
+    },
+    {
+     "id": "microscopes-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "ms_g",
+     "prompt": "Joseph sees perfectly round, clear patches with thick dark edges lying over the onion cells on his slide. What most likely went wrong?",
+     "options": [
+      "The peel was left in the stain for too short a time",
+      "Air bubbles were trapped under the coverslip",
+      "The peel was taken from the inner side of the onion",
+      "The nuclei of the onion cells burst open"
+     ],
+     "correctIndex": 1,
+     "explanation": "Trapped air shows up as round patches with dark edges. Lowering the coverslip slowly with a needle prevents this."
+    },
+    {
+     "id": "microscopes-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ms_f",
+     "prompt": "Farhan wants his cheek cells to stay moist while forty classmates take turns at the microscope. Which liquid should he add to the slide before the coverslip?",
+     "answer": "Glycerin",
+     "accept": [
+      "glycerine",
+      "glycerol",
+      "a drop of glycerin"
+     ],
+     "explanation": "A drop of glycerin stops the cells from drying, so the slide stays clear for longer."
+    },
+    {
+     "id": "microscopes-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "ms_h",
+     "prompt": "A microscope makes things look 200 times bigger. A cell is 0.05 mm long. How long will it appear, in mm?",
+     "answer": "10 mm",
+     "accept": [
+      "10",
+      "10 millimetres",
+      "ten mm",
+      "1 cm"
+     ],
+     "explanation": "Apparent length = real length × magnification = 0.05 mm × 200 = 10 mm."
+    },
+    {
+     "id": "microscopes-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ms_i",
+     "prompt": "Why do we stain onion peel cells before looking at them under a microscope?",
+     "answer": "The cells are nearly colourless, so the stain adds contrast and makes their parts easier to see.",
+     "explanation": "Without stain, light passes through the cells almost evenly and their parts are hard to tell apart."
+    },
+    {
+     "id": "microscopes-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ms_i",
+     "prompt": "Freshly mounted cheek cells look almost invisible until methylene blue is added. Why does the dye make such a difference?",
+     "answer": "It colours the cell parts, giving contrast between them and the background.",
+     "explanation": "Cheek cells are thin and nearly transparent. The dye makes the nucleus and the edges stand out."
+    },
+    {
+     "id": "microscopes-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "ms_j",
+     "prompt": "People lived with bacteria for thousands of years without knowing that they existed. Why were bacteria discovered only after good microscopes were made?",
+     "answer": "Bacteria are too small to be seen with the naked eye, so they had to be magnified first.",
+     "explanation": "The human eye cannot see objects below a certain size. A strong enough microscope makes bacteria visible."
+    },
+    {
+     "id": "microscopes-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "ms_k",
+     "prompt": "Which statement about microscopes is correct?",
+     "options": [
+      "Even a simple paper microscope can show onion cells",
+      "A microscope makes the cells on the slide grow bigger",
+      "A paper microscope shows as much detail as any other",
+      "A microscope can show only cells that are dead"
+     ],
+     "correctIndex": 0,
+     "explanation": "A low-cost foldable paper microscope can show onion cells, though with less detail than a powerful laboratory one. Magnifying changes how big a cell looks, not its real size."
+    },
+    {
+     "id": "microscopes-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "ms_l",
+     "prompt": "Which of these is NOT a step in preparing a slide of onion peel?",
+     "options": [
+      "Rinsing extra stain off the peel",
+      "Adding a drop of glycerin to the peel",
+      "Drying the peel fully in the sun",
+      "Lowering the coverslip slowly with a needle"
+     ],
+     "correctIndex": 2,
+     "explanation": "The peel must be kept moist, not dried, or the cells shrink and become hard to see."
+    },
+    {
+     "id": "microscopes-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "ms_m",
+     "prompt": "Assertion (A): Words on a page look larger when seen through a round glass flask filled with water.\nReason (R): A round flask filled with water bulges in the middle and acts like a magnifying lens.",
+     "correctIndex": 0,
+     "explanation": "The water-filled flask is thickest in the middle, just like a magnifying lens, and that is why the words look larger."
+    }
+   ],
+   "cards": [
+    {
+     "id": "microscopes-c1",
+     "front": "How did the lens get its name?",
+     "answer": "From the lentil seed, which has the same shape",
+     "explanation": "Like a lentil, a magnifying lens bulges in the middle and gets thinner towards its edge."
+    },
+    {
+     "id": "microscopes-c2",
+     "front": "What did Robert Hooke see when he looked at cork under his microscope?",
+     "answer": "Small empty compartments, which he called cells",
+     "explanation": "They looked like a honeycomb to him. This was the first use of the word cell in biology."
+    },
+    {
+     "id": "microscopes-c3",
+     "front": "What does glycerin do on a microscope slide?",
+     "answer": "It keeps the cells from drying out",
+     "explanation": "It also helps the cells to be seen more clearly."
+    },
+    {
+     "id": "microscopes-c4",
+     "front": "How do you avoid air bubbles when covering a slide?",
+     "answer": "Lower the coverslip slowly, using a needle",
+     "explanation": "Placing it gently from one side lets the air escape instead of getting trapped."
+    },
+    {
+     "id": "microscopes-c5",
+     "front": "Which microscope can magnify a cell about 10 lakh times?",
+     "answer": "The electron microscope",
+     "explanation": "It shows tiny structures inside a cell that an ordinary school microscope cannot."
+    }
+   ]
+  },
+  {
+   "key": "cell_parts",
+   "name": "Basic parts of a cell",
+   "questions": [
+    {
+     "id": "cell_parts-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "cp_a",
+     "prompt": "Which set names the three basic parts seen in both a cheek cell and an onion peel cell?",
+     "options": [
+      "Cell wall, cytoplasm and chloroplast",
+      "Cell membrane, cytoplasm and nucleus",
+      "Cell wall, large vacuole and nucleus",
+      "Cell membrane, plastid and cell wall"
+     ],
+     "correctIndex": 1,
+     "explanation": "Both cells have a cell membrane, cytoplasm and a nucleus. Cheek cells have no cell wall or plastids."
+    },
+    {
+     "id": "cell_parts-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "cp_b",
+     "prompt": "Which part of a cheek cell lets useful materials in and waste out?",
+     "options": [
+      "Cytoplasm",
+      "Nucleus",
+      "Vacuole",
+      "Cell membrane"
+     ],
+     "correctIndex": 3,
+     "explanation": "The cell membrane forms the boundary of the cell, and materials pass through it in both directions."
+    },
+    {
+     "id": "cell_parts-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "cp_c",
+     "prompt": "Which part of a cell acts as its control centre?",
+     "answer": "Nucleus",
+     "accept": [
+      "the nucleus",
+      "cell nucleus"
+     ],
+     "explanation": "The nucleus regulates the activities of the whole cell."
+    },
+    {
+     "id": "cell_parts-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cp_c",
+     "prompt": "Name the rounded part, usually stained darkest, that regulates how a cell grows.",
+     "answer": "Nucleus",
+     "accept": [
+      "the nucleus",
+      "cell nucleus"
+     ],
+     "explanation": "Besides controlling the activities of the cell, the nucleus regulates its growth."
+    },
+    {
+     "id": "cell_parts-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cp_d",
+     "prompt": "What is the name of the material that fills a cell between its membrane and its nucleus?",
+     "answer": "Cytoplasm",
+     "accept": [
+      "the cytoplasm"
+     ],
+     "explanation": "Cytoplasm fills this space and holds the other components of the cell."
+    },
+    {
+     "id": "cell_parts-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cp_e",
+     "prompt": "Which one word describes the cell membrane because it has tiny openings that let materials pass?",
+     "answer": "Porous",
+     "accept": [
+      "permeable",
+      "selectively permeable",
+      "partially permeable",
+      "semi-permeable",
+      "semipermeable"
+     ],
+     "explanation": "Something with tiny openings is called porous. This lets materials enter and leave the cell."
+    },
+    {
+     "id": "cell_parts-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cp_f",
+     "prompt": "Kabir makes a cell model from a thin net bag filled with jelly, with one marble in the middle of the jelly. What does the marble stand for?",
+     "options": [
+      "Cytoplasm",
+      "Cell membrane",
+      "Nucleus",
+      "Cell wall"
+     ],
+     "correctIndex": 2,
+     "explanation": "The marble is the single rounded body inside, like the nucleus. The jelly stands for cytoplasm and the net bag for the cell membrane."
+    },
+    {
+     "id": "cell_parts-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "cp_g",
+     "prompt": "A chemical tears large holes in the cell membrane of a cheek cell. What is the most likely result?",
+     "options": [
+      "Its contents leak out and it stops working",
+      "Its cell wall takes over the membrane's job",
+      "Its nucleus grows to cover the holes",
+      "Its cytoplasm begins to make food from sunlight"
+     ],
+     "correctIndex": 0,
+     "explanation": "The membrane holds the cell together and controls what passes. A cheek cell has no cell wall to help it."
+    },
+    {
+     "id": "cell_parts-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cp_f",
+     "prompt": "Ritu models an animal cell with a thin pouch, thick sugar syrup inside it and one seed in the syrup. Which cell part does the syrup stand for?",
+     "answer": "Cytoplasm",
+     "accept": [
+      "the cytoplasm"
+     ],
+     "explanation": "The syrup fills the space around the seed, just as cytoplasm fills the space around the nucleus."
+    },
+    {
+     "id": "cell_parts-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cp_h",
+     "prompt": "A waste substance forms in the cytoplasm of a cheek cell. Which part of the cell must it cross to get out?",
+     "answer": "Cell membrane",
+     "accept": [
+      "the cell membrane",
+      "membrane",
+      "plasma membrane"
+     ],
+     "explanation": "The cell membrane is the outer boundary of an animal cell, so waste leaves through it."
+    },
+    {
+     "id": "cell_parts-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cp_i",
+     "prompt": "Why is it important for a cell that its membrane is porous?",
+     "answer": "So that needed materials can enter and waste can leave the cell.",
+     "explanation": "A living cell constantly takes in materials and gives out waste, and both must cross the membrane."
+    },
+    {
+     "id": "cell_parts-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "cp_i",
+     "prompt": "Suppose a cell were coated with a layer that nothing could cross. Why would the cell soon die?",
+     "answer": "It could not take in the materials it needs or remove its waste.",
+     "explanation": "Life processes use up materials and make waste. If nothing can cross the boundary, these processes stop."
+    },
+    {
+     "id": "cell_parts-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cp_j",
+     "prompt": "In an experiment the nucleus is taken out of an Amoeba. Why does the Amoeba stop growing and soon die?",
+     "answer": "The nucleus controls the cell's activities and growth, so without it they cannot go on properly.",
+     "explanation": "The rest of the cell depends on the nucleus to regulate what it does."
+    },
+    {
+     "id": "cell_parts-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cp_k",
+     "prompt": "Which statement about cytoplasm is correct?",
+     "options": [
+      "It is empty space that only gives the cell its shape",
+      "It contains only water and no other substance",
+      "It is present in plant cells but not in animal cells",
+      "Most life processes of a cell take place in it"
+     ],
+     "correctIndex": 3,
+     "explanation": "Cytoplasm is present in both plant and animal cells. It holds proteins, fats, carbohydrates and mineral salts, and most life processes happen there."
+    },
+    {
+     "id": "cell_parts-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cp_l",
+     "prompt": "Which of these is NOT true of the nucleus of a cheek cell?",
+     "options": [
+      "It has a thin membrane around it",
+      "It forms the outer boundary of the cell",
+      "It helps to regulate growth",
+      "It is surrounded by cytoplasm"
+     ],
+     "correctIndex": 1,
+     "explanation": "The outer boundary of a cheek cell is the cell membrane. The nucleus lies inside, in the cytoplasm."
+    },
+    {
+     "id": "cell_parts-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cp_m",
+     "prompt": "Assertion (A): The cell membrane separates a cell from its surroundings.\nReason (R): The cell membrane does not allow any substance to pass through it.",
+     "correctIndex": 2,
+     "explanation": "The membrane does form the boundary of the cell, but it is porous: needed materials enter and waste leaves through it."
+    }
+   ],
+   "cards": [
+    {
+     "id": "cell_parts-c1",
+     "front": "Which part of a cell is like the head office of a company?",
+     "answer": "The nucleus",
+     "explanation": "It regulates the activities and the growth of the cell."
+    },
+    {
+     "id": "cell_parts-c2",
+     "front": "Name four kinds of substances found in cytoplasm.",
+     "answer": "Carbohydrates, proteins, fats and mineral salts",
+     "explanation": "Cytoplasm is more than water. It holds many compounds the cell needs."
+    },
+    {
+     "id": "cell_parts-c3",
+     "front": "Two animal cells lie side by side. What keeps their contents apart?",
+     "answer": "The cell membrane of each cell",
+     "explanation": "Each cell is enclosed by its own membrane, which holds in its cytoplasm and nucleus."
+    },
+    {
+     "id": "cell_parts-c4",
+     "front": "What covers the nucleus of a cheek cell?",
+     "answer": "A thin membrane of its own",
+     "explanation": "So there are two membranes: one around the nucleus and one around the whole cell."
+    },
+    {
+     "id": "cell_parts-c5",
+     "front": "In which part of the cell do most life processes happen?",
+     "answer": "The cytoplasm",
+     "explanation": "The nucleus controls these processes, but most of them take place in the cytoplasm."
+    }
+   ]
+  },
+  {
+   "key": "plant_animal_cells",
+   "name": "Plant cells and animal cells",
+   "questions": [
+    {
+     "id": "plant_animal_cells-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "pa_a",
+     "prompt": "Which part is present in an onion peel cell but not in a human cheek cell?",
+     "options": [
+      "Cell membrane",
+      "Cytoplasm",
+      "Nucleus",
+      "Cell wall"
+     ],
+     "correctIndex": 3,
+     "explanation": "Plant cells have a cell wall outside the membrane. The other three parts are found in both cells."
+    },
+    {
+     "id": "plant_animal_cells-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "pa_b",
+     "prompt": "In which part of a leaf cell is the green pigment chlorophyll found?",
+     "options": [
+      "Vacuole",
+      "Chloroplast",
+      "Nucleus",
+      "Cell wall"
+     ],
+     "correctIndex": 1,
+     "explanation": "Chloroplasts are plastids that contain chlorophyll, and they make leaves look green."
+    },
+    {
+     "id": "plant_animal_cells-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "pa_c",
+     "prompt": "Name the firm layer found outside the cell membrane of a plant cell.",
+     "answer": "Cell wall",
+     "accept": [
+      "the cell wall",
+      "wall"
+     ],
+     "explanation": "Plant cells have this extra outer covering, while animal cells do not."
+    },
+    {
+     "id": "plant_animal_cells-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "pa_c",
+     "prompt": "Which outer covering makes plant cells rigid and lets them pack closely, like bricks?",
+     "answer": "Cell wall",
+     "accept": [
+      "the cell wall",
+      "wall"
+     ],
+     "explanation": "The cell wall gives plant cells strength and a firm shape."
+    },
+    {
+     "id": "plant_animal_cells-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "pa_d",
+     "prompt": "Which large storage space takes up much of the inside of a plant cell and looks empty?",
+     "answer": "Vacuole",
+     "accept": [
+      "the vacuole",
+      "a vacuole",
+      "large vacuole",
+      "central vacuole"
+     ],
+     "explanation": "The vacuole stores substances and waste, and helps the cell to keep its shape."
+    },
+    {
+     "id": "plant_animal_cells-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "pa_e",
+     "prompt": "Chloroplasts are one type of a group of tiny structures in plant cells. What is the group called?",
+     "answer": "Plastids",
+     "accept": [
+      "plastid"
+     ],
+     "explanation": "Plastids include green chloroplasts and also colourless ones that store substances."
+    },
+    {
+     "id": "plant_animal_cells-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "pa_f",
+     "prompt": "Slide P shows box-like cells with walls, packed without gaps. Slide Q shows flat cells of uneven outline with no walls. What are they most likely to be?",
+     "options": [
+      "P is a leaf peel and Q is from a cheek",
+      "P is from a cheek and Q is a leaf peel",
+      "P and Q are both peels of leaves",
+      "P and Q are both from a cheek"
+     ],
+     "correctIndex": 0,
+     "explanation": "Cell walls and close packing show that P is from a plant. Cells without walls, as in Q, are animal cells."
+    },
+    {
+     "id": "plant_animal_cells-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "pa_g",
+     "prompt": "A potato grows underground and is not green. What do the plastids in its cells mainly do?",
+     "options": [
+      "Trap sunlight to make food",
+      "Regulate the growth of the cell",
+      "Store substances such as starch",
+      "Let waste pass out of the cell"
+     ],
+     "correctIndex": 2,
+     "explanation": "In parts that are not green, plastids store substances. Only chloroplasts, which have chlorophyll, trap sunlight."
+    },
+    {
+     "id": "plant_animal_cells-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "pa_f",
+     "prompt": "Anil sees a cell with a cell wall, a nucleus, green chloroplasts and one large vacuole. Did it come from a leaf or from an insect?",
+     "answer": "A leaf",
+     "accept": [
+      "leaf",
+      "from a leaf",
+      "the leaf"
+     ],
+     "explanation": "Insects are animals, and animal cells have no cell wall or chloroplasts."
+    },
+    {
+     "id": "plant_animal_cells-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "pa_h",
+     "prompt": "On a hot day a balsam plant loses water faster than its roots can replace it, and its soft leaves droop. Which storage part of its cells has shrunk?",
+     "answer": "Vacuole",
+     "accept": [
+      "the vacuole",
+      "vacuoles",
+      "the vacuoles",
+      "large vacuole",
+      "central vacuole"
+     ],
+     "explanation": "A full vacuole presses outwards and keeps the cell firm. When it loses water, the cells go limp and the leaves droop."
+    },
+    {
+     "id": "plant_animal_cells-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "pa_i",
+     "prompt": "Why can the cells of a spinach leaf make food while the cells of your cheek cannot?",
+     "answer": "Spinach leaf cells have chloroplasts with chlorophyll, which cheek cells lack.",
+     "explanation": "Chlorophyll in chloroplasts traps sunlight for photosynthesis. Animal cells have no chloroplasts."
+    },
+    {
+     "id": "plant_animal_cells-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "pa_i",
+     "prompt": "Cells of an onion bulb are plant cells, yet they cannot carry out photosynthesis. Why not?",
+     "answer": "They have no chloroplasts, so there is no chlorophyll to trap sunlight.",
+     "explanation": "The bulb is not green. Being a plant cell is not enough: photosynthesis needs chlorophyll."
+    },
+    {
+     "id": "plant_animal_cells-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "pa_j",
+     "prompt": "Plants have no bones. Why can a sunflower stem still stand upright?",
+     "answer": "Its cells have rigid cell walls, helped by full vacuoles, which give the stem strength.",
+     "explanation": "The stiff walls of many tightly packed cells support the plant, and full vacuoles keep the cells firm."
+    },
+    {
+     "id": "plant_animal_cells-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "pa_k",
+     "prompt": "Which statement about vacuoles is correct?",
+     "options": [
+      "Vacuoles can be found only in plant cells",
+      "Animal cells may have vacuoles, but usually small ones",
+      "Vacuoles are empty and have no function",
+      "Vacuoles are usually larger in animal cells"
+     ],
+     "correctIndex": 1,
+     "explanation": "Plant cells usually have a large vacuole. When animal cells have vacuoles, they are small and store dissolved substances."
+    },
+    {
+     "id": "plant_animal_cells-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "pa_l",
+     "prompt": "Which of these statements about plant cells is NOT true?",
+     "options": [
+      "Every cell of a plant contains chlorophyll",
+      "The cell wall lies outside the cell membrane",
+      "Their vacuole can hold waste substances",
+      "They have a cell membrane and cytoplasm"
+     ],
+     "correctIndex": 0,
+     "explanation": "Cells of roots, bulbs and other parts that are not green have no chlorophyll."
+    },
+    {
+     "id": "plant_animal_cells-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "pa_m",
+     "prompt": "Assertion (A): Plant cells have a cell wall in place of a cell membrane.\nReason (R): The cell wall gives strength to plant cells.",
+     "correctIndex": 3,
+     "explanation": "Plant cells have both: the wall lies outside the membrane. It is true that the wall gives strength."
+    }
+   ],
+   "cards": [
+    {
+     "id": "plant_animal_cells-c1",
+     "front": "Name two things a leaf cell has that a cheek cell does not.",
+     "answer": "A cell wall and chloroplasts",
+     "explanation": "A leaf cell also has a large vacuole, which is not usual in animal cells."
+    },
+    {
+     "id": "plant_animal_cells-c2",
+     "front": "Why do onion peel cells look like a brick wall?",
+     "answer": "They are nearly rectangular and packed without gaps",
+     "explanation": "Their firm cell walls let them fit closely against one another."
+    },
+    {
+     "id": "plant_animal_cells-c3",
+     "front": "Give three jobs of the large vacuole in a plant cell.",
+     "answer": "Storage, holding waste and keeping the cell's shape",
+     "explanation": "Because it keeps cells firm, it also helps to support the plant."
+    },
+    {
+     "id": "plant_animal_cells-c4",
+     "front": "What do plastids do in parts of a plant that are not green?",
+     "answer": "They store substances",
+     "explanation": "In green parts the plastids are chloroplasts, which help in photosynthesis."
+    },
+    {
+     "id": "plant_animal_cells-c5",
+     "front": "Cell wall or cell membrane: which one is found in both plant and animal cells?",
+     "answer": "The cell membrane",
+     "explanation": "The cell wall is an extra covering that animal cells do not have."
+    }
+   ]
+  },
+  {
+   "key": "cell_shapes",
+   "name": "Cell shape and function",
+   "questions": [
+    {
+     "id": "cell_shapes-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "cs_a",
+     "prompt": "How would you describe the shape of a human muscle cell from the food pipe?",
+     "options": [
+      "Spindle-shaped",
+      "Very long with branches",
+      "Flat and many-sided",
+      "Round like a ball"
+     ],
+     "correctIndex": 0,
+     "explanation": "These muscle cells are thin and pointed at both ends, like a spindle. The long, branched ones are nerve cells."
+    },
+    {
+     "id": "cell_shapes-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "cs_b",
+     "prompt": "Which cells are thin and flat and form a protective lining?",
+     "options": [
+      "Nerve cells of the arm",
+      "Muscle cells of the stomach",
+      "Cells of the inner cheek",
+      "Water-carrying cells of a stem"
+     ],
+     "correctIndex": 2,
+     "explanation": "The inner surface of the cheek is covered by thin, flat cells that protect what lies below."
+    },
+    {
+     "id": "cell_shapes-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "cs_c",
+     "prompt": "What is another name for a nerve cell?",
+     "answer": "Neuron",
+     "accept": [
+      "neurone",
+      "a neuron",
+      "neurons"
+     ],
+     "explanation": "Neuron is the scientific name for a nerve cell."
+    },
+    {
+     "id": "cell_shapes-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cs_c",
+     "prompt": "Which type of cell carries the message to your brain when you step on a sharp stone?",
+     "answer": "Nerve cell",
+     "accept": [
+      "neuron",
+      "nerve cells",
+      "neurons",
+      "neurone",
+      "a nerve cell"
+     ],
+     "explanation": "Nerve cells, or neurons, pass messages between different parts of the body."
+    },
+    {
+     "id": "cell_shapes-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cs_d",
+     "prompt": "Which type of cell shortens and relaxes to push food towards the stomach?",
+     "answer": "Muscle cell",
+     "accept": [
+      "muscle cells",
+      "muscle",
+      "a muscle cell"
+     ],
+     "explanation": "Muscle cells in the food pipe contract and relax in waves, and this moves the food down."
+    },
+    {
+     "id": "cell_shapes-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cs_e",
+     "prompt": "Besides digestive juices, what do cells in the inner lining of the stomach release to help break down food?",
+     "answer": "Acid",
+     "accept": [
+      "an acid",
+      "stomach acid",
+      "hydrochloric acid"
+     ],
+     "explanation": "The lining cells release acid and digestive juices, which act on the food."
+    },
+    {
+     "id": "cell_shapes-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cs_f",
+     "prompt": "In a plant stem, Tara sees long, hollow, tube-like cells joined end to end. What is their most likely job?",
+     "options": [
+      "Making food using sunlight",
+      "Carrying water up the plant",
+      "Passing messages to the leaves",
+      "Covering and protecting the stem"
+     ],
+     "correctIndex": 1,
+     "explanation": "A row of hollow, tube-like cells works like a pipe, which suits carrying water."
+    },
+    {
+     "id": "cell_shapes-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "cs_g",
+     "prompt": "A medicine stops only the muscle cells of the stomach wall from contracting. What will be affected directly?",
+     "options": [
+      "Release of digestive juices",
+      "Release of acid",
+      "Protection of the cheek lining",
+      "Churning of the food"
+     ],
+     "correctIndex": 3,
+     "explanation": "The muscle cells of the stomach wall churn the food. Juices and acid come from other cells, in the inner lining."
+    },
+    {
+     "id": "cell_shapes-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cs_f",
+     "prompt": "A cell taken from an animal is nearly a metre long and has many fine branches at its ends. What is its most likely job?",
+     "answer": "Carrying messages",
+     "accept": [
+      "carrying messages in the body",
+      "passing messages",
+      "sending messages",
+      "to carry messages",
+      "carrying signals",
+      "nerve cell",
+      "it carries messages"
+     ],
+     "explanation": "A very long, branched cell is a nerve cell. Its shape lets it pass messages between distant parts of the body."
+    },
+    {
+     "id": "cell_shapes-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cs_h",
+     "prompt": "Three cells are described: P is spindle-shaped, Q is flat and thin, R is long and branched. Which one is best suited to contracting?",
+     "answer": "P",
+     "accept": [
+      "cell P",
+      "P, the muscle cell"
+     ],
+     "explanation": "Spindle-shaped cells are muscle cells, which contract and relax. Q suits a lining and R suits carrying messages."
+    },
+    {
+     "id": "cell_shapes-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cs_i",
+     "prompt": "Why does a long, branched shape suit a nerve cell?",
+     "answer": "It can reach distant parts of the body and pass messages between them quickly.",
+     "explanation": "The length covers distance, and the branches connect with other cells."
+    },
+    {
+     "id": "cell_shapes-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "cs_i",
+     "prompt": "Imagine that your nerve cells were small and round, like marbles. Why would they do their job badly?",
+     "answer": "They could not reach far or connect with many parts of the body, so messages would travel poorly.",
+     "explanation": "Carrying messages over a distance needs a long cell with branches."
+    },
+    {
+     "id": "cell_shapes-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cs_j",
+     "prompt": "Why does it help that the cells lining the inside of the cheek are thin and flat?",
+     "answer": "They can fit together as a sheet that covers and protects the surface.",
+     "explanation": "Flat cells spread over a surface like tiles, forming a protective lining."
+    },
+    {
+     "id": "cell_shapes-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cs_k",
+     "prompt": "Which statement about the cells of the human body is correct?",
+     "options": [
+      "They all have the same shape but different colours",
+      "Their shapes differ, but the reason is only chance",
+      "Their shapes suit the different jobs they do",
+      "They all do the same job in different places"
+     ],
+     "correctIndex": 2,
+     "explanation": "Cells vary in shape, size and structure, and these features help them to do their particular jobs."
+    },
+    {
+     "id": "cell_shapes-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cs_l",
+     "prompt": "Which cell is NOT correctly matched with its job?",
+     "options": [
+      "Nerve cell: passing on messages",
+      "Muscle cell: contracting and relaxing",
+      "Tube-like plant cell: carrying water",
+      "Cheek cell: churning food"
+     ],
+     "correctIndex": 3,
+     "explanation": "Cheek cells form a protective lining. Food is churned by muscle cells in the stomach wall."
+    },
+    {
+     "id": "cell_shapes-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cs_m",
+     "prompt": "Assertion (A): The muscle cells of the food pipe can push food down to the stomach.\nReason (R): Muscle cells are able to contract and relax.",
+     "correctIndex": 0,
+     "explanation": "Food moves down because the muscle cells contract and relax one after another, like a wave."
+    }
+   ],
+   "cards": [
+    {
+     "id": "cell_shapes-c1",
+     "front": "Muscle cell or nerve cell: which one is long and branched?",
+     "answer": "The nerve cell",
+     "explanation": "A muscle cell is spindle-shaped, while a nerve cell is very long and has branches."
+    },
+    {
+     "id": "cell_shapes-c2",
+     "front": "What links the shape of a cell to its work?",
+     "answer": "The shape helps the cell to do its particular job",
+     "explanation": "For example, tube-like cells carry water and flat cells form linings."
+    },
+    {
+     "id": "cell_shapes-c3",
+     "front": "Which two kinds of stomach cells work together to digest food?",
+     "answer": "Muscle cells and the cells of the inner lining",
+     "explanation": "Muscle cells churn the food, while lining cells release juices and acid."
+    },
+    {
+     "id": "cell_shapes-c4",
+     "front": "Name some shapes that plant cells can have.",
+     "answer": "Rectangular, oval, elongated or tube-like",
+     "explanation": "Like animal cells, plant cells vary in shape according to their work."
+    },
+    {
+     "id": "cell_shapes-c5",
+     "front": "How does food move down the food pipe?",
+     "answer": "Muscle cells contract and relax in waves",
+     "explanation": "This is possible because these cells are thin and flexible."
+    }
+   ]
+  },
+  {
+   "key": "organisation",
+   "name": "From cell to organism",
+   "questions": [
+    {
+     "id": "organisation-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "og_a",
+     "prompt": "Which list goes from the simplest level of the body to the most complex?",
+     "options": [
+      "Tissue, cell, organ, organism, organ system",
+      "Cell, tissue, organ, organ system, organism",
+      "Cell, organ, tissue, organ system, organism",
+      "Organism, organ system, organ, tissue, cell"
+     ],
+     "correctIndex": 1,
+     "explanation": "Cells form tissues, tissues form organs, organs form organ systems, and these together form the organism."
+    },
+    {
+     "id": "organisation-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "og_b",
+     "prompt": "Which of these is an organ?",
+     "options": [
+      "Stomach",
+      "Nerve cell",
+      "Muscle tissue",
+      "Digestive system"
+     ],
+     "correctIndex": 0,
+     "explanation": "The stomach is made of different tissues working together, so it is an organ. It belongs to the digestive system."
+    },
+    {
+     "id": "organisation-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "og_c",
+     "prompt": "What do we call a group of similar cells that work together?",
+     "answer": "Tissue",
+     "accept": [
+      "a tissue",
+      "tissues"
+     ],
+     "explanation": "Similar cells grouped together form a tissue, such as muscle tissue."
+    },
+    {
+     "id": "organisation-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "og_c",
+     "prompt": "Which level of organisation comes just after the cell and just before the organ?",
+     "answer": "Tissue",
+     "accept": [
+      "a tissue",
+      "tissues",
+      "tissue level"
+     ],
+     "explanation": "Cells group into tissues, and different tissues then make an organ."
+    },
+    {
+     "id": "organisation-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "og_d",
+     "prompt": "What single word describes living things, such as neem trees and cows, whose bodies have many cells?",
+     "answer": "Multicellular",
+     "accept": [
+      "multicellular organisms",
+      "multi-cellular",
+      "many-celled",
+      "multicellular organism"
+     ],
+     "explanation": "'Multi' means many, so a multicellular organism has many cells."
+    },
+    {
+     "id": "organisation-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "og_e",
+     "prompt": "Which single cell does the life of an animal such as a hen begin with?",
+     "answer": "Egg",
+     "accept": [
+      "egg cell",
+      "the egg",
+      "fertilised egg",
+      "an egg",
+      "zygote"
+     ],
+     "explanation": "The egg is a single cell that divides again and again to form the whole body."
+    },
+    {
+     "id": "organisation-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "og_f",
+     "prompt": "The nose, windpipe and lungs work together so that we can breathe. What do they form together?",
+     "options": [
+      "An organ",
+      "A tissue",
+      "An organism",
+      "An organ system"
+     ],
+     "correctIndex": 3,
+     "explanation": "Several organs that share one major function form an organ system."
+    },
+    {
+     "id": "organisation-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "og_g",
+     "prompt": "The stomach has muscle tissue that churns food and a lining tissue that makes juices. What does this show?",
+     "options": [
+      "A tissue is made of different organs",
+      "An organ is made of one kind of cell",
+      "An organ is made of different tissues",
+      "An organ system is made of one organ"
+     ],
+     "correctIndex": 2,
+     "explanation": "The stomach is one organ, and it needs more than one kind of tissue to do its work."
+    },
+    {
+     "id": "organisation-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "og_f",
+     "prompt": "The mouth, food pipe, stomach and intestines share the work of digesting food. Which level of organisation do they make up together?",
+     "answer": "Organ system",
+     "accept": [
+      "an organ system",
+      "system",
+      "digestive system",
+      "organ system level"
+     ],
+     "explanation": "They are separate organs that work together on one major function, so they form an organ system."
+    },
+    {
+     "id": "organisation-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "og_h",
+     "prompt": "A leaf is built from several different tissues that work together. At which level of organisation is a leaf?",
+     "answer": "Organ",
+     "accept": [
+      "an organ",
+      "organ level"
+     ],
+     "explanation": "Different tissues organised to work together make an organ, so a leaf is an organ of the plant."
+    },
+    {
+     "id": "organisation-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "og_i",
+     "prompt": "Why is the cell called the basic unit of life?",
+     "answer": "Every living thing is made of one or more cells, and life processes are carried out in cells.",
+     "explanation": "From bacteria to elephants, all bodies are built from cells, and even a single cell can be a complete living thing."
+    },
+    {
+     "id": "organisation-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "og_i",
+     "prompt": "Why do we often compare a cell in the body to a brick in a building?",
+     "answer": "Cells are the small units that together build up the body, as bricks build up a building.",
+     "explanation": "A building is made of many bricks, and a body is made of many cells. Unlike a brick, though, a cell is alive."
+    },
+    {
+     "id": "organisation-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "og_j",
+     "prompt": "A calf begins life as one cell but is born with billions of cells. How is this possible?",
+     "answer": "The first cell divides again and again to make more and more cells.",
+     "explanation": "The egg cell can divide repeatedly, and the new cells go on to form tissues and organs."
+    },
+    {
+     "id": "organisation-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "og_k",
+     "prompt": "Which statement about the size of cells is correct?",
+     "options": [
+      "Some cells are big enough to see without a microscope",
+      "Every cell is too small to be seen without a microscope",
+      "All the cells in one human body are of the same size",
+      "A large animal always has larger cells than a small one"
+     ],
+     "correctIndex": 0,
+     "explanation": "The yolk of an ostrich egg is a single cell that is easily seen. Large animals mostly have more cells, not bigger ones."
+    },
+    {
+     "id": "organisation-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "og_l",
+     "prompt": "Which of these is NOT a multicellular organism?",
+     "options": [
+      "Mosquito",
+      "Paramecium",
+      "Rose plant",
+      "Earthworm"
+     ],
+     "correctIndex": 1,
+     "explanation": "Paramecium is made of just one cell. Even a small animal such as a mosquito has a great many cells."
+    },
+    {
+     "id": "organisation-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "og_m",
+     "prompt": "Assertion (A): The stomach is an organ.\nReason (R): The stomach releases acid.",
+     "correctIndex": 1,
+     "explanation": "Both statements are true, but the stomach is called an organ because it is made of different tissues that work together, not because it releases acid."
+    }
+   ],
+   "cards": [
+    {
+     "id": "organisation-c1",
+     "front": "What is formed when different tissues work together?",
+     "answer": "An organ",
+     "explanation": "For example, the stomach has muscle tissue and lining tissue."
+    },
+    {
+     "id": "organisation-c2",
+     "front": "What is the largest known single cell?",
+     "answer": "The yolk of an ostrich egg",
+     "explanation": "It is easily seen without a microscope. The shell and the white around it are not part of the cell."
+    },
+    {
+     "id": "organisation-c3",
+     "front": "What do all the organ systems of a body make up together?",
+     "answer": "The organism",
+     "explanation": "This is the highest of the five levels, such as a complete plant or animal."
+    },
+    {
+     "id": "organisation-c4",
+     "front": "How is a multicellular organism different from a unicellular one?",
+     "answer": "It has many cells instead of just one",
+     "explanation": "In a multicellular organism, different cells do special jobs and cooperate."
+    },
+    {
+     "id": "organisation-c5",
+     "front": "Which level is the digestive system: organ, organ system or organism?",
+     "answer": "Organ system",
+     "explanation": "It is a set of organs, such as the stomach and intestines, that work together."
+    }
+   ]
+  },
+  {
+   "key": "microbe_kinds",
+   "name": "Kinds of microorganisms",
+   "questions": [
+    {
+     "id": "microbe_kinds-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "mk_a",
+     "prompt": "Which of these is a fungus made of only one cell?",
+     "options": [
+      "Bread mould",
+      "Amoeba",
+      "Yeast",
+      "Paramecium"
+     ],
+     "correctIndex": 2,
+     "explanation": "Yeast is a unicellular fungus. Bread mould is a fungus with many cells, and the other two are protozoa."
+    },
+    {
+     "id": "microbe_kinds-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "mk_b",
+     "prompt": "To which group of microorganisms do Amoeba and Paramecium belong?",
+     "options": [
+      "Bacteria",
+      "Fungi",
+      "Algae",
+      "Protozoa"
+     ],
+     "correctIndex": 3,
+     "explanation": "Both are single-celled protozoa, often found in pond water."
+    },
+    {
+     "id": "microbe_kinds-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mk_c",
+     "prompt": "Which region is found in a bacterial cell in place of a well-defined nucleus?",
+     "answer": "Nucleoid",
+     "accept": [
+      "the nucleoid",
+      "nucleoid region"
+     ],
+     "explanation": "Bacteria have a nucleoid, which has no membrane around it."
+    },
+    {
+     "id": "microbe_kinds-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 4,
+     "group": "mk_c",
+     "prompt": "Yeast has a proper nucleus but a rod-shaped bacterium does not. What is the bacterium's corresponding region called?",
+     "answer": "Nucleoid",
+     "accept": [
+      "the nucleoid",
+      "nucleoid region"
+     ],
+     "explanation": "The nucleoid is the matching region in bacteria. It is not enclosed by a nuclear membrane."
+    },
+    {
+     "id": "microbe_kinds-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "mk_d",
+     "prompt": "What single word describes a living thing whose whole body is just one cell?",
+     "answer": "Unicellular",
+     "accept": [
+      "single-celled",
+      "single celled",
+      "one-celled",
+      "unicellular organism",
+      "uni-cellular"
+     ],
+     "explanation": "'Uni' means one, so a unicellular organism has one cell that carries out all its life functions."
+    },
+    {
+     "id": "microbe_kinds-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mk_e",
+     "prompt": "Which microscopic agents are not made of cells and can multiply only inside a living cell?",
+     "answer": "Viruses",
+     "accept": [
+      "virus",
+      "a virus"
+     ],
+     "explanation": "Viruses are acellular. They multiply only after entering the cell of a plant, an animal or a bacterium."
+    },
+    {
+     "id": "microbe_kinds-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mk_f",
+     "prompt": "A tiny round organism from damp soil is green because its cell contains chloroplasts. Which kind of microorganism is it?",
+     "options": [
+      "A mould",
+      "An alga",
+      "A yeast",
+      "A protozoan like Amoeba"
+     ],
+     "correctIndex": 1,
+     "explanation": "Algae contain the green pigment chlorophyll. Moulds, yeast and Amoeba do not."
+    },
+    {
+     "id": "microbe_kinds-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "mk_g",
+     "prompt": "A single cell has a cell wall and a cell membrane, but no nuclear membrane. What is it most likely to be?",
+     "options": [
+      "A bacterium",
+      "A yeast cell",
+      "An onion peel cell",
+      "A cheek cell"
+     ],
+     "correctIndex": 0,
+     "explanation": "Of these four, only a bacterium lacks a well-defined nucleus. Yeast and onion cells have both a wall and a nucleus, and cheek cells have no wall."
+    },
+    {
+     "id": "microbe_kinds-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mk_f",
+     "prompt": "In a drop of pond water, Zoya sees one colourless cell that has no fixed shape and keeps changing its outline as it moves. Which microorganism is it?",
+     "answer": "Amoeba",
+     "accept": [
+      "an amoeba",
+      "ameba"
+     ],
+     "explanation": "Amoeba is a single-celled protozoan with an irregular, changing shape."
+    },
+    {
+     "id": "microbe_kinds-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mk_h",
+     "prompt": "White branching threads with tiny black dots spread over a stale, damp roti. To which group of microorganisms does this growth belong?",
+     "answer": "Fungi",
+     "accept": [
+      "fungus",
+      "mould",
+      "moulds",
+      "mold",
+      "bread mould"
+     ],
+     "explanation": "Branching threads that are not green, growing on stale food, are typical of moulds, which are fungi."
+    },
+    {
+     "id": "microbe_kinds-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mk_i",
+     "prompt": "Why can a mould not make its own food the way a green plant does?",
+     "answer": "Its cells have no chloroplasts, so it cannot carry out photosynthesis.",
+     "explanation": "Fungal cells have a cell wall as plant cells do, but they have no chlorophyll to trap sunlight."
+    },
+    {
+     "id": "microbe_kinds-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mk_i",
+     "prompt": "An alga can live in clean, sunlit water, but a mould needs something like bread to grow on. Why?",
+     "answer": "The alga has chlorophyll and makes its own food, while the mould cannot and must feed on other matter.",
+     "explanation": "Without chlorophyll, fungi depend on food made by other living things."
+    },
+    {
+     "id": "microbe_kinds-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "mk_j",
+     "prompt": "Why are viruses treated as different from bacteria and other microorganisms?",
+     "answer": "They are not made of cells and can multiply only inside a living cell.",
+     "explanation": "Bacteria, protozoa, algae and fungi are all made of cells. A virus is not, and it needs a host cell to multiply."
+    },
+    {
+     "id": "microbe_kinds-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mk_k",
+     "prompt": "Which statement about fungi is correct?",
+     "options": [
+      "All fungi are made of a single cell",
+      "Fungal cells have chloroplasts but no cell wall",
+      "Fungal cells have a nucleoid and no nucleus",
+      "Some fungi have one cell and others have many"
+     ],
+     "correctIndex": 3,
+     "explanation": "Yeast is unicellular and moulds are multicellular. Fungal cells have a cell wall and a nucleus, but no chloroplasts."
+    },
+    {
+     "id": "microbe_kinds-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "mk_l",
+     "prompt": "Which of these is NOT true of bacteria?",
+     "options": [
+      "They have a cell wall outside the membrane",
+      "They may be shaped like a rod, comma or spiral",
+      "They have a nucleus enclosed by a membrane",
+      "They carry out all life functions in one cell"
+     ],
+     "correctIndex": 2,
+     "explanation": "Bacteria have a nucleoid instead of a membrane-bound nucleus. The other three statements describe them correctly."
+    },
+    {
+     "id": "microbe_kinds-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mk_m",
+     "prompt": "Assertion (A): All microorganisms are unicellular.\nReason (R): Every bacterium is made of a single cell.",
+     "correctIndex": 3,
+     "explanation": "Bacteria are unicellular, but some microorganisms, such as moulds and some algae, have many cells."
+    }
+   ],
+   "cards": [
+    {
+     "id": "microbe_kinds-c1",
+     "front": "Name the four main groups of microorganisms found in pond water and soil.",
+     "answer": "Bacteria, protozoa, algae and fungi",
+     "explanation": "Viruses are also microscopic, but they are not made of cells."
+    },
+    {
+     "id": "microbe_kinds-c2",
+     "front": "What are the common shapes of bacteria?",
+     "answer": "Spherical, rod, comma and spiral",
+     "explanation": "Some bacteria also have hair-like structures on the outside."
+    },
+    {
+     "id": "microbe_kinds-c3",
+     "front": "Can microorganisms live in hot springs and in snow?",
+     "answer": "Yes, some of them can",
+     "explanation": "Microbes are found almost everywhere: in air, water, soil, extreme places and even our intestine."
+    },
+    {
+     "id": "microbe_kinds-c4",
+     "front": "How do cells of moulds differ from green plant cells?",
+     "answer": "They have a cell wall but no chloroplasts",
+     "explanation": "So fungi cannot make their own food by photosynthesis."
+    },
+    {
+     "id": "microbe_kinds-c5",
+     "front": "Are all microbes harmful?",
+     "answer": "No, many are useful, though some cause disease",
+     "explanation": "Bacteria in our intestine, for example, help in digestion."
+    }
+   ]
+  },
+  {
+   "key": "decomposers",
+   "name": "Microbes that clean the environment",
+   "questions": [
+    {
+     "id": "decomposers-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "dc_a",
+     "prompt": "What is the breaking down of dead leaves into simpler substances by microbes called?",
+     "options": [
+      "Decomposition",
+      "Photosynthesis",
+      "Evaporation",
+      "Germination"
+     ],
+     "correctIndex": 0,
+     "explanation": "In decomposition, microbes break complex substances in dead matter into simpler ones."
+    },
+    {
+     "id": "decomposers-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "dc_b",
+     "prompt": "Which gas in biogas burns and makes it useful as a fuel?",
+     "options": [
+      "Carbon dioxide",
+      "Methane",
+      "Oxygen",
+      "Nitrogen"
+     ],
+     "correctIndex": 1,
+     "explanation": "Biogas is mostly methane and carbon dioxide. Methane is the part that burns; carbon dioxide does not."
+    },
+    {
+     "id": "decomposers-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "dc_c",
+     "prompt": "What nutrient-rich material do we get when vegetable peels rot in a pit of soil?",
+     "answer": "Manure",
+     "accept": [
+      "compost",
+      "natural manure",
+      "humus",
+      "organic manure"
+     ],
+     "explanation": "Soil microbes turn plant waste into manure, which makes the soil more fertile."
+    },
+    {
+     "id": "decomposers-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "dc_c",
+     "prompt": "Name the dark, crumbly product that a gardener digs out months after burying dry leaves.",
+     "answer": "Manure",
+     "accept": [
+      "compost",
+      "natural manure",
+      "leaf manure",
+      "humus",
+      "organic manure",
+      "leaf mould"
+     ],
+     "explanation": "Fungi and bacteria slowly break the leaves down into manure, which is rich in nutrients."
+    },
+    {
+     "id": "decomposers-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "dc_d",
+     "prompt": "Which fuel, a mixture of gases, forms when bacteria break down dung in the absence of oxygen?",
+     "answer": "Biogas",
+     "accept": [
+      "bio gas",
+      "bio-gas",
+      "gobar gas"
+     ],
+     "explanation": "Some bacteria decompose waste without oxygen and release biogas, which can be used for cooking."
+    },
+    {
+     "id": "decomposers-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "dc_e",
+     "prompt": "Which Indian-born scientist developed a special bacterium to break down oil spills?",
+     "answer": "Ananda Mohan Chakrabarty",
+     "accept": [
+      "Chakrabarty",
+      "Ananda Chakrabarty",
+      "A. M. Chakrabarty",
+      "A M Chakrabarty",
+      "Chakraborty",
+      "Ananda Mohan Chakraborty"
+     ],
+     "explanation": "He developed it in 1971, and showed that microbes can help to fight pollution."
+    },
+    {
+     "id": "decomposers-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "dc_f",
+     "prompt": "Leela puts equal amounts of soil and peels in two pots. Pot 1 is kept warm and slightly moist. Pot 2 is kept completely dry. What will she find after three weeks?",
+     "options": [
+      "The peels in pot 2 have rotted more",
+      "The peels have rotted equally in both",
+      "The peels in pot 1 have rotted more",
+      "The peels have not changed in either pot"
+     ],
+     "correctIndex": 2,
+     "explanation": "Microbes need moisture and a suitable temperature to work, so decomposition is faster in pot 1."
+    },
+    {
+     "id": "decomposers-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "dc_g",
+     "prompt": "Suppose all the bacteria and fungi in a forest vanished. What would happen over the next few years?",
+     "options": [
+      "Fallen leaves would turn into manure faster than before",
+      "Trees would grow faster as nothing would use up nutrients",
+      "Dead animals would rot, but fallen leaves would remain",
+      "Dead matter would pile up and the soil would become poorer"
+     ],
+     "correctIndex": 3,
+     "explanation": "Without decomposers, dead matter would not be broken down and its nutrients would not return to the soil."
+    },
+    {
+     "id": "decomposers-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "dc_f",
+     "prompt": "Two equal heaps of leaves and soil are damp. Heap X stays outdoors at 30 °C and heap Y is kept in a freezer. Which heap will turn into manure sooner?",
+     "answer": "Heap X",
+     "accept": [
+      "X",
+      "the heap outdoors",
+      "heap X, outdoors"
+     ],
+     "explanation": "Microbes work well in warm, moist conditions. In a freezer they hardly act at all."
+    },
+    {
+     "id": "decomposers-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "dc_h",
+     "prompt": "Suresh buries a banana peel, a steel spoon and a dry leaf in moist soil. Which one will still be there, almost unchanged, after three months?",
+     "answer": "The steel spoon",
+     "accept": [
+      "steel spoon",
+      "spoon",
+      "the spoon"
+     ],
+     "explanation": "Microbes decompose plant matter such as peels and leaves, but they cannot decompose steel."
+    },
+    {
+     "id": "decomposers-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "dc_i",
+     "prompt": "Why does the soil under a tree become richer when fallen leaves rot there?",
+     "answer": "Microbes break the leaves down and release their nutrients into the soil.",
+     "explanation": "Decomposition turns complex substances in leaves into simple nutrients that plants can use again."
+    },
+    {
+     "id": "decomposers-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "dc_i",
+     "prompt": "A dead bird lies on the forest floor. Why can nearby plants use its nutrients only after microbes have acted on it?",
+     "answer": "Microbes break its complex substances into simple nutrients, which enter the soil for roots to absorb.",
+     "explanation": "Roots cannot take in the complex substances of a body directly. Decomposition makes them simple enough."
+    },
+    {
+     "id": "decomposers-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "dc_j",
+     "prompt": "Why is the tank of a biogas plant kept closed so that air cannot enter?",
+     "answer": "The bacteria that make biogas work only where there is no oxygen.",
+     "explanation": "These bacteria decompose waste in the absence of oxygen. The closed tank also keeps the gas from escaping."
+    },
+    {
+     "id": "decomposers-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "dc_k",
+     "prompt": "Which statement about biogas is correct?",
+     "options": [
+      "It is pure methane with no other gas present",
+      "It is a mixture that is mainly methane and carbon dioxide",
+      "It is made by algae with the help of sunlight",
+      "It is made best where plenty of oxygen is present"
+     ],
+     "correctIndex": 1,
+     "explanation": "Biogas is a mixture of gases released by bacteria that decompose waste without oxygen."
+    },
+    {
+     "id": "decomposers-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "dc_l",
+     "prompt": "Which of these does NOT happen because of decomposers?",
+     "options": [
+      "Plastic bags in soil rot away within weeks",
+      "Cow dung slowly turns into manure",
+      "Nutrients of dead plants return to the soil",
+      "Fallen leaves disappear over some months"
+     ],
+     "correctIndex": 0,
+     "explanation": "Decomposers act on plant and animal matter. Ordinary plastic bags last in the soil for many years."
+    },
+    {
+     "id": "decomposers-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "dc_m",
+     "prompt": "Assertion (A): Microorganisms help to keep our surroundings clean.\nReason (R): Some microorganisms can live in hot springs.",
+     "correctIndex": 1,
+     "explanation": "Both are true, but microorganisms clean the surroundings by breaking down waste. Living in hot springs has nothing to do with it."
+    }
+   ],
+   "cards": [
+    {
+     "id": "decomposers-c1",
+     "front": "Which two groups of soil microbes do most of the work of making manure?",
+     "answer": "Bacteria and fungi",
+     "explanation": "They feed on plant and animal waste and break it into simpler substances."
+    },
+    {
+     "id": "decomposers-c2",
+     "front": "What conditions help manure to form quickly?",
+     "answer": "Suitable warmth and enough moisture",
+     "explanation": "Microbes slow down when it is too cold or too dry."
+    },
+    {
+     "id": "decomposers-c3",
+     "front": "Give three uses of biogas.",
+     "answer": "Cooking, heating and generating electricity",
+     "explanation": "It can also be used to run vehicles, because the methane in it burns."
+    },
+    {
+     "id": "decomposers-c4",
+     "front": "What does the Vedic word 'Krimi' refer to?",
+     "answer": "Tiny living beings, both visible and invisible",
+     "explanation": "Ancient Indian texts mention that some of them are useful and others harmful."
+    },
+    {
+     "id": "decomposers-c5",
+     "front": "How do microbes recycle nutrients in nature?",
+     "answer": "They break down dead matter and return nutrients to soil",
+     "explanation": "Plants take up these nutrients again, so the same materials are used over and over."
+    }
+   ]
+  },
+  {
+   "key": "food_microbes",
+   "name": "Microbes in our food",
+   "questions": [
+    {
+     "id": "food_microbes-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "fm_a",
+     "prompt": "Which gas makes bread dough rise when yeast is added?",
+     "options": [
+      "Oxygen",
+      "Methane",
+      "Nitrogen",
+      "Carbon dioxide"
+     ],
+     "correctIndex": 3,
+     "explanation": "Yeast releases carbon dioxide as it breaks down sugar, and the gas bubbles puff up the dough."
+    },
+    {
+     "id": "food_microbes-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "fm_b",
+     "prompt": "Which microorganism turns milk into curd?",
+     "options": [
+      "Rhizobium",
+      "Yeast",
+      "Lactobacillus",
+      "Spirulina"
+     ],
+     "correctIndex": 2,
+     "explanation": "Lactobacillus is a bacterium present in curd. It ferments milk and sets it."
+    },
+    {
+     "id": "food_microbes-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "fm_c",
+     "prompt": "What do curd bacteria produce that makes curd taste sour?",
+     "answer": "Lactic acid",
+     "accept": [
+      "the lactic acid"
+     ],
+     "explanation": "The bacteria change the sugar in milk into lactic acid, which is sour."
+    },
+    {
+     "id": "food_microbes-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "fm_c",
+     "prompt": "Yeast gives off alcohol during fermentation. What does Lactobacillus make instead?",
+     "answer": "Lactic acid",
+     "accept": [
+      "the lactic acid"
+     ],
+     "explanation": "Lactobacillus ferments the sugar in milk to lactic acid, not alcohol."
+    },
+    {
+     "id": "food_microbes-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "fm_d",
+     "prompt": "Which single-celled fungus does a baker add to make bread soft and spongy?",
+     "answer": "Yeast",
+     "accept": [
+      "the yeast",
+      "baker's yeast",
+      "bakers yeast"
+     ],
+     "explanation": "Yeast is a unicellular fungus. The gas it releases makes the dough spongy."
+    },
+    {
+     "id": "food_microbes-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "fm_e",
+     "prompt": "What is the sugar naturally present in milk called?",
+     "answer": "Lactose",
+     "accept": [
+      "milk sugar"
+     ],
+     "explanation": "Curd bacteria feed on lactose and change it into lactic acid."
+    },
+    {
+     "id": "food_microbes-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "fm_f",
+     "prompt": "Nazia stirs a spoon of curd into four bowls of milk and leaves them for eight hours. Which bowl will set best?",
+     "options": [
+      "Lukewarm milk kept in a warm corner",
+      "Cold milk kept in the refrigerator",
+      "Lukewarm milk kept in the freezer",
+      "Boiling hot milk kept on a low flame"
+     ],
+     "correctIndex": 0,
+     "explanation": "Curd bacteria grow well in warm conditions. Cold slows them down, and boiling heat kills them."
+    },
+    {
+     "id": "food_microbes-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "fm_g",
+     "prompt": "Rahul makes two doughs with flour, sugar and warm water. He adds live yeast to one, and yeast that was boiled and cooled to the other. What will he see after four hours?",
+     "options": [
+      "Only the dough with boiled yeast has risen",
+      "Only the dough with live yeast has risen",
+      "Both have risen equally, as both have sugar",
+      "Neither has risen, as yeast needs cold water"
+     ],
+     "correctIndex": 1,
+     "explanation": "Boiling kills yeast. Only living yeast respires and releases the carbon dioxide that makes dough rise."
+    },
+    {
+     "id": "food_microbes-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "fm_f",
+     "prompt": "On a freezing night, Dolma mixes a little curd into lukewarm milk. Should she wrap the bowl in a blanket or leave it on the cold window sill to get good curd?",
+     "answer": "Wrap it in a blanket",
+     "accept": [
+      "wrap the bowl in a blanket",
+      "blanket",
+      "wrap it",
+      "in a blanket",
+      "wrap the bowl"
+     ],
+     "explanation": "The blanket keeps the milk warm, and Lactobacillus multiplies well in warm conditions."
+    },
+    {
+     "id": "food_microbes-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "fm_h",
+     "prompt": "Yeast is kept in warm sugar solution, and the gas it gives off is bubbled through lime water. What change is seen in the lime water?",
+     "answer": "It turns milky",
+     "accept": [
+      "milky",
+      "turns milky",
+      "lime water turns milky",
+      "it becomes milky",
+      "it turns cloudy",
+      "cloudy",
+      "it turns white"
+     ],
+     "explanation": "Yeast gives off carbon dioxide, and this gas turns lime water milky."
+    },
+    {
+     "id": "food_microbes-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "fm_i",
+     "prompt": "Why does plenty of salt keep lemon pickle from spoiling for months?",
+     "answer": "Microorganisms cannot grow where there is so much salt.",
+     "explanation": "Salt in high amounts acts as a preservative because it stops microbes from growing on the food."
+    },
+    {
+     "id": "food_microbes-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "fm_i",
+     "prompt": "Fresh mango pieces spoil in a few days, but mango murabba lasts for months. Why?",
+     "answer": "The large amount of sugar in murabba does not let microorganisms grow.",
+     "explanation": "Sugar in high concentration is a preservative, just like salt."
+    },
+    {
+     "id": "food_microbes-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "fm_j",
+     "prompt": "Why does dough with yeast become soft and fluffy after a few hours in a warm place?",
+     "answer": "The yeast releases carbon dioxide, whose bubbles make the dough swell.",
+     "explanation": "As yeast breaks down sugar for energy, it gives off carbon dioxide that gets trapped in the dough."
+    },
+    {
+     "id": "food_microbes-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "fm_k",
+     "prompt": "Which statement about fermentation is correct?",
+     "options": [
+      "Yeast and curd bacteria both make mainly lactic acid",
+      "Yeast makes oxygen, while curd bacteria make alcohol",
+      "Yeast makes alcohol, while curd bacteria make lactic acid",
+      "Yeast and curd bacteria both work best when chilled"
+     ],
+     "correctIndex": 2,
+     "explanation": "The products differ: yeast gives carbon dioxide and a little alcohol, while Lactobacillus gives lactic acid. Both work well in warm conditions."
+    },
+    {
+     "id": "food_microbes-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "fm_l",
+     "prompt": "Which of these foods is NOT made with the help of microbes?",
+     "options": [
+      "Dosa",
+      "Curd",
+      "Bread",
+      "Boiled rice"
+     ],
+     "correctIndex": 3,
+     "explanation": "Rice is simply cooked in water. Dosa batter, curd and bread dough are all fermented by microbes."
+    },
+    {
+     "id": "food_microbes-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "fm_m",
+     "prompt": "Assertion (A): Milk mixed with a little curd does not set well in a refrigerator.\nReason (R): Lactobacillus grows best in cold conditions.",
+     "correctIndex": 2,
+     "explanation": "The milk stays unset because Lactobacillus grows well in warmth, not in the cold."
+    }
+   ],
+   "cards": [
+    {
+     "id": "food_microbes-c1",
+     "front": "Why is a pinch of sugar added along with yeast to dough?",
+     "answer": "Yeast uses the sugar as food",
+     "explanation": "It breaks the sugar down for energy and releases carbon dioxide."
+    },
+    {
+     "id": "food_microbes-c2",
+     "front": "Why does yeast dough have a slightly different smell?",
+     "answer": "Yeast makes a small amount of alcohol",
+     "explanation": "The alcohol forms along with carbon dioxide while the yeast respires."
+    },
+    {
+     "id": "food_microbes-c3",
+     "front": "Is Lactobacillus a fungus or a bacterium?",
+     "answer": "A bacterium",
+     "explanation": "Yeast is a fungus. Both are used in fermenting food."
+    },
+    {
+     "id": "food_microbes-c4",
+     "front": "Name two breakfast foods whose batter is fermented by bacteria.",
+     "answer": "Idli and dosa",
+     "explanation": "Lactobacillus and other microbes help the batter to rise and turn slightly sour."
+    },
+    {
+     "id": "food_microbes-c5",
+     "front": "Name two common kitchen substances that act as preservatives.",
+     "answer": "Salt and sugar",
+     "explanation": "In high concentration they do not allow microbes to grow."
+    }
+   ]
+  },
+  {
+   "key": "rhizobium_microalgae",
+   "name": "Rhizobium and microalgae",
+   "questions": [
+    {
+     "id": "rhizobium_microalgae-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "rm_a",
+     "prompt": "Where do Rhizobium bacteria live and help plants?",
+     "options": [
+      "In the leaves of wheat plants",
+      "In the root nodules of pea plants",
+      "In the flowers of mustard plants",
+      "In the stems of sugarcane plants"
+     ],
+     "correctIndex": 1,
+     "explanation": "Rhizobium lives in swellings on the roots of legumes such as peas, beans and lentils."
+    },
+    {
+     "id": "rhizobium_microalgae-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "rm_b",
+     "prompt": "Which of these is a microalga that people take as a health supplement?",
+     "options": [
+      "Rhizobium",
+      "Lactobacillus",
+      "Spirulina",
+      "Paramecium"
+     ],
+     "correctIndex": 2,
+     "explanation": "Spirulina is rich in protein. Rhizobium and Lactobacillus are bacteria, and Paramecium is a protozoan."
+    },
+    {
+     "id": "rhizobium_microalgae-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "rm_c",
+     "prompt": "Which gas do Rhizobium bacteria take from the air and make usable for plants?",
+     "answer": "Nitrogen",
+     "accept": [
+      "nitrogen gas",
+      "N2"
+     ],
+     "explanation": "Rhizobium traps nitrogen from the air and changes it into a form that the plant can use."
+    },
+    {
+     "id": "rhizobium_microalgae-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "rm_c",
+     "prompt": "Which element, often supplied to wheat through fertilisers, do bean plants get with the help of bacteria in their roots?",
+     "answer": "Nitrogen",
+     "accept": [
+      "N"
+     ],
+     "explanation": "Bacteria in bean roots trap nitrogen from the air, so beans need little nitrogen fertiliser."
+    },
+    {
+     "id": "rhizobium_microalgae-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "rm_d",
+     "prompt": "What are the small swellings on the roots of a gram plant called?",
+     "answer": "Root nodules",
+     "accept": [
+      "nodules",
+      "nodule",
+      "root nodule"
+     ],
+     "explanation": "Root nodules form on legumes and contain Rhizobium bacteria."
+    },
+    {
+     "id": "rhizobium_microalgae-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "rm_e",
+     "prompt": "Microalgae produce more than half of the Earth's supply of a gas that we breathe. Which gas?",
+     "answer": "Oxygen",
+     "accept": [
+      "oxygen gas",
+      "O2"
+     ],
+     "explanation": "Microalgae release oxygen while making their food with the help of sunlight."
+    },
+    {
+     "id": "rhizobium_microalgae-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "rm_f",
+     "prompt": "After a maize harvest, a field is low in nitrogen. Which crop should be sown next to improve the soil naturally?",
+     "options": [
+      "Wheat",
+      "Rice",
+      "Mustard",
+      "Moong"
+     ],
+     "correctIndex": 3,
+     "explanation": "Moong is a legume with Rhizobium in its root nodules, so it adds nitrogen to the soil. The others use up nitrogen."
+    },
+    {
+     "id": "rhizobium_microalgae-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "rm_g",
+     "prompt": "Waste from a factory kills most of the microalgae in a lake. What is the most likely effect on the small fish there?",
+     "options": [
+      "They get less food and less oxygen",
+      "They get more food as the water clears",
+      "They begin to make their own food",
+      "They are not affected in any way"
+     ],
+     "correctIndex": 0,
+     "explanation": "Microalgae are food for many water animals and also release oxygen, so losing them harms the fish."
+    },
+    {
+     "id": "rhizobium_microalgae-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "rm_f",
+     "prompt": "Harpreet wants to raise the nitrogen in her soil without fertiliser. She has seeds of cotton, lentil and barley. Which should she sow?",
+     "answer": "Lentil",
+     "accept": [
+      "lentils",
+      "the lentil",
+      "lentil seeds"
+     ],
+     "explanation": "Lentil is a legume. Rhizobium in its root nodules traps nitrogen from the air."
+    },
+    {
+     "id": "rhizobium_microalgae-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "rm_h",
+     "prompt": "A glass tank of water with green microalgae is moved from a bright room to a completely dark cupboard. Which gas will the algae stop releasing?",
+     "answer": "Oxygen",
+     "accept": [
+      "oxygen gas",
+      "O2"
+     ],
+     "explanation": "Microalgae release oxygen while making food, and this needs light. In the dark, food-making stops."
+    },
+    {
+     "id": "rhizobium_microalgae-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "rm_i",
+     "prompt": "Why can gram be grown with very little nitrogen fertiliser?",
+     "answer": "Rhizobium bacteria in its root nodules trap nitrogen from the air for the plant.",
+     "explanation": "Gram is a legume, so it gets nitrogen with the help of these bacteria."
+    },
+    {
+     "id": "rhizobium_microalgae-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "rm_i",
+     "prompt": "A farmer finds that her maize grows better in a field where peas were grown the season before. Why?",
+     "answer": "Bacteria in the pea roots added nitrogen to the soil, which the maize could use.",
+     "explanation": "Rhizobium in the root nodules of peas traps nitrogen from the air. This is why legumes are grown in rotation with other crops."
+    },
+    {
+     "id": "rhizobium_microalgae-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "rm_j",
+     "prompt": "Microalgae are too small to see, yet scientists want them protected from pollution. Give one reason why they matter so much.",
+     "answer": "They produce a large share of the Earth's oxygen and are food for many water animals.",
+     "explanation": "If microalgae decline, both the oxygen balance and the food supply of water animals suffer."
+    },
+    {
+     "id": "rhizobium_microalgae-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "rm_k",
+     "prompt": "Which statement about microalgae is correct?",
+     "options": [
+      "They can live only in the water of the sea",
+      "They feed on dead leaves, just as moulds do",
+      "They can make their own food using sunlight",
+      "They take in oxygen but never give it out"
+     ],
+     "correctIndex": 2,
+     "explanation": "Microalgae make their food as plants do and release oxygen. They live in water, in soil, in air and even on trees."
+    },
+    {
+     "id": "rhizobium_microalgae-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "rm_l",
+     "prompt": "Which of these is NOT a use of microalgae?",
+     "options": [
+      "Helping to clean water",
+      "Setting milk into curd",
+      "Making biofuel",
+      "Providing food for water animals"
+     ],
+     "correctIndex": 1,
+     "explanation": "Milk is set into curd by bacteria such as Lactobacillus, not by microalgae."
+    },
+    {
+     "id": "rhizobium_microalgae-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "rm_m",
+     "prompt": "Assertion (A): Growing beans can increase the nitrogen in the soil.\nReason (R): Bacteria in the root nodules of beans trap nitrogen from the air.",
+     "correctIndex": 0,
+     "explanation": "The nitrogen trapped by Rhizobium in the root nodules is what enriches the soil."
+    }
+   ],
+   "cards": [
+    {
+     "id": "rhizobium_microalgae-c1",
+     "front": "How do Rhizobium bacteria help a farmer save money?",
+     "answer": "They reduce the need for nitrogen fertiliser",
+     "explanation": "They supply legume crops with nitrogen from the air and leave the soil richer."
+    },
+    {
+     "id": "rhizobium_microalgae-c2",
+     "front": "Name three legumes that have root nodules.",
+     "answer": "Peas, beans and lentils",
+     "explanation": "Their nodules contain Rhizobium. Wheat and rice do not have such nodules."
+    },
+    {
+     "id": "rhizobium_microalgae-c3",
+     "front": "Name three microalgae used by people.",
+     "answer": "Spirulina, Chlorella and diatoms",
+     "explanation": "They are used in health supplements and medicines."
+    },
+    {
+     "id": "rhizobium_microalgae-c4",
+     "front": "What makes Spirulina a 'superfood'?",
+     "answer": "It is very rich in protein and low in fat",
+     "explanation": "Protein makes up more than half of its dry weight, and it has little sugar."
+    },
+    {
+     "id": "rhizobium_microalgae-c5",
+     "front": "Name three things that threaten microalgae.",
+     "answer": "Pollution, climate change and loss of habitat",
+     "explanation": "Protecting microalgae helps to keep the oxygen balance of the Earth."
+    }
+   ]
+  }
+ ]
+}

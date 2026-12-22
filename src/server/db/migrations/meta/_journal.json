@@ -232,6 +232,13 @@
       "when": 1797499557727,
       "tag": "0032_daily_email",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797914661478,
+      "tag": "0033_mobile_chapters",
+      "breakpoints": true
     }
   ]
 }

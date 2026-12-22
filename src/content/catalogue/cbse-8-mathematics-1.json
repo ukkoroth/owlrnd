@@ -1,0 +1,2381 @@
+{
+ "id": "cbse-8-mathematics-1",
+ "board": "cbse",
+ "classLevel": 8,
+ "subject": "mathematics",
+ "number": 1,
+ "title": "A Square and A Cube",
+ "topics": [
+  {
+   "key": "square_numbers",
+   "name": "Square numbers and their factors",
+   "questions": [
+    {
+     "id": "square_numbers-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "sn_a",
+     "prompt": "Which of these is a perfect square?",
+     "options": [
+      "159",
+      "179",
+      "169",
+      "189"
+     ],
+     "correctIndex": 2,
+     "explanation": "169 = 13 × 13, so it is a natural number multiplied by itself."
+    },
+    {
+     "id": "square_numbers-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "sn_b",
+     "prompt": "Which of these numbers has an odd number of factors?",
+     "options": [
+      "196",
+      "186",
+      "190",
+      "198"
+     ],
+     "correctIndex": 0,
+     "explanation": "196 = 14 × 14, so 14 is its own partner and the count of factors is odd. The other three are not squares."
+    },
+    {
+     "id": "square_numbers-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "sn_c",
+     "prompt": "What do we call the result of multiplying a natural number by itself?",
+     "answer": "A perfect square",
+     "accept": [
+      "perfect square",
+      "square number",
+      "a square number",
+      "square",
+      "a square",
+      "its square"
+     ],
+     "explanation": "A natural number times itself gives a perfect square, for example 6 × 6 = 36."
+    },
+    {
+     "id": "square_numbers-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "sn_d",
+     "prompt": "How do we read 7^2 aloud?",
+     "answer": "7 squared",
+     "accept": [
+      "seven squared",
+      "square of 7",
+      "the square of 7",
+      "square of seven",
+      "the square of seven",
+      "7 to the power 2",
+      "7 to the power of 2",
+      "7 raised to the power 2"
+     ],
+     "explanation": "The small raised 2 means 7 × 7, and it is read as 7 squared."
+    },
+    {
+     "id": "square_numbers-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sn_e",
+     "prompt": "What kind of natural number always has an odd number of factors?",
+     "answer": "A perfect square",
+     "accept": [
+      "perfect square",
+      "perfect squares",
+      "square number",
+      "square numbers",
+      "a square number",
+      "square",
+      "squares",
+      "a square"
+     ],
+     "explanation": "Only a perfect square has a factor that is its own partner, which makes the count odd."
+    },
+    {
+     "id": "square_numbers-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sn_e",
+     "prompt": "Factors usually pair up with a different partner. In which numbers is one factor paired with itself?",
+     "answer": "Perfect squares",
+     "accept": [
+      "perfect square",
+      "a perfect square",
+      "square numbers",
+      "square number",
+      "a square number",
+      "squares",
+      "the squares"
+     ],
+     "explanation": "In a perfect square such as 25 = 5 × 5, the factor 5 is its own partner."
+    },
+    {
+     "id": "square_numbers-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sn_f",
+     "prompt": "40 switches are off. Helper 1 flips every switch, helper 2 flips every 2nd switch, helper 3 every 3rd, and so on up to helper 40. Which of these switches is on at the end?",
+     "options": [
+      "Switch 24",
+      "Switch 30",
+      "Switch 38",
+      "Switch 36"
+     ],
+     "correctIndex": 3,
+     "explanation": "A switch is flipped once for each factor of its number. 36 is a perfect square, so it is flipped an odd number of times and stays on."
+    },
+    {
+     "id": "square_numbers-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "sn_g",
+     "prompt": "A square table top has sides of 1.5 m. What is its area?",
+     "options": [
+      "1.25 sq. m",
+      "2.25 sq. m",
+      "3 sq. m",
+      "6 sq. m"
+     ],
+     "correctIndex": 1,
+     "explanation": "Area is side × side, and 1.5 × 1.5 = 2.25."
+    },
+    {
+     "id": "square_numbers-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sn_f",
+     "prompt": "60 lamps are all off. Child 1 presses the switch of every lamp, child 2 of every second lamp, child 3 of every third lamp, and so on up to child 60. How many lamps are glowing at the end?",
+     "answer": "7",
+     "accept": [
+      "seven",
+      "7 lamps",
+      "seven lamps"
+     ],
+     "explanation": "Only lamps with perfect square numbers are pressed an odd number of times: 1, 4, 9, 16, 25, 36 and 49."
+    },
+    {
+     "id": "square_numbers-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sn_g",
+     "prompt": "A square stamp has sides of 3/4 inch. Find its area in square inches.",
+     "answer": "9/16 square inch",
+     "accept": [
+      "9/16",
+      "9/16 square inches",
+      "9/16 sq. inch",
+      "9/16 sq inches",
+      "0.5625",
+      "0.5625 square inch",
+      "0.5625 square inches"
+     ],
+     "explanation": "3/4 × 3/4 = 9/16: square the numerator and square the denominator."
+    },
+    {
+     "id": "square_numbers-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sn_h",
+     "prompt": "Why does 100 have an odd number of factors?",
+     "answer": "10 is paired with itself because 10 × 10 = 100, while every other factor has a different partner.",
+     "explanation": "All the other factors come in twos, such as 4 and 25. The single 10 makes the count odd."
+    },
+    {
+     "id": "square_numbers-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sn_h",
+     "prompt": "Dev says 81 must have an even number of factors because factors come in pairs. Why is he wrong?",
+     "answer": "In 9 × 9 = 81 the two factors are the same, so 9 is counted only once.",
+     "explanation": "The factors of 81 are 1, 3, 9, 27 and 81. That is five, because 9 is its own partner."
+    },
+    {
+     "id": "square_numbers-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 2,
+     "group": "sn_i",
+     "prompt": "Why are numbers such as 9 and 16 named after a shape, the square?",
+     "answer": "That many equal small squares can be arranged to form a full square, 3 by 3 or 4 by 4.",
+     "explanation": "The number gives the area of a square whose side is a whole number: 9 for side 3 and 16 for side 4."
+    },
+    {
+     "id": "square_numbers-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "sn_j",
+     "prompt": "Which statement about the number of factors is correct?",
+     "options": [
+      "Every number with an even number of factors is prime.",
+      "Every perfect square has exactly three factors.",
+      "A larger number always has more factors than a smaller one.",
+      "A number with exactly 9 factors must be a perfect square."
+     ],
+     "correctIndex": 3,
+     "explanation": "9 is odd, and only perfect squares have an odd number of factors. For example, 36 has nine factors."
+    },
+    {
+     "id": "square_numbers-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "sn_k",
+     "prompt": "Three of these numbers are perfect squares. Which one is NOT?",
+     "options": [
+      "1",
+      "400",
+      "1000",
+      "900"
+     ],
+     "correctIndex": 2,
+     "explanation": "31 × 31 = 961 and 32 × 32 = 1024, so no natural number squared gives 1000. The others are 1^2, 20^2 and 30^2."
+    },
+    {
+     "id": "square_numbers-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sn_l",
+     "prompt": "Assertion (A): 64 has an odd number of factors.\nReason (R): 64 is an even number.",
+     "correctIndex": 1,
+     "explanation": "Both are true, but the count is odd because 64 = 8 × 8 is a perfect square. Being even has nothing to do with it."
+    }
+   ],
+   "cards": [
+    {
+     "id": "square_numbers-c1",
+     "front": "How can you tell that 225 has an odd number of factors without listing them?",
+     "answer": "225 = 15 × 15, so it is a perfect square.",
+     "explanation": "Perfect squares are the only numbers with an odd number of factors, because one factor pairs with itself."
+    },
+    {
+     "id": "square_numbers-c2",
+     "front": "What are partner factors?",
+     "answer": "Two factors whose product is the number",
+     "explanation": "For 24, the partners are 1 and 24, 2 and 12, 3 and 8, and 4 and 6."
+    },
+    {
+     "id": "square_numbers-c3",
+     "front": "What is 0.6 × 0.6? Watch the decimal point.",
+     "answer": "0.36",
+     "explanation": "6 × 6 = 36, and the product has two decimal places. So the square of 0.6 is smaller than 0.6."
+    },
+    {
+     "id": "square_numbers-c4",
+     "front": "A number has exactly three factors. What special kind of number is it?",
+     "answer": "The square of a prime number",
+     "explanation": "For example, 25 has only the factors 1, 5 and 25. The middle factor is the prime."
+    },
+    {
+     "id": "square_numbers-c5",
+     "front": "Which numbers from 1 to 50 are perfect squares?",
+     "answer": "1, 4, 9, 16, 25, 36, 49",
+     "explanation": "They are the squares of 1 to 7. The next one, 8 × 8 = 64, is already past 50."
+    }
+   ]
+  },
+  {
+   "key": "square_patterns",
+   "name": "Last digits and zeros of squares",
+   "questions": [
+    {
+     "id": "square_patterns-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "sp_a",
+     "prompt": "Which digit can never be the units digit of a perfect square?",
+     "options": [
+      "4",
+      "7",
+      "5",
+      "9"
+     ],
+     "correctIndex": 1,
+     "explanation": "Squares end only in 0, 1, 4, 5, 6 or 9, so 7 is impossible."
+    },
+    {
+     "id": "square_patterns-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "sp_b",
+     "prompt": "Which number can you reject as a perfect square just by looking at its units digit?",
+     "options": [
+      "5,476",
+      "5,481",
+      "5,485",
+      "5,483"
+     ],
+     "correctIndex": 3,
+     "explanation": "No perfect square ends in 3. The digits 1, 5 and 6 are possible endings, so the others would need more checking."
+    },
+    {
+     "id": "square_patterns-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "sp_c",
+     "prompt": "How many different digits are possible in the units place of a perfect square?",
+     "answer": "6",
+     "accept": [
+      "six",
+      "6 digits",
+      "six digits"
+     ],
+     "explanation": "The possible digits are 0, 1, 4, 5, 6 and 9, which makes six."
+    },
+    {
+     "id": "square_patterns-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sp_c",
+     "prompt": "List all the digits with which no perfect square ends.",
+     "answer": "2, 3, 7 and 8",
+     "accept": [
+      "2, 3, 7, 8",
+      "2,3,7,8"
+     ],
+     "explanation": "Squaring 0 to 9 gives only the endings 0, 1, 4, 5, 6 and 9. The digits 2, 3, 7 and 8 never appear."
+    },
+    {
+     "id": "square_patterns-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sp_d",
+     "prompt": "A number has exactly four zeros at its end. How many zeros will be at the end of its square?",
+     "answer": "8",
+     "accept": [
+      "eight",
+      "8 zeros",
+      "eight zeros"
+     ],
+     "explanation": "Squaring doubles the number of zeros at the end, so four zeros become eight."
+    },
+    {
+     "id": "square_patterns-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sp_d",
+     "prompt": "A perfect square is a multiple of 10. What must be true about how many zeros it has at the end?",
+     "answer": "The number of zeros is even",
+     "accept": [
+      "even",
+      "it is even",
+      "even number",
+      "an even number",
+      "always even",
+      "it must be even"
+     ],
+     "explanation": "The square has twice as many end zeros as the number that was squared, and twice any number is even."
+    },
+    {
+     "id": "square_patterns-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sp_e",
+     "prompt": "Which of these squares has 6 in its units place?",
+     "options": [
+      "84^2",
+      "83^2",
+      "85^2",
+      "88^2"
+     ],
+     "correctIndex": 0,
+     "explanation": "4 × 4 = 16, so 84^2 ends in 6. The others end in 9, 5 and 4."
+    },
+    {
+     "id": "square_patterns-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sp_f",
+     "prompt": "Only one of these numbers is a perfect square. Use the zeros at the end to find it.",
+     "options": [
+      "640",
+      "64,000",
+      "6,40,000",
+      "64,00,000"
+     ],
+     "correctIndex": 2,
+     "explanation": "6,40,000 ends in four zeros and equals 800 × 800. The others end in an odd number of zeros."
+    },
+    {
+     "id": "square_patterns-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sp_e",
+     "prompt": "Without multiplying fully, find the units digit of 237^2.",
+     "answer": "9",
+     "accept": [
+      "nine"
+     ],
+     "explanation": "Only the units digit matters: 7 × 7 = 49, which ends in 9."
+    },
+    {
+     "id": "square_patterns-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 2,
+     "group": "sp_f",
+     "prompt": "What is the square of 600?",
+     "answer": "360000",
+     "accept": [
+      "3,60,000",
+      "360,000",
+      "3.6 lakh"
+     ],
+     "explanation": "6 × 6 = 36, and the two zeros of 600 become four zeros."
+    },
+    {
+     "id": "square_patterns-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sp_g",
+     "prompt": "A number ends in 6. Why is that not enough to call it a perfect square?",
+     "answer": "Some numbers that are not squares also end in 6, such as 46.",
+     "explanation": "The units digit can only rule a number out. It can never prove that the number is a square."
+    },
+    {
+     "id": "square_patterns-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sp_g",
+     "prompt": "Ritu says 5,039 has to be a perfect square, since 9 is a possible last digit for squares. What is wrong with her reasoning?",
+     "answer": "A last digit of 9 is possible for squares but does not prove it, since 19 and 29 also end in 9 and are not squares.",
+     "explanation": "5,039 lies between 70^2 = 4,900 and 71^2 = 5,041, so it is not a square even though it ends in 9."
+    },
+    {
+     "id": "square_patterns-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sp_h",
+     "prompt": "Why can you say at once that 9,000 is not a perfect square, although 9 is one?",
+     "answer": "It ends in three zeros, and a perfect square can only end in an even number of zeros.",
+     "explanation": "A number's zeros double when it is squared, so an odd count such as three can never appear."
+    },
+    {
+     "id": "square_patterns-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sp_i",
+     "prompt": "Which rule about squaring a natural number and looking at its last digit is correct?",
+     "options": [
+      "The square of a number ending in 4 also ends in 4.",
+      "The square of an odd number is always odd.",
+      "Every number that ends in 5 is a perfect square.",
+      "The square of a number ending in 9 also ends in 9."
+     ],
+     "correctIndex": 1,
+     "explanation": "Odd × odd is always odd. Numbers ending in 4 have squares ending in 6, and those ending in 9 have squares ending in 1."
+    },
+    {
+     "id": "square_patterns-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sp_j",
+     "prompt": "Which of these is NOT possible for the square of a natural number?",
+     "options": [
+      "Ending in exactly two zeros",
+      "Having an odd number of digits",
+      "Ending in the same digit as the number",
+      "Ending in exactly three zeros"
+     ],
+     "correctIndex": 3,
+     "explanation": "End zeros in a square always come in an even count. The rest can happen: 10^2 = 100 has two end zeros and three digits, and 5^2 = 25 ends in 5."
+    },
+    {
+     "id": "square_patterns-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sp_k",
+     "prompt": "Assertion (A): 1,522 is not a perfect square.\nReason (R): No perfect square has 2 in its units place.",
+     "correctIndex": 0,
+     "explanation": "1,522 ends in 2, and squares never do. That fact is exactly why 1,522 cannot be a square."
+    }
+   ],
+   "cards": [
+    {
+     "id": "square_patterns-c1",
+     "front": "Two units digits give a square ending in 1. Which are they?",
+     "answer": "1 and 9",
+     "explanation": "1 × 1 = 1 and 9 × 9 = 81. So the squares of 31 and 39 both end in 1."
+    },
+    {
+     "id": "square_patterns-c2",
+     "front": "A perfect square ends in 6. What could the units digit of its square root be?",
+     "answer": "4 or 6",
+     "explanation": "4 × 4 = 16 and 6 × 6 = 36 both end in 6. No other digit does this."
+    },
+    {
+     "id": "square_patterns-c3",
+     "front": "What happens to the zeros at the end of a number when you square it?",
+     "answer": "Their number doubles.",
+     "explanation": "For example, 300 has two zeros and 300 × 300 = 90,000 has four."
+    },
+    {
+     "id": "square_patterns-c4",
+     "front": "Odd or even: what is the square of 7,358?",
+     "answer": "Even",
+     "explanation": "Even × even is even, so the square of any even number is even. Odd numbers have odd squares."
+    },
+    {
+     "id": "square_patterns-c5",
+     "front": "A number ends in 25. Must it be a perfect square?",
+     "answer": "No, it may or may not be.",
+     "explanation": "225 = 15 × 15 is a square but 325 is not. The ending alone never proves it."
+    }
+   ]
+  },
+  {
+   "key": "odd_sums",
+   "name": "Squares, odd and triangular numbers",
+   "questions": [
+    {
+     "id": "odd_sums-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "os_a",
+     "prompt": "Which sum is equal to 7^2?",
+     "options": [
+      "1 + 2 + 3 + 4 + 5 + 6 + 7",
+      "2 + 4 + 6 + 8 + 10 + 12 + 14",
+      "1 + 3 + 5 + 7",
+      "1 + 3 + 5 + 7 + 9 + 11 + 13"
+     ],
+     "correctIndex": 3,
+     "explanation": "The first seven odd numbers add up to 7 × 7 = 49."
+    },
+    {
+     "id": "odd_sums-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "os_b",
+     "prompt": "Which of these is a triangular number?",
+     "options": [
+      "20",
+      "21",
+      "24",
+      "25"
+     ],
+     "correctIndex": 1,
+     "explanation": "21 = 1 + 2 + 3 + 4 + 5 + 6, so 21 dots can form a triangle with rows of 1 to 6."
+    },
+    {
+     "id": "odd_sums-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "os_c",
+     "prompt": "What is the sum of the first n odd numbers?",
+     "answer": "n^2",
+     "accept": [
+      "n squared",
+      "n × n",
+      "square of n",
+      "the square of n"
+     ],
+     "explanation": "1 = 1^2, 1 + 3 = 2^2, 1 + 3 + 5 = 3^2, and the pattern goes on, so the sum is n × n."
+    },
+    {
+     "id": "odd_sums-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "os_d",
+     "prompt": "What is the 20th odd number, counting 1 as the first?",
+     "answer": "39",
+     "accept": [
+      "thirty-nine",
+      "thirty nine"
+     ],
+     "explanation": "The nth odd number is 2n − 1, so the 20th is 40 − 1 = 39."
+    },
+    {
+     "id": "odd_sums-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "os_d",
+     "prompt": "The list 1, 3, 5, 7, … goes on. Which number stands in the 50th place?",
+     "answer": "99",
+     "accept": [
+      "ninety-nine",
+      "ninety nine"
+     ],
+     "explanation": "Double the position and subtract 1: 2 × 50 − 1 = 99."
+    },
+    {
+     "id": "odd_sums-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "os_e",
+     "prompt": "Add two triangular numbers that come one after the other. What kind of number do you always get?",
+     "answer": "A square number",
+     "accept": [
+      "square number",
+      "square",
+      "a square",
+      "perfect square",
+      "a perfect square",
+      "square numbers",
+      "perfect squares"
+     ],
+     "explanation": "For example, 10 + 15 = 25 and 15 + 21 = 36. The two triangles fit together to form a square."
+    },
+    {
+     "id": "odd_sums-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "os_f",
+     "prompt": "48^2 = 2,304. Which of these gives 49^2?",
+     "options": [
+      "2,304 + 49",
+      "2,304 + 95",
+      "2,304 + 97",
+      "2,304 + 98"
+     ],
+     "correctIndex": 2,
+     "explanation": "To go from 48^2 to 49^2, add the 49th odd number, which is 2 × 49 − 1 = 97."
+    },
+    {
+     "id": "odd_sums-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "os_g",
+     "prompt": "How many natural numbers lie between 24^2 and 25^2, leaving out both squares?",
+     "options": [
+      "48",
+      "24",
+      "47",
+      "49"
+     ],
+     "correctIndex": 0,
+     "explanation": "24^2 = 576 and 25^2 = 625. There are 625 − 576 − 1 = 48 numbers between them, which is 2 × 24."
+    },
+    {
+     "id": "odd_sums-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "os_f",
+     "prompt": "You are told that 65^2 = 4,225. What is 66^2? You only need to add one odd number.",
+     "answer": "4356",
+     "accept": [
+      "4,356"
+     ],
+     "explanation": "The 66th odd number is 131, and 4,225 + 131 = 4,356."
+    },
+    {
+     "id": "odd_sums-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "os_g",
+     "prompt": "Leela writes every whole number that is more than 50^2 but less than 51^2. How many numbers does she write?",
+     "answer": "100",
+     "accept": [
+      "hundred",
+      "one hundred",
+      "a hundred",
+      "100 numbers"
+     ],
+     "explanation": "51^2 − 50^2 = 101, so there are 100 numbers strictly between them. That is twice 50."
+    },
+    {
+     "id": "odd_sums-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "os_h",
+     "prompt": "Taking away 1, 3, 5, 7, 9 and 11 in turn from 40 leaves 4, and the next step goes below 0. Why does this show that 40 is not a perfect square?",
+     "answer": "The subtraction never lands on 0, so 40 cannot be made by adding 1, 3, 5, … in order.",
+     "explanation": "Adding 1, 3, 5, … in order always builds a perfect square, so undoing it from a square must end exactly at 0."
+    },
+    {
+     "id": "odd_sums-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "os_h",
+     "prompt": "Starting from 64, Joseph subtracts the odd numbers 1, 3, 5, … and reaches exactly 0 at the 8th step. Why does this tell him that √64 = 8?",
+     "answer": "It shows that 64 is the sum of the first 8 odd numbers, which is 8^2.",
+     "explanation": "The first n odd numbers add up to n^2, so the number of steps to reach 0 is the square root."
+    },
+    {
+     "id": "odd_sums-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "os_i",
+     "prompt": "Why is the difference between two consecutive square numbers always odd?",
+     "answer": "One of them is the square of an even number and so even, the other is odd, and an odd and an even number differ by an odd number.",
+     "explanation": "You can also see it from the pattern: each new square is made by adding the next odd number."
+    },
+    {
+     "id": "odd_sums-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "os_j",
+     "prompt": "Only one of these claims about adding odd numbers and about gaps between squares is true. Which one?",
+     "options": [
+      "1 + 3 + 5 + … + 19 is equal to 19^2.",
+      "Any five consecutive odd numbers add up to 5^2.",
+      "The gap between consecutive squares is always the same.",
+      "1 + 3 + 5 + … + 19 is equal to 10^2."
+     ],
+     "correctIndex": 3,
+     "explanation": "There are ten odd numbers from 1 to 19, so their sum is 10^2. The rule needs the sum to start from 1."
+    },
+    {
+     "id": "odd_sums-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "os_k",
+     "prompt": "Work out each sum. Which total can NOT be arranged as a full square of dots?",
+     "options": [
+      "1 + 3 + 5",
+      "3 + 5 + 7",
+      "6 + 10",
+      "15 + 21"
+     ],
+     "correctIndex": 1,
+     "explanation": "3 + 5 + 7 = 15, because the odd numbers do not start from 1. The other sums are 9, 16 and 36."
+    },
+    {
+     "id": "odd_sums-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "os_l",
+     "prompt": "Assertion (A): The sum of the first 12 odd numbers is 144.\nReason (R): The nth odd number is 2n + 1.",
+     "correctIndex": 2,
+     "explanation": "The sum is 12^2 = 144. But the nth odd number is 2n − 1: with n = 1 the rule 2n + 1 would give 3, not 1."
+    }
+   ],
+   "cards": [
+    {
+     "id": "odd_sums-c1",
+     "front": "You have a 5 by 5 square of dots. How many dots must you add to make it 6 by 6?",
+     "answer": "11",
+     "explanation": "The new L-shaped border has 5 + 5 + 1 = 11 dots, which is the 6th odd number."
+    },
+    {
+     "id": "odd_sums-c2",
+     "front": "What rule gives the nth odd number?",
+     "answer": "2n − 1",
+     "explanation": "Check with n = 4: 2 × 4 − 1 = 7, and the 4th odd number is indeed 7."
+    },
+    {
+     "id": "odd_sums-c3",
+     "front": "Take differences of 1, 4, 9, 16, 25, … and then differences of those. What do you find?",
+     "answer": "The second differences are all 2.",
+     "explanation": "The first differences are 3, 5, 7, 9, …, and odd numbers go up by 2 each time."
+    },
+    {
+     "id": "odd_sums-c4",
+     "front": "Which two neighbouring triangular numbers add up to 49?",
+     "answer": "21 and 28",
+     "explanation": "The triangular numbers are 1, 3, 6, 10, 15, 21, 28, … and 21 + 28 = 49 = 7 × 7."
+    },
+    {
+     "id": "odd_sums-c5",
+     "front": "How many numbers lie strictly between n^2 and (n + 1)^2?",
+     "answer": "2n",
+     "explanation": "The squares differ by 2n + 1, so 2n numbers lie between. Between 9 and 16 there are 6 numbers."
+    }
+   ]
+  },
+  {
+   "key": "square_roots",
+   "name": "Square roots and prime factors",
+   "questions": [
+    {
+     "id": "square_roots-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "sr_a",
+     "prompt": "What is √121?",
+     "options": [
+      "11",
+      "12",
+      "21",
+      "60.5"
+     ],
+     "correctIndex": 0,
+     "explanation": "11 × 11 = 121, so the square root of 121 is 11."
+    },
+    {
+     "id": "square_roots-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "sr_b",
+     "prompt": "Which prime factorisation belongs to a perfect square?",
+     "options": [
+      "2 × 2 × 2 × 7 × 7",
+      "3 × 3 × 5 × 7 × 7",
+      "2 × 2 × 5 × 5 × 7 × 7",
+      "2 × 3 × 5 × 7"
+     ],
+     "correctIndex": 2,
+     "explanation": "Every prime factor is in a pair, so the number is (2 × 5 × 7)^2 = 70^2."
+    },
+    {
+     "id": "square_roots-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "sr_c",
+     "prompt": "Which operation undoes the squaring of a positive number?",
+     "answer": "Taking the square root",
+     "accept": [
+      "square root",
+      "finding the square root",
+      "the square root",
+      "square rooting",
+      "taking square root",
+      "finding square root"
+     ],
+     "explanation": "Squaring takes 9 to 81, and the square root brings 81 back to 9."
+    },
+    {
+     "id": "square_roots-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sr_d",
+     "prompt": "Count both positive and negative ones: how many integer square roots does 196 have?",
+     "answer": "2",
+     "accept": [
+      "two"
+     ],
+     "explanation": "14 × 14 = 196 and (−14) × (−14) = 196, so there are two."
+    },
+    {
+     "id": "square_roots-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sr_d",
+     "prompt": "If you may use negative numbers too, how many integers give 289 when squared?",
+     "answer": "2",
+     "accept": [
+      "two",
+      "2 integers",
+      "two integers"
+     ],
+     "explanation": "17 × 17 = 289, and the product of two negatives is positive, so (−17) × (−17) = 289 too."
+    },
+    {
+     "id": "square_roots-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sr_e",
+     "prompt": "Into how many identical groups can the prime factors of a perfect square always be split?",
+     "answer": "2",
+     "accept": [
+      "two",
+      "2 groups",
+      "two groups"
+     ],
+     "explanation": "Each group multiplies to give the square root, and the square is that root times itself."
+    },
+    {
+     "id": "square_roots-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "sr_f",
+     "prompt": "What is the smallest natural number by which 180 must be multiplied to give a perfect square?",
+     "options": [
+      "2",
+      "5",
+      "3",
+      "10"
+     ],
+     "correctIndex": 1,
+     "explanation": "180 = 2 × 2 × 3 × 3 × 5. Only the 5 has no partner, and 180 × 5 = 900 = 30^2."
+    },
+    {
+     "id": "square_roots-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sr_g",
+     "prompt": "1,764 = 2 × 2 × 3 × 3 × 7 × 7. What is √1764?",
+     "options": [
+      "12",
+      "21",
+      "84",
+      "42"
+     ],
+     "correctIndex": 3,
+     "explanation": "Take one factor from each pair: 2 × 3 × 7 = 42."
+    },
+    {
+     "id": "square_roots-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "sr_f",
+     "prompt": "Rohan wants to turn 252 into a perfect square by multiplying it by a natural number. What is the least number he can use?",
+     "answer": "7",
+     "accept": [
+      "seven"
+     ],
+     "explanation": "252 = 2 × 2 × 3 × 3 × 7. The 7 needs a partner, and 252 × 7 = 1,764 = 42^2."
+    },
+    {
+     "id": "square_roots-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sr_g",
+     "prompt": "A square field has an area of 1,296 square metres. How long is each side?",
+     "answer": "36 m",
+     "accept": [
+      "36",
+      "36 metres",
+      "36 meters",
+      "36 metre"
+     ],
+     "explanation": "1,296 = 2 × 2 × 2 × 2 × 3 × 3 × 3 × 3, and one factor from each pair gives 2 × 2 × 3 × 3 = 36."
+    },
+    {
+     "id": "square_roots-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sr_h",
+     "prompt": "360 = 2 × 2 × 2 × 3 × 3 × 5. Why does this show that 360 is not a perfect square?",
+     "answer": "One 2 and the 5 are left without a partner, so the factors cannot be split into two equal groups.",
+     "explanation": "In a perfect square every prime factor can be paired. Here only one pair of 2s and one pair of 3s can be made."
+    },
+    {
+     "id": "square_roots-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sr_h",
+     "prompt": "Faiz finds that 3,564 = 2 × 2 × 3 × 3 × 3 × 3 × 11. How can he tell, without more working, that it is not a square number?",
+     "answer": "The prime factor 11 appears only once, so it has no partner.",
+     "explanation": "All the prime factors must form pairs, and a single 11 cannot."
+    },
+    {
+     "id": "square_roots-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 2,
+     "group": "sr_i",
+     "prompt": "Why does 36 have a negative square root as well as a positive one?",
+     "answer": "(−6) × (−6) is also 36, because the product of two negative numbers is positive.",
+     "explanation": "Both 6 and −6 give 36 when squared. The sign √ is used here for the positive one."
+    },
+    {
+     "id": "square_roots-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "sr_j",
+     "prompt": "Which claim about square roots and prime factors is true?",
+     "options": [
+      "If a prime appears exactly three times as a factor, the number is not a square.",
+      "A number whose prime factors are all odd is never a perfect square.",
+      "Doubling a perfect square always gives another perfect square.",
+      "The square root of a number is always half of that number."
+     ],
+     "correctIndex": 0,
+     "explanation": "Three equal primes make one pair and leave one over, so the number is not a square. In contrast, 9 = 3 × 3 is a square, and double of 9 is 18, which is not."
+    },
+    {
+     "id": "square_roots-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sr_k",
+     "prompt": "These numbers are written as products of prime powers. Which one does NOT have a whole-number square root?",
+     "options": [
+      "2^4 × 3^2",
+      "3^2 × 7^2",
+      "2^3 × 5^2",
+      "5^6"
+     ],
+     "correctIndex": 2,
+     "explanation": "In 2^3 × 5^2 one 2 has no partner; its value is 200. The others are 12^2, 21^2 and 125^2."
+    },
+    {
+     "id": "square_roots-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "sr_l",
+     "prompt": "Assertion (A): 2^2 × 3^3 is a perfect square.\nReason (R): In the prime factorisation of a perfect square, every prime appears an even number of times.",
+     "correctIndex": 3,
+     "explanation": "The reason is true, and it shows the assertion is false: 3 appears three times, and 2^2 × 3^3 = 108 is not a square."
+    }
+   ],
+   "cards": [
+    {
+     "id": "square_roots-c1",
+     "front": "81 has two square roots, 9 and −9. Which one does the sign √81 usually mean?",
+     "answer": "The positive one, 9",
+     "explanation": "Both 9 × 9 and (−9) × (−9) give 81, but the sign √ is normally used for the positive root."
+    },
+    {
+     "id": "square_roots-c2",
+     "front": "The prime factors of a number are in pairs. How do you get its square root?",
+     "answer": "Take one factor from each pair and multiply.",
+     "explanation": "For 225 = 3 × 3 × 5 × 5, one from each pair gives 3 × 5 = 15."
+    },
+    {
+     "id": "square_roots-c3",
+     "front": "What is the smallest perfect square that both 6 and 8 divide exactly?",
+     "answer": "144",
+     "explanation": "The LCM of 6 and 8 is 24 = 2 × 2 × 2 × 3. It needs one more 2 and one more 3, and 24 × 6 = 144."
+    },
+    {
+     "id": "square_roots-c4",
+     "front": "By what smallest number should 72 be divided to leave a perfect square?",
+     "answer": "2",
+     "explanation": "72 = 2 × 2 × 2 × 3 × 3 has one spare 2, and 72 ÷ 2 = 36 = 6 × 6."
+    },
+    {
+     "id": "square_roots-c5",
+     "front": "A square rug covers 6.25 sq. m. How long is its side?",
+     "answer": "2.5 m",
+     "explanation": "The side is the square root of the area, and 2.5 × 2.5 = 6.25."
+    }
+   ]
+  },
+  {
+   "key": "estimating_roots",
+   "name": "Estimating square roots",
+   "questions": [
+    {
+     "id": "estimating_roots-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "es_a",
+     "prompt": "Between which two whole numbers does √70 lie?",
+     "options": [
+      "7 and 8",
+      "8 and 9",
+      "9 and 10",
+      "34 and 36"
+     ],
+     "correctIndex": 1,
+     "explanation": "8^2 = 64 and 9^2 = 81, and 70 lies between 64 and 81."
+    },
+    {
+     "id": "estimating_roots-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "es_b",
+     "prompt": "Which perfect square is nearest to 150?",
+     "options": [
+      "121",
+      "160",
+      "169",
+      "144"
+     ],
+     "correctIndex": 3,
+     "explanation": "144 = 12^2 is only 6 away, while 169 = 13^2 is 19 away. 160 is not a perfect square."
+    },
+    {
+     "id": "estimating_roots-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "es_c",
+     "prompt": "What is the largest perfect square less than 200?",
+     "answer": "196",
+     "explanation": "14^2 = 196 and 15^2 = 225, so 196 is the last square before 200."
+    },
+    {
+     "id": "estimating_roots-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "es_c",
+     "prompt": "Which is the first perfect square after 300?",
+     "answer": "324",
+     "explanation": "17^2 = 289 is too small, and 18^2 = 324 is the next square."
+    },
+    {
+     "id": "estimating_roots-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "es_d",
+     "prompt": "What is the value of 25^2?",
+     "answer": "625",
+     "explanation": "25 × 25 = 625, a useful landmark when you estimate roots."
+    },
+    {
+     "id": "estimating_roots-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "es_e",
+     "prompt": "Which natural number gives 784 when multiplied by itself?",
+     "answer": "28",
+     "accept": [
+      "twenty-eight",
+      "twenty eight"
+     ],
+     "explanation": "28 × 28 = 784. It is a little less than 30 × 30 = 900."
+    },
+    {
+     "id": "estimating_roots-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "es_f",
+     "prompt": "2,809 is a perfect square. What is its square root?",
+     "options": [
+      "43",
+      "54",
+      "53",
+      "57"
+     ],
+     "correctIndex": 2,
+     "explanation": "The root is between 50 and 60 and must end in 3 or 7. As 55^2 = 3,025 is too big, it is 53."
+    },
+    {
+     "id": "estimating_roots-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "es_g",
+     "prompt": "Sana has 200 sq. cm of gold foil in one square sheet. What is the side of the largest square she can cut from it, if the side must be a whole number of cm?",
+     "options": [
+      "14 cm",
+      "15 cm",
+      "20 cm",
+      "50 cm"
+     ],
+     "correctIndex": 0,
+     "explanation": "14^2 = 196 fits within 200, but 15^2 = 225 is too much."
+    },
+    {
+     "id": "estimating_roots-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "es_f",
+     "prompt": "Find √4489, given that 4,489 is a perfect square.",
+     "answer": "67",
+     "accept": [
+      "sixty-seven",
+      "sixty seven"
+     ],
+     "explanation": "The root is between 60 and 70 and ends in 3 or 7. As 65^2 = 4,225 is smaller than 4,489, it is 67."
+    },
+    {
+     "id": "estimating_roots-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "es_g",
+     "prompt": "Tara has 500 equal square tiles and lays the biggest full square she can. How many tiles are along each side?",
+     "answer": "22",
+     "accept": [
+      "22 tiles",
+      "twenty-two",
+      "twenty two"
+     ],
+     "explanation": "22^2 = 484 is within 500, but 23^2 = 529 needs more tiles than she has."
+    },
+    {
+     "id": "estimating_roots-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "es_h",
+     "prompt": "Why is √85 nearer to 9 than to 10?",
+     "answer": "85 is only 4 more than 81 = 9^2 but 15 less than 100 = 10^2.",
+     "explanation": "The closer a number is to a perfect square, the closer its root is to that square's root. √85 is about 9.2."
+    },
+    {
+     "id": "estimating_roots-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "es_h",
+     "prompt": "Imran estimates √140 as about 12. Why is this a good estimate?",
+     "answer": "140 is very close to 144, which is 12^2.",
+     "explanation": "140 is just 4 below 144 but 19 above 121 = 11^2, so its root is slightly less than 12."
+    },
+    {
+     "id": "estimating_roots-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "es_i",
+     "prompt": "A perfect square between 1,600 and 2,500 ends in 1. Why must its square root be 41 or 49?",
+     "answer": "Its root is between 40 and 50, and only numbers ending in 1 or 9 have squares that end in 1.",
+     "explanation": "40^2 = 1,600 and 50^2 = 2,500 fix the range, and the last digit leaves only 41 and 49."
+    },
+    {
+     "id": "estimating_roots-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "es_j",
+     "prompt": "Four students describe the size of √50. Whose description is correct?",
+     "options": [
+      "√50 is a little less than 7.",
+      "√50 is exactly 7.",
+      "√50 is exactly 25.",
+      "√50 is a little more than 7."
+     ],
+     "correctIndex": 3,
+     "explanation": "7^2 = 49 is just below 50, so √50 is just above 7. Halving 50 does not give its square root."
+    },
+    {
+     "id": "estimating_roots-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "es_k",
+     "prompt": "Which of these does NOT lie between 20 and 30?",
+     "options": [
+      "√961",
+      "√450",
+      "√625",
+      "√840"
+     ],
+     "correctIndex": 0,
+     "explanation": "20^2 = 400 and 30^2 = 900, so the number under the root must be between 400 and 900. 961 is too big, as √961 = 31."
+    },
+    {
+     "id": "estimating_roots-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "es_l",
+     "prompt": "Assertion (A): √30 lies between 5 and 6.\nReason (R): 30 lies between 5^2 and 6^2.",
+     "correctIndex": 0,
+     "explanation": "5^2 = 25 and 6^2 = 36. Since 30 is between these squares, its root is between 5 and 6."
+    }
+   ],
+   "cards": [
+    {
+     "id": "estimating_roots-c1",
+     "front": "What is the first step in estimating the square root of a number that is not a perfect square?",
+     "answer": "Find the perfect squares just below and just above it.",
+     "explanation": "The root then lies between the roots of those two squares. For 55, use 49 and 64, so √55 is between 7 and 8."
+    },
+    {
+     "id": "estimating_roots-c2",
+     "front": "√1000 lies between which two consecutive whole numbers?",
+     "answer": "31 and 32",
+     "explanation": "31 × 31 = 961 and 32 × 32 = 1024, so √1000 is a little more than 31.6."
+    },
+    {
+     "id": "estimating_roots-c3",
+     "front": "A perfect square ends in 5. What do you know about its square root?",
+     "answer": "It also ends in 5.",
+     "explanation": "5 is the only units digit whose square ends in 5. For example, √1225 = 35."
+    },
+    {
+     "id": "estimating_roots-c4",
+     "front": "√3249 is a whole number ending in 3 or 7. How does 55^2 = 3025 help you find it?",
+     "answer": "3249 is more than 3025, so the root is 57, not 53.",
+     "explanation": "Checking the middle value cuts the search in half. 57 × 57 = 3,249."
+    },
+    {
+     "id": "estimating_roots-c5",
+     "front": "How many perfect squares are there from 1 to 400, counting both ends?",
+     "answer": "20",
+     "explanation": "400 = 20 × 20, so the squares of 1, 2, 3, … up to 20 are all in this range."
+    }
+   ]
+  },
+  {
+   "key": "cube_numbers",
+   "name": "Cube numbers",
+   "questions": [
+    {
+     "id": "cube_numbers-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "cn_a",
+     "prompt": "Which of these is a perfect cube?",
+     "options": [
+      "243",
+      "289",
+      "343",
+      "333"
+     ],
+     "correctIndex": 2,
+     "explanation": "343 = 7 × 7 × 7. 289 is a square (17 × 17), not a cube."
+    },
+    {
+     "id": "cube_numbers-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "cn_b",
+     "prompt": "Which of these means 5 cubed?",
+     "options": [
+      "5 × 5 × 5",
+      "5 × 3",
+      "5 + 5 + 5",
+      "3 × 3 × 3 × 3 × 3"
+     ],
+     "correctIndex": 0,
+     "explanation": "Cubing uses the number as a factor three times, so 5^3 = 5 × 5 × 5 = 125."
+    },
+    {
+     "id": "cube_numbers-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "cn_c",
+     "prompt": "What name is given to 1, 8, 27, 64 and other numbers of the form n × n × n, where n is a natural number?",
+     "answer": "Perfect cubes",
+     "accept": [
+      "perfect cube",
+      "cubes",
+      "cube numbers",
+      "cubic numbers",
+      "cube number",
+      "cube"
+     ],
+     "explanation": "Each one counts the unit cubes that build a larger solid cube, so they are called perfect cubes."
+    },
+    {
+     "id": "cube_numbers-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "cn_d",
+     "prompt": "What is the value of 9^3?",
+     "answer": "729",
+     "explanation": "9 × 9 = 81 and 81 × 9 = 729."
+    },
+    {
+     "id": "cube_numbers-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cn_d",
+     "prompt": "Which number is 12 cubed?",
+     "answer": "1728",
+     "accept": [
+      "1,728"
+     ],
+     "explanation": "12 × 12 = 144 and 144 × 12 = 1,728."
+    },
+    {
+     "id": "cube_numbers-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cn_e",
+     "prompt": "Squares can end in only six different digits. How many different digits can perfect cubes end in?",
+     "answer": "10",
+     "accept": [
+      "ten",
+      "all 10",
+      "all ten",
+      "10 digits",
+      "ten digits"
+     ],
+     "explanation": "The cubes of 1 to 10 end in 1, 8, 7, 4, 5, 6, 3, 2, 9 and 0, so every digit is possible."
+    },
+    {
+     "id": "cube_numbers-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cn_f",
+     "prompt": "What is (−4)^3?",
+     "options": [
+      "−12",
+      "−64",
+      "12",
+      "64"
+     ],
+     "correctIndex": 1,
+     "explanation": "(−4) × (−4) = 16, and 16 × (−4) = −64."
+    },
+    {
+     "id": "cube_numbers-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cn_g",
+     "prompt": "What is the units digit of 28^3?",
+     "options": [
+      "4",
+      "6",
+      "8",
+      "2"
+     ],
+     "correctIndex": 3,
+     "explanation": "Only the 8 matters: 8 × 8 × 8 = 512, which ends in 2."
+    },
+    {
+     "id": "cube_numbers-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cn_f",
+     "prompt": "Work out the cube of 2/5.",
+     "answer": "8/125",
+     "accept": [
+      "0.064"
+     ],
+     "explanation": "Cube the numerator and the denominator: 2 × 2 × 2 = 8 and 5 × 5 × 5 = 125."
+    },
+    {
+     "id": "cube_numbers-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cn_g",
+     "prompt": "Anu wants only the last digit of 43 × 43 × 43. What is it?",
+     "answer": "7",
+     "accept": [
+      "seven"
+     ],
+     "explanation": "3 × 3 × 3 = 27, so the product ends in 7."
+    },
+    {
+     "id": "cube_numbers-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cn_h",
+     "prompt": "Look only at the zeros. Why can 4,900 not be a perfect cube?",
+     "answer": "It ends in two zeros, but the zeros at the end of a cube come in multiples of three.",
+     "explanation": "Cubing makes three times as many end zeros: one zero becomes three, two become six, and so on."
+    },
+    {
+     "id": "cube_numbers-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cn_h",
+     "prompt": "Meena says 8,00,000 is a perfect cube because 8 is a perfect cube. Why is she wrong?",
+     "answer": "It has five zeros at the end, and a cube can only end in 3, 6, 9, … zeros.",
+     "explanation": "8,000 = 20^3 is a cube because it has three zeros. Five is not a multiple of three."
+    },
+    {
+     "id": "cube_numbers-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cn_i",
+     "prompt": "Why is the cube of a negative number always negative?",
+     "answer": "Two of the negative factors give a positive product, and multiplying it by the third negative factor makes it negative.",
+     "explanation": "For example, (−2) × (−2) × (−2) = 4 × (−2) = −8. An odd number of negative factors gives a negative product."
+    },
+    {
+     "id": "cube_numbers-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cn_j",
+     "prompt": "Which statement about perfect cubes is correct?",
+     "options": [
+      "No perfect cube ends in 2, 3, 7 or 8.",
+      "The cube of a number is three times the number.",
+      "64 is both a perfect square and a perfect cube.",
+      "Every perfect cube is an even number."
+     ],
+     "correctIndex": 2,
+     "explanation": "64 = 8 × 8 and also 4 × 4 × 4. Cubes can end in any digit: 8, 27 and 343 are examples."
+    },
+    {
+     "id": "cube_numbers-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "cn_k",
+     "prompt": "Which of these is NOT possible for the cube of a two-digit number?",
+     "options": [
+      "It has exactly four digits.",
+      "It has exactly three digits.",
+      "It has exactly six digits.",
+      "It has 3 as its units digit."
+     ],
+     "correctIndex": 1,
+     "explanation": "The smallest such cube is 10^3 = 1,000, which already has four digits. 99^3 has six digits, and 17^3 = 4,913 ends in 3."
+    },
+    {
+     "id": "cube_numbers-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cn_l",
+     "prompt": "Assertion (A): The cube of an even number is sometimes odd.\nReason (R): The product of even numbers is always even.",
+     "correctIndex": 3,
+     "explanation": "The reason is true, and it makes the assertion false: even × even × even can never be odd."
+    }
+   ],
+   "cards": [
+    {
+     "id": "cube_numbers-c1",
+     "front": "How many perfect cubes have exactly two digits?",
+     "answer": "Two: 27 and 64",
+     "explanation": "2 × 2 × 2 = 8 has one digit and 5 × 5 × 5 = 125 has three, so only 3 and 4 give two-digit cubes."
+    },
+    {
+     "id": "cube_numbers-c2",
+     "front": "The edge of a cube is doubled. How many times as many unit cubes does it hold?",
+     "answer": "8 times",
+     "explanation": "Length, width and height all double, and 2 × 2 × 2 = 8. An edge of 3 holds 27 and an edge of 6 holds 216."
+    },
+    {
+     "id": "cube_numbers-c3",
+     "front": "What is 0.5 cubed?",
+     "answer": "0.125",
+     "explanation": "0.5 × 0.5 = 0.25 and 0.25 × 0.5 = 0.125. The cube is smaller than 0.5 because 0.5 is less than 1."
+    },
+    {
+     "id": "cube_numbers-c4",
+     "front": "Cubes of numbers ending in 2 or 8: what are their units digits?",
+     "answer": "2 gives 8, and 8 gives 2",
+     "explanation": "2 × 2 × 2 = 8 and 8 × 8 × 8 = 512. The digits 3 and 7 swap in the same way."
+    },
+    {
+     "id": "cube_numbers-c5",
+     "front": "How many zeros are at the end of 200^3?",
+     "answer": "Six",
+     "explanation": "200 has two zeros and cubing triples the count. 200^3 = 80,00,000."
+    }
+   ]
+  },
+  {
+   "key": "cube_patterns",
+   "name": "Taxicab numbers and cube patterns",
+   "questions": [
+    {
+     "id": "cube_patterns-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "cp_a",
+     "prompt": "Which number is called the Hardy–Ramanujan number?",
+     "options": [
+      "1279",
+      "1792",
+      "1927",
+      "1729"
+     ],
+     "correctIndex": 3,
+     "explanation": "1729 was the number of the taxi in which Hardy came to visit Ramanujan."
+    },
+    {
+     "id": "cube_patterns-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "cp_b",
+     "prompt": "Which of these sums is equal to 1729?",
+     "options": [
+      "7^3 + 12^3",
+      "9^3 + 10^3",
+      "8^3 + 11^3",
+      "10^3 + 11^3"
+     ],
+     "correctIndex": 1,
+     "explanation": "9^3 + 10^3 = 729 + 1,000 = 1,729."
+    },
+    {
+     "id": "cube_patterns-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "cp_c",
+     "prompt": "What are numbers called that can be written as the sum of two positive cubes in two different ways?",
+     "answer": "Taxicab numbers",
+     "accept": [
+      "taxicab number",
+      "taxicab",
+      "taxi cab numbers",
+      "taxi numbers"
+     ],
+     "explanation": "The name comes from the story of Hardy's taxi, whose number was 1729."
+    },
+    {
+     "id": "cube_patterns-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cp_d",
+     "prompt": "1729 is 9^3 + 10^3. Which other two natural numbers have cubes that add up to 1729?",
+     "answer": "1 and 12",
+     "accept": [
+      "12 and 1",
+      "1, 12",
+      "12, 1",
+      "1^3 + 12^3",
+      "1^3 and 12^3"
+     ],
+     "explanation": "1^3 + 12^3 = 1 + 1,728 = 1,729."
+    },
+    {
+     "id": "cube_patterns-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cp_e",
+     "prompt": "Take differences of the perfect cubes 1, 8, 27, 64, 125, …, then differences of those, and so on. At which level do all the differences become equal?",
+     "answer": "Level 3",
+     "accept": [
+      "3",
+      "third",
+      "third level",
+      "the third level",
+      "3rd",
+      "3rd level",
+      "level three",
+      "three"
+     ],
+     "explanation": "Level 1 is 7, 19, 37, 61, …, level 2 is 12, 18, 24, … and level 3 is 6, 6, …"
+    },
+    {
+     "id": "cube_patterns-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cp_e",
+     "prompt": "When you keep finding successive differences for the perfect cubes, one number finally repeats for ever. Which number?",
+     "answer": "6",
+     "accept": [
+      "six"
+     ],
+     "explanation": "The third-level differences of cubes are always 6. For squares, the second-level differences are always 2."
+    },
+    {
+     "id": "cube_patterns-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "cp_f",
+     "prompt": "Odd numbers are grouped as 1; then 3, 5; then 7, 9, 11; and so on, with one more number each time. The 7th group is 43, 45, 47, 49, 51, 53, 55. What is its sum?",
+     "options": [
+      "343",
+      "49",
+      "216",
+      "512"
+     ],
+     "correctIndex": 0,
+     "explanation": "The nth group adds up to n^3, so the 7th group gives 7 × 7 × 7 = 343."
+    },
+    {
+     "id": "cube_patterns-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cp_g",
+     "prompt": "For the perfect cubes, the second-level differences are 12, 18, 24, 30, … What comes next?",
+     "options": [
+      "32",
+      "34",
+      "36",
+      "42"
+     ],
+     "correctIndex": 2,
+     "explanation": "These differences go up by 6 each time, and 30 + 6 = 36."
+    },
+    {
+     "id": "cube_patterns-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "cp_f",
+     "prompt": "In the pattern 1 = 1^3, 3 + 5 = 2^3, 7 + 9 + 11 = 3^3, each row has one more odd number than the row before. What is the total of the row with nine odd numbers?",
+     "answer": "729",
+     "accept": [
+      "9^3 = 729"
+     ],
+     "explanation": "The row with nine numbers adds up to 9^3 = 729."
+    },
+    {
+     "id": "cube_patterns-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cp_g",
+     "prompt": "The gaps between neighbouring perfect cubes are 7, 19, 37, 61, 91, … Find the next gap.",
+     "answer": "127",
+     "explanation": "The gaps grow by 12, 18, 24, 30, so the next one grows by 36: 91 + 36 = 127, which is 343 − 216."
+    },
+    {
+     "id": "cube_patterns-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cp_h",
+     "prompt": "1001 = 1^3 + 10^3 and 1729 = 1^3 + 12^3. Why is only 1729 a taxicab number?",
+     "answer": "1729 can be written as a sum of two positive cubes in a second way, 9^3 + 10^3, but 1001 cannot.",
+     "explanation": "A taxicab number needs two different pairs of cubes. One pair is not enough."
+    },
+    {
+     "id": "cube_patterns-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cp_h",
+     "prompt": "35 is the sum of the cubes of 2 and 3. Why is it still not a taxicab number?",
+     "answer": "It can be written as the sum of two positive cubes in only one way, and a taxicab number needs two.",
+     "explanation": "The only positive cubes below 35 are 1, 8 and 27, and only 8 + 27 gives 35."
+    },
+    {
+     "id": "cube_patterns-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "cp_i",
+     "prompt": "How can you tell, without adding one by one, that 57 + 59 + 61 + 63 + 65 + 67 + 69 + 71 is equal to 8^3?",
+     "answer": "There are 8 numbers and their average is 64, so the sum is 8 × 64 = 8 × 8 × 8.",
+     "explanation": "The numbers pair up around 64: 57 + 71, 59 + 69 and so on each make 128. Four pairs give 512 = 8^3."
+    },
+    {
+     "id": "cube_patterns-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "cp_j",
+     "prompt": "Which statement about the differences between consecutive perfect cubes (7, 19, 37, 61, 91, …) is correct?",
+     "options": [
+      "They are all prime numbers.",
+      "They are all odd numbers.",
+      "They are all equal.",
+      "They are all perfect squares."
+     ],
+     "correctIndex": 1,
+     "explanation": "Of two consecutive cubes one is even and the other odd, so they differ by an odd number. They are not all prime: 91 = 7 × 13."
+    },
+    {
+     "id": "cube_patterns-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cp_k",
+     "prompt": "Three of these sums of odd numbers give a cube number. Which one does NOT?",
+     "options": [
+      "3 + 5",
+      "7 + 9 + 11",
+      "13 + 15 + 17 + 19",
+      "1 + 3 + 5 + 7"
+     ],
+     "correctIndex": 3,
+     "explanation": "1 + 3 + 5 + 7 = 16, a square but not a cube. The others are 8, 27 and 64."
+    },
+    {
+     "id": "cube_patterns-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cp_l",
+     "prompt": "Assertion (A): 1729 is the smallest number that is a sum of two positive cubes in two different ways.\nReason (R): 1729 is itself a perfect cube.",
+     "correctIndex": 2,
+     "explanation": "The assertion is the famous fact Ramanujan told Hardy. But 1729 is not a cube: 12^3 is 1,728."
+    }
+   ],
+   "cards": [
+    {
+     "id": "cube_patterns-c1",
+     "front": "Which Indian mathematician saw at once why 1729 is special?",
+     "answer": "Srinivasa Ramanujan",
+     "explanation": "He told G. H. Hardy that no smaller number is a sum of two cubes in two ways."
+    },
+    {
+     "id": "cube_patterns-c2",
+     "front": "4104 = 2^3 + 16^3. What is the other pair of cubes?",
+     "answer": "9^3 + 15^3",
+     "explanation": "729 + 3,375 = 4,104. This makes 4104 the next taxicab number after 1729."
+    },
+    {
+     "id": "cube_patterns-c3",
+     "front": "Which four consecutive odd numbers add up to 4^3?",
+     "answer": "13, 15, 17 and 19",
+     "explanation": "They are centred on 16 = 4 × 4, and four numbers with average 16 add up to 64."
+    },
+    {
+     "id": "cube_patterns-c4",
+     "front": "After how many levels do successive differences become constant for squares, and for cubes?",
+     "answer": "2 levels for squares, 3 for cubes",
+     "explanation": "Squares settle at 2 on the second level. Cubes settle at 6 on the third."
+    },
+    {
+     "id": "cube_patterns-c5",
+     "front": "1729 is just one more than a perfect cube. Whose cube is that?",
+     "answer": "12",
+     "explanation": "12 × 12 × 12 = 1,728, which is why 1729 = 1^3 + 12^3."
+    }
+   ]
+  },
+  {
+   "key": "cube_roots",
+   "name": "Cube roots",
+   "questions": [
+    {
+     "id": "cube_roots-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "cr_a",
+     "prompt": "What is ∛216?",
+     "options": [
+      "6",
+      "18",
+      "36",
+      "72"
+     ],
+     "correctIndex": 0,
+     "explanation": "6 × 6 × 6 = 216. Dividing 216 by 3 gives 72, which is not the cube root."
+    },
+    {
+     "id": "cube_roots-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "cr_b",
+     "prompt": "Which prime factorisation belongs to a perfect cube?",
+     "options": [
+      "2 × 2 × 7 × 7",
+      "2 × 2 × 2 × 7 × 7",
+      "2 × 2 × 2 × 7 × 7 × 7",
+      "2 × 3 × 7"
+     ],
+     "correctIndex": 2,
+     "explanation": "Each prime appears in a group of three, so the number is (2 × 7)^3 = 14^3."
+    },
+    {
+     "id": "cube_roots-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "cr_c",
+     "prompt": "What does the sign ∛ stand for?",
+     "answer": "Cube root",
+     "accept": [
+      "the cube root",
+      "cube root of a number",
+      "cuberoot",
+      "third root"
+     ],
+     "explanation": "∛ asks which number, used as a factor three times, gives the number under the sign."
+    },
+    {
+     "id": "cube_roots-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cr_d",
+     "prompt": "To test for a perfect cube, you try to share out all its prime factors equally. How many matching groups should you be able to make?",
+     "answer": "3",
+     "accept": [
+      "three",
+      "3 groups",
+      "three groups"
+     ],
+     "explanation": "A cube is its root multiplied three times, so the prime factors form three identical groups."
+    },
+    {
+     "id": "cube_roots-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cr_d",
+     "prompt": "A prime appears exactly once in the factorisation of a number. How many times does it appear in the factorisation of that number's cube?",
+     "answer": "3 times",
+     "accept": [
+      "3",
+      "three",
+      "three times",
+      "thrice"
+     ],
+     "explanation": "For example, 10 = 2 × 5, while 10^3 = 2 × 2 × 2 × 5 × 5 × 5."
+    },
+    {
+     "id": "cube_roots-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "cr_e",
+     "prompt": "What is the cube root of 8,000?",
+     "answer": "20",
+     "accept": [
+      "twenty"
+     ],
+     "explanation": "20 × 20 × 20 = 8,000: 2 × 2 × 2 = 8, and the three zeros come from one zero in each 20."
+    },
+    {
+     "id": "cube_roots-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "cr_f",
+     "prompt": "What is the smallest natural number by which 72 must be multiplied to make a perfect cube?",
+     "options": [
+      "2",
+      "6",
+      "9",
+      "3"
+     ],
+     "correctIndex": 3,
+     "explanation": "72 = 2 × 2 × 2 × 3 × 3. One more 3 completes the second triplet, and 72 × 3 = 216 = 6^3."
+    },
+    {
+     "id": "cube_roots-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cr_g",
+     "prompt": "13,824 is a perfect cube. What is its cube root?",
+     "options": [
+      "22",
+      "24",
+      "28",
+      "34"
+     ],
+     "correctIndex": 1,
+     "explanation": "20^3 = 8,000 and 30^3 = 27,000, so the root is between 20 and 30. The cube ends in 4, so the root ends in 4."
+    },
+    {
+     "id": "cube_roots-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "cr_f",
+     "prompt": "Kabir has the number 675 = 3 × 3 × 3 × 5 × 5. By which least natural number should he multiply it so that the product is a cube number?",
+     "answer": "5",
+     "accept": [
+      "five"
+     ],
+     "explanation": "The 5s need one more to make a triplet: 675 × 5 = 3,375 = 15^3."
+    },
+    {
+     "id": "cube_roots-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "cr_g",
+     "prompt": "50,653 is a perfect cube. Find its cube root without factorising.",
+     "answer": "37",
+     "accept": [
+      "thirty-seven",
+      "thirty seven"
+     ],
+     "explanation": "30^3 = 27,000 and 40^3 = 64,000, so the root is between 30 and 40. The cube ends in 3, so the root ends in 7."
+    },
+    {
+     "id": "cube_roots-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cr_h",
+     "prompt": "400 = 2 × 2 × 2 × 2 × 5 × 5. Why does this show that 400 is not a perfect cube?",
+     "answer": "The factors cannot all be put in groups of three equal primes: one 2 and two 5s are left over.",
+     "explanation": "In a perfect cube every prime factor belongs to a triplet. 400 is a perfect square, though, as 20 × 20 = 400."
+    },
+    {
+     "id": "cube_roots-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cr_h",
+     "prompt": "Arjun writes 1,080 as 2 × 2 × 2 × 3 × 3 × 3 × 5 and says it is not a cube number. How does he know?",
+     "answer": "The 5 appears only once, so it is not part of a triplet.",
+     "explanation": "The 2s and the 3s form triplets, but the single 5 is left over."
+    },
+    {
+     "id": "cube_roots-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "cr_i",
+     "prompt": "59,319 is a perfect cube. Why must its cube root end in 9?",
+     "answer": "9 is the only units digit whose cube ends in 9, since 9 × 9 × 9 = 729.",
+     "explanation": "Each units digit gives a different last digit when cubed, so the last digit of a cube fixes the last digit of its root."
+    },
+    {
+     "id": "cube_roots-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cr_j",
+     "prompt": "Which statement about cube roots is correct?",
+     "options": [
+      "The cube root of a perfect cube ending in 7 ends in 7.",
+      "The cube root of a number is one third of the number.",
+      "The cube root of a perfect cube ending in 8 ends in 2.",
+      "A perfect cube can never be a perfect square as well."
+     ],
+     "correctIndex": 2,
+     "explanation": "Only numbers ending in 2 have cubes ending in 8, such as 12^3 = 1,728. A cube ending in 7 has a root ending in 3, as in 27."
+    },
+    {
+     "id": "cube_roots-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cr_k",
+     "prompt": "Look at the powers of the primes. Which number does NOT have a whole-number cube root?",
+     "options": [
+      "2^3 × 3^2",
+      "2^3 × 5^3",
+      "2^6 × 7^3",
+      "3^6"
+     ],
+     "correctIndex": 0,
+     "explanation": "2^3 × 3^2 = 72 has only two 3s, so they do not form a triplet. The others are 10^3, 28^3 and 9^3."
+    },
+    {
+     "id": "cube_roots-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "cr_l",
+     "prompt": "Assertion (A): The cube root of 512 is 8.\nReason (R): 512 is an even number.",
+     "correctIndex": 1,
+     "explanation": "Both are true, but the cube root is 8 because 8 × 8 × 8 = 512. Many even numbers, such as 10, are not even cubes."
+    }
+   ],
+   "cards": [
+    {
+     "id": "cube_roots-c1",
+     "front": "The prime factors of a number are in triplets. How do you find its cube root?",
+     "answer": "Take one factor from each triplet and multiply.",
+     "explanation": "For 1,000 = 2 × 2 × 2 × 5 × 5 × 5, one from each triplet gives 2 × 5 = 10."
+    },
+    {
+     "id": "cube_roots-c2",
+     "front": "A cubical box has a volume of 9,261 cubic cm. How long is its edge?",
+     "answer": "21 cm",
+     "explanation": "The edge is the cube root of the volume. 20^3 = 8,000 is a little less, and the root must end in 1."
+    },
+    {
+     "id": "cube_roots-c3",
+     "front": "By what smallest number should you divide 128 to get a perfect cube?",
+     "answer": "2",
+     "explanation": "128 is seven 2s multiplied together. Two triplets use six of them, and 128 ÷ 2 = 64 = 4^3."
+    },
+    {
+     "id": "cube_roots-c4",
+     "front": "A perfect cube ends in 3. What is the last digit of its cube root?",
+     "answer": "7",
+     "explanation": "7 × 7 × 7 = 343 ends in 3. Digits 3 and 7 swap, and so do 2 and 8."
+    },
+    {
+     "id": "cube_roots-c5",
+     "front": "What is the cube root of 8/27?",
+     "answer": "2/3",
+     "explanation": "Take the cube root of the top and of the bottom. The cube root of 8 is 2, and that of 27 is 3."
+    }
+   ]
+  },
+  {
+   "key": "history",
+   "name": "History of squares, cubes and roots",
+   "questions": [
+    {
+     "id": "history-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "hi_a",
+     "prompt": "Who made the oldest known lists of perfect squares and perfect cubes?",
+     "options": [
+      "The Romans",
+      "The Greeks",
+      "The Babylonians",
+      "The Arabs"
+     ],
+     "correctIndex": 2,
+     "explanation": "Babylonian lists of squares and cubes go back to about 1700 BCE."
+    },
+    {
+     "id": "history-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "hi_b",
+     "prompt": "In ancient Sanskrit works, what did the word ghana mean?",
+     "options": [
+      "A square figure, and also a number squared",
+      "A plant's root, and also a square root",
+      "A foot, and also the origin of a number",
+      "A solid cube, and also a number cubed"
+     ],
+     "correctIndex": 3,
+     "explanation": "Ghana was used both for the solid shape and for the third power of a number."
+    },
+    {
+     "id": "history-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "hi_c",
+     "prompt": "On what were the Babylonian lists of squares and cubes written?",
+     "answer": "Clay tablets",
+     "accept": [
+      "clay tablet",
+      "tablets of clay",
+      "clay",
+      "on clay tablets"
+     ],
+     "explanation": "The lists have been found on clay tablets that are more than 3,500 years old."
+    },
+    {
+     "id": "history-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "hi_d",
+     "prompt": "Which Sanskrit word was used both for a square figure and for a number multiplied by itself?",
+     "answer": "Varga",
+     "accept": [
+      "vargah"
+     ],
+     "explanation": "Varga meant the figure, its area and the square of a number."
+    },
+    {
+     "id": "history-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "hi_e",
+     "prompt": "Which Sanskrit term for the square root was formed by joining the words for 'square' and 'root'?",
+     "answer": "Varga-mula",
+     "accept": [
+      "varga mula",
+      "vargamula",
+      "vargamool",
+      "varga-mool",
+      "varga-moola"
+     ],
+     "explanation": "Joining the two words gives varga-mula, the root or origin of the square."
+    },
+    {
+     "id": "history-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "hi_e",
+     "prompt": "What was the cube root called in Sanskrit mathematics?",
+     "answer": "Ghana-mula",
+     "accept": [
+      "ghana mula",
+      "ghanamula",
+      "ghanamool",
+      "ghana-mool",
+      "ghana-moola"
+     ],
+     "explanation": "Ghana is the cube and mula is the root, so the cube root is ghana-mula."
+    },
+    {
+     "id": "history-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "hi_f",
+     "prompt": "A scholar asks for the varga-mula of 196. What is the answer?",
+     "options": [
+      "28",
+      "14",
+      "49",
+      "98"
+     ],
+     "correctIndex": 1,
+     "explanation": "Varga-mula means square root, and 14 × 14 = 196."
+    },
+    {
+     "id": "history-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "hi_g",
+     "prompt": "In old Sanskrit texts the fourth power was called varga-varga, the square of the square. What is the varga-varga of 3?",
+     "options": [
+      "81",
+      "9",
+      "12",
+      "27"
+     ],
+     "correctIndex": 0,
+     "explanation": "The square of 3 is 9, and the square of 9 is 81."
+    },
+    {
+     "id": "history-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "hi_f",
+     "prompt": "Use the old Sanskrit terms: what is the ghana-mula of 64?",
+     "answer": "4",
+     "accept": [
+      "four"
+     ],
+     "explanation": "Ghana-mula means cube root, and 4 × 4 × 4 = 64. The answer 8 would be the varga-mula."
+    },
+    {
+     "id": "history-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "hi_g",
+     "prompt": "Find the varga-varga of 5.",
+     "answer": "625",
+     "accept": [
+      "5^4 = 625"
+     ],
+     "explanation": "Varga-varga is the square of the square: 5 × 5 = 25 and 25 × 25 = 625."
+    },
+    {
+     "id": "history-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "hi_h",
+     "prompt": "Why do we use the word 'root', as in the root of a plant, for √?",
+     "answer": "It comes from the Sanskrit word mula, which means a plant's root and also a basis or origin.",
+     "explanation": "The idea was carried into Arabic as jidhr and into Latin as radix, and both words also mean root."
+    },
+    {
+     "id": "history-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "hi_h",
+     "prompt": "Think of the meaning of mula. Why is it sensible to call 7 the 'root' of 49?",
+     "answer": "7 is the basis or origin from which 49 is made, since 7 × 7 = 49.",
+     "explanation": "Just as a plant grows from its root, the square 49 comes from 7."
+    },
+    {
+     "id": "history-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 2,
+     "group": "hi_i",
+     "prompt": "Why was it useful for people in ancient Babylon to have ready lists of squares and cubes?",
+     "answer": "They could quickly look up square roots and cube roots needed for measuring land and designing buildings.",
+     "explanation": "Reading such a list backwards gives the root: find 144 among the squares and you see 12."
+    },
+    {
+     "id": "history-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "hi_j",
+     "prompt": "Which statement about the old words of mathematics is correct?",
+     "options": [
+      "The Arabic word jidhr and the Latin word radix both mean root.",
+      "The word mula was used only for the roots of plants.",
+      "Varga meant a cube and ghana meant a square.",
+      "The word varga was used only for numbers, never for figures."
+     ],
+     "correctIndex": 0,
+     "explanation": "Both words carry the idea of the Sanskrit mula, which was used for plants and for mathematical roots alike."
+    },
+    {
+     "id": "history-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "hi_k",
+     "prompt": "Which of these words was NOT used to mean the root of a number?",
+     "options": [
+      "Mula",
+      "Varga",
+      "Pada",
+      "Radix"
+     ],
+     "correctIndex": 1,
+     "explanation": "Varga means square. Mula and pada are Sanskrit terms for root, and radix is the Latin one."
+    },
+    {
+     "id": "history-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "hi_l",
+     "prompt": "Assertion (A): In Sanskrit works the fourth power of a number was called varga-varga.\nReason (R): The fourth power of a number is the square of its square.",
+     "correctIndex": 0,
+     "explanation": "Varga means square, so varga-varga is a square squared. That is exactly what a fourth power is."
+    }
+   ],
+   "cards": [
+    {
+     "id": "history-c1",
+     "front": "Roughly when were the first known lists of squares and cubes made?",
+     "answer": "About 1700 BCE",
+     "explanation": "They were made in Babylonia, long before the Sanskrit works that use varga and ghana."
+    },
+    {
+     "id": "history-c2",
+     "front": "In 499 CE he explained varga as both a figure and a product of two equal quantities. Who was he?",
+     "answer": "Aryabhata",
+     "explanation": "His explanation shows that the number idea of a square grew out of the drawn square."
+    },
+    {
+     "id": "history-c3",
+     "front": "Pada was another Sanskrit term for the root of a number. What does the word also mean?",
+     "answer": "Foot, or basis",
+     "explanation": "Like mula, it suggests what something stands on. Brahmagupta used pada for root in 628 CE."
+    },
+    {
+     "id": "history-c4",
+     "front": "Which Arabic and Latin words for a plant's root also came to mean a mathematical root?",
+     "answer": "Jidhr in Arabic and radix in Latin",
+     "explanation": "Both followed the Sanskrit use of mula for roots of numbers."
+    },
+    {
+     "id": "history-c5",
+     "front": "What does ghana-mula of 27 equal?",
+     "answer": "3",
+     "explanation": "Ghana-mula is the cube root, and 3 × 3 × 3 = 27."
+    }
+   ]
+  }
+ ]
+}

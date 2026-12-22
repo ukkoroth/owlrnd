@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "owlrnd",
+    "slug": "owlrnd",
+    "scheme": "owlrnd",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.owlrnd.app" },
+    "android": {
+      "package": "com.owlrnd.app",
+      "adaptiveIcon": { "backgroundColor": "#1E40AF", "foregroundImage": "./assets/icon.png" }
+    },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/icon.png" },
+    "plugins": ["expo-router", "expo-secure-store", "expo-font", ["expo-splash-screen", { "backgroundColor": "#1E40AF", "image": "./assets/icon.png", "imageWidth": 120 }]],
+    "experiments": { "typedRoutes": false }
+  }
+}

@@ -48,6 +48,8 @@ jobs:
       - run: npm run db:migrate
       - run: npm run typecheck
       - run: npm run lint
+      - name: Mobile app type check
+        run: npm ci --no-audit --no-fund --prefix mobile && npm run typecheck --prefix mobile
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

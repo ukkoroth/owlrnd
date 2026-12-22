@@ -1,0 +1,2399 @@
+{
+ "id": "cbse-8-science-3",
+ "board": "cbse",
+ "classLevel": 8,
+ "subject": "science",
+ "number": 3,
+ "title": "Health: The Ultimate Treasure",
+ "topics": [
+  {
+   "key": "health_meaning",
+   "name": "What health means",
+   "questions": [
+    {
+     "id": "health_meaning-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "health_meaning_a",
+     "prompt": "Which set names the three aspects of health used by the World Health Organization?",
+     "options": [
+      "Physical, financial and social",
+      "Mental, social and political",
+      "Physical, mental and social",
+      "Physical, mental and financial"
+     ],
+     "correctIndex": 2,
+     "explanation": "Health covers the body (physical), thoughts and feelings (mental) and relationships with others (social)."
+    },
+    {
+     "id": "health_meaning-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "health_meaning_b",
+     "prompt": "Which of these is mainly an example of good social health?",
+     "options": [
+      "Getting along well with classmates and neighbours",
+      "Running a long race without getting breathless",
+      "Having strong teeth and clear eyesight",
+      "Recovering quickly from a common cold"
+     ],
+     "correctIndex": 0,
+     "explanation": "Social health is about our relationships with other people. The other examples describe the body."
+    },
+    {
+     "id": "health_meaning-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "health_meaning_c",
+     "prompt": "Which United Nations agency gave the widely used definition of health as complete well-being?",
+     "answer": "World Health Organization",
+     "accept": [
+      "World Health Organisation",
+      "WHO",
+      "The World Health Organization",
+      "The World Health Organisation",
+      "The WHO"
+     ],
+     "explanation": "The World Health Organization (WHO) defines health as well-being of body, mind and social life."
+    },
+    {
+     "id": "health_meaning-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "health_meaning_d",
+     "prompt": "Health has a physical aspect and a social aspect. Name the third aspect, which covers our thoughts and feelings.",
+     "answer": "Mental",
+     "accept": [
+      "Mental health",
+      "Mental aspect",
+      "Mental well-being",
+      "The mental aspect"
+     ],
+     "explanation": "Thoughts, moods and feelings belong to mental health."
+    },
+    {
+     "id": "health_meaning-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "health_meaning_e",
+     "prompt": "In Ayurveda, what is the term for a daily routine that keeps a person healthy?",
+     "answer": "Dinacharya",
+     "accept": [
+      "Dincharya",
+      "Dinacharia"
+     ],
+     "explanation": "Dinacharya means a daily routine, such as fixed times for waking, eating, exercise and sleep."
+    },
+    {
+     "id": "health_meaning-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 4,
+     "group": "health_meaning_e",
+     "prompt": "Ayurveda advises people to change their food and habits as summer, monsoon and winter come. What is this practice called?",
+     "answer": "Ritucharya",
+     "accept": [
+      "Rutucharya",
+      "Ritucharia"
+     ],
+     "explanation": "Ritu means season, so ritucharya is the routine suited to each season."
+    },
+    {
+     "id": "health_meaning-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "health_meaning_f",
+     "prompt": "Meera has no illness, plays sports well and has many friends. For many weeks, though, she has felt sad and worried. Which aspect of her health needs the most attention?",
+     "options": [
+      "Physical health",
+      "Social health",
+      "Dental health",
+      "Mental health"
+     ],
+     "correctIndex": 3,
+     "explanation": "Her body and friendships are fine, but sadness and worry that last for weeks concern mental health."
+    },
+    {
+     "id": "health_meaning-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "health_meaning_g",
+     "prompt": "Farhan has moved to a hostel. He eats well, plays football and feels fit, but he talks to nobody. Which step would help the weakest aspect of his health most directly?",
+     "options": [
+      "Adding an extra hour of running every day",
+      "Joining a club where he can make friends",
+      "Eating a larger breakfast every morning",
+      "Getting his eyesight tested at a clinic"
+     ],
+     "correctIndex": 1,
+     "explanation": "He is physically fit but cut off from others, so building friendships improves his social health."
+    },
+    {
+     "id": "health_meaning-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "health_meaning_g",
+     "prompt": "After a quarrel, Joseph stops meeting his friends and avoids family gatherings, though he is fit and calm. Which aspect of his health is most directly affected?",
+     "answer": "Social",
+     "accept": [
+      "Social health",
+      "Social aspect",
+      "Social well-being",
+      "The social aspect"
+     ],
+     "explanation": "Social health is about staying connected with friends, family and other people."
+    },
+    {
+     "id": "health_meaning-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 2,
+     "group": "health_meaning_f",
+     "prompt": "Kavya has sprained her ankle and cannot walk to school. She is cheerful and her friends visit her daily. Which aspect of her health is affected?",
+     "answer": "Physical",
+     "accept": [
+      "Physical health",
+      "Physical aspect",
+      "Physical well-being",
+      "The physical aspect"
+     ],
+     "explanation": "An injured ankle is a problem of the body, while her mood and friendships are fine."
+    },
+    {
+     "id": "health_meaning-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "health_meaning_h",
+     "prompt": "Why can a person who has no disease still be unhealthy?",
+     "answer": "Health also includes mental and social well-being, so someone who is always lonely or stressed is not fully healthy.",
+     "explanation": "Being free of disease is only one part of health. Feelings and relationships count too."
+    },
+    {
+     "id": "health_meaning-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "health_meaning_h",
+     "prompt": "Rohit says, \"All my medical tests are normal, so I am completely healthy.\" Why may he be wrong?",
+     "answer": "His tests mainly checked his body, but health also depends on his state of mind and his relationships.",
+     "explanation": "Normal body tests do not show whether a person is lonely, anxious or cut off from others."
+    },
+    {
+     "id": "health_meaning-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "health_meaning_i",
+     "prompt": "Why can worry that lasts for weeks harm the body too?",
+     "answer": "Mind and body are linked, so constant worry can disturb sleep and appetite and bring on headaches.",
+     "explanation": "Mental and physical health affect each other, so stress can show up as problems in the body."
+    },
+    {
+     "id": "health_meaning-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "health_meaning_j",
+     "prompt": "Which statement about health is correct?",
+     "options": [
+      "A person with a strong body always has good mental health",
+      "Long-lasting loneliness can affect both body and mind",
+      "A person's social life has no link with health",
+      "Anyone who has no infection is completely healthy"
+     ],
+     "correctIndex": 1,
+     "explanation": "The physical, mental and social aspects affect one another, so loneliness can also disturb sleep and appetite."
+    },
+    {
+     "id": "health_meaning-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "health_meaning_k",
+     "prompt": "Which of these does NOT support overall well-being?",
+     "options": [
+      "Setting aside some time to rest after a busy day",
+      "Talking and laughing with members of the family",
+      "Practising yoga or quiet breathing regularly",
+      "Hiding every worry instead of telling a trusted person"
+     ],
+     "correctIndex": 3,
+     "explanation": "Sharing worries with someone we trust helps the mind. Hiding all of them can make stress worse."
+    },
+    {
+     "id": "health_meaning-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "health_meaning_m",
+     "prompt": "Assertion (A): A person who is free from disease may still not be fully healthy.\nReason (R): Health includes mental and social well-being as well as physical well-being.",
+     "correctIndex": 0,
+     "explanation": "Someone without disease may be lonely or stressed. This matters because health also has mental and social aspects, so R explains A."
+    }
+   ],
+   "cards": [
+    {
+     "id": "health_meaning-c1",
+     "front": "Name the three aspects of health.",
+     "answer": "Physical, mental and social",
+     "explanation": "The body, the mind and our relationships all need care, and each affects the others."
+    },
+    {
+     "id": "health_meaning-c2",
+     "front": "Is health the same as not being ill?",
+     "answer": "No, it also means well-being of mind and social life",
+     "explanation": "A person with no disease can still be lonely or stressed."
+    },
+    {
+     "id": "health_meaning-c3",
+     "front": "What does prakriti mean in Ayurveda?",
+     "answer": "A person's natural body constitution",
+     "explanation": "Ayurveda suggests choosing food that suits one's prakriti."
+    },
+    {
+     "id": "health_meaning-c4",
+     "front": "Who can a student turn to at school when feeling low for many days?",
+     "answer": "A counsellor or a trusted teacher",
+     "explanation": "Talking to a trained or trusted adult is a healthy step, just like seeing a doctor for a fever."
+    },
+    {
+     "id": "health_meaning-c5",
+     "front": "How are happiness and health linked?",
+     "answer": "Each one helps the other",
+     "explanation": "Good health lifts our mood, and a happy person tends to be more active and to sleep better."
+    }
+   ]
+  },
+  {
+   "key": "healthy_habits",
+   "name": "Healthy habits and clean surroundings",
+   "questions": [
+    {
+     "id": "healthy_habits-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "healthy_habits_a",
+     "prompt": "Which of these is a healthy daily habit?",
+     "options": [
+      "Playing outdoors and going to bed on time",
+      "Skipping breakfast to get more study time",
+      "Watching videos in bed until midnight",
+      "Having chips and cola in place of lunch"
+     ],
+     "correctIndex": 0,
+     "explanation": "Exercise and enough sleep keep both body and mind healthy. The other habits harm health."
+    },
+    {
+     "id": "healthy_habits-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "healthy_habits_b",
+     "prompt": "Which of these is a breathing exercise practised in yoga?",
+     "options": [
+      "Prakriti",
+      "Ritucharya",
+      "Pranayama",
+      "Variolation"
+     ],
+     "correctIndex": 2,
+     "explanation": "Pranayama is controlled breathing that helps to calm the mind."
+    },
+    {
+     "id": "healthy_habits-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "healthy_habits_c",
+     "prompt": "What do the letters AQI stand for in a weather report?",
+     "answer": "Air Quality Index",
+     "accept": [
+      "Air Quality Indices",
+      "The Air Quality Index"
+     ],
+     "explanation": "The Air Quality Index tells people how clean or polluted the air is."
+    },
+    {
+     "id": "healthy_habits-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "healthy_habits_c",
+     "prompt": "A city board displays one number each day to show how clean or polluted the air is. What is this measure called?",
+     "answer": "AQI",
+     "accept": [
+      "Air Quality Index",
+      "The AQI",
+      "The Air Quality Index",
+      "AQI (Air Quality Index)",
+      "Air Quality Index (AQI)"
+     ],
+     "explanation": "The AQI (Air Quality Index) combines air pollution measurements into one number that is easy to follow."
+    },
+    {
+     "id": "healthy_habits-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "healthy_habits_d",
+     "prompt": "What do we call a diet that has all the nutrients the body needs in the right amounts?",
+     "answer": "Balanced diet",
+     "accept": [
+      "Balanced",
+      "A balanced diet"
+     ],
+     "explanation": "A balanced diet includes foods such as grains, pulses, vegetables and fruits in suitable amounts."
+    },
+    {
+     "id": "healthy_habits-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "healthy_habits_e",
+     "prompt": "Cigarettes, bidis and gutkha are all made with the leaves of one harmful plant. Name it.",
+     "answer": "Tobacco",
+     "accept": [
+      "Tobacco plant",
+      "The tobacco plant",
+      "Tobacco leaves"
+     ],
+     "explanation": "Tobacco is addictive and raises the risk of cancer, heart disease and lung disease."
+    },
+    {
+     "id": "healthy_habits-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "healthy_habits_f",
+     "prompt": "A higher AQI means more polluted air. The AQI is 45 in Town P, 120 in Town Q, 210 in Town R and 330 in Town S. Which town has the cleanest air?",
+     "options": [
+      "Town P",
+      "Town Q",
+      "Town R",
+      "Town S"
+     ],
+     "correctIndex": 0,
+     "explanation": "The lowest AQI shows the cleanest air, and 45 is the lowest of the four."
+    },
+    {
+     "id": "healthy_habits-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "healthy_habits_g",
+     "prompt": "Ishaan uses his phone in bed until 1 a.m., wakes at 6 a.m. and feels sleepy in class. Which change should he try first?",
+     "options": [
+      "Drink strong coffee before the first class",
+      "Sleep longer only on Sundays to make up for it",
+      "Use the phone in a darker room at night",
+      "Put the phone away early and go to sleep sooner"
+     ],
+     "correctIndex": 3,
+     "explanation": "He is short of sleep because of late screen use, so an earlier bedtime without the phone deals with the cause."
+    },
+    {
+     "id": "healthy_habits-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "healthy_habits_f",
+     "prompt": "A city's AQI was 280 on Monday, 190 on Tuesday, 90 on Wednesday and 240 on Thursday. A higher AQI means more pollution. Which day was best for an outdoor sports event?",
+     "answer": "Wednesday",
+     "accept": [
+      "On Wednesday",
+      "Wed"
+     ],
+     "explanation": "Wednesday had the lowest AQI, 90, so the air was cleanest on that day."
+    },
+    {
+     "id": "healthy_habits-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "healthy_habits_g",
+     "prompt": "Nandini wants 9 hours of sleep and must wake up at 6 a.m. By what time at night should she be asleep?",
+     "answer": "9 p.m.",
+     "accept": [
+      "9",
+      "9:00 p.m.",
+      "21:00",
+      "9 o'clock",
+      "Nine o'clock",
+      "9 at night"
+     ],
+     "explanation": "Counting back 9 hours from 6 a.m. gives 9 p.m.: 3 hours up to midnight and 6 hours after it."
+    },
+    {
+     "id": "healthy_habits-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "healthy_habits_h",
+     "prompt": "Why do people living beside heaps of uncollected garbage tend to fall sick more often?",
+     "answer": "Germs, flies and other pests multiply in the garbage and can spread diseases to people nearby.",
+     "explanation": "Waste gives germs and insects food and shelter, so illness spreads more easily."
+    },
+    {
+     "id": "healthy_habits-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "healthy_habits_h",
+     "prompt": "A housing colony clears its waste daily and drains its puddles. Why is it likely to have less illness?",
+     "answer": "Flies, mosquitoes and germs lose the places where they breed, so fewer diseases spread.",
+     "explanation": "Clean, dry surroundings leave fewer breeding places for insects that carry germs."
+    },
+    {
+     "id": "healthy_habits-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 2,
+     "group": "healthy_habits_i",
+     "prompt": "Why is breathing smoky or dusty air bad for us?",
+     "answer": "Smoke and dust irritate the airways and lungs, which can cause coughing and make asthma worse.",
+     "explanation": "Polluted air carries tiny particles and gases that harm the breathing system."
+    },
+    {
+     "id": "healthy_habits-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "healthy_habits_j",
+     "prompt": "Which statement about healthy living is correct?",
+     "options": [
+      "Daily exercise cancels out the harm done by smoking",
+      "Polluted air harms only people who already have asthma",
+      "Good habits and clean surroundings both matter for health",
+      "Sleep is needed only on days with hard physical work"
+     ],
+     "correctIndex": 2,
+     "explanation": "Our health depends on how we live and on our environment. Smoking and polluted air can harm anyone."
+    },
+    {
+     "id": "healthy_habits-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "healthy_habits_k",
+     "prompt": "Which of these is NOT a healthy choice?",
+     "options": [
+      "Often skipping dinner to lose weight quickly",
+      "Choosing whole grains over refined flour",
+      "Drinking water in place of sugary drinks",
+      "Walking or cycling for short trips"
+     ],
+     "correctIndex": 0,
+     "explanation": "Skipping meals often leaves a growing body short of energy and nutrients. The other choices support health."
+    },
+    {
+     "id": "healthy_habits-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "healthy_habits_m",
+     "prompt": "Assertion (A): Children should limit the time they spend on digital screens.\nReason (R): Whole grains and vegetables are part of a balanced diet.",
+     "correctIndex": 1,
+     "explanation": "Both statements are true. But screen time is limited to protect sleep, eyes and activity, not because of what a balanced diet contains."
+    }
+   ],
+   "cards": [
+    {
+     "id": "healthy_habits-c1",
+     "front": "Our health depends on two broad things: how we live and what else?",
+     "answer": "Our environment (surroundings)",
+     "explanation": "Lifestyle and surroundings, such as clean air and water, both affect health."
+    },
+    {
+     "id": "healthy_habits-c2",
+     "front": "Give two likely effects of too much screen time.",
+     "answer": "Poor sleep and less physical activity",
+     "explanation": "Long hours on screens can also strain the eyes and leave less time for friends."
+    },
+    {
+     "id": "healthy_habits-c3",
+     "front": "If someone offers you a cigarette, what is the healthy response?",
+     "answer": "Say a polite but firm no",
+     "explanation": "Tobacco is addictive and harmful, so it is best never to start."
+    },
+    {
+     "id": "healthy_habits-c4",
+     "front": "Which health problems can smoke from vehicles and factories cause?",
+     "answer": "Coughing and breathing trouble such as asthma attacks",
+     "explanation": "Polluted air irritates the airways and lungs."
+    },
+    {
+     "id": "healthy_habits-c5",
+     "front": "Why does the body need enough sleep?",
+     "answer": "To rest, recover and stay alert",
+     "explanation": "Too little sleep causes tiredness and makes it harder to concentrate."
+    }
+   ]
+  },
+  {
+   "key": "signs_symptoms",
+   "name": "Signs, symptoms and disease",
+   "questions": [
+    {
+     "id": "signs_symptoms-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "signs_symptoms_a",
+     "prompt": "Which of these is a symptom, rather than a sign, of illness?",
+     "options": [
+      "Skin rash",
+      "Swelling",
+      "High blood pressure",
+      "Dizziness"
+     ],
+     "correctIndex": 3,
+     "explanation": "Only the person who is dizzy can feel it. The others can be seen or measured by someone else."
+    },
+    {
+     "id": "signs_symptoms-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "signs_symptoms_b",
+     "prompt": "Which observation can other people check for themselves, so that it counts as a sign?",
+     "options": [
+      "A dull ache in the stomach",
+      "A body temperature of 39 °C",
+      "A feeling of tiredness",
+      "A feeling of nausea"
+     ],
+     "correctIndex": 1,
+     "explanation": "Body temperature can be measured with a thermometer, so it is a sign. The others are felt by the patient."
+    },
+    {
+     "id": "signs_symptoms-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "signs_symptoms_c",
+     "prompt": "What do we call something an ill person feels but others cannot see or measure, such as pain?",
+     "answer": "Symptom",
+     "accept": [
+      "A symptom",
+      "Symptoms"
+     ],
+     "explanation": "Symptoms are felt by the patient, who has to describe them."
+    },
+    {
+     "id": "signs_symptoms-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "signs_symptoms_c",
+     "prompt": "Rashes, swelling and raised blood pressure can be observed or measured by a doctor. What are such indications of illness called?",
+     "answer": "Signs",
+     "accept": [
+      "Sign",
+      "A sign"
+     ],
+     "explanation": "Evidence of illness that others can see or measure is called a sign."
+    },
+    {
+     "id": "signs_symptoms-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "signs_symptoms_d",
+     "prompt": "What is the scientific term for organisms that cause disease?",
+     "answer": "Pathogens",
+     "accept": [
+      "Pathogen",
+      "A pathogen"
+     ],
+     "explanation": "Pathogens include certain bacteria, viruses, fungi, protozoa and worms."
+    },
+    {
+     "id": "signs_symptoms-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "signs_symptoms_e",
+     "prompt": "What do we call a condition that disturbs the normal working of the body or mind?",
+     "answer": "Disease",
+     "accept": [
+      "A disease",
+      "Diseases",
+      "Illness",
+      "An illness",
+      "Sickness",
+      "Disorder"
+     ],
+     "explanation": "In a disease, one or more parts of the body, or the mind, do not work as they should."
+    },
+    {
+     "id": "signs_symptoms-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "signs_symptoms_f",
+     "prompt": "Aman tells the nurse that he feels giddy. She finds that his blood pressure is high. Which description is right?",
+     "options": [
+      "Giddiness is a sign and high blood pressure is a symptom",
+      "Both giddiness and high blood pressure are signs",
+      "Giddiness is a symptom and high blood pressure is a sign",
+      "Both giddiness and high blood pressure are symptoms"
+     ],
+     "correctIndex": 2,
+     "explanation": "Aman feels the giddiness, so it is a symptom. Blood pressure is measured, so it is a sign."
+    },
+    {
+     "id": "signs_symptoms-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "signs_symptoms_g",
+     "prompt": "Which of these can a nurse confirm with an instrument, without asking how the patient feels?",
+     "options": [
+      "Fever",
+      "Nausea",
+      "Tiredness",
+      "Headache"
+     ],
+     "correctIndex": 0,
+     "explanation": "A thermometer shows fever. The other three are known only when the patient describes them."
+    },
+    {
+     "id": "signs_symptoms-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "signs_symptoms_h",
+     "prompt": "A doctor notes four things about a patient: temperature 39 °C, headache, swollen ankle, tiredness. How many of these are signs?",
+     "answer": "2",
+     "accept": [
+      "Two",
+      "2 signs",
+      "Two signs"
+     ],
+     "explanation": "The raised temperature can be measured and the swelling can be seen. Headache and tiredness are only felt."
+    },
+    {
+     "id": "signs_symptoms-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "signs_symptoms_h",
+     "prompt": "Leela says she has a painful throat, feels weak and feels sick in the stomach. The doctor measures 38.5 °C and sees a red rash on her arm. How many symptoms are there in all?",
+     "answer": "3",
+     "accept": [
+      "Three",
+      "3 symptoms",
+      "Three symptoms"
+     ],
+     "explanation": "Throat pain, weakness and feeling sick are felt by Leela. The temperature and the rash are signs."
+    },
+    {
+     "id": "signs_symptoms-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "signs_symptoms_i",
+     "prompt": "Why does a doctor ask how you feel, and not only examine you?",
+     "answer": "Symptoms such as pain cannot be seen or measured, so only the patient can report them.",
+     "explanation": "Doctors need both signs and symptoms to work out what is wrong."
+    },
+    {
+     "id": "signs_symptoms-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "signs_symptoms_i",
+     "prompt": "A sick baby cannot talk. Why must the doctor depend mostly on signs?",
+     "answer": "The baby cannot describe what it feels, so the doctor must use what can be seen or measured.",
+     "explanation": "Symptoms have to be told by the patient, while signs such as fever or a rash can be checked directly."
+    },
+    {
+     "id": "signs_symptoms-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "signs_symptoms_j",
+     "prompt": "Why is a high temperature shown by a thermometer called a sign and not a symptom?",
+     "answer": "It can be measured by another person and is not just felt by the patient.",
+     "explanation": "Whatever can be seen or measured by others is a sign."
+    },
+    {
+     "id": "signs_symptoms-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "signs_symptoms_k",
+     "prompt": "Which statement about signs and symptoms is correct?",
+     "options": [
+      "One disease can show both signs and symptoms",
+      "Every disease shows clear signs from the first day",
+      "A symptom can always be measured with an instrument",
+      "Every headache means that the person has an infection"
+     ],
+     "correctIndex": 0,
+     "explanation": "Flu, for example, can bring fever (a sign) and body ache (a symptom). Some diseases show nothing at first."
+    },
+    {
+     "id": "signs_symptoms-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "signs_symptoms_l",
+     "prompt": "Which of these is NOT itself a pathogen?",
+     "options": [
+      "The virus that causes measles",
+      "The mosquito that carries dengue",
+      "The protozoan that causes malaria",
+      "The bacterium that causes cholera"
+     ],
+     "correctIndex": 1,
+     "explanation": "The mosquito only carries the dengue virus from person to person. The virus is what causes the disease."
+    },
+    {
+     "id": "signs_symptoms-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "signs_symptoms_m",
+     "prompt": "Assertion (A): Pain is a symptom of illness.\nReason (R): Symptoms can be seen and measured directly by other people.",
+     "correctIndex": 2,
+     "explanation": "Pain is felt by the patient, so it is a symptom. R is false, because signs, not symptoms, can be seen or measured by others."
+    }
+   ],
+   "cards": [
+    {
+     "id": "signs_symptoms-c1",
+     "front": "How do you tell a sign from a symptom?",
+     "answer": "A sign is seen or measured; a symptom is felt",
+     "explanation": "A rash is a sign, while pain is a symptom."
+    },
+    {
+     "id": "signs_symptoms-c2",
+     "front": "Is itching a sign or a symptom?",
+     "answer": "A symptom",
+     "explanation": "Only the person can feel the itch, though a rash that comes with it is a sign."
+    },
+    {
+     "id": "signs_symptoms-c3",
+     "front": "List five kinds of organisms that can be pathogens.",
+     "answer": "Bacteria, viruses, fungi, protozoa and worms",
+     "explanation": "Only some members of each group cause disease; many bacteria and fungi are harmless or useful."
+    },
+    {
+     "id": "signs_symptoms-c4",
+     "front": "Which instrument turns the feeling of being feverish into a measured sign?",
+     "answer": "A thermometer",
+     "explanation": "It gives a body temperature that anyone can read."
+    },
+    {
+     "id": "signs_symptoms-c5",
+     "front": "What should you do if you feel unwell for several days?",
+     "answer": "Tell an adult and see a doctor",
+     "explanation": "Signs and symptoms help the doctor find the cause and choose the right treatment."
+    }
+   ]
+  },
+  {
+   "key": "disease_types",
+   "name": "Types of disease",
+   "questions": [
+    {
+     "id": "disease_types-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "disease_types_a",
+     "prompt": "Which of these is a communicable disease?",
+     "options": [
+      "Asthma",
+      "Chickenpox",
+      "Diabetes",
+      "Scurvy"
+     ],
+     "correctIndex": 1,
+     "explanation": "Chickenpox is caused by a virus and passes from person to person. The others are not caused by pathogens."
+    },
+    {
+     "id": "disease_types-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "disease_types_b",
+     "prompt": "Which group contains only non-communicable diseases?",
+     "options": [
+      "Typhoid, asthma, diabetes",
+      "Goitre, measles, scurvy",
+      "Dengue, influenza, asthma",
+      "Diabetes, asthma, goitre"
+     ],
+     "correctIndex": 3,
+     "explanation": "Diabetes, asthma and goitre do not spread between people. Typhoid, measles, dengue and influenza are caused by pathogens."
+    },
+    {
+     "id": "disease_types-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "disease_types_c",
+     "prompt": "What are diseases called if they can pass from an infected person to others?",
+     "answer": "Communicable diseases",
+     "accept": [
+      "Communicable",
+      "Communicable disease",
+      "Infectious diseases",
+      "Infectious",
+      "Infectious disease",
+      "Contagious diseases",
+      "Contagious"
+     ],
+     "explanation": "Communicable diseases are caused by pathogens that can move from one host to another."
+    },
+    {
+     "id": "disease_types-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "disease_types_c",
+     "prompt": "Heart disease and asthma cannot be caught from a patient. What is the name for this broad group of diseases?",
+     "answer": "Non-communicable diseases",
+     "accept": [
+      "Non-communicable",
+      "Non-communicable disease",
+      "NCD",
+      "NCDs",
+      "Non-infectious diseases",
+      "Non-infectious",
+      "Non-contagious diseases"
+     ],
+     "explanation": "Non-communicable diseases are not caused by catching a pathogen from someone else."
+    },
+    {
+     "id": "disease_types-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "disease_types_d",
+     "prompt": "Scurvy, goitre and some other diseases happen when the diet lacks a particular nutrient. What is this group of diseases called?",
+     "answer": "Deficiency diseases",
+     "accept": [
+      "Deficiency",
+      "Deficiency disease",
+      "Nutritional deficiency diseases",
+      "Nutrient deficiency diseases"
+     ],
+     "explanation": "A deficiency means a shortage. These diseases are caused by a shortage of a nutrient such as vitamin C or iodine."
+    },
+    {
+     "id": "disease_types-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "disease_types_e",
+     "prompt": "What word describes a disease that lasts for a long time, often more than three months?",
+     "answer": "Chronic",
+     "accept": [
+      "Chronic disease",
+      "A chronic disease"
+     ],
+     "explanation": "Chronic diseases, such as diabetes, need care over a long period."
+    },
+    {
+     "id": "disease_types-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "disease_types_f",
+     "prompt": "Four cousins share a room. One develops itchy blisters and mild fever, and two weeks later the others do too. What kind of disease is this most likely to be?",
+     "options": [
+      "Communicable, because it seems to have passed between them",
+      "Non-communicable, because the children are all related",
+      "A deficiency disease, because they share the same meals",
+      "A lifestyle disease, because they live in the same room"
+     ],
+     "correctIndex": 0,
+     "explanation": "One child fell ill first and the others followed with the same signs, which suggests that a pathogen spread among them."
+    },
+    {
+     "id": "disease_types-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "disease_types_g",
+     "prompt": "Gopal's grandfather has had high blood sugar for 12 years. Nobody who looks after him has caught it from him. How is his disease best described?",
+     "options": [
+      "Chronic and communicable",
+      "Short-term and communicable",
+      "Chronic and non-communicable",
+      "Short-term and non-communicable"
+     ],
+     "correctIndex": 2,
+     "explanation": "It has lasted for years, so it is chronic. Diabetes does not spread between people, so it is non-communicable."
+    },
+    {
+     "id": "disease_types-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "disease_types_h",
+     "prompt": "A village health survey finds 14 people with typhoid, 9 with diabetes, 6 with chickenpox and 11 with asthma. How many people have a communicable disease?",
+     "answer": "20",
+     "accept": [
+      "20 people",
+      "Twenty",
+      "Twenty people"
+     ],
+     "explanation": "Typhoid and chickenpox are communicable: 14 + 6 = 20."
+    },
+    {
+     "id": "disease_types-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "disease_types_h",
+     "prompt": "A clinic sees 25 patients in a day: 8 have influenza, 5 have measles, and the rest have either diabetes or heart disease. How many have a non-communicable disease?",
+     "answer": "12",
+     "accept": [
+      "12 patients",
+      "Twelve",
+      "Twelve patients",
+      "12 people"
+     ],
+     "explanation": "Influenza and measles are communicable: 8 + 5 = 13. The rest are 25 − 13 = 12."
+    },
+    {
+     "id": "disease_types-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "disease_types_i",
+     "prompt": "Why is there no risk of catching asthma from a classmate who has it?",
+     "answer": "Asthma is not caused by a pathogen, so it cannot pass from one person to another.",
+     "explanation": "Only diseases caused by pathogens can spread between people."
+    },
+    {
+     "id": "disease_types-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "disease_types_i",
+     "prompt": "Neighbours refuse to eat with Mrs Das because she has diabetes. Why is their fear mistaken?",
+     "answer": "Diabetes is non-communicable: no germ causes it, so it cannot spread by sharing meals.",
+     "explanation": "There is no pathogen to pass on, so people with diabetes should be treated like everyone else."
+    },
+    {
+     "id": "disease_types-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "disease_types_j",
+     "prompt": "People do not usually catch typhoid just by sitting near a patient. Why is it still called a communicable disease?",
+     "answer": "Its bacteria can still pass from an infected person to others through contaminated food or water.",
+     "explanation": "A communicable disease may spread by different routes, not only through the air or by touch."
+    },
+    {
+     "id": "disease_types-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "disease_types_k",
+     "prompt": "Which statement about diseases is correct?",
+     "options": [
+      "Every disease is caused by some kind of pathogen",
+      "Non-communicable diseases affect only elderly people",
+      "Any disease that lasts for months is non-communicable",
+      "A communicable disease need not spread through the air"
+     ],
+     "correctIndex": 3,
+     "explanation": "Cholera spreads through water and malaria through mosquitoes. Tuberculosis can last for months and is communicable."
+    },
+    {
+     "id": "disease_types-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "disease_types_l",
+     "prompt": "Three of these diseases spread between people. Which one does NOT?",
+     "options": [
+      "Influenza",
+      "Tuberculosis",
+      "Heart disease",
+      "Measles"
+     ],
+     "correctIndex": 2,
+     "explanation": "Heart disease does not spread from person to person. The other three are caused by pathogens."
+    },
+    {
+     "id": "disease_types-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "disease_types_m",
+     "prompt": "Assertion (A): Diabetes is a communicable disease.\nReason (R): Communicable diseases are caused by pathogens.",
+     "correctIndex": 3,
+     "explanation": "R is true. A is false, because diabetes is not caused by a pathogen and does not spread between people."
+    }
+   ],
+   "cards": [
+    {
+     "id": "disease_types-c1",
+     "front": "What is the key difference between communicable and non-communicable diseases?",
+     "answer": "Only communicable diseases spread, because pathogens cause them",
+     "explanation": "Non-communicable diseases are linked to lifestyle, diet, environment or other causes within the body."
+    },
+    {
+     "id": "disease_types-c2",
+     "front": "Which broad type of disease causes most deaths in India today?",
+     "answer": "Non-communicable diseases",
+     "explanation": "Heart disease, diabetes and cancer have become more common as lifestyles change and people live longer."
+    },
+    {
+     "id": "disease_types-c3",
+     "front": "Is a deficiency disease communicable?",
+     "answer": "No",
+     "explanation": "It comes from a shortage of a nutrient, and a shortage cannot be passed on."
+    },
+    {
+     "id": "disease_types-c4",
+     "front": "Give an example of a disease that is long-lasting and yet communicable.",
+     "answer": "Tuberculosis (TB)",
+     "explanation": "TB is caused by bacteria and can last for months, so long-lasting does not always mean non-communicable."
+    },
+    {
+     "id": "disease_types-c5",
+     "front": "Sort these: flu, asthma, dengue, goitre.",
+     "answer": "Communicable: flu, dengue. Non-communicable: asthma, goitre",
+     "explanation": "Viruses cause flu and dengue. Asthma and goitre are not caused by pathogens."
+    }
+   ]
+  },
+  {
+   "key": "spread_prevention",
+   "name": "How diseases spread and are prevented",
+   "questions": [
+    {
+     "id": "spread_prevention-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "spread_prevention_a",
+     "prompt": "Which animal carries the malaria parasite from person to person?",
+     "options": [
+      "Housefly",
+      "Cockroach",
+      "Mosquito",
+      "Earthworm"
+     ],
+     "correctIndex": 2,
+     "explanation": "A mosquito picks up the parasite when it bites an infected person and can pass it on in a later bite."
+    },
+    {
+     "id": "spread_prevention-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "spread_prevention_b",
+     "prompt": "Which of these diseases spreads mainly through the air?",
+     "options": [
+      "Cholera",
+      "Measles",
+      "Malaria",
+      "Typhoid"
+     ],
+     "correctIndex": 1,
+     "explanation": "Measles virus spreads when a patient coughs or sneezes. Cholera and typhoid spread through food and water, and malaria through mosquitoes."
+    },
+    {
+     "id": "spread_prevention-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "spread_prevention_c",
+     "prompt": "What is the term for an insect that carries a pathogen from one person to another?",
+     "answer": "Vector",
+     "accept": [
+      "A vector",
+      "Vectors"
+     ],
+     "explanation": "Vectors carry the pathogen but are not the pathogen themselves."
+    },
+    {
+     "id": "spread_prevention-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "spread_prevention_c",
+     "prompt": "Mosquitoes spread malaria, and houseflies can spread the germs of cholera. Which word describes the role of these insects?",
+     "answer": "Vectors",
+     "accept": [
+      "Vector",
+      "A vector",
+      "Carriers",
+      "Carrier"
+     ],
+     "explanation": "Insects that carry disease-causing organisms to people are called vectors."
+    },
+    {
+     "id": "spread_prevention-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 1,
+     "group": "spread_prevention_d",
+     "prompt": "What should you use along with water to wash germs off your hands properly?",
+     "answer": "Soap",
+     "accept": [
+      "A soap",
+      "Handwash",
+      "Liquid soap"
+     ],
+     "explanation": "Soap loosens dirt, oil and germs so that water can carry them away."
+    },
+    {
+     "id": "spread_prevention-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "spread_prevention_e",
+     "prompt": "What do we call an organism, such as a roundworm in the intestine, that lives in or on another living being and feeds from it?",
+     "answer": "Parasite",
+     "accept": [
+      "A parasite",
+      "Parasites"
+     ],
+     "explanation": "A parasite takes its food from its host and harms the host."
+    },
+    {
+     "id": "spread_prevention-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "spread_prevention_f",
+     "prompt": "After heavy rain, water stays for days in old tyres and flowerpots near Anil's house. Cases of which disease are most likely to rise there?",
+     "options": [
+      "Measles",
+      "Tuberculosis",
+      "Goitre",
+      "Dengue"
+     ],
+     "correctIndex": 3,
+     "explanation": "Mosquitoes breed in still water, and they carry the dengue virus."
+    },
+    {
+     "id": "spread_prevention-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "spread_prevention_g",
+     "prompt": "Several families who use the same hand pump get severe diarrhoea in one week. What should be done first, along with taking the sick to a doctor?",
+     "options": [
+      "Boil drinking water and get the pump water tested",
+      "Wear masks while filling water at the pump",
+      "Put mosquito nets around the hand pump",
+      "Keep using the water, as only food carries such germs"
+     ],
+     "correctIndex": 0,
+     "explanation": "The shared pump points to contaminated water. Boiling kills the germs, and testing shows whether the pump is the source."
+    },
+    {
+     "id": "spread_prevention-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "spread_prevention_g",
+     "prompt": "At a fair, only the children who ate cut fruit from an uncovered stall full of flies got stomach infections. By which route did the germs most likely enter their bodies?",
+     "answer": "Food",
+     "accept": [
+      "Through food",
+      "Contaminated food",
+      "Through contaminated food",
+      "By food",
+      "By eating contaminated food",
+      "Mouth",
+      "Through the mouth"
+     ],
+     "explanation": "Flies can leave germs on uncovered fruit, and the children swallowed the germs with it."
+    },
+    {
+     "id": "spread_prevention-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "spread_prevention_h",
+     "prompt": "A hospital's dengue cases were 38 in July, 52 in August, 47 in September and 21 in October. How many cases were there in the three worst months together?",
+     "answer": "137",
+     "accept": [
+      "137 cases"
+     ],
+     "explanation": "The three highest months are July, August and September: 38 + 52 + 47 = 137."
+    },
+    {
+     "id": "spread_prevention-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "spread_prevention_i",
+     "prompt": "Why should you cover your mouth and nose when you sneeze?",
+     "answer": "A sneeze throws out tiny droplets that may carry germs, and other people could breathe them in.",
+     "explanation": "Covering a sneeze keeps most droplets from reaching the air and people nearby."
+    },
+    {
+     "id": "spread_prevention-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "spread_prevention_i",
+     "prompt": "During flu season, visitors to a crowded clinic are asked to wear masks. How does this protect people?",
+     "answer": "A mask blocks many of the droplets that carry germs, so fewer are breathed out into the air or breathed in.",
+     "explanation": "Flu spreads through droplets in the air, and a mask acts as a barrier to them."
+    },
+    {
+     "id": "spread_prevention-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "spread_prevention_j",
+     "prompt": "Why does emptying coolers and flowerpot trays every week help to prevent dengue?",
+     "answer": "Mosquitoes breed in still water, so removing it leaves fewer mosquitoes to carry the dengue virus.",
+     "explanation": "Breaking the life cycle of the mosquito stops the vector before it can spread the disease."
+    },
+    {
+     "id": "spread_prevention-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "spread_prevention_k",
+     "prompt": "Which statement about how germs spread is correct?",
+     "options": [
+      "Communicable diseases spread only by touch",
+      "Water that looks clear may still carry germs",
+      "Mosquitoes can breed only in dirty drains",
+      "A person who feels well cannot pass on germs"
+     ],
+     "correctIndex": 1,
+     "explanation": "Germs are too small to see, so clear water can be unsafe. Dengue mosquitoes also breed in clean, still water."
+    },
+    {
+     "id": "spread_prevention-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "spread_prevention_l",
+     "prompt": "Which of these is NOT a way in which influenza spreads?",
+     "options": [
+      "Being bitten by a mosquito",
+      "Breathing in droplets from a sneeze",
+      "Sharing a handkerchief with a patient",
+      "Shaking hands and then touching your nose"
+     ],
+     "correctIndex": 0,
+     "explanation": "The flu virus spreads through droplets and by contact. Mosquitoes do not carry it."
+    },
+    {
+     "id": "spread_prevention-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "spread_prevention_m",
+     "prompt": "Assertion (A): Sleeping under a mosquito net helps to prevent malaria.\nReason (R): Boiling drinking water kills disease-causing germs in it.",
+     "correctIndex": 1,
+     "explanation": "Both statements are true. But a net prevents malaria by stopping mosquito bites, which has nothing to do with boiling water."
+    }
+   ],
+   "cards": [
+    {
+     "id": "spread_prevention-c1",
+     "front": "Name four routes by which pathogens can reach a healthy person.",
+     "answer": "Air, contact, food or water, and insects",
+     "explanation": "Contact can be direct, like a handshake, or indirect, like sharing a towel."
+    },
+    {
+     "id": "spread_prevention-c2",
+     "front": "What is the difference between a vector and a pathogen?",
+     "answer": "A vector carries the pathogen; the pathogen causes the disease",
+     "explanation": "In malaria the mosquito is the vector and a protozoan is the pathogen."
+    },
+    {
+     "id": "spread_prevention-c3",
+     "front": "Why stay at home when you have flu?",
+     "answer": "To recover and avoid infecting others",
+     "explanation": "Rest helps the body to heal, and fewer people come near the virus."
+    },
+    {
+     "id": "spread_prevention-c4",
+     "front": "How does sharing a towel spread disease?",
+     "answer": "By indirect contact",
+     "explanation": "Germs from an infected person stay on the towel and reach the next user."
+    },
+    {
+     "id": "spread_prevention-c5",
+     "front": "How can better toilets reduce diarrhoea in a village?",
+     "answer": "They keep germs in human waste out of water and food",
+     "explanation": "When fewer people defecate in the open, fewer germs reach wells, ponds and fields."
+    }
+   ]
+  },
+  {
+   "key": "infectious_diseases",
+   "name": "Common infectious diseases",
+   "questions": [
+    {
+     "id": "infectious_diseases-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "infectious_diseases_a",
+     "prompt": "Which of these diseases mainly affects the lungs?",
+     "options": [
+      "Tuberculosis",
+      "Cholera",
+      "Hepatitis A",
+      "Ascariasis"
+     ],
+     "correctIndex": 0,
+     "explanation": "Tuberculosis bacteria usually infect the lungs. Cholera and ascariasis affect the intestine, and hepatitis A the liver."
+    },
+    {
+     "id": "infectious_diseases-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "infectious_diseases_b",
+     "prompt": "In which pair is the disease matched with the correct type of pathogen?",
+     "options": [
+      "Measles – bacterium",
+      "Cholera – worm",
+      "Typhoid – virus",
+      "Malaria – protozoan"
+     ],
+     "correctIndex": 3,
+     "explanation": "Malaria is caused by a protozoan. Measles is caused by a virus, and cholera and typhoid by bacteria."
+    },
+    {
+     "id": "infectious_diseases-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "infectious_diseases_c",
+     "prompt": "What type of pathogen causes chickenpox, measles and influenza?",
+     "answer": "Virus",
+     "accept": [
+      "Viruses",
+      "A virus"
+     ],
+     "explanation": "All three of these diseases are caused by viruses."
+    },
+    {
+     "id": "infectious_diseases-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "infectious_diseases_c",
+     "prompt": "What type of pathogen causes cholera, typhoid and tuberculosis?",
+     "answer": "Bacteria",
+     "accept": [
+      "Bacterium",
+      "A bacterium",
+      "Bacterial"
+     ],
+     "explanation": "Each of these diseases is caused by a different kind of bacteria."
+    },
+    {
+     "id": "infectious_diseases-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "infectious_diseases_d",
+     "prompt": "Which organ of the body does hepatitis A infect?",
+     "answer": "Liver",
+     "accept": [
+      "The liver"
+     ],
+     "explanation": "The hepatitis A virus infects the liver, which can lead to jaundice."
+    },
+    {
+     "id": "infectious_diseases-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "infectious_diseases_e",
+     "prompt": "Which mosquito-borne viral disease is also known as break-bone fever because of its severe joint and muscle pain?",
+     "answer": "Dengue",
+     "accept": [
+      "Dengue fever"
+     ],
+     "explanation": "Dengue is caused by a virus carried by mosquitoes and often brings strong pain in muscles and joints."
+    },
+    {
+     "id": "infectious_diseases-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "infectious_diseases_f",
+     "prompt": "Ravi lives near a marsh full of mosquitoes. He gets high fever with shivering and heavy sweating that keeps coming back. Which disease is his doctor most likely to test for first?",
+     "options": [
+      "Cholera",
+      "Malaria",
+      "Measles",
+      "Ascariasis"
+     ],
+     "correctIndex": 1,
+     "explanation": "Repeated chills, high fever and sweating in a place with many mosquitoes point to malaria."
+    },
+    {
+     "id": "infectious_diseases-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "infectious_diseases_g",
+     "prompt": "After weeks of drinking untreated water, a man has yellow eyes, nausea and pain in the upper right abdomen. Which organ is most likely infected?",
+     "options": [
+      "Lungs",
+      "Heart",
+      "Liver",
+      "Skin"
+     ],
+     "correctIndex": 2,
+     "explanation": "Yellow eyes (jaundice) with pain in the upper right abdomen suggest a liver infection such as hepatitis A."
+    },
+    {
+     "id": "infectious_diseases-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "infectious_diseases_f",
+     "prompt": "A young child passes worms in the stool, has little appetite and is not growing well. Which disease does the child most likely have?",
+     "answer": "Ascariasis",
+     "accept": [
+      "Roundworm infection",
+      "Roundworms",
+      "Roundworm",
+      "Worm infection",
+      "Ascaris infection"
+     ],
+     "explanation": "Ascariasis is caused by roundworms that live in the intestine and take nutrients from the child's food."
+    },
+    {
+     "id": "infectious_diseases-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "infectious_diseases_h",
+     "prompt": "A ward has 6 patients with malaria, 9 with dengue, 4 with cholera and 3 with measles. How many patients have a disease spread by mosquitoes?",
+     "answer": "15",
+     "accept": [
+      "15 patients",
+      "Fifteen",
+      "Fifteen patients"
+     ],
+     "explanation": "Malaria and dengue are spread by mosquitoes: 6 + 9 = 15."
+    },
+    {
+     "id": "infectious_diseases-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "infectious_diseases_i",
+     "prompt": "Why can the diarrhoea caused by cholera quickly become dangerous?",
+     "answer": "The body loses a lot of water and salts in a short time and becomes dehydrated.",
+     "explanation": "Dehydration is the main danger in cholera, so a patient needs medical care quickly."
+    },
+    {
+     "id": "infectious_diseases-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "infectious_diseases_i",
+     "prompt": "Why are cholera patients given ORS, a drink made with safe water, sugar and salts?",
+     "answer": "It replaces the water and salts that the body has lost through diarrhoea.",
+     "explanation": "Replacing lost water and salts treats dehydration, while a doctor deals with the infection."
+    },
+    {
+     "id": "infectious_diseases-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "infectious_diseases_j",
+     "prompt": "Why do typhoid cases fall when a town gets proper toilets and clean piped water?",
+     "answer": "Germs from human waste can no longer easily reach the food and water that people take in.",
+     "explanation": "Typhoid bacteria leave the body in human waste and infect others through contaminated food and water."
+    },
+    {
+     "id": "infectious_diseases-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "infectious_diseases_k",
+     "prompt": "Which statement about malaria, dengue, TB and worm infections is correct?",
+     "options": [
+      "Malaria and dengue are caused by the same pathogen",
+      "Roundworm infection spreads mainly through the air",
+      "Tuberculosis is caused by a virus that affects the lungs",
+      "Diseases spread by mosquitoes can have different pathogens"
+     ],
+     "correctIndex": 3,
+     "explanation": "Malaria is caused by a protozoan and dengue by a virus, though mosquitoes carry both."
+    },
+    {
+     "id": "infectious_diseases-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "infectious_diseases_l",
+     "prompt": "Which of these diseases is NOT usually spread by contaminated food or water?",
+     "options": [
+      "Cholera",
+      "Chickenpox",
+      "Hepatitis A",
+      "Typhoid"
+     ],
+     "correctIndex": 1,
+     "explanation": "Chickenpox spreads through the air and by contact with the blisters. The others spread through food and water."
+    },
+    {
+     "id": "infectious_diseases-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "infectious_diseases_m",
+     "prompt": "Assertion (A): Drinking boiled water helps to prevent cholera.\nReason (R): Cholera bacteria can enter the body through contaminated water.",
+     "correctIndex": 0,
+     "explanation": "Boiling kills the bacteria in the water. This helps because contaminated water is a main route of infection, so R explains A."
+    }
+   ],
+   "cards": [
+    {
+     "id": "infectious_diseases-c1",
+     "front": "Cholera: pathogen, site and main danger?",
+     "answer": "Bacteria; intestine; dehydration",
+     "explanation": "It spreads through food and water contaminated with the bacteria."
+    },
+    {
+     "id": "infectious_diseases-c2",
+     "front": "Which is caused by a virus and which by a protozoan: malaria or dengue?",
+     "answer": "Dengue by a virus, malaria by a protozoan",
+     "explanation": "Mosquitoes spread both, but the pathogens are different."
+    },
+    {
+     "id": "infectious_diseases-c3",
+     "front": "Give typical signs and symptoms of tuberculosis.",
+     "answer": "Long-lasting cough, fever, night sweats, tiredness",
+     "explanation": "Loss of appetite is common too. A cough that lasts for weeks should be checked by a doctor."
+    },
+    {
+     "id": "infectious_diseases-c4",
+     "front": "How do roundworms usually enter the human body?",
+     "answer": "Through food, water or soil carrying their eggs",
+     "explanation": "Washing hands and vegetables and eating well-cooked food lower the risk."
+    },
+    {
+     "id": "infectious_diseases-c5",
+     "front": "How does chickenpox usually show itself?",
+     "answer": "Itchy rash that turns into blisters, with mild fever",
+     "explanation": "The patient should stay apart from others, because the virus spreads easily."
+    }
+   ]
+  },
+  {
+   "key": "ncds",
+   "name": "Non-communicable diseases",
+   "questions": [
+    {
+     "id": "ncds-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "ncds_a",
+     "prompt": "A shortage of which nutrient causes goitre, a swelling in the neck?",
+     "options": [
+      "Iron",
+      "Calcium",
+      "Vitamin C",
+      "Iodine"
+     ],
+     "correctIndex": 3,
+     "explanation": "The thyroid gland in the neck needs iodine. Without enough of it, the gland can swell."
+    },
+    {
+     "id": "ncds-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "ncds_b",
+     "prompt": "Which of these raises a person's risk of diabetes?",
+     "options": [
+      "Sharing meals with a person who has it",
+      "Sitting close to a person who has it",
+      "Being overweight and rarely exercising",
+      "Drinking water from a common tap"
+     ],
+     "correctIndex": 2,
+     "explanation": "Diabetes is linked to factors such as weight, food habits and lack of activity. It cannot be caught from others."
+    },
+    {
+     "id": "ncds-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ncds_c",
+     "prompt": "The body needs a certain mineral to make haemoglobin, and a shortage of it is a common cause of anaemia. Name the mineral.",
+     "answer": "Iron",
+     "accept": [
+      "Fe"
+     ],
+     "explanation": "Iron is needed to make haemoglobin, which carries oxygen in the blood."
+    },
+    {
+     "id": "ncds-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ncds_c",
+     "prompt": "Scurvy, a disease with bleeding gums, comes from too little of one vitamin found in amla and oranges. Which one is it?",
+     "answer": "Vitamin C",
+     "accept": [
+      "C",
+      "Vit C",
+      "Ascorbic acid"
+     ],
+     "explanation": "Fruits such as amla, orange and guava are rich in vitamin C and prevent scurvy."
+    },
+    {
+     "id": "ncds-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "ncds_d",
+     "prompt": "In which chronic disease does the level of sugar in the blood stay too high?",
+     "answer": "Diabetes",
+     "accept": [
+      "Diabetes mellitus",
+      "Sugar disease"
+     ],
+     "explanation": "In diabetes the body cannot control its blood sugar properly."
+    },
+    {
+     "id": "ncds-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 4,
+     "group": "ncds_e",
+     "prompt": "Which Indian woman scientist, a pioneer of cancer research, studied how hormones and some viruses are linked to cancer?",
+     "answer": "Kamal Ranadive",
+     "accept": [
+      "Ranadive",
+      "Dr Kamal Ranadive",
+      "Kamal Jayasing Ranadive"
+     ],
+     "explanation": "Kamal Ranadive's research helped people to understand the causes of cancer and how to prevent it."
+    },
+    {
+     "id": "ncds-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "ncds_f",
+     "prompt": "Mr Iyer is always thirsty, urinates often, feels tired and is losing weight without trying. What should he do?",
+     "options": [
+      "See a doctor and get his blood sugar tested",
+      "Take the diabetes tablets his neighbour uses",
+      "Drink less water so that he urinates less",
+      "Ignore it, as these changes come only with age"
+     ],
+     "correctIndex": 0,
+     "explanation": "These are warning signs of diabetes. Only a doctor can confirm it with a test and choose the right treatment."
+    },
+    {
+     "id": "ncds-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "ncds_g",
+     "prompt": "In a survey, 12 out of 100 active adults and 30 out of 100 inactive adults had diabetes. Which conclusion fits the data?",
+     "options": [
+      "Lack of activity is the only cause of diabetes",
+      "Diabetes was more common among the inactive adults",
+      "Adults who are active never get diabetes",
+      "Diabetes spread from inactive to active adults"
+     ],
+     "correctIndex": 1,
+     "explanation": "30 out of 100 is more than 12 out of 100. Since some active adults also had diabetes, activity is not the only factor."
+    },
+    {
+     "id": "ncds-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ncds_f",
+     "prompt": "Sunita's small cuts heal very slowly, she is thirsty all day and she passes urine often. Which disease should a doctor check her for?",
+     "answer": "Diabetes",
+     "accept": [
+      "Diabetes mellitus",
+      "High blood sugar"
+     ],
+     "explanation": "Slow healing, great thirst and frequent urination together are warning signs of diabetes."
+    },
+    {
+     "id": "ncds-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "ncds_h",
+     "prompt": "In one year a town had 150 deaths. Of these, 60 were from communicable diseases and accidents, and the rest from non-communicable diseases. What percentage were from non-communicable diseases?",
+     "answer": "60%",
+     "accept": [
+      "60",
+      "60 percent",
+      "60 per cent",
+      "Sixty percent",
+      "Sixty per cent"
+     ],
+     "explanation": "150 − 60 = 90 deaths were from non-communicable diseases, and 90 out of 150 is 60%."
+    },
+    {
+     "id": "ncds-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ncds_i",
+     "prompt": "Why are diabetes and heart disease more common in India now than they were in the past?",
+     "answer": "Many people now eat more processed food, exercise less and live longer.",
+     "explanation": "These diseases are linked to lifestyle and become more likely with age."
+    },
+    {
+     "id": "ncds-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ncds_i",
+     "prompt": "A family leaves farm work for desk jobs and starts eating packaged snacks every day. Why may their risk of heart disease go up?",
+     "answer": "They are less active and eat more fat, salt and sugar, which can lead to weight gain and high blood pressure.",
+     "explanation": "Less exercise and more processed food are both linked to heart disease."
+    },
+    {
+     "id": "ncds-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "ncds_j",
+     "prompt": "Why does a person with a chronic disease need regular check-ups even on days when they feel well?",
+     "answer": "The disease continues for a long time, and check-ups can find and control problems before they become serious.",
+     "explanation": "Many chronic diseases cannot be cured quickly, so steady care helps to prevent complications."
+    },
+    {
+     "id": "ncds-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "ncds_k",
+     "prompt": "Which statement about the risk of lifestyle diseases is correct?",
+     "options": [
+      "Diabetes is caused only by eating too many sweets",
+      "Children are too young to develop diabetes",
+      "Healthy habits lower the risk of diabetes but cannot remove it",
+      "Thin people never develop heart disease or diabetes"
+     ],
+     "correctIndex": 2,
+     "explanation": "Food, activity, weight, hormones and other factors all play a part, so anyone can develop diabetes, including children."
+    },
+    {
+     "id": "ncds-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "ncds_l",
+     "prompt": "Which of these is NOT a deficiency disease?",
+     "options": [
+      "Asthma",
+      "Scurvy",
+      "Goitre",
+      "Rickets"
+     ],
+     "correctIndex": 0,
+     "explanation": "Scurvy, goitre and rickets come from a lack of vitamin C, iodine and vitamin D. Asthma affects the airways and is not caused by a missing nutrient."
+    },
+    {
+     "id": "ncds-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "ncds_m",
+     "prompt": "Assertion (A): Using tobacco raises the risk of cancer.\nReason (R): Cancer spreads from person to person by touch.",
+     "correctIndex": 2,
+     "explanation": "Tobacco contains substances that can cause cancer, so A is true. Cancer cannot be caught by touching a patient, so R is false."
+    }
+   ],
+   "cards": [
+    {
+     "id": "ncds-c1",
+     "front": "Give three warning signs or symptoms of diabetes.",
+     "answer": "Excessive thirst, frequent urination, slow healing",
+     "explanation": "Tiredness and unexplained weight loss are others. A doctor confirms diabetes with a blood test."
+    },
+    {
+     "id": "ncds-c2",
+     "front": "Match the shortage: scurvy, goitre, anaemia.",
+     "answer": "Scurvy: vitamin C; goitre: iodine; anaemia: often iron",
+     "explanation": "Eating a variety of foods helps to prevent deficiency diseases."
+    },
+    {
+     "id": "ncds-c3",
+     "front": "Name two lifestyle changes that help to prevent obesity.",
+     "answer": "Regular exercise and a balanced diet",
+     "explanation": "Cutting down on sugary drinks and fried snacks also helps."
+    },
+    {
+     "id": "ncds-c4",
+     "front": "What does the treatment of a non-communicable disease usually aim to do?",
+     "answer": "Control the symptoms and improve quality of life",
+     "explanation": "It often combines medicines given by a doctor with changes in food and exercise."
+    },
+    {
+     "id": "ncds-c5",
+     "front": "Why does early diagnosis matter in diseases like diabetes or cancer?",
+     "answer": "Care can begin before serious complications develop",
+     "explanation": "The earlier a disease is found, the easier it usually is to control."
+    }
+   ]
+  },
+  {
+   "key": "immunity_vaccines",
+   "name": "Immunity and vaccines",
+   "questions": [
+    {
+     "id": "immunity_vaccines-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "immunity_vaccines_a",
+     "prompt": "What does a vaccine do?",
+     "options": [
+      "Kills germs already making a person ill",
+      "Trains the body to recognise a germ",
+      "Supplies vitamins missing from the diet",
+      "Clears all germs from the surroundings"
+     ],
+     "correctIndex": 1,
+     "explanation": "A vaccine shows the immune system a harmless form or part of a germ, so that the body is ready for the real one."
+    },
+    {
+     "id": "immunity_vaccines-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "immunity_vaccines_b",
+     "prompt": "Who developed the first vaccine, which protected people from smallpox?",
+     "options": [
+      "Edward Jenner",
+      "Alexander Fleming",
+      "Kamal Ranadive",
+      "Maharaj Kishan Bhan"
+     ],
+     "correctIndex": 0,
+     "explanation": "Edward Jenner used material from cowpox to protect people from smallpox in the late 1700s."
+    },
+    {
+     "id": "immunity_vaccines-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "immunity_vaccines_c",
+     "prompt": "What is the natural power of our body to fight disease called?",
+     "answer": "Immunity",
+     "accept": [
+      "Immune power",
+      "Body immunity"
+     ],
+     "explanation": "Immunity is provided by the body's immune system."
+    },
+    {
+     "id": "immunity_vaccines-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "immunity_vaccines_c",
+     "prompt": "What kind of immunity develops after we have had an infection or a vaccine?",
+     "answer": "Acquired immunity",
+     "accept": [
+      "Acquired",
+      "Adaptive immunity",
+      "Adaptive"
+     ],
+     "explanation": "It is called acquired because the body gains it after meeting a germ or a vaccine."
+    },
+    {
+     "id": "immunity_vaccines-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "immunity_vaccines_d",
+     "prompt": "Which mild disease of cattle did Edward Jenner use to protect people from smallpox?",
+     "answer": "Cowpox",
+     "accept": [
+      "Cow-pox"
+     ],
+     "explanation": "People who had caught cowpox did not get smallpox, because the two viruses are related."
+    },
+    {
+     "id": "immunity_vaccines-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 4,
+     "group": "immunity_vaccines_e",
+     "prompt": "Before modern vaccines, some healers in India scratched material from a smallpox sore into a healthy person's skin. What is this method called?",
+     "answer": "Variolation",
+     "accept": [
+      "Inoculation",
+      "Variolization",
+      "Variolisation"
+     ],
+     "explanation": "Variolation caused a mild infection that built up immunity against smallpox."
+    },
+    {
+     "id": "immunity_vaccines-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "immunity_vaccines_f",
+     "prompt": "Tara was vaccinated against measles as a baby. Years later she meets the measles virus but does not fall ill. What is the best reason?",
+     "options": [
+      "The liquid from the vaccine was still there and killed it",
+      "The measles virus cannot infect a person above age ten",
+      "Her immune system recognised the virus and acted quickly",
+      "Her body had never met any form of the virus before"
+     ],
+     "correctIndex": 2,
+     "explanation": "The vaccine prepared her immune system, so it could respond fast and strongly to the real virus."
+    },
+    {
+     "id": "immunity_vaccines-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "immunity_vaccines_g",
+     "prompt": "Harish already has a measles rash. His uncle says a measles vaccine today will cure him. What is the best reply?",
+     "options": [
+      "The vaccine will cure him if he is given it twice",
+      "Vaccines start to work only after a person falls ill",
+      "He should take medicine left over by his cousin instead",
+      "Vaccines prevent disease; he needs a doctor's care now"
+     ],
+     "correctIndex": 3,
+     "explanation": "Vaccines prepare the body in advance and do not treat an illness that has already begun."
+    },
+    {
+     "id": "immunity_vaccines-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "immunity_vaccines_f",
+     "prompt": "A student models immunity: the body's response to a germ measures 10 units at the first meeting and 80 units at the second. How many times as strong is the second response?",
+     "answer": "8",
+     "accept": [
+      "8 times",
+      "Eight",
+      "Eight times",
+      "8 times as strong",
+      "8x"
+     ],
+     "explanation": "80 ÷ 10 = 8. The immune system remembers the germ, so it responds more strongly the second time."
+    },
+    {
+     "id": "immunity_vaccines-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "immunity_vaccines_h",
+     "prompt": "In a school of 500 children, 450 have had a certain vaccine. What percentage have not had it?",
+     "answer": "10%",
+     "accept": [
+      "10",
+      "10 percent",
+      "10 per cent",
+      "Ten percent",
+      "Ten per cent"
+     ],
+     "explanation": "500 − 450 = 50 children have not had it, and 50 out of 500 is 10%."
+    },
+    {
+     "id": "immunity_vaccines-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "immunity_vaccines_i",
+     "prompt": "Some vaccines contain dead germs. How can they still protect us?",
+     "answer": "The dead germs cannot cause the disease, but the immune system learns to recognise them and fight the live ones.",
+     "explanation": "The immune system needs only to recognise the germ, not to suffer the disease."
+    },
+    {
+     "id": "immunity_vaccines-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "immunity_vaccines_i",
+     "prompt": "A tetanus injection contains a bacterial toxin that has been made harmless. Why is it useful?",
+     "answer": "The immune system learns to recognise the toxin, so it can defend the body if the real toxin appears.",
+     "explanation": "A harmless form of the toxin prepares the body without causing tetanus."
+    },
+    {
+     "id": "immunity_vaccines-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "immunity_vaccines_j",
+     "prompt": "A few children cannot be vaccinated for medical reasons. Why are they safer when everyone around them is vaccinated?",
+     "answer": "Fewer people can catch and pass on the disease, so the germ is less likely to reach those children.",
+     "explanation": "Vaccination protects the person who gets it and also slows the spread through the community."
+    },
+    {
+     "id": "immunity_vaccines-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "immunity_vaccines_k",
+     "prompt": "Which statement about vaccines is correct?",
+     "options": [
+      "Vaccines can be useful for adults as well as children",
+      "One vaccine protects a person from every disease",
+      "All vaccines contain live germs at full strength",
+      "Vaccinated people no longer need to wash their hands"
+     ],
+     "correctIndex": 0,
+     "explanation": "People of all ages can benefit from vaccines. Each vaccine protects only against certain diseases, so hygiene still matters."
+    },
+    {
+     "id": "immunity_vaccines-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "immunity_vaccines_l",
+     "prompt": "Which of these statements about smallpox is NOT true?",
+     "options": [
+      "It was caused by a virus",
+      "Vaccination helped to wipe it out",
+      "It still spreads in many countries today",
+      "It caused blisters on the skin"
+     ],
+     "correctIndex": 2,
+     "explanation": "Smallpox was declared eradicated around 1980, after vaccination campaigns across the world."
+    },
+    {
+     "id": "immunity_vaccines-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "immunity_vaccines_m",
+     "prompt": "Assertion (A): Vaccines are given mainly to cure people who are already ill.\nReason (R): Vaccines help the immune system to recognise germs.",
+     "correctIndex": 3,
+     "explanation": "R is true. A is false, because vaccines are given to prevent disease and not to cure it."
+    }
+   ],
+   "cards": [
+    {
+     "id": "immunity_vaccines-c1",
+     "front": "What did Jenner notice about milkmaids?",
+     "answer": "Those who had had cowpox did not catch smallpox",
+     "explanation": "This observation led him to test cowpox as protection against smallpox."
+    },
+    {
+     "id": "immunity_vaccines-c2",
+     "front": "What can a vaccine be made from?",
+     "answer": "Weakened or dead germs, or harmless parts of germs",
+     "explanation": "Some newer vaccines teach our cells to make one harmless part of the germ."
+    },
+    {
+     "id": "immunity_vaccines-c3",
+     "front": "Is a vaccine preventive or curative?",
+     "answer": "Preventive",
+     "explanation": "It prepares the body before the germ arrives, and it is not a treatment for someone already ill."
+    },
+    {
+     "id": "immunity_vaccines-c4",
+     "front": "Which Indian scientist helped to develop a rotavirus vaccine?",
+     "answer": "Maharaj Kishan Bhan",
+     "explanation": "Rotavirus causes severe diarrhoea in young children."
+    },
+    {
+     "id": "immunity_vaccines-c5",
+     "front": "Why is the body's second response to the same germ stronger?",
+     "answer": "The immune system remembers the germ",
+     "explanation": "After the first meeting, the body can recognise the germ and act faster."
+    }
+   ]
+  },
+  {
+   "key": "antibiotics",
+   "name": "Antibiotics and treatment",
+   "questions": [
+    {
+     "id": "antibiotics-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "antibiotics_a",
+     "prompt": "For which of these diseases might a doctor prescribe an antibiotic to kill the germ that causes it?",
+     "options": [
+      "Common cold",
+      "Dengue",
+      "Chickenpox",
+      "Typhoid"
+     ],
+     "correctIndex": 3,
+     "explanation": "Typhoid is caused by bacteria. The other three are caused by viruses, which antibiotics do not kill."
+    },
+    {
+     "id": "antibiotics-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "antibiotics_b",
+     "prompt": "From what kind of living thing was penicillin first obtained?",
+     "options": [
+      "A virus",
+      "A mould",
+      "A worm",
+      "An insect"
+     ],
+     "correctIndex": 1,
+     "explanation": "A mould growing in a dish of bacteria was found to release a substance, penicillin, that killed them."
+    },
+    {
+     "id": "antibiotics-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "antibiotics_c",
+     "prompt": "What name is given to medicines that act against bacteria inside the body?",
+     "answer": "Antibiotics",
+     "accept": [
+      "Antibiotic",
+      "An antibiotic"
+     ],
+     "explanation": "Antibiotics kill bacteria or stop them from growing. They should be taken only when a doctor prescribes them."
+    },
+    {
+     "id": "antibiotics-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "antibiotics_d",
+     "prompt": "Name the first antibiotic to be discovered.",
+     "answer": "Penicillin",
+     "accept": [
+      "Penicilin",
+      "Penecillin"
+     ],
+     "explanation": "Penicillin was discovered in 1928 and has since saved a great many lives."
+    },
+    {
+     "id": "antibiotics-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "antibiotics_d",
+     "prompt": "Which scientist noticed in 1928 that a mould had stopped bacteria from growing in his dish?",
+     "answer": "Alexander Fleming",
+     "accept": [
+      "Fleming",
+      "Sir Alexander Fleming"
+     ],
+     "explanation": "Alexander Fleming's chance observation led to the discovery of penicillin."
+    },
+    {
+     "id": "antibiotics-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "antibiotics_e",
+     "prompt": "What do we call the problem in which bacteria survive a medicine that used to kill them?",
+     "answer": "Antibiotic resistance",
+     "accept": [
+      "Resistance",
+      "Drug resistance",
+      "Antimicrobial resistance",
+      "Bacterial resistance",
+      "AMR"
+     ],
+     "explanation": "Resistant bacteria keep multiplying in spite of the medicine, so infections become harder to treat."
+    },
+    {
+     "id": "antibiotics-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "antibiotics_f",
+     "prompt": "Divya has flu. A friend offers her some leftover antibiotic tablets. What should Divya do?",
+     "options": [
+      "Refuse them, rest, and see a doctor if needed",
+      "Take half of them, as flu is a mild illness",
+      "Take all of them, as antibiotics cure flu",
+      "Save them to take if her fever goes up"
+     ],
+     "correctIndex": 0,
+     "explanation": "Flu is caused by a virus, so antibiotics do not cure it. Medicines meant for someone else should never be taken."
+    },
+    {
+     "id": "antibiotics-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "antibiotics_g",
+     "prompt": "A doctor gives Pooja a 7-day course of an antibiotic. She feels well on day 3. What should she do?",
+     "options": [
+      "Stop at once, because she feels cured",
+      "Take all the remaining tablets on day 3",
+      "Complete the course as the doctor advised",
+      "Keep the rest for her brother's next fever"
+     ],
+     "correctIndex": 2,
+     "explanation": "Some bacteria may still be alive on day 3. The dose and the number of days are for the doctor to decide."
+    },
+    {
+     "id": "antibiotics-09",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "antibiotics_f",
+     "prompt": "Four patients have influenza, typhoid, measles and tuberculosis. For which two could a doctor use antibiotics to kill the germ causing the disease?",
+     "answer": "Typhoid and tuberculosis",
+     "accept": [
+      "Tuberculosis and typhoid",
+      "Typhoid and TB",
+      "TB and typhoid",
+      "Typhoid, tuberculosis",
+      "Typhoid, TB",
+      "Tuberculosis, typhoid"
+     ],
+     "explanation": "Typhoid and tuberculosis are caused by bacteria. Influenza and measles are caused by viruses."
+    },
+    {
+     "id": "antibiotics-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 4,
+     "group": "antibiotics_h",
+     "prompt": "In a dish with an antibiotic, only 5 resistant bacteria survive. They double in number every hour. How many will there be after 3 hours?",
+     "answer": "40",
+     "accept": [
+      "40 bacteria",
+      "Forty",
+      "Forty bacteria"
+     ],
+     "explanation": "The number goes 5, 10, 20, 40. Resistant bacteria can multiply even when the antibiotic is present."
+    },
+    {
+     "id": "antibiotics-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "antibiotics_i",
+     "prompt": "Why does an antibiotic not cure a common cold?",
+     "answer": "A cold is caused by a virus, and antibiotics act only against bacteria.",
+     "explanation": "Antibiotics attack parts of bacterial cells, and viruses do not have these parts."
+    },
+    {
+     "id": "antibiotics-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "antibiotics_j",
+     "prompt": "Why can taking antibiotics when they are not needed make them less useful in the future?",
+     "answer": "They kill the sensitive bacteria, while resistant ones survive, multiply and spread.",
+     "explanation": "Each unnecessary use gives resistant bacteria a chance to take over."
+    },
+    {
+     "id": "antibiotics-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "antibiotics_j",
+     "prompt": "Why should healthy cattle not be given antibiotics without good reason?",
+     "answer": "Resistant bacteria can develop in the animals and reach people through food, soil or contact.",
+     "explanation": "Resistance that begins in farm animals can spread to humans, so animals also need a vet's advice."
+    },
+    {
+     "id": "antibiotics-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "antibiotics_k",
+     "prompt": "Which statement about antibiotics and resistance is correct?",
+     "options": [
+      "Resistance means the patient's body rejects the medicine",
+      "Resistant bacteria can spread from one person to another",
+      "A stronger antibiotic will cure a viral fever",
+      "Antibiotics kill harmful bacteria but never useful ones"
+     ],
+     "correctIndex": 1,
+     "explanation": "It is the bacteria that become resistant, not the patient, and they can spread like other germs. Antibiotics can also kill useful bacteria."
+    },
+    {
+     "id": "antibiotics-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "antibiotics_l",
+     "prompt": "Which of these does NOT help to slow down antibiotic resistance?",
+     "options": [
+      "Taking the exact dose that a doctor prescribes",
+      "Washing hands well so that fewer infections occur",
+      "Never sharing prescribed medicines with others",
+      "Asking for an antibiotic for every cough and cold"
+     ],
+     "correctIndex": 3,
+     "explanation": "Most coughs and colds are viral, so antibiotics do not help and their needless use encourages resistance."
+    },
+    {
+     "id": "antibiotics-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "antibiotics_m",
+     "prompt": "Assertion (A): Antibiotics do not cure influenza.\nReason (R): Influenza is caused by a virus, and antibiotics act against bacteria.",
+     "correctIndex": 0,
+     "explanation": "Both statements are true. Antibiotics fail against influenza because its cause is a virus, so R explains A."
+    }
+   ],
+   "cards": [
+    {
+     "id": "antibiotics-c1",
+     "front": "Why can antibiotics kill bacteria without killing our own cells?",
+     "answer": "They attack parts found in bacteria but not in human cells",
+     "explanation": "This difference makes them useful medicines inside the body."
+    },
+    {
+     "id": "antibiotics-c2",
+     "front": "Give three rules for using antibiotics wisely.",
+     "answer": "Only when prescribed, in the right dose, for the right time",
+     "explanation": "These rules slow down the rise of resistant bacteria."
+    },
+    {
+     "id": "antibiotics-c3",
+     "front": "Why is antibiotic resistance a danger to everyone?",
+     "answer": "Common infections become harder to treat",
+     "explanation": "Illness may last longer and complications become more likely."
+    },
+    {
+     "id": "antibiotics-c4",
+     "front": "Name three traditional systems of medicine used in India.",
+     "answer": "Ayurveda, Siddha and Unani",
+     "explanation": "They use natural substances and stress a healthy lifestyle, but may not work for every disease or stage."
+    },
+    {
+     "id": "antibiotics-c5",
+     "front": "How do a vaccine and an antibiotic differ in purpose?",
+     "answer": "A vaccine prevents; an antibiotic treats",
+     "explanation": "A vaccine prepares the immune system in advance, while an antibiotic acts on bacteria during an infection."
+    }
+   ]
+  }
+ ]
+}

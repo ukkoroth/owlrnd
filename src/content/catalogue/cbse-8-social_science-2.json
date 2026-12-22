@@ -1,0 +1,2422 @@
+{
+ "id": "cbse-8-social_science-2",
+ "board": "cbse",
+ "classLevel": 8,
+ "subject": "social_science",
+ "number": 2,
+ "title": "Reshaping India’s Political Map",
+ "topics": [
+  {
+   "key": "delhi_sultanate",
+   "name": "Rise and fall of the Delhi Sultanate",
+   "questions": [
+    {
+     "id": "delhi_sultanate-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "delhi_sultanate_a",
+     "prompt": "Which ruler’s defeat in 1192 opened the way for the Delhi Sultanate?",
+     "options": [
+      "Rana Kumbha",
+      "Ibrahim Lodi",
+      "Prithviraj Chauhan",
+      "Narasimhadeva I"
+     ],
+     "correctIndex": 2,
+     "explanation": "Prithviraj Chauhan ruled parts of northwestern India. After he lost in 1192, Turkic rulers could establish themselves at Delhi."
+    },
+    {
+     "id": "delhi_sultanate-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "delhi_sultanate_b",
+     "prompt": "Which list gives the dynasties of the Delhi Sultanate in the order in which they ruled?",
+     "options": [
+      "Mamluk, Khilji, Tughlaq, Sayyid, Lodi",
+      "Khilji, Mamluk, Tughlaq, Lodi, Sayyid",
+      "Mamluk, Tughlaq, Khilji, Sayyid, Lodi",
+      "Tughlaq, Mamluk, Khilji, Lodi, Sayyid"
+     ],
+     "correctIndex": 0,
+     "explanation": "The Mamluks came first in the early 13th century and the Lodis were the last, losing Delhi in 1526."
+    },
+    {
+     "id": "delhi_sultanate-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "delhi_sultanate_c",
+     "prompt": "To which city, earlier called Devagiri, did Muhammad bin Tughlaq shift his capital?",
+     "answer": "Daulatabad",
+     "accept": [
+      "Daulatabad city",
+      "Daulatabad in the Deccan"
+     ],
+     "explanation": "He moved the capital from Delhi to Daulatabad in the Deccan, and moved it back a few years later."
+    },
+    {
+     "id": "delhi_sultanate-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "delhi_sultanate_c",
+     "prompt": "Muhammad bin Tughlaq wanted a capital nearer the middle of his empire than Delhi. Name the Deccan city he chose.",
+     "answer": "Daulatabad",
+     "accept": [
+      "Devagiri",
+      "Daulatabad (Devagiri)",
+      "Devgiri"
+     ],
+     "explanation": "Daulatabad, once known as Devagiri, lay closer to the centre of his lands, but the move failed."
+    },
+    {
+     "id": "delhi_sultanate-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "delhi_sultanate_d",
+     "prompt": "Which conqueror from Central Asia attacked Delhi in 1398 and left it in ruins?",
+     "answer": "Timur",
+     "accept": [
+      "Taimur",
+      "Tamerlane",
+      "Timur Lang",
+      "Amir Timur",
+      "Taimur Lang"
+     ],
+     "explanation": "Timur attacked Delhi in 1398, took away huge wealth and soon left India."
+    },
+    {
+     "id": "delhi_sultanate-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "delhi_sultanate_e",
+     "prompt": "What was the name of the tax that some sultans charged their non-Muslim subjects?",
+     "answer": "Jizya",
+     "accept": [
+      "Jaziya",
+      "Jizyah",
+      "Jizya tax",
+      "Jizia",
+      "Jazia"
+     ],
+     "explanation": "The jizya was charged on non-Muslim subjects, officially in return for protection and freedom from army service."
+    },
+    {
+     "id": "delhi_sultanate-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "delhi_sultanate_f",
+     "prompt": "A town council declares that plain printed slips are worth ₹100 each, but anyone can copy them at home. Which step of Muhammad bin Tughlaq met the same trouble?",
+     "options": [
+      "Shifting the capital away from Delhi",
+      "Winning new lands in the south",
+      "Moving the capital back to Delhi",
+      "Giving copper coins the value of silver ones"
+     ],
+     "correctIndex": 3,
+     "explanation": "His copper tokens were easy to copy, just like the slips, so false ones spread and people were confused about their value."
+    },
+    {
+     "id": "delhi_sultanate-08",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "delhi_sultanate_f",
+     "prompt": "A trader is offered copper coins that the sultan has declared equal to silver ones, but many of them were secretly made at home. What is this crime of making false coins called?",
+     "answer": "Counterfeiting",
+     "accept": [
+      "Counterfeit",
+      "Forgery",
+      "Forging",
+      "Counterfeiting coins",
+      "Making counterfeit coins",
+      "Faking coins"
+     ],
+     "explanation": "Cheap copper coins with a high declared value were tempting to counterfeit, which hurt trade."
+    },
+    {
+     "id": "delhi_sultanate-09",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "delhi_sultanate_g",
+     "prompt": "Meera reads about a Delhi ruler who called himself the second Alexander on his coins, drove back the Mongols and sent an army far to the south. Who was he?",
+     "options": [
+      "Muhammad bin Tughlaq",
+      "Ala-ud-din Khilji",
+      "Qutub-ud-din Aibak",
+      "Ibrahim Lodi"
+     ],
+     "correctIndex": 1,
+     "explanation": "Ala-ud-din Khilji compared himself to Alexander because of his conquests. His general Malik Kafur led the southern campaigns."
+    },
+    {
+     "id": "delhi_sultanate-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 2,
+     "group": "delhi_sultanate_h",
+     "prompt": "Suppose the sultans of Delhi ruled for 9 years each on average. How many sultans would follow one another in 90 years?",
+     "answer": "10",
+     "accept": [
+      "Ten",
+      "10 sultans",
+      "Ten sultans"
+     ],
+     "explanation": "90 ÷ 9 = 10. Such short reigns are a sign of political instability."
+    },
+    {
+     "id": "delhi_sultanate-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "delhi_sultanate_i",
+     "prompt": "Why did Muhammad bin Tughlaq’s copper token coins harm trade instead of helping it?",
+     "answer": "People made false copper coins, so traders were confused and could not trust the money.",
+     "explanation": "The tokens were easy to copy. Once false coins spread, traders lost faith in them and the economy suffered."
+    },
+    {
+     "id": "delhi_sultanate-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "delhi_sultanate_i",
+     "prompt": "Most money today is worth more than the metal or paper it is made of. Why did the same idea fail under Muhammad bin Tughlaq?",
+     "answer": "The copper tokens could easily be counterfeited, so people lost trust in their value.",
+     "explanation": "Token money works only when people trust it and copying is prevented. His copper coins were too easy to copy."
+    },
+    {
+     "id": "delhi_sultanate-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "delhi_sultanate_j",
+     "prompt": "Why was wealth seized in the southern campaigns important to Ala-ud-din Khilji’s rule?",
+     "answer": "It helped him pay for his very large army.",
+     "explanation": "A huge army needed weapons, horses, food and pay. Riches taken from conquered kingdoms helped to meet this cost."
+    },
+    {
+     "id": "delhi_sultanate-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "delhi_sultanate_k",
+     "prompt": "Which statement about the Delhi Sultanate is correct?",
+     "options": [
+      "A single family ruled it from start to end",
+      "Five different dynasties ruled it in turn",
+      "It came to an end when Timur took Delhi",
+      "It always controlled the whole of India"
+     ],
+     "correctIndex": 1,
+     "explanation": "Five dynasties ruled one after another. The Sultanate survived Timur’s attack in a smaller form and ended in 1526."
+    },
+    {
+     "id": "delhi_sultanate-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "delhi_sultanate_l",
+     "prompt": "Which of these was NOT a source of wealth for the sultans and their court?",
+     "options": [
+      "Taxes paid by the common people",
+      "Plunder from military campaigns",
+      "Trade in enslaved people",
+      "Tribute from the kings of Europe"
+     ],
+     "correctIndex": 3,
+     "explanation": "Taxes, plunder and the slave trade paid for court luxury. European kings paid nothing to Delhi."
+    },
+    {
+     "id": "delhi_sultanate-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "delhi_sultanate_m",
+     "prompt": "Assertion (A): Many sultans of Delhi had short reigns.\nReason (R): Rivals often seized the throne by removing the sultan by force.",
+     "correctIndex": 0,
+     "explanation": "About two out of three sultans came to power by removing the one before, so reigns averaged only about nine years."
+    }
+   ],
+   "cards": [
+    {
+     "id": "delhi_sultanate-c1",
+     "front": "What does the word “sultanate” mean?",
+     "answer": "A territory ruled by a sultan",
+     "explanation": "Sultan is a title that some Muslim rulers used. The lands ruled from Delhi were called the Delhi Sultanate."
+    },
+    {
+     "id": "delhi_sultanate-c2",
+     "front": "Which dynasty of Delhi is also known as the Slave dynasty?",
+     "answer": "The Mamluks",
+     "explanation": "They were the first of the five dynasties. Qutub-ud-din Aibak, in whose time work began at the Qutub Minar complex, was a Mamluk ruler."
+    },
+    {
+     "id": "delhi_sultanate-c3",
+     "front": "Who was Malik Kafur?",
+     "answer": "The general who led Ala-ud-din Khilji’s southern campaigns",
+     "explanation": "He conquered several kingdoms on his way south and extended the reach of the Sultanate."
+    },
+    {
+     "id": "delhi_sultanate-c4",
+     "front": "Iconoclasm: what is it?",
+     "answer": "Rejecting or destroying religious images",
+     "explanation": "Along with plunder, this was one of the motives behind attacks on sacred images in this period."
+    },
+    {
+     "id": "delhi_sultanate-c5",
+     "front": "Name the last dynasty of the Delhi Sultanate.",
+     "answer": "The Lodis",
+     "explanation": "By their time the Sultanate had shrunk a great deal, as other states and kingdoms grew stronger."
+    }
+   ]
+  },
+  {
+   "key": "sultanate_resistance",
+   "name": "Kingdoms that resisted the Sultanate",
+   "questions": [
+    {
+     "id": "sultanate_resistance-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "sultanate_resistance_a",
+     "prompt": "Which king built the Sun temple at Konark?",
+     "options": [
+      "Narasimhadeva I",
+      "Rana Kumbha",
+      "Krishnadevaraya",
+      "Harihara"
+     ],
+     "correctIndex": 0,
+     "explanation": "Narasimhadeva I, a 13th-century king of the Eastern Ganga dynasty, built it in present-day Odisha."
+    },
+    {
+     "id": "sultanate_resistance-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "sultanate_resistance_b",
+     "prompt": "The Hoysala kingdom lay mostly in which present-day state?",
+     "options": [
+      "Odisha",
+      "Rajasthan",
+      "Karnataka",
+      "Gujarat"
+     ],
+     "correctIndex": 2,
+     "explanation": "The Hoysalas ruled mainly in Karnataka, where their temples at Belur and Halebidu still stand."
+    },
+    {
+     "id": "sultanate_resistance-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sultanate_resistance_c",
+     "prompt": "Which dynasty of Kalinga did the Delhi Sultanate fail to bring under its control?",
+     "answer": "Eastern Ganga dynasty",
+     "accept": [
+      "Eastern Gangas",
+      "Eastern Ganga",
+      "The Eastern Gangas",
+      "Eastern Ganga kingdom",
+      "Gangas"
+     ],
+     "explanation": "The Eastern Gangas ruled Kalinga, which included present-day Odisha, and threw back several attacks."
+    },
+    {
+     "id": "sultanate_resistance-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sultanate_resistance_c",
+     "prompt": "To which dynasty did King Narasimhadeva I belong?",
+     "answer": "Eastern Ganga dynasty",
+     "accept": [
+      "Eastern Gangas",
+      "Eastern Ganga",
+      "The Eastern Gangas",
+      "Ganga dynasty",
+      "Gangas"
+     ],
+     "explanation": "Narasimhadeva I was an Eastern Ganga king known for his military strength and support of culture."
+    },
+    {
+     "id": "sultanate_resistance-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "sultanate_resistance_d",
+     "prompt": "Name the 15th-century ruler of Mewar who built a great fort in the Aravalli hills.",
+     "answer": "Rana Kumbha",
+     "accept": [
+      "Kumbha",
+      "Maharana Kumbha"
+     ],
+     "explanation": "Rana Kumbha built Kumbhalgarh, a stronghold of the rulers of Mewar."
+    },
+    {
+     "id": "sultanate_resistance-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 4,
+     "group": "sultanate_resistance_e",
+     "prompt": "Which Telugu chieftains led the union that drove the Tughlaq army out of Warangal?",
+     "answer": "Musunuri Nayakas",
+     "accept": [
+      "The Musunuri Nayakas",
+      "Musunuri Nayaks",
+      "Musunuri",
+      "Musunuri chieftains",
+      "Musunuri Nayaka"
+     ],
+     "explanation": "The Musunuri Nayakas brought over 75 chieftains together and freed Warangal in the 1330s."
+    },
+    {
+     "id": "sultanate_resistance-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sultanate_resistance_f",
+     "prompt": "Several small villages, each too weak alone, unite under one leader and turn back a powerful outsider. Which event followed the same idea?",
+     "options": [
+      "The Hoysala kingdom joining Vijayanagara",
+      "Narasimhadeva I building a temple at Konark",
+      "Chieftains driving the Tughlaqs from Warangal",
+      "Rana Kumbha building a fort in the Aravallis"
+     ],
+     "correctIndex": 2,
+     "explanation": "More than 75 chieftains joined hands under the Musunuri Nayakas and together expelled a much stronger army."
+    },
+    {
+     "id": "sultanate_resistance-08",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sultanate_resistance_f",
+     "prompt": "Around 1330, over 75 chieftains near Warangal agreed to fight side by side while each kept his own lands. What is such a union of separate powers called?",
+     "answer": "Confederacy",
+     "accept": [
+      "A confederacy",
+      "Confederation",
+      "Alliance",
+      "Coalition",
+      "League"
+     ],
+     "explanation": "A confederacy is a union of separate powers for a shared purpose, here to resist the Sultanate."
+    },
+    {
+     "id": "sultanate_resistance-09",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sultanate_resistance_g",
+     "prompt": "An enemy wants to drag heavy siege weapons up to Kumbhalgarh fort. What would make this hardest?",
+     "options": [
+      "Steep, forested hills around it",
+      "A deep sea channel around it",
+      "Open desert sands around it",
+      "Wide, flat marshes around it"
+     ],
+     "correctIndex": 0,
+     "explanation": "Kumbhalgarh stands in the Aravallis, where slopes and forests slow down a large army and its weapons."
+    },
+    {
+     "id": "sultanate_resistance-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 2,
+     "group": "sultanate_resistance_h",
+     "prompt": "A map for the year 1350 shows a new sultanate, independent of Delhi, controlling much of the Deccan. Which sultanate is it?",
+     "answer": "Bahmani Sultanate",
+     "accept": [
+      "Bahmani",
+      "The Bahmani Sultanate",
+      "Bahmanis",
+      "Bahmani Kingdom"
+     ],
+     "explanation": "The Bahmani Sultanate was founded in 1347 and held much of the Deccan."
+    },
+    {
+     "id": "sultanate_resistance-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sultanate_resistance_i",
+     "prompt": "Why had the Hoysala kingdom become weak by the mid-14th century?",
+     "answer": "Repeated attacks from the Sultanate and conflicts within the kingdom had worn it down.",
+     "explanation": "Defending against invasions used up its strength, and quarrels inside the kingdom weakened it further."
+    },
+    {
+     "id": "sultanate_resistance-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "sultanate_resistance_i",
+     "prompt": "The Hoysalas beat off several attacks from Delhi, yet they were later absorbed by Vijayanagara. Why could they not stay independent?",
+     "answer": "The attacks and internal conflicts had left them too weak to survive on their own.",
+     "explanation": "Winning battles can still be costly. War from outside and division inside together drained the kingdom."
+    },
+    {
+     "id": "sultanate_resistance-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sultanate_resistance_j",
+     "prompt": "Why can the Konark temple be seen as a sign of military success as well as of devotion?",
+     "answer": "Narasimhadeva I built it partly to celebrate his victories over the Sultanate’s forces.",
+     "explanation": "He had pushed back the Sultanate and defeated its governor of Bengal, and the temple partly marked these wins."
+    },
+    {
+     "id": "sultanate_resistance-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sultanate_resistance_k",
+     "prompt": "Delhi’s sultans faced many rival states. Which description of these rivals is correct?",
+     "options": [
+      "All of them were kingdoms of south India",
+      "Every one was conquered by Delhi in the end",
+      "They always fought Delhi together as one army",
+      "Some were sultanates too, as in Gujarat and Bengal"
+     ],
+     "correctIndex": 3,
+     "explanation": "Rivals included regional sultanates as well as kingdoms such as Mewar and Kalinga. Politics did not simply follow religion."
+    },
+    {
+     "id": "sultanate_resistance-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sultanate_resistance_l",
+     "prompt": "Which of these pairs is NOT correct?",
+     "options": [
+      "Konark temple – Eastern Gangas",
+      "Kumbhalgarh fort – Hoysalas",
+      "Belur temple – Hoysalas",
+      "Halebidu temple – Hoysalas"
+     ],
+     "correctIndex": 1,
+     "explanation": "Kumbhalgarh was built by Rana Kumbha of Mewar in Rajasthan, far from the Hoysala lands."
+    },
+    {
+     "id": "sultanate_resistance-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sultanate_resistance_m",
+     "prompt": "Assertion (A): The Eastern Ganga kingdom stayed outside the control of the Delhi Sultanate.\nReason (R): The Sultanate never sent its forces against the Eastern Gangas.",
+     "correctIndex": 2,
+     "explanation": "The Sultanate did attack more than once, but the Eastern Gangas drove its forces back. So the reason given is false."
+    }
+   ],
+   "cards": [
+    {
+     "id": "sultanate_resistance-c1",
+     "front": "What legend explains the name “Hoysala”?",
+     "answer": "Young Sala struck a lion to save his guru",
+     "explanation": "“Hoy” means “strike” in the story, so “Hoy, Sala!” was the call to him. The scene became the emblem of the dynasty."
+    },
+    {
+     "id": "sultanate_resistance-c2",
+     "front": "How long is the wall of Kumbhalgarh fort?",
+     "answer": "About 36 km",
+     "explanation": "It is among the longest unbroken walls in the world."
+    },
+    {
+     "id": "sultanate_resistance-c3",
+     "front": "What did the title “Rana” show?",
+     "answer": "That its holder was a king, often a Rajput one",
+     "explanation": "Rana Kumbha and Rana Sanga of Mewar are examples."
+    },
+    {
+     "id": "sultanate_resistance-c4",
+     "front": "Whom did Narasimhadeva I defeat in the east?",
+     "answer": "The Sultanate’s governor of Bengal",
+     "explanation": "This success went beyond defence: he carried the fight to the Sultanate’s own province."
+    },
+    {
+     "id": "sultanate_resistance-c5",
+     "front": "Name two regions besides the Deccan where independent sultanates arose.",
+     "answer": "Gujarat and Bengal",
+     "explanation": "They broke free of Delhi, and the new states sometimes made alliances and often fought wars."
+    }
+   ]
+  },
+  {
+   "key": "vijayanagara",
+   "name": "Vijayanagara and the Deccan",
+   "questions": [
+    {
+     "id": "vijayanagara-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "vijayanagara_a",
+     "prompt": "Who founded the kingdom that grew into the Vijayanagara Empire?",
+     "options": [
+      "Krishnadevaraya and Ramaraya",
+      "Harihara and Bukka Raya",
+      "Harihara and Ramaraya",
+      "Bukka Raya and Krishnadevaraya"
+     ],
+     "correctIndex": 1,
+     "explanation": "The brothers Harihara and Bukka Raya set up an independent kingdom in 1336."
+    },
+    {
+     "id": "vijayanagara-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "vijayanagara_b",
+     "prompt": "Which of these was one of the five Deccan Sultanates?",
+     "options": [
+      "Calicut",
+      "Warangal",
+      "Mangalore",
+      "Golconda"
+     ],
+     "correctIndex": 3,
+     "explanation": "The five were Bijapur, Golconda, Berar, Ahmednagar and Bidar."
+    },
+    {
+     "id": "vijayanagara-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "vijayanagara_c",
+     "prompt": "Name the battle of 1565 in which the Deccan Sultanates defeated Vijayanagara.",
+     "answer": "Battle of Talikota",
+     "accept": [
+      "Talikota",
+      "Talikota battle",
+      "The Battle of Talikota",
+      "Rakshasi-Tangadi",
+      "Battle of Rakshasi-Tangadi",
+      "Battle of Rakkasa-Tangadi"
+     ],
+     "explanation": "At Talikota the sultanates fought together against the army led by Ramaraya."
+    },
+    {
+     "id": "vijayanagara-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "vijayanagara_c",
+     "prompt": "Which defeat was followed by months of looting that left the city of Vijayanagara in ruins?",
+     "answer": "Battle of Talikota",
+     "accept": [
+      "Talikota",
+      "The Battle of Talikota",
+      "Defeat at Talikota",
+      "Battle of Rakshasi-Tangadi",
+      "Battle of Rakkasa-Tangadi"
+     ],
+     "explanation": "After Ramaraya’s forces lost at Talikota in 1565, the capital was looted and destroyed."
+    },
+    {
+     "id": "vijayanagara-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "vijayanagara_d",
+     "prompt": "At which present-day place in Karnataka can the ruins of Vijayanagara city be seen?",
+     "answer": "Hampi",
+     "accept": [
+      "Hampi, Karnataka"
+     ],
+     "explanation": "Hampi holds the remains of the capital, including the Virupaksha and Vitthala temples."
+    },
+    {
+     "id": "vijayanagara-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "vijayanagara_e",
+     "prompt": "In which language did Krishnadevaraya compose his epic poem Amuktamalyada?",
+     "answer": "Telugu",
+     "accept": [
+      "In Telugu",
+      "Telugu language"
+     ],
+     "explanation": "He wrote it in Telugu, though its story is about the Tamil poet-saint Andal."
+    },
+    {
+     "id": "vijayanagara-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "vijayanagara_f",
+     "prompt": "A king buys every drone that a foreign company brings, so that his neighbours get none. Which act of the Vijayanagara kings was similar?",
+     "options": [
+      "Buying horses brought by the Portuguese",
+      "Giving grants to the temple at Tirupati",
+      "Supporting poets who wrote in Kannada",
+      "Making military governors of the Nayakas"
+     ],
+     "correctIndex": 0,
+     "explanation": "Good horses were vital in war. By buying them all, the king also kept them from rival kingdoms."
+    },
+    {
+     "id": "vijayanagara-08",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "vijayanagara_f",
+     "prompt": "Around 1515 a Portuguese merchant is welcomed at Vijayanagara. The king buys all his animals quickly, so that enemy armies cannot have them. Which animals are they?",
+     "answer": "Horses",
+     "accept": [
+      "Horse",
+      "War horses",
+      "Warhorses"
+     ],
+     "explanation": "Horses brought by sea were prized for cavalry, so the kings treated the Portuguese sellers very well."
+    },
+    {
+     "id": "vijayanagara-09",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "vijayanagara_g",
+     "prompt": "The Portuguese traveller Domingo Paes described Vijayanagara at the height of its power, in the early 1500s. Who was king then?",
+     "options": [
+      "Harihara",
+      "Bukka Raya",
+      "Krishnadevaraya",
+      "Ramaraya"
+     ],
+     "correctIndex": 2,
+     "explanation": "Krishnadevaraya ruled in the early 16th century, until 1529, when the empire was at its peak."
+    },
+    {
+     "id": "vijayanagara-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 2,
+     "group": "vijayanagara_h",
+     "prompt": "The Bahmani Sultanate broke into five states. If a Vijayanagara king was at war with only Bijapur and Golconda, with how many of the five was he not at war?",
+     "answer": "3",
+     "accept": [
+      "Three",
+      "3 states",
+      "Three states"
+     ],
+     "explanation": "5 − 2 = 3: Berar, Ahmednagar and Bidar."
+    },
+    {
+     "id": "vijayanagara-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "vijayanagara_i",
+     "prompt": "Why were the Deccan Sultanates able to defeat Vijayanagara in 1565?",
+     "answer": "They joined together in a coalition instead of fighting separately.",
+     "explanation": "The sultanates were often rivals of one another. United, they were strong enough to beat Ramaraya’s army."
+    },
+    {
+     "id": "vijayanagara-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "vijayanagara_i",
+     "prompt": "Vijayanagara had often fought single Deccan sultans with success. Why was Ramaraya’s position at Talikota much harder?",
+     "answer": "He faced the combined armies of several sultanates at the same time.",
+     "explanation": "An enemy coalition brought more soldiers and resources than any one sultan could, and it left Vijayanagara outmatched."
+    },
+    {
+     "id": "vijayanagara-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "vijayanagara_j",
+     "prompt": "Why is Krishnadevaraya remembered as a patron of culture and not only as a conqueror?",
+     "answer": "He supported poets, scholars and temples, and was himself a poet.",
+     "explanation": "He encouraged Sanskrit, Telugu and Kannada writing, gave grants to temples and composed an epic."
+    },
+    {
+     "id": "vijayanagara-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "vijayanagara_k",
+     "prompt": "Which statement about the Vijayanagara Empire is correct?",
+     "options": [
+      "It vanished completely in the year 1565",
+      "Krishnadevaraya led its army at Talikota",
+      "Nayakas ruled parts of it after it broke up",
+      "It was founded by governors of Bijapur"
+     ],
+     "correctIndex": 2,
+     "explanation": "After 1565 former military governors called Nayakas ruled smaller regions, and the empire lasted in a weak form until the mid-17th century."
+    },
+    {
+     "id": "vijayanagara-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "vijayanagara_l",
+     "prompt": "Which of these pairs of rulers and their title is NOT correct?",
+     "options": [
+      "Bahmani rulers – Gajapati",
+      "Vijayanagara rulers – Narapati",
+      "Maratha rulers – Chhatrapati",
+      "Rulers of Odisha – Gajapati"
+     ],
+     "correctIndex": 0,
+     "explanation": "Bahmani rulers were called Ashwapati, lord of horses. Gajapati, lord of elephants, was the title of the rulers of Odisha."
+    },
+    {
+     "id": "vijayanagara-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "vijayanagara_m",
+     "prompt": "Assertion (A): The Vijayanagara Empire was at its strongest under Krishnadevaraya.\nReason (R): Krishnadevaraya composed a long poem in Telugu.",
+     "correctIndex": 1,
+     "explanation": "Both are facts, but the empire was strong because of his military success and good rule, not because he wrote a poem."
+    }
+   ],
+   "cards": [
+    {
+     "id": "vijayanagara-c1",
+     "front": "What work did Harihara and Bukka do before founding their kingdom?",
+     "answer": "They were governors under Muhammad bin Tughlaq",
+     "explanation": "They later rejected Delhi’s authority and became independent rulers in the south."
+    },
+    {
+     "id": "vijayanagara-c2",
+     "front": "Who was Vidyaranya?",
+     "answer": "The guru of Harihara and Bukka",
+     "explanation": "In a popular legend, he told the brothers to build their capital where they had seen a hare chase hounds."
+    },
+    {
+     "id": "vijayanagara-c3",
+     "front": "What was a tarafdar in the Bahmani Sultanate?",
+     "answer": "A provincial governor",
+     "explanation": "When the Sultanate weakened, such governors declared themselves independent, and five new states appeared."
+    },
+    {
+     "id": "vijayanagara-c4",
+     "front": "“Gajapati” was a title of Odisha’s rulers. What does it mean?",
+     "answer": "Lord of elephants",
+     "explanation": "Gaja is elephant and pati is lord. In the same way, Narapati means lord of men and Ashwapati lord of horses."
+    },
+    {
+     "id": "vijayanagara-c5",
+     "front": "What is special about the pillars of the Vitthala temple’s great hall?",
+     "answer": "They give musical notes when struck",
+     "explanation": "The pillars are finely carved from single stones and are popularly called musical pillars."
+    }
+   ]
+  },
+  {
+   "key": "mughals_rise",
+   "name": "From Babur to Akbar",
+   "questions": [
+    {
+     "id": "mughals_rise-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "mughals_rise_a",
+     "prompt": "Whom did Babur defeat in the First Battle of Panipat?",
+     "options": [
+      "Himu",
+      "Sher Shah Suri",
+      "Rana Sanga",
+      "Ibrahim Lodi"
+     ],
+     "correctIndex": 3,
+     "explanation": "Ibrahim Lodi, the last sultan of Delhi, lost to Babur at Panipat in 1526."
+    },
+    {
+     "id": "mughals_rise-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "mughals_rise_b",
+     "prompt": "What does sulh-i-kul, an idea promoted by Akbar, mean?",
+     "options": [
+      "Law of the land",
+      "Peace with all",
+      "Victory in war",
+      "Service to the king"
+     ],
+     "correctIndex": 1,
+     "explanation": "Sulh-i-kul means peace with all, and stood for tolerance towards every faith."
+    },
+    {
+     "id": "mughals_rise-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughals_rise_c",
+     "prompt": "Who led the army that lost to Akbar’s forces in the Second Battle of Panipat?",
+     "answer": "Himu",
+     "accept": [
+      "Hemu",
+      "Hemchandra Vikramaditya",
+      "Hemchandra",
+      "Hemu Vikramaditya"
+     ],
+     "explanation": "Himu was wounded and captured in this battle of 1556, and Delhi returned to the Mughals."
+    },
+    {
+     "id": "mughals_rise-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughals_rise_c",
+     "prompt": "Which commander and minister of a Suri ruler captured Delhi and took the royal name Hemchandra Vikramaditya?",
+     "answer": "Himu",
+     "accept": [
+      "Hemu"
+     ],
+     "explanation": "Himu held Delhi only briefly before Akbar’s forces defeated him in 1556."
+    },
+    {
+     "id": "mughals_rise-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "mughals_rise_d",
+     "prompt": "What is the title of the memoirs that Babur wrote?",
+     "answer": "Baburnama",
+     "accept": [
+      "Babur Nama",
+      "Babarnama",
+      "The Baburnama",
+      "Tuzuk-i-Baburi"
+     ],
+     "explanation": "The Baburnama records his life and his impressions of people, animals, plants and places."
+    },
+    {
+     "id": "mughals_rise-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughals_rise_e",
+     "prompt": "Which Afghan leader took power over much of north India while Humayun was struggling to rule?",
+     "answer": "Sher Shah Suri",
+     "accept": [
+      "Sher Shah",
+      "Sher Shah Sur",
+      "Sher Khan"
+     ],
+     "explanation": "Sher Shah founded the Sur Empire and made reforms that lasted long after it."
+    },
+    {
+     "id": "mughals_rise-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mughals_rise_f",
+     "prompt": "After winning, a new team captain gives important roles to players from the rival side and respects their customs. Which Mughal policy is this most like?",
+     "options": [
+      "Babur using field artillery at Panipat",
+      "Akbar welcoming Rajput leaders to his court",
+      "Akbar laying siege to the fort of Chittor",
+      "Humayun winning back the Suri lands"
+     ],
+     "correctIndex": 1,
+     "explanation": "Akbar gained the support of many former rivals by giving them honour and high positions."
+    },
+    {
+     "id": "mughals_rise-08",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughals_rise_f",
+     "prompt": "A Rajput king’s daughter marries Akbar, and her family joins the Mughal court. What kind of alliance has been made?",
+     "answer": "Marriage alliance",
+     "accept": [
+      "A marriage alliance",
+      "Matrimonial alliance",
+      "Marriage",
+      "Matrimonial"
+     ],
+     "explanation": "Marriage ties with neighbouring royal families were one of Akbar’s ways of making his empire stable."
+    },
+    {
+     "id": "mughals_rise-09",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mughals_rise_g",
+     "prompt": "At Panipat in 1526 Babur’s army used cannons and matchlock guns, which were new to Indian warfare. What does its victory suggest?",
+     "options": [
+      "Guns had long been common in India",
+      "Forts mattered more than open battle",
+      "The defending side was bound to win",
+      "New weapons could decide a battle"
+     ],
+     "correctIndex": 3,
+     "explanation": "Gunpowder weapons gave Babur’s army a great advantage over opponents who were not used to them."
+    },
+    {
+     "id": "mughals_rise-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughals_rise_h",
+     "prompt": "Akbar became emperor in 1556 and died in 1605, still ruling. How many years did his reign last?",
+     "answer": "49 years",
+     "accept": [
+      "49",
+      "Forty-nine",
+      "Forty-nine years",
+      "About 49 years",
+      "Almost 50 years"
+     ],
+     "explanation": "1605 − 1556 = 49, so he ruled for almost half a century."
+    },
+    {
+     "id": "mughals_rise-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughals_rise_i",
+     "prompt": "Why did Akbar make alliances and share high posts with local rulers as his empire grew?",
+     "answer": "He needed their support to keep a large empire stable.",
+     "explanation": "Rulers who had a place at court had less reason to rebel, so the empire became steadier."
+    },
+    {
+     "id": "mughals_rise-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "mughals_rise_i",
+     "prompt": "Battles could win Akbar a fort or a kingdom. Why were they not enough to hold a vast and varied empire together?",
+     "answer": "Lasting rule needed the loyalty of local leaders and people of different faiths, which force could not win.",
+     "explanation": "People ruled only by force are likely to rebel. Trust, tolerance and shared power gave the empire firmer support."
+    },
+    {
+     "id": "mughals_rise-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughals_rise_j",
+     "prompt": "Why is the First Battle of Panipat seen as a turning point in Indian history?",
+     "answer": "It ended the Delhi Sultanate and began the Mughal Empire.",
+     "explanation": "With Ibrahim Lodi’s defeat in 1526, power at Delhi passed from the sultans to Babur."
+    },
+    {
+     "id": "mughals_rise-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "mughals_rise_k",
+     "prompt": "Which statement about Akbar’s reign is correct?",
+     "options": [
+      "Harsh conquests came before more tolerant policies",
+      "He followed peaceful policies from the first year",
+      "He fought no wars in the last years of his reign",
+      "He relied on military force alone all his life"
+     ],
+     "correctIndex": 0,
+     "explanation": "His early conquests, such as Chittor, were brutal. Later he promoted tolerance, though he still fought campaigns in his final years."
+    },
+    {
+     "id": "mughals_rise-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mughals_rise_l",
+     "prompt": "Which of these did Akbar NOT do?",
+     "options": [
+      "Have Sanskrit works put into Persian",
+      "Build the city of Fatehpur Sikri",
+      "Bring the jizya tax back into use",
+      "Invite scholars of different faiths"
+     ],
+     "correctIndex": 2,
+     "explanation": "Akbar abolished the jizya. It was Aurangzeb who brought it back."
+    },
+    {
+     "id": "mughals_rise-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mughals_rise_m",
+     "prompt": "Assertion (A): Humayun ruled his father’s empire without any break.\nReason (R): Sher Shah Suri set up an empire in north India during Humayun’s lifetime.",
+     "correctIndex": 3,
+     "explanation": "Humayun lost his lands to Sher Shah and won them back only later, so the assertion is false and the reason is true."
+    }
+   ],
+   "cards": [
+    {
+     "id": "mughals_rise-c1",
+     "front": "Which city in present-day Uzbekistan had Babur lost before he turned to India?",
+     "answer": "Samarkand",
+     "explanation": "Driven out of Central Asia, he looked for a new empire and was attracted by India’s wealth."
+    },
+    {
+     "id": "mughals_rise-c2",
+     "front": "What is the Razmnama?",
+     "answer": "The Persian translation of the Mahabharata",
+     "explanation": "Its name means Book of War. It was made at Akbar’s house of translation."
+    },
+    {
+     "id": "mughals_rise-c3",
+     "front": "Who was Abul Fazl?",
+     "answer": "Akbar’s court historian and biographer",
+     "explanation": "His writings are a major source for Akbar’s ideas and way of governing."
+    },
+    {
+     "id": "mughals_rise-c4",
+     "front": "How old was Akbar when he was declared emperor?",
+     "answer": "13 years",
+     "explanation": "His father Humayun had died suddenly in an accident."
+    },
+    {
+     "id": "mughals_rise-c5",
+     "front": "What did Akbar set up at Fatehpur Sikri to bring Indian texts to Persian readers?",
+     "answer": "A house of translation",
+     "explanation": "The Ramayana, the Bhagavad Gita and the Panchatantra were among the works translated there."
+    }
+   ]
+  },
+  {
+   "key": "later_mughals",
+   "name": "From Jahangir to Aurangzeb",
+   "questions": [
+    {
+     "id": "later_mughals-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "later_mughals_a",
+     "prompt": "Which Mughal emperor had the Taj Mahal built?",
+     "options": [
+      "Jahangir",
+      "Akbar",
+      "Shah Jahan",
+      "Aurangzeb"
+     ],
+     "correctIndex": 2,
+     "explanation": "Shah Jahan built the Taj Mahal at Agra. It is counted among the world’s great works of architecture."
+    },
+    {
+     "id": "later_mughals-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "later_mughals_b",
+     "prompt": "Aurangzeb took the title Alamgir. What does it mean?",
+     "options": [
+      "Conqueror of the world",
+      "Light of the world",
+      "Peace of the world",
+      "Servant of the world"
+     ],
+     "correctIndex": 0,
+     "explanation": "Alamgir means conqueror of the world, which showed his ambition to expand the empire."
+    },
+    {
+     "id": "later_mughals-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "later_mughals_c",
+     "prompt": "In which fort did Aurangzeb imprison his father?",
+     "answer": "Agra Fort",
+     "accept": [
+      "Agra",
+      "The Agra Fort",
+      "Red Fort at Agra",
+      "Red Fort, Agra",
+      "Fort of Agra"
+     ],
+     "explanation": "Aurangzeb kept his father in the Agra Fort after taking the throne."
+    },
+    {
+     "id": "later_mughals-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "later_mughals_c",
+     "prompt": "Where did Shah Jahan spend the last years of his life as a prisoner?",
+     "answer": "Agra Fort",
+     "accept": [
+      "Agra",
+      "The Agra Fort",
+      "In Agra Fort",
+      "Red Fort at Agra",
+      "In the Agra Fort"
+     ],
+     "explanation": "He lost his throne to Aurangzeb and was held in the Agra Fort until he died."
+    },
+    {
+     "id": "later_mughals-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "later_mughals_d",
+     "prompt": "Which son did Shah Jahan want as the next emperor?",
+     "answer": "Dara Shikoh",
+     "accept": [
+      "Dara",
+      "Dara Shukoh",
+      "Prince Dara Shikoh"
+     ],
+     "explanation": "Dara Shikoh was his eldest son, but Aurangzeb defeated him and took the throne."
+    },
+    {
+     "id": "later_mughals-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "later_mughals_e",
+     "prompt": "What was a written order issued by a Mughal emperor called?",
+     "answer": "Farman",
+     "accept": [
+      "Firman",
+      "A farman",
+      "Farmaan",
+      "Farmans",
+      "Firmans"
+     ],
+     "explanation": "A farman was a royal edict. Farmans help historians learn what an emperor actually ordered."
+    },
+    {
+     "id": "later_mughals-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "later_mughals_f",
+     "prompt": "A company spends its savings for years on a distant branch, while its main office runs badly. Which Mughal situation is most like this?",
+     "options": [
+      "Shah Jahan’s building work at Agra",
+      "Akbar’s alliances with Rajput rulers",
+      "Jahangir’s support for painters",
+      "Aurangzeb’s long wars in the Deccan"
+     ],
+     "correctIndex": 3,
+     "explanation": "Aurangzeb’s wars in the south went on for about 25 years, emptied the treasury and strained the administration."
+    },
+    {
+     "id": "later_mughals-08",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "later_mughals_f",
+     "prompt": "A Mughal officer writes home that the emperor has not returned from the Deccan for twenty years and that the treasury is running dry. Which emperor is he serving?",
+     "answer": "Aurangzeb",
+     "accept": [
+      "Alamgir",
+      "Aurangzeb Alamgir",
+      "Emperor Aurangzeb"
+     ],
+     "explanation": "Aurangzeb spent the last 25 years of his life fighting in the Deccan at great cost."
+    },
+    {
+     "id": "later_mughals-09",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "later_mughals_g",
+     "prompt": "Shah Jahan fell ill in 1657, and his sons went to war over the throne. Which problem, also seen under the Delhi sultans, does this show?",
+     "options": [
+      "No taxes to pay for a royal army",
+      "No settled way to pass on power peacefully",
+      "No able princes in the ruling family",
+      "No officials to help govern the empire"
+     ],
+     "correctIndex": 1,
+     "explanation": "With no fixed rule of succession that everyone accepted, a change of ruler often brought violence."
+    },
+    {
+     "id": "later_mughals-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 2,
+     "group": "later_mughals_h",
+     "prompt": "Delhi sultans ruled for about 9 years on average, and Mughal emperors up to Aurangzeb for about 27 years. How many times as long was the average Mughal reign?",
+     "answer": "3 times",
+     "accept": [
+      "3",
+      "Three",
+      "Three times",
+      "Thrice",
+      "3 times as long"
+     ],
+     "explanation": "27 ÷ 9 = 3. Longer reigns suggest that these emperors held power more firmly."
+    },
+    {
+     "id": "later_mughals-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "later_mughals_i",
+     "prompt": "Why did Aurangzeb’s wars in the Deccan weaken his empire even though he won new land?",
+     "answer": "The long wars emptied the treasury and strained the administration.",
+     "explanation": "Large armies had to be paid and supplied for about 25 years, which cost more than the empire could bear."
+    },
+    {
+     "id": "later_mughals-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "later_mughals_i",
+     "prompt": "The Mughal Empire was at its largest under Aurangzeb, yet it declined quickly after 1707. How had his campaigns helped to cause this?",
+     "answer": "Years of costly fighting had drained its money and overstretched its government.",
+     "explanation": "A larger empire was harder to defend and govern, and the money needed for it had been spent on war."
+    },
+    {
+     "id": "later_mughals-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "later_mughals_j",
+     "prompt": "Why did Aurangzeb keep his father locked up instead of letting him live freely?",
+     "answer": "He wanted to prevent any further challenge to his rule.",
+     "explanation": "Shah Jahan had favoured Dara Shikoh, and a free former emperor could have become a centre of opposition."
+    },
+    {
+     "id": "later_mughals-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "later_mughals_k",
+     "prompt": "Which statement about Aurangzeb and places of worship is correct?",
+     "options": [
+      "He left all of them alone throughout his reign",
+      "He had many destroyed but gave grants to some temples",
+      "He had every temple in the empire pulled down",
+      "He gave no temple any grant or protection"
+     ],
+     "correctIndex": 1,
+     "explanation": "Records show orders to destroy temples and also grants to some. Historians study both when they discuss his motives."
+    },
+    {
+     "id": "later_mughals-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "later_mughals_l",
+     "prompt": "Which of these did Aurangzeb NOT do?",
+     "options": [
+      "Stop music and dance at his court",
+      "Bring back the jizya tax",
+      "Crown himself emperor in 1658",
+      "Abolish the tax on Hindu pilgrims"
+     ],
+     "correctIndex": 3,
+     "explanation": "Akbar had ended the pilgrimage tax. Aurangzeb imposed it again."
+    },
+    {
+     "id": "later_mughals-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "later_mughals_m",
+     "prompt": "Assertion (A): Shah Jahan lost his throne years before he died.\nReason (R): Aurangzeb seized power and made his father a prisoner.",
+     "correctIndex": 0,
+     "explanation": "Aurangzeb crowned himself in 1658 while his father was still alive, which is exactly why Shah Jahan’s rule ended early."
+    }
+   ],
+   "cards": [
+    {
+     "id": "later_mughals-c1",
+     "front": "In which two cities did the Mughals build the famous Red Forts?",
+     "answer": "Delhi and Agra",
+     "explanation": "Both belong to a great age of Mughal art and architecture, along with Humayun’s tomb and the Taj Mahal."
+    },
+    {
+     "id": "later_mughals-c2",
+     "front": "What interest did Jahangir share with his father Akbar?",
+     "answer": "A love of art and architecture",
+     "explanation": "Miniature painting and calligraphy did very well under the Mughal emperors of this time."
+    },
+    {
+     "id": "later_mughals-c3",
+     "front": "Under which emperor did the Mughal Empire cover its largest area?",
+     "answer": "Aurangzeb",
+     "explanation": "His campaigns added parts of the South, but revolts never stopped."
+    },
+    {
+     "id": "later_mughals-c4",
+     "front": "In what way did Aurangzeb’s personal life differ from that of many emperors?",
+     "answer": "He lived simply and strictly",
+     "explanation": "He was deeply religious and led an austere life, keeping away from luxury and entertainment."
+    },
+    {
+     "id": "later_mughals-c5",
+     "front": "In which year did Aurangzeb die?",
+     "answer": "1707",
+     "explanation": "Mughal power faded quickly after this date, so it is a useful marker in the history of the empire."
+    }
+   ]
+  },
+  {
+   "key": "mughal_resistance",
+   "name": "Resistance to the Mughals",
+   "questions": [
+    {
+     "id": "mughal_resistance-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "mughal_resistance_a",
+     "prompt": "Who commanded the Ahom forces at the Battle of Saraighat?",
+     "options": [
+      "Lachit Borphukan",
+      "Ram Singh",
+      "Durga Das Rathore",
+      "Rana Sanga"
+     ],
+     "correctIndex": 0,
+     "explanation": "Lachit Borphukan led the Ahoms to victory in 1671. Ram Singh was the general on the Mughal side."
+    },
+    {
+     "id": "mughal_resistance-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "mughal_resistance_b",
+     "prompt": "Which queen of the Garha kingdom fought Akbar’s army in 1564?",
+     "options": [
+      "Rani Lakshmibai",
+      "Rani Chennamma",
+      "Rani Durgavati",
+      "Rani Ahilyabai"
+     ],
+     "correctIndex": 2,
+     "explanation": "Rani Durgavati ruled Garha, a Gond kingdom in central India. The other queens lived in later times."
+    },
+    {
+     "id": "mughal_resistance-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "mughal_resistance_c",
+     "prompt": "Where in the Aravallis did Maharana Pratap face the Mughal army in 1576?",
+     "answer": "Haldighati",
+     "accept": [
+      "Haldighati pass",
+      "Haldi Ghati",
+      "At Haldighati",
+      "The Haldighati pass"
+     ],
+     "explanation": "The battle took place at the Haldighati pass. Maharana Pratap had to retreat but was not captured."
+    },
+    {
+     "id": "mughal_resistance-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughal_resistance_c",
+     "prompt": "Name the mountain pass where Mewar’s ruler fought Akbar’s forces and then escaped to continue the struggle.",
+     "answer": "Haldighati",
+     "accept": [
+      "Haldighati pass",
+      "Haldi Ghati",
+      "The Haldighati pass"
+     ],
+     "explanation": "After Haldighati, Maharana Pratap kept fighting from the Aravalli hills for years."
+    },
+    {
+     "id": "mughal_resistance-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughal_resistance_d",
+     "prompt": "What was the Ahom arrangement called in which able-bodied men worked or fought for the state in return for land rights?",
+     "answer": "Paik system",
+     "accept": [
+      "Paik",
+      "The paik system",
+      "Paiks"
+     ],
+     "explanation": "The paik system gave the rulers workers for public projects and soldiers in times of war."
+    },
+    {
+     "id": "mughal_resistance-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "mughal_resistance_e",
+     "prompt": "On which river was the Battle of Saraighat fought?",
+     "answer": "Brahmaputra",
+     "accept": [
+      "The Brahmaputra",
+      "Brahmaputra River",
+      "River Brahmaputra"
+     ],
+     "explanation": "Saraighat is on the Brahmaputra near present-day Guwahati, and boats played a large part in the battle."
+    },
+    {
+     "id": "mughal_resistance-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mughal_resistance_f",
+     "prompt": "A small band hides in forests it knows well, ambushes a large army and disappears. Which of these forces fought in this way?",
+     "options": [
+      "Babur’s army in the First Battle of Panipat",
+      "Akbar’s army during the siege of Chittor",
+      "The Ahoms against Aurangzeb’s army",
+      "The Deccan Sultanates in the Battle of Talikota"
+     ],
+     "correctIndex": 2,
+     "explanation": "The Ahoms used surprise attacks and their knowledge of the land against a larger Mughal force."
+    },
+    {
+     "id": "mughal_resistance-08",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughal_resistance_f",
+     "prompt": "Fifty fighters who know every hill path raid a camp of five thousand soldiers at night and slip away before dawn. What is this style of fighting called?",
+     "answer": "Guerrilla warfare",
+     "accept": [
+      "Guerrilla",
+      "Guerilla warfare",
+      "Guerrilla war",
+      "Guerilla",
+      "Guerrilla tactics",
+      "Guerrilla fighting",
+      "Guerilla tactics"
+     ],
+     "explanation": "Small groups using surprise and local knowledge against a bigger army are fighting a guerrilla war."
+    },
+    {
+     "id": "mughal_resistance-09",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "mughal_resistance_g",
+     "prompt": "Bipin, a healthy young man in the old Ahom kingdom, holds land rights under the paik system. What does he owe the state?",
+     "options": [
+      "Work or military service",
+      "A yearly payment in gold",
+      "A gift of trained elephants",
+      "A share of his trading profit"
+     ],
+     "correctIndex": 0,
+     "explanation": "Under the paik system men paid for their land rights with service: labour or duty as soldiers."
+    },
+    {
+     "id": "mughal_resistance-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughal_resistance_h",
+     "prompt": "At Saraighat about 10,000 Ahom fighters faced about 30,000 Mughal soldiers. How many Mughal soldiers were there for each Ahom fighter?",
+     "answer": "3",
+     "accept": [
+      "Three",
+      "3 soldiers",
+      "Three soldiers",
+      "3 to 1"
+     ],
+     "explanation": "30,000 ÷ 10,000 = 3. The Ahoms still won, helped by skill and knowledge of the river."
+    },
+    {
+     "id": "mughal_resistance-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughal_resistance_i",
+     "prompt": "Why did a larger army and more boats not bring the Mughals victory over the Ahoms?",
+     "answer": "The Ahoms knew the land well and used surprise attacks from forests, hills and rivers.",
+     "explanation": "Local knowledge and guerrilla tactics made up for smaller numbers."
+    },
+    {
+     "id": "mughal_resistance-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "mughal_resistance_i",
+     "prompt": "Why could the hills, forests and rivers of Assam be called a natural ally of the Ahom army?",
+     "answer": "They slowed the invaders and gave the Ahoms, who knew them well, places for ambushes and defence.",
+     "explanation": "Difficult ground is a problem for a large outside army but an advantage for local fighters."
+    },
+    {
+     "id": "mughal_resistance-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "mughal_resistance_j",
+     "prompt": "Why was the support of the Bhils so valuable to Maharana Pratap?",
+     "answer": "They were good archers and knew the Aravalli terrain well.",
+     "explanation": "The Bhils joined his troops and guided them through the hills. The Mewar emblem honours them with a Bhil warrior."
+    },
+    {
+     "id": "mughal_resistance-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mughal_resistance_k",
+     "prompt": "Which statement about the Rajput states in Akbar’s time is correct?",
+     "options": [
+      "All of them fought Akbar until the end",
+      "All of them accepted Akbar without a fight",
+      "None of them made marriage ties with Akbar",
+      "Some allied with Akbar, while Mewar resisted"
+     ],
+     "correctIndex": 3,
+     "explanation": "Rajput rulers made different choices. Many joined Akbar through diplomacy and marriage, but Mewar under Maharana Pratap refused."
+    },
+    {
+     "id": "mughal_resistance-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "mughal_resistance_l",
+     "prompt": "Which of these statements about revolts against the Mughals is NOT correct?",
+     "options": [
+      "Maharana Pratap escaped from Haldighati",
+      "The Jat peasants’ revolt ended Mughal rule",
+      "The Ahoms kept their independence",
+      "Some hill peoples stayed partly free"
+     ],
+     "correctIndex": 1,
+     "explanation": "The Jat peasants fought bravely against harsh treatment, but their leader was killed and the revolt was put down."
+    },
+    {
+     "id": "mughal_resistance-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "mughal_resistance_m",
+     "prompt": "Assertion (A): The Ahom rulers could gather a large fighting force when they needed it.\nReason (R): They kept a large permanent army that did no other work.",
+     "correctIndex": 2,
+     "explanation": "The force came from the paik system, in which ordinary men took turns to serve. A large permanent army was not needed, so the reason is false."
+    }
+   ],
+   "cards": [
+    {
+     "id": "mughal_resistance-c1",
+     "front": "Against whom did Rana Sanga lose at Khanwa?",
+     "answer": "Babur",
+     "explanation": "Rana Sanga had united several Rajput clans and won many battles before this defeat in the early 16th century."
+    },
+    {
+     "id": "mughal_resistance-c2",
+     "front": "Which Rathore noble of Marwar opposed Aurangzeb?",
+     "answer": "Durga Das Rathore",
+     "explanation": "He fought to keep Jodhpur independent."
+    },
+    {
+     "id": "mughal_resistance-c3",
+     "front": "From where did the Ahoms come, and when?",
+     "answer": "From present-day Myanmar, in the 13th century",
+     "explanation": "They settled in the Brahmaputra Valley and over time adopted much of the local culture."
+    },
+    {
+     "id": "mughal_resistance-c4",
+     "front": "What made the Jat peasants of the Delhi–Agra region rebel in the 17th century?",
+     "answer": "Harsh exploitation by Mughal officials",
+     "explanation": "Peasant communities, and not only kings, resisted when demands on them became too heavy."
+    },
+    {
+     "id": "mughal_resistance-c5",
+     "front": "What do we know about Rani Durgavati as a ruler?",
+     "answer": "She governed wisely and made her kingdom prosper",
+     "explanation": "She also kept a strong army with 1,000 elephants and turned back several invasions."
+    }
+   ]
+  },
+  {
+   "key": "sikhs",
+   "name": "The rise of the Sikhs",
+   "questions": [
+    {
+     "id": "sikhs-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "sikhs_a",
+     "prompt": "Which Guru founded the Khalsa?",
+     "options": [
+      "Guru Nanak",
+      "Guru Gobind Singh",
+      "Guru Arjan",
+      "Guru Hargobind"
+     ],
+     "correctIndex": 1,
+     "explanation": "Guru Gobind Singh, the tenth Guru, formed the Khalsa in 1699."
+    },
+    {
+     "id": "sikhs-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "sikhs_b",
+     "prompt": "Which Guru first compiled the sacred text of the Sikhs?",
+     "options": [
+      "Guru Nanak",
+      "Guru Tegh Bahadur",
+      "Guru Hargobind",
+      "Guru Arjan"
+     ],
+     "correctIndex": 3,
+     "explanation": "Guru Arjan made the first compilation. Hymns of Guru Tegh Bahadur were included later."
+    },
+    {
+     "id": "sikhs-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "sikhs_c",
+     "prompt": "Who united the Sikh confederacies of Punjab into one empire?",
+     "answer": "Maharaja Ranjit Singh",
+     "accept": [
+      "Ranjit Singh"
+     ],
+     "explanation": "He brought the separate confederacies under one rule at the turn of the 19th century."
+    },
+    {
+     "id": "sikhs-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sikhs_c",
+     "prompt": "Name the ruler whose strong, centralised Sikh state covered much of the Northwest in the early 1800s.",
+     "answer": "Maharaja Ranjit Singh",
+     "accept": [
+      "Ranjit Singh"
+     ],
+     "explanation": "Maharaja Ranjit Singh combined military skill, diplomacy and religious tolerance."
+    },
+    {
+     "id": "sikhs-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sikhs_d",
+     "prompt": "Which Guru first gave Sikhs military training and formed a Sikh army?",
+     "answer": "Guru Hargobind",
+     "accept": [
+      "Hargobind",
+      "Guru Har Gobind",
+      "Har Gobind"
+     ],
+     "explanation": "Guru Hargobind did this after his father, Guru Arjan, was put to death."
+    },
+    {
+     "id": "sikhs-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sikhs_e",
+     "prompt": "In which year was the Khalsa formed?",
+     "answer": "1699",
+     "accept": [
+      "1699 CE",
+      "In 1699",
+      "AD 1699"
+     ],
+     "explanation": "Guru Gobind Singh formed the Khalsa in 1699, near the end of the 17th century."
+    },
+    {
+     "id": "sikhs-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sikhs_f",
+     "prompt": "Aman sees children of another faith being bullied over their prayers and stands up for them, though it may cost him. Whose example is he following most closely?",
+     "options": [
+      "Guru Tegh Bahadur, who stood by Kashmiri Pandits",
+      "Guru Arjan, who compiled the Sikh sacred text",
+      "Guru Hargobind, who trained a Sikh army",
+      "Ranjit Singh, who united the confederacies"
+     ],
+     "correctIndex": 0,
+     "explanation": "Guru Tegh Bahadur gave his life after standing up for people of another faith who were being persecuted."
+    },
+    {
+     "id": "sikhs-08",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sikhs_f",
+     "prompt": "At Chandni Chowk in Delhi, a guide says that Gurudwara Sis Ganj Sahib marks the place where a Guru died for the freedom of faith. Which Guru does he mean?",
+     "answer": "Guru Tegh Bahadur",
+     "accept": [
+      "Tegh Bahadur",
+      "Guru Teg Bahadur",
+      "Teg Bahadur"
+     ],
+     "explanation": "Guru Tegh Bahadur, the ninth Guru, was executed there in 1675 on Aurangzeb’s orders."
+    },
+    {
+     "id": "sikhs-09",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "sikhs_g",
+     "prompt": "In a gurudwara, people of every background sit in one row and eat the same meal. Which teaching of Guru Nanak does this show?",
+     "options": [
+      "The need for military training",
+      "The duty of paying taxes",
+      "The equality of all people",
+      "The authority of kings"
+     ],
+     "correctIndex": 2,
+     "explanation": "Guru Nanak taught equality, compassion and the oneness of God. Eating side by side puts equality into practice."
+    },
+    {
+     "id": "sikhs-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sikhs_h",
+     "prompt": "Three events are mixed up: the first Sikh army is formed, Guru Nanak begins to teach, the Khalsa is founded. Which of them happened last?",
+     "answer": "The founding of the Khalsa",
+     "accept": [
+      "Khalsa",
+      "The Khalsa",
+      "The Khalsa is founded",
+      "Founding of the Khalsa",
+      "Formation of the Khalsa",
+      "The Khalsa was founded"
+     ],
+     "explanation": "Guru Nanak taught from the 15th century, the army was formed in the early 17th century and the Khalsa in 1699."
+    },
+    {
+     "id": "sikhs-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sikhs_i",
+     "prompt": "Why did Guru Hargobind start military training for the Sikhs?",
+     "answer": "His father, Guru Arjan, had been killed on the emperor’s orders, and the Sikhs needed to defend themselves.",
+     "explanation": "Emperor Jahangir had Guru Arjan put to death. The Sikhs could no longer count on being left in peace."
+    },
+    {
+     "id": "sikhs-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "sikhs_i",
+     "prompt": "Sikhism began as a purely spiritual movement. Why did it later take up arms as well?",
+     "answer": "Persecution by some Mughal rulers forced the Sikhs to defend themselves and their faith.",
+     "explanation": "The execution of Guru Arjan, and later of Guru Tegh Bahadur, led the Gurus to organise the community for defence."
+    },
+    {
+     "id": "sikhs-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "sikhs_j",
+     "prompt": "Why did a group of Kashmiri Pandits go to Guru Tegh Bahadur in 1675?",
+     "answer": "They wanted his protection because they were being persecuted for their religion.",
+     "explanation": "The Guru agreed to stand with them, although he knew that it could cost him his life."
+    },
+    {
+     "id": "sikhs-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sikhs_k",
+     "prompt": "Which statement about the Khalsa is correct?",
+     "options": [
+      "It was formed in the time of Guru Nanak",
+      "It was formed to serve in the Mughal army",
+      "It stood for justice and equality as well as defence",
+      "It was formed by Maharaja Ranjit Singh"
+     ],
+     "correctIndex": 2,
+     "explanation": "The Khalsa was a martial community committed to justice, equality and the defence of the faith."
+    },
+    {
+     "id": "sikhs-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sikhs_l",
+     "prompt": "Which of these is NOT true of Maharaja Ranjit Singh?",
+     "options": [
+      "He kept the Sikh confederacies separate",
+      "He was tolerant towards different religions",
+      "He ruled over parts of Kashmir",
+      "He was skilled in war and diplomacy"
+     ],
+     "correctIndex": 0,
+     "explanation": "His great achievement was to join the confederacies into a single Sikh Empire."
+    },
+    {
+     "id": "sikhs-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "sikhs_m",
+     "prompt": "Assertion (A): Sikhism began as a military movement.\nReason (R): Some later Sikh Gurus trained their followers to fight.",
+     "correctIndex": 3,
+     "explanation": "Sikhism began with the spiritual message of Guru Nanak. Military training came later, so only the reason is true."
+    }
+   ],
+   "cards": [
+    {
+     "id": "sikhs-c1",
+     "front": "What does Ik Onkar express?",
+     "answer": "The oneness of God",
+     "explanation": "It is at the heart of the message that Guru Nanak spread, together with equality and compassion."
+    },
+    {
+     "id": "sikhs-c2",
+     "front": "What is the sacred text of the Sikhs called?",
+     "answer": "Guru Granth Sahib",
+     "explanation": "It teaches values such as truthfulness, compassion, humility and self-control."
+    },
+    {
+     "id": "sikhs-c3",
+     "front": "How many Sikh Gurus were there, from Guru Nanak to Guru Gobind Singh?",
+     "answer": "Ten",
+     "explanation": "Guru Nanak was the first and Guru Gobind Singh the tenth. After him, Sikhs honour the Guru Granth Sahib as their Guru."
+    },
+    {
+     "id": "sikhs-c4",
+     "front": "In this period of history, which two present-day countries share the region called Punjab?",
+     "answer": "India and Pakistan",
+     "explanation": "The older Punjab was much larger than the Indian state of that name today."
+    },
+    {
+     "id": "sikhs-c5",
+     "front": "Which two powers did the Sikh Empire hold off until the mid-19th century?",
+     "answer": "What remained of the Mughals, and the British",
+     "explanation": "Unity under one strong ruler made this possible in the Northwest."
+    }
+   ]
+  },
+  {
+   "key": "administration",
+   "name": "How the Sultanate and Mughals governed",
+   "questions": [
+    {
+     "id": "administration-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "administration_a",
+     "prompt": "Which of Akbar’s ministers was in charge of finances?",
+     "options": [
+      "Mir Bakhshi",
+      "Sadr",
+      "Khan-i-Saman",
+      "Diwan"
+     ],
+     "correctIndex": 3,
+     "explanation": "The Diwan handled money matters. The Mir Bakhshi, for example, looked after the military."
+    },
+    {
+     "id": "administration-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "administration_b",
+     "prompt": "What was the main task of an iqtadar in the area given to him?",
+     "options": [
+      "Translating books for the sultan",
+      "Collecting taxes for the sultan",
+      "Minting coins for the sultan",
+      "Building temples for the sultan"
+     ],
+     "correctIndex": 1,
+     "explanation": "Iqtadars were nobles who collected taxes. After expenses, the money was meant for the sultan’s treasury."
+    },
+    {
+     "id": "administration-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "administration_c",
+     "prompt": "What was the land called that a mansabdar was given in place of a salary?",
+     "answer": "Jagir",
+     "accept": [
+      "Jagirs",
+      "A jagir",
+      "Jageer"
+     ],
+     "explanation": "Most mansabdars were paid through a jagir, an assignment of land."
+    },
+    {
+     "id": "administration-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "administration_c",
+     "prompt": "Because of the way they were paid, mansabdars were also known by another name. What was it?",
+     "answer": "Jagirdars",
+     "accept": [
+      "Jagirdar",
+      "Jageerdars",
+      "Jageerdar"
+     ],
+     "explanation": "They were paid with jagirs, assignments of land, so they were called jagirdars."
+    },
+    {
+     "id": "administration-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "administration_d",
+     "prompt": "Name Akbar’s finance minister who had crop yields and prices carefully surveyed.",
+     "answer": "Todar Mal",
+     "accept": [
+      "Raja Todar Mal",
+      "Todarmal",
+      "Raja Todarmal"
+     ],
+     "explanation": "Todar Mal built an efficient revenue system on facts gathered from the fields and markets."
+    },
+    {
+     "id": "administration-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "administration_e",
+     "prompt": "What were the provinces of Akbar’s empire called?",
+     "answer": "Subahs",
+     "accept": [
+      "Subah",
+      "Subas",
+      "Suba"
+     ],
+     "explanation": "The empire was divided into twelve subahs, each with its own set of officials."
+    },
+    {
+     "id": "administration-07",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "administration_f",
+     "prompt": "A ruler wants a big army at short notice without keeping all of it himself in peacetime. Which arrangement suits him best?",
+     "options": [
+      "The hundi system",
+      "The mansabdari system",
+      "The jizya tax",
+      "The guild system"
+     ],
+     "correctIndex": 1,
+     "explanation": "Each mansabdar kept a fixed number of troops and animals, which the emperor could call up quickly."
+    },
+    {
+     "id": "administration-08",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "administration_f",
+     "prompt": "An officer of Akbar must always keep 500 horses and 20 elephants ready, a number fixed by his rank. What is such an officer called?",
+     "answer": "Mansabdar",
+     "accept": [
+      "A mansabdar",
+      "Mansabdars",
+      "Jagirdar"
+     ],
+     "explanation": "A mansab was a rank, and the mansabdar had to maintain the troops and animals that went with it."
+    },
+    {
+     "id": "administration-09",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "administration_g",
+     "prompt": "Akbar wants a report on the readiness of his army. Which minister should he send for?",
+     "options": [
+      "Diwan",
+      "Khan-i-Saman",
+      "Sadr",
+      "Mir Bakhshi"
+     ],
+     "correctIndex": 3,
+     "explanation": "Military matters were the duty of the Mir Bakhshi."
+    },
+    {
+     "id": "administration-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "administration_h",
+     "prompt": "An iqtadar collects 1,000 coins in tax and spends 300 on running his area. How many coins should he send to the sultan’s treasury?",
+     "answer": "700 coins",
+     "accept": [
+      "700",
+      "Seven hundred",
+      "Seven hundred coins"
+     ],
+     "explanation": "1,000 − 300 = 700. What was left after expenses was due to the sultan."
+    },
+    {
+     "id": "administration-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "administration_i",
+     "prompt": "Why did Akbar have the troops and animals of his mansabdars inspected regularly?",
+     "answer": "To make sure they really kept the number that their rank required.",
+     "explanation": "The army depended on every officer keeping his full share ready, so the numbers had to be checked."
+    },
+    {
+     "id": "administration-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "administration_i",
+     "prompt": "Why would it have been risky for the emperor simply to trust a mansabdar’s word about his soldiers and horses?",
+     "answer": "He might keep fewer than required, and the army would be too weak when it was called up.",
+     "explanation": "An officer could save money by keeping fewer troops. Checks prevented a nasty surprise in wartime."
+    },
+    {
+     "id": "administration-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "administration_j",
+     "prompt": "Why did Todar Mal collect facts about harvests and prices before settling the revenue?",
+     "answer": "So that the rates for each crop were based on what the land really produced and what it was worth.",
+     "explanation": "Rates based on real yields and prices made the system efficient and brought in more revenue."
+    },
+    {
+     "id": "administration-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "administration_k",
+     "prompt": "Which statement about the iqta system is correct?",
+     "options": [
+      "An iqtadar’s post did not pass to his son by right",
+      "An iqtadar could keep all the taxes he collected",
+      "An iqtadar was chosen by the peasants of his area",
+      "An iqtadar ruled free of the sultan’s authority"
+     ],
+     "correctIndex": 0,
+     "explanation": "The posts were not hereditary, which helped to keep iqtadars dependent on the sultan and loyal to him."
+    },
+    {
+     "id": "administration-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "administration_l",
+     "prompt": "Which of these is NOT true of Akbar’s administration?",
+     "options": [
+      "It divided the empire into provinces",
+      "It gave each minister separate duties",
+      "It put an end to village self-government",
+      "It had officials check on one another"
+     ],
+     "correctIndex": 2,
+     "explanation": "Villages went on managing their own affairs in the traditional way, with little change."
+    },
+    {
+     "id": "administration-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "administration_m",
+     "prompt": "Assertion (A): Todar Mal’s work increased the revenue of the Mughal state.\nReason (R): The Sadr looked after justice, religion and education.",
+     "correctIndex": 1,
+     "explanation": "Both are true, but revenue rose because land, yields and prices were surveyed, not because of the Sadr’s duties."
+    }
+   ],
+   "cards": [
+    {
+     "id": "administration-c1",
+     "front": "What were the duties of the Khan-i-Saman?",
+     "answer": "The royal household, public works, trade, industry and farming",
+     "explanation": "He was one of the ministers whose work Akbar clearly defined."
+    },
+    {
+     "id": "administration-c2",
+     "front": "Which work by Abul Fazl describes how Akbar’s empire was run?",
+     "answer": "Ain-i-Akbari",
+     "explanation": "It gives details of officers, their ranks and what each had to maintain."
+    },
+    {
+     "id": "administration-c3",
+     "front": "What does the word “mansab” mean?",
+     "answer": "Rank",
+     "explanation": "The higher the mansab, the more was expected of its holder."
+    },
+    {
+     "id": "administration-c4",
+     "front": "Who held the highest political and military power in the Delhi Sultanate?",
+     "answer": "The sultan",
+     "explanation": "He had absolute authority, though a council of ministers helped him to run the departments."
+    },
+    {
+     "id": "administration-c5",
+     "front": "Which group carried the heaviest tax burden under the Delhi Sultanate?",
+     "answer": "The peasants",
+     "explanation": "Trade was taxed too, but land revenue pressed hardest on those who farmed."
+    }
+   ]
+  },
+  {
+   "key": "peoples_lives",
+   "name": "Economy and people’s lives",
+   "questions": [
+    {
+     "id": "peoples_lives-01",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 1,
+     "group": "peoples_lives_a",
+     "prompt": "The Mughal rupaya was a coin made of which metal?",
+     "options": [
+      "Copper",
+      "Gold",
+      "Silver",
+      "Iron"
+     ],
+     "correctIndex": 2,
+     "explanation": "The rupaya was silver, while the dam was copper. The modern word rupee comes from rupaya."
+    },
+    {
+     "id": "peoples_lives-02",
+     "angle": "recognise",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "peoples_lives_b",
+     "prompt": "Which of these was a busy port from which Indian goods were sent abroad?",
+     "options": [
+      "Surat",
+      "Agra",
+      "Daulatabad",
+      "Gwalior"
+     ],
+     "correctIndex": 0,
+     "explanation": "Surat, on the west coast, was a great trading port. The other three cities are far from the sea."
+    },
+    {
+     "id": "peoples_lives-03",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 2,
+     "group": "peoples_lives_c",
+     "prompt": "What was the written payment order called that let merchants move money without carrying coins?",
+     "answer": "Hundi",
+     "accept": [
+      "A hundi",
+      "Hundis",
+      "Hoondi",
+      "Hundi system"
+     ],
+     "explanation": "A hundi told someone in another place to pay a stated person, so coins did not have to travel."
+    },
+    {
+     "id": "peoples_lives-04",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "peoples_lives_c",
+     "prompt": "Name the traders’ document of medieval India that worked rather like a cheque or bank draft today.",
+     "answer": "Hundi",
+     "accept": [
+      "A hundi",
+      "Hundis",
+      "Hoondi"
+     ],
+     "explanation": "Hundis allowed payments across kingdoms and are seen as a forerunner of modern banking."
+    },
+    {
+     "id": "peoples_lives-05",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "peoples_lives_d",
+     "prompt": "What is the Sanskrit name for the guilds of craftspeople and traders?",
+     "answer": "Shreni",
+     "accept": [
+      "Shrenis",
+      "Sreni",
+      "Srenis",
+      "Shreni guilds"
+     ],
+     "explanation": "Shrenis organised people of the same craft or trade and helped the economy to run without depending on rulers."
+    },
+    {
+     "id": "peoples_lives-06",
+     "angle": "recall",
+     "type": "short",
+     "difficulty": 3,
+     "group": "peoples_lives_e",
+     "prompt": "Which copper coin did the Mughals use for small payments?",
+     "answer": "Dam",
+     "accept": [
+      "The dam",
+      "Daam",
+      "Dams"
+     ],
+     "explanation": "The dam was copper and was used alongside the silver rupaya."
+    },
+    {
+     "id": "peoples_lives-07",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "peoples_lives_f",
+     "prompt": "Raghu harvests 60 sacks of wheat. The ruler takes one-fifth of the crop as land revenue. How many sacks does Raghu hand over?",
+     "answer": "12 sacks",
+     "accept": [
+      "12",
+      "Twelve",
+      "Twelve sacks"
+     ],
+     "explanation": "60 ÷ 5 = 12, so he keeps 48 sacks before any other payments."
+    },
+    {
+     "id": "peoples_lives-08",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 4,
+     "group": "peoples_lives_f",
+     "prompt": "A field yields 80 sacks of grain. A sultan raises the land revenue from one-fifth to one-half of the crop. How many more sacks must the farmer now give?",
+     "options": [
+      "16",
+      "40",
+      "56",
+      "24"
+     ],
+     "correctIndex": 3,
+     "explanation": "One-fifth of 80 is 16 and one-half is 40, so the increase is 40 − 16 = 24 sacks."
+    },
+    {
+     "id": "peoples_lives-09",
+     "angle": "apply",
+     "type": "multiple_choice",
+     "difficulty": 2,
+     "group": "peoples_lives_g",
+     "prompt": "A Marwari trader must pay a supplier in another kingdom, but robbers are active on the road. What would be his safest choice?",
+     "options": [
+      "Send silver coins in a cart",
+      "Send a hundi to be paid there",
+      "Carry gold coins himself at night",
+      "Send a chest of copper dams"
+     ],
+     "correctIndex": 1,
+     "explanation": "With a hundi the money itself does not travel, so robbers have no coins to take."
+    },
+    {
+     "id": "peoples_lives-10",
+     "angle": "apply",
+     "type": "short",
+     "difficulty": 3,
+     "group": "peoples_lives_h",
+     "prompt": "A ship brings horses and silk to Calicut and sails away with cotton cloth for Arabia. Which of these goods is India’s export?",
+     "answer": "Cotton cloth",
+     "accept": [
+      "Cotton",
+      "Cloth",
+      "Cotton textiles",
+      "Textiles",
+      "Cotton cloths"
+     ],
+     "explanation": "Exports are goods sent out of a country. Indian textiles were in great demand abroad."
+    },
+    {
+     "id": "peoples_lives-11",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "peoples_lives_i",
+     "prompt": "Why did many peasants stay poor even though India was one of the richest regions of the world?",
+     "answer": "Taxes and payments to middlemen took most of their crop, leaving them only a small share.",
+     "explanation": "Wealth gathered with rulers, high officials and big merchants, while those who grew the crops kept little."
+    },
+    {
+     "id": "peoples_lives-12",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 4,
+     "group": "peoples_lives_i",
+     "prompt": "In the late 1600s some farming families lost their land and became bonded labourers. Why did this happen?",
+     "answer": "After taxes and other payments, they had too little of their produce left to live on.",
+     "explanation": "Heavy demands left no savings for bad times, so families lost their land and had to work for others."
+    },
+    {
+     "id": "peoples_lives-13",
+     "angle": "explain",
+     "type": "short",
+     "difficulty": 3,
+     "group": "peoples_lives_j",
+     "prompt": "Why did the spread of irrigation help farmers to produce more?",
+     "answer": "A steady supply of water let them grow more crops and depend less on rain.",
+     "explanation": "Canals, tanks and devices such as the Persian wheel brought water to fields, so several crops could be grown."
+    },
+    {
+     "id": "peoples_lives-14",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "peoples_lives_k",
+     "prompt": "Which statement about India’s foreign trade in this period is correct?",
+     "options": [
+      "India bought more goods abroad than it sold",
+      "India sold more goods abroad than it bought",
+      "India traded with other lands by road alone",
+      "India did not allow foreign merchants to settle"
+     ],
+     "correctIndex": 1,
+     "explanation": "Exports were much greater than imports, and merchants from Arabia, Persia and Central Asia lived in Indian ports."
+    },
+    {
+     "id": "peoples_lives-15",
+     "angle": "exception",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "peoples_lives_l",
+     "prompt": "Which of these was NOT a usual role of large temples?",
+     "options": [
+      "Giving credit to merchants",
+      "Building tanks for irrigation",
+      "Providing lodging for pilgrims",
+      "Collecting jizya for the sultan"
+     ],
+     "correctIndex": 3,
+     "explanation": "Temples supported trade, water works and pilgrims. The jizya was a tax of the ruler and had nothing to do with them."
+    },
+    {
+     "id": "peoples_lives-16",
+     "angle": "assertion_reason",
+     "type": "multiple_choice",
+     "difficulty": 3,
+     "group": "peoples_lives_m",
+     "prompt": "Assertion (A): Merchants could carry on business across kingdoms with different rulers.\nReason (R): Merchants had their own systems of credit and trust, such as the hundi.",
+     "correctIndex": 0,
+     "explanation": "These systems did not depend on any one ruler, so trade could go on across political borders."
+    }
+   ],
+   "cards": [
+    {
+     "id": "peoples_lives-c1",
+     "front": "What was a Persian wheel used for?",
+     "answer": "Drawing water from wells or tanks for fields",
+     "explanation": "Such devices were part of the irrigation that supported farming in many regions."
+    },
+    {
+     "id": "peoples_lives-c2",
+     "front": "What does “dana” mean when rulers gave land and wealth to temples?",
+     "answer": "A donation or gift",
+     "explanation": "Temple managers held these gifts in trust and used them for tanks, lodgings and other works."
+    },
+    {
+     "id": "peoples_lives-c3",
+     "front": "Which goods did India mainly buy from abroad?",
+     "answer": "Silk, horses, metals and luxury goods",
+     "explanation": "Even so, the country’s sales overseas were far larger than its purchases."
+    },
+    {
+     "id": "peoples_lives-c4",
+     "front": "What was the mainstay of the Indian economy between the 13th and 17th centuries?",
+     "answer": "Agriculture",
+     "explanation": "Land revenue from farming paid for the rulers’ officials and armies."
+    },
+    {
+     "id": "peoples_lives-c5",
+     "front": "How did ordinary people of different faiths mostly live in this period?",
+     "answer": "Peacefully, side by side",
+     "explanation": "There were clashes at times, but communities depended on one another for work and trade."
+    }
+   ]
+  }
+ ]
+}
