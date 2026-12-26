@@ -178,6 +178,38 @@ describe("marking (rules §6) and the next exam (rules §4)", () => {
     expect(mp.questions.find((q) => q.id === otherWords!.id)!.textbookNote).toMatch(/^As per the textbook: Uncovered food and water/);
   });
 
+  it("Hindi (owner, 2026-12-26): a wrong matra goes to the marker, parts earn a mark each, and a slip gets its correct form", async () => {
+    const { student, trackId, examId } = await family();
+    // Stored as "science", as every language track was before this change.
+    await db.update(tracks).set({ name: "Hindi: Vyakaran", subjectStyle: "science" }).where(eq(tracks.id, trackId));
+    const shorts = (await db.select({ q: questions }).from(examQuestions).innerJoin(questions, eq(questions.id, examQuestions.questionId)).where(eq(examQuestions.examId, examId))).map((r) => r.q).filter((q) => q.type === "short");
+    const [matra, two, slip] = shorts;
+    await db.update(questions).set({ expectedAnswer: "खाई" }).where(eq(questions.id, matra!.id));
+    await db.update(questions).set({ expectedAnswer: "जल, नीर", marks: 2, markingPoints: ["जल", "नीर"].map((text) => ({ text, topicId: two!.topicId })) }).where(eq(questions.id, two!.id));
+    await db.update(questions).set({ expectedAnswer: "मेहनत" }).where(eq(questions.id, slip!.id));
+    const typed = new Map([[matra!.id, "खाए"], [two!.id, "जल और आग"], [slip!.id, "मेहनत slip"]]);
+
+    await startExam(student.id, examId);
+    const paper = (await getPaper(student.id, examId))!;
+    expect(paper.language).toEqual({ name: "Hindi", code: "hi" });
+    for (const q of paper.questions) {
+      const [full] = await db.select().from(questions).where(eq(questions.id, q.id));
+      await saveAnswer(student.id, examId, q.id, q.type === "multiple_choice" ? { chosenOption: full!.correctOption, text: null } : { chosenOption: null, text: typed.get(q.id) ?? full!.expectedAnswer });
+    }
+    await submitExam(student.id, examId);
+    const spy = vi.spyOn(fake, "fakeMarkAnswers");
+    onTestFinished(() => spy.mockRestore());
+    await markExamJob({ examId });
+    const sent = spy.mock.calls.flatMap((c) => c[0]);
+    expect(sent.map((a) => a.given).sort()).toEqual([...typed.values()].sort());
+    expect(sent.every((a) => a.style === "language")).toBe(true);
+
+    const markOf = async (id: string) => (await db.select().from(marks).where(and(eq(marks.examId, examId), eq(marks.questionId, id))))[0]!;
+    expect(await markOf(matra!.id)).toMatchObject({ marksAwarded: 0, verdict: "missed", markedBy: "ai" });
+    expect(await markOf(two!.id)).toMatchObject({ marksAwarded: 1, verdict: "missed", points: [true, false] });
+    expect(await markOf(slip!.id)).toMatchObject({ marksAwarded: 1, verdict: "correct", textbookNote: "Correct form: मेहनत" });
+  });
+
   it("stops the track when the goal is reached, and writes no next exam", async () => {
     const { student, trackId, examId } = await family();
     await db.update(tracks).set({ goalThreshold: 8, goalRunLength: 1, goalCoverage: "all_strong" }).where(eq(tracks.id, trackId));

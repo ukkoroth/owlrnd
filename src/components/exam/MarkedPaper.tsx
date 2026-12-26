@@ -7,9 +7,10 @@ import { SceneView } from "@/components/visuals/SceneView";
 import { FigureView } from "@/components/visuals/FigureView";
 import { COLUMN_GAP, QUESTION_GAP, sectionHeadings, usePaging } from "./usePaging";
 import { longLabel } from "@/domain/checkpoint";
+import { noteParts } from "@/domain/subjectStyle";
 
 type Props = {
-  paper: { id: string; number: number; score: number; trackName: string; questions: MarkedQuestion[] };
+  paper: { id: string; number: number; score: number; trackName: string; language?: { code: string } | null; questions: MarkedQuestion[] };
   /** Defaults are for the student; the parent's view (from exam history) links back there. */
   backHref?: string;
   backLabel?: string;
@@ -29,14 +30,14 @@ export function MarkedPaper({ paper, backHref, backLabel = "Back to result", don
   const { areaRef, measureRef, pages, columns, page, setPage, pageCount } = usePaging(qs.length);
   const headings = useMemo(() => sectionHeadings(qs.map((q) => q.type)), [qs]);
   const isLast = page >= pageCount - 1;
-  const hasTextbookNote = qs.some((q) => q.textbookNote);
+  const noteLabels = [...new Set(qs.flatMap((q) => (q.textbookNote ? [noteParts(q.textbookNote).label] : [])))];
 
   const photos = photoBase ?? `/api/exam/${paper.id}/photos`;
   const render = (i: number, measure: boolean) =>
     qs[i]!.type === "long" ? (
-      <MarkedWritten key={i} index={i} q={qs[i]!} heading={headings[i]} measure={measure} photoBase={photos} />
+      <MarkedWritten key={i} index={i} q={qs[i]!} heading={headings[i]} lang={paper.language?.code} measure={measure} photoBase={photos} />
     ) : (
-      <Marked key={i} index={i} q={qs[i]!} heading={headings[i]} measure={measure} />
+      <Marked key={i} index={i} q={qs[i]!} heading={headings[i]} lang={paper.language?.code} measure={measure} />
     );
 
   return (
@@ -75,11 +76,11 @@ export function MarkedPaper({ paper, backHref, backLabel = "Back to result", don
             <span className="flex items-center gap-2">
               <span aria-hidden="true" className="h-4 w-4 rounded-full border-2 border-paper-wrong" /> Your wrong answer
             </span>
-            {hasTextbookNote && (
-              <span className="flex items-center gap-2">
-                <span aria-hidden="true" className="h-4 w-4 rounded-sm border-2 border-note-line bg-note-fill" /> As per the textbook
+            {noteLabels.map((label) => (
+              <span key={label} className="flex items-center gap-2">
+                <span aria-hidden="true" className="h-4 w-4 rounded-sm border-2 border-note-line bg-note-fill" /> {label}
               </span>
-            )}
+            ))}
             {pageCount > 1 && <span className="font-semibold">Page {page + 1} of {pageCount}</span>}
           </div>
           <div className="flex items-center gap-3">
@@ -104,7 +105,7 @@ export function MarkedPaper({ paper, backHref, backLabel = "Back to result", don
   );
 }
 
-function Marked({ index, q, heading, measure }: { index: number; q: MarkedQuestion; heading?: string; measure: boolean }) {
+function Marked({ index, q, heading, lang, measure }: { index: number; q: MarkedQuestion; heading?: string; lang?: string; measure: boolean }) {
   // Humanities short answers asking for several things are marked part by part (owner, 2026-12-15).
   const parts = q.type === "short" && q.points?.length ? q.points : null;
   const partly = !q.correct && q.awarded > 0;
@@ -116,7 +117,7 @@ function Marked({ index, q, heading, measure }: { index: number; q: MarkedQuesti
           {q.correct ? "✓" : partly ? "½" : "✗"}
         </span>
         <span className="w-7 shrink-0 font-semibold">{index + 1}.</span>
-        <p className="whitespace-pre-line">
+        <p className="whitespace-pre-line" lang={lang}>
           <span className="sr-only">{q.correct ? "Correct. " : partly ? "Partly correct. " : "Wrong. "}</span>
           <MathText text={q.prompt} />
         </p>
@@ -189,16 +190,17 @@ function Marked({ index, q, heading, measure }: { index: number; q: MarkedQuesti
 }
 
 /**
- * Humanities (owner, 2026-12-15): marks were given for the idea, and this is how the textbook puts it. Amber, so it
+ * Humanities (owner, 2026-12-15): marks were given for the idea, and this is how the textbook puts it. Languages
+ * (owner, 2026-12-26): marks were given, and this is how the answer is written correctly. Amber, so it
  * reads apart from the ticks and crosses.
  */
 function TextbookNote({ text }: { text: string }) {
-  const body = text.replace(/^as per the textbook:\s*/i, "");
+  const note = noteParts(text);
   return (
     <p className="mt-2.5 rounded border-l-4 border-note-line bg-note-fill px-3 py-2 text-[16px] text-note-text">
-      <span className="font-sans text-[12px] font-bold uppercase tracking-wider">As per the textbook</span>
+      <span className="font-sans text-[12px] font-bold uppercase tracking-wider">{note.label}</span>
       <span className="mt-0.5 block">
-        <MathText text={body} />
+        <MathText text={note.text} />
       </span>
     </p>
   );
@@ -208,7 +210,7 @@ function TextbookNote({ text }: { text: string }) {
  * A checkpoint's written answer, marked (owner, 2026-12-12): the marks, the learner's answer and photos, what was read
  * from the photos, and each marking point met or missed with its topic. Then the model answer.
  */
-function MarkedWritten({ index, q, heading, measure, photoBase }: { index: number; q: MarkedQuestion; heading?: string; measure: boolean; photoBase: string }) {
+function MarkedWritten({ index, q, heading, lang, measure, photoBase }: { index: number; q: MarkedQuestion; heading?: string; lang?: string; measure: boolean; photoBase: string }) {
   const full = q.awarded >= q.marks;
   const tone = full ? "text-paper-select" : "text-paper-wrong";
   return (
@@ -219,7 +221,7 @@ function MarkedWritten({ index, q, heading, measure, photoBase }: { index: numbe
           {full ? "✓" : q.awarded > 0 ? "½" : "✗"}
         </span>
         <span className="w-7 shrink-0 font-semibold">{index + 1}.</span>
-        <p className="whitespace-pre-line">
+        <p className="whitespace-pre-line" lang={lang}>
           <MathText text={q.prompt} />
         </p>
       </div>

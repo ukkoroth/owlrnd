@@ -179,3 +179,13 @@ describe("faster mastery (owner, 2026-12-12)", () => {
     expect([slots[0]!.angle, slots[0]!.type]).toEqual(["exception", "multiple_choice"]);
   });
 });
+
+describe("language tracks have no picture questions (owner, 2026-12-26)", () => {
+  it("leaves the picture angle out of papers and pool writes", () => {
+    const all = new Set<Angle>(["recognise", "recall", "apply", "explain", "exception", "assertion_reason"]);
+    const slots = () => Array.from({ length: 8 }, () => ({ topicKey: "T1", type: "multiple_choice" as const }));
+    expect(assignAngles(slots(), new Map([["T1", all]]), 5).some((s) => (s as { angle?: Angle }).angle === "picture")).toBe(true);
+    expect(assignAngles(slots(), new Map([["T1", all]]), 5, false).some((s) => (s as { angle?: Angle }).angle === "picture")).toBe(false);
+    expect(anglesForPoolWrite(new Map([["T1", all]]), new Map(), 5, ["T1"], false, false).gaps).toEqual([]);
+  });
+});

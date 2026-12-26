@@ -1,3 +1,4 @@
+import { giveaway } from "./examPlan";
 import { describe, expect, it } from "vitest";
 import { firstExamPlan, validateWrittenExam, type PlanSlot, type WrittenQuestion } from "./examPlan";
 
@@ -87,5 +88,12 @@ describe("validateWrittenExam (AI §3 checks)", () => {
     expect(validateWrittenExam(plan, [mcq, mcq]).join(" ")).toContain("too many");
     expect(validateWrittenExam(plan, [mcq]).join(" ")).toContain("Expected 2 questions");
     expect(validateWrittenExam(plan, [mcq, short], ["  what is the UNIT of resistance? "]).join(" ")).toContain("repeats a question");
+  });
+});
+
+describe("giveaway in Hindi (owner, 2026-12-26)", () => {
+  it("sees the answer in the question, and tells matras apart", () => {
+    expect(giveaway("‘परिश्रम’ का अर्थ बताइए, जैसे मेहनत।", "मेहनत")).toBe(true);
+    expect(giveaway("‘लड़का’ का बहुवचन लिखिए।", "लड़के")).toBe(false);
   });
 });

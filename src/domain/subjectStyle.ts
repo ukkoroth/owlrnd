@@ -1,14 +1,32 @@
 import { rules } from "@/config/rules";
 
 /** How a track's short answers are written and marked (owner, 2026-12-15). */
-export type SubjectStyle = "science" | "humanities";
+export type SubjectStyle = "science" | "humanities" | "language";
+
+/** Words that may follow the language in a track's subject: "Hindi Vyakaran: …", "Hindi (second language): …". */
+const LANGUAGE_WORDS = /^(?:[\s(\-–]*(?:grammar|vyakaran|vyakran|व्याकरण|literature|language|2nd|second|third|3rd|lang|course|paper|reader|[ab12])[\s).]*)*$/iu;
+
+/** The language of a second-language track ("Hindi: Sandhi" → Hindi, "hi"), read from its name; null for any other. */
+export function languageOf(name: string | null, languages: Record<string, string> = rules.subjects.languages): { name: string; code: string } | null {
+  const track = (name ?? "").trim();
+  const i = track.search(/[:：]/);
+  const subject = (i < 0 ? track : track.slice(0, i)).trim().toLowerCase();
+  for (const [language, code] of Object.entries(languages)) {
+    const l = language.toLowerCase();
+    if (subject.startsWith(l) && LANGUAGE_WORDS.test(subject.slice(l.length))) return { name: language, code };
+  }
+  return null;
+}
 
 /**
  * A track's style: the stored one (set when the track was created), else read from the subject in its name
- * ("Geography: Disasters" → humanities), else "science", which keeps the original marking.
+ * ("Geography: Disasters" → humanities, "Hindi: Sandhi" → language), else "science", which keeps the original marking.
  */
 export function subjectStyleOf(track: { subjectStyle?: SubjectStyle | null; name: string | null }, humanities: readonly string[] = rules.subjects.humanities): SubjectStyle {
-  if (track.subjectStyle === "science" || track.subjectStyle === "humanities") return track.subjectStyle;
+  if (track.subjectStyle === "humanities" || track.subjectStyle === "language") return track.subjectStyle;
+  // Before 2026-12-26 language tracks were stored as "science", so the name decides for them.
+  if (languageOf(track.name)) return "language";
+  if (track.subjectStyle === "science") return "science";
   const name = (track.name ?? "").trim();
   const i = name.indexOf(":");
   if (i <= 0) return "science";
@@ -32,8 +50,20 @@ export function shortMarking(q: { type: string; parts?: string[] | null }, topic
   return parts.length ? { marks: parts.length, markingPoints: parts.map((text) => ({ text, topicId })) } : { marks: rules.marks.short, markingPoints: null };
 }
 
+/** A language not written in Latin letters: its papers also take answers typed in English letters. */
+export const usesOwnScript = (code: string) => !["fr", "de", "es"].includes(code);
+
+/** How a note on a language answer starts: the answer earned its mark, and this is how to write it (owner, 2026-12-26). */
+export const CORRECT_FORM = "Correct form";
+
+/** A stored note's heading and text: "As per the textbook" (humanities) or "Correct form" (languages). */
+export function noteParts(note: string): { label: string; text: string } {
+  const form = note.match(/^correct form:\s*/i);
+  return form ? { label: CORRECT_FORM, text: note.slice(form[0].length) } : { label: "As per the textbook", text: note.replace(/^as per the textbook:\s*/i, "") };
+}
+
 /**
- * A humanities result, checked: parts met must match the parts (given, or found by the marker, 2–max); otherwise the
+ * A humanities or language result, checked: parts met must match the parts (given, or found by the marker, 2–max); otherwise the
  * answer is marked as one thing. With parts, it is correct only when every part is met.
  */
 export function humanitiesResult(

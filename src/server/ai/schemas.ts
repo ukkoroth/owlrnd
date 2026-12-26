@@ -16,10 +16,10 @@ export const previewSchema = z.object({
     .optional()
     .describe("When the uploaded pages look incomplete for the chapter: one or two plain sentences saying which kinds of pages seem missing. Null when the material looks complete, or when nothing is uploaded yet."),
   subjectStyle: z
-    .enum(["science", "humanities"])
+    .enum(["science", "humanities", "language"])
     .nullable()
     .optional()
-    .describe('"humanities" for geography, history, civics, economics, social studies and the like; "science" for sciences, maths and languages. Null until the subject is known.'),
+    .describe('"humanities" for geography, history, civics, economics, social studies and the like; "language" for a second language such as Hindi, Sanskrit, Marathi or French; "science" for sciences, maths and English. Null until the subject is known.'),
 });
 
 export const trackChatSchema = z.object({
@@ -68,9 +68,9 @@ export const markedAnswersSchema = z.object({
       key: z.string().describe("The answer key, e.g. A1."),
       correct: z.boolean(),
       reason: z.string().describe("If wrong: one short, kind sentence to the student saying what was missed. If right: empty."),
-      parts: z.array(z.string()).nullable().optional().describe("Humanities, only when the answer came with no parts: the separate things the question asks for, one per part, or null if it asks for one thing."),
-      partsMet: z.array(z.boolean()).nullable().optional().describe("Humanities: one per part, in order, true if the answer gives it. Null for an answer with one part."),
-      textbookNote: z.string().nullable().optional().describe('Humanities: when you gave marks for an idea worded differently from the expected (textbook) answer, or for a valid point the textbook doesn\'t give, one line: "As per the textbook: …" Null otherwise.'),
+      parts: z.array(z.string()).nullable().optional().describe("Humanities and languages, only when the answer came with no parts: the separate things the question asks for, one per part, or null if it asks for one thing."),
+      partsMet: z.array(z.boolean()).nullable().optional().describe("Humanities and languages: one per part, in order, true if the answer gives it. Null for an answer with one part."),
+      textbookNote: z.string().nullable().optional().describe('Humanities: when you gave marks for an idea worded differently from the expected (textbook) answer, or for a valid point the textbook doesn\'t give, one line: "As per the textbook: …" Languages: "Correct form: …" as your instructions say. Null otherwise.'),
     }),
   ),
 });

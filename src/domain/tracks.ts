@@ -123,7 +123,7 @@ export function sanitizePreview(raw: TrackPreview, today: string): TrackPreview 
     goal: isValidGoal(raw.goal) ? { threshold: raw.goal.threshold, runLength: raw.goal.runLength } : null,
     focusNotes: clip(raw.focusNotes, 500),
     materialWarning: clip(raw.materialWarning ?? null, 400),
-    subjectStyle: raw.subjectStyle === "humanities" || raw.subjectStyle === "science" ? raw.subjectStyle : null,
+    subjectStyle: raw.subjectStyle === "humanities" || raw.subjectStyle === "science" || raw.subjectStyle === "language" ? raw.subjectStyle : null,
   };
 }
 

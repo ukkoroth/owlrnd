@@ -11,6 +11,7 @@ import type { Paper, PaperQuestion } from "@/server/exams";
 import { COLUMN_GAP, QUESTION_GAP, sectionHeadings, usePaging } from "./usePaging";
 import { enterFullscreen, exitFullscreen, FULLSCREEN_EVENTS, fullscreenSupported, isFullscreen } from "./fullscreen";
 import { rules } from "@/config/rules";
+import { usesOwnScript } from "@/domain/subjectStyle";
 import { resizeImage } from "@/lib/resizeImage";
 
 const TEXT_SAVE_DELAY = 600;
@@ -314,6 +315,7 @@ export function ExamPaper({ paper, rushGuard }: { paper: Paper; rushGuard: RushG
       index={i}
       q={qs[i]!}
       value={answers[qs[i]!.id]!}
+      language={paper.language ?? null}
       heading={headings[i]}
       measure={measure}
       fill={writtenOnly && !measure}
@@ -495,10 +497,15 @@ export function ExamPaper({ paper, rushGuard }: { paper: Paper; rushGuard: RushG
   );
 }
 
+/** Answer boxes on a language paper: marked with the language, and with no spelling help from the browser. */
+const boxFor = (language: Paper["language"]) => (language ? { lang: language.code, spellCheck: false, autoCorrect: "off", autoCapitalize: "off" } : { spellCheck: true });
+
 function Question(props: {
   index: number;
   q: PaperQuestion;
   value: AnswerValue;
+  /** A second-language paper: its language. The browser's spell check is off, as it would give answers away. */
+  language: Paper["language"];
   heading?: string;
   /** Written answers only: the question has the whole column and its box takes the room left. */
   fill?: boolean;
@@ -542,7 +549,7 @@ function Question(props: {
         <fieldset>
           <legend className="flex w-full gap-3 text-[17px] leading-snug">
             <span className="w-7 shrink-0 font-semibold">{n}.</span>
-            <span className="whitespace-pre-line"><MathText text={q.prompt} /></span>
+            <span className="whitespace-pre-line" lang={props.language?.code}><MathText text={q.prompt} /></span>
           </legend>
           {q.figure && <FigureView scene={q.figure} className="mt-3 pl-10" />}
           <div className="mt-3 flex flex-wrap gap-x-7 gap-y-3 pl-10">
@@ -591,8 +598,8 @@ function Question(props: {
               value={value.text ?? ""}
               maxLength={300}
               autoComplete="off"
-              spellCheck
-              placeholder="One word or one short sentence"
+              {...boxFor(props.language)}
+              placeholder={props.language && usesOwnScript(props.language.code) ? `In ${props.language.name}, or in English letters` : "One word or one short sentence"}
               onChange={(e) => props.onType(q, e.target.value)}
               onBlur={() => props.onBlurText(q)}
               tabIndex={measure ? -1 : undefined}
@@ -657,9 +664,9 @@ function WrittenAnswer(props: Parameters<typeof Question>[0] & { id: string; pro
           aria-labelledby={promptId}
           value={value.text ?? ""}
           maxLength={rules.checkpoint.maxTextLength}
-          spellCheck
+          {...boxFor(props.language)}
           rows={5}
-          placeholder="Type your answer, add photos of your working, or both"
+          placeholder={props.language ? "Type your answer, add photos of it on paper, or both" : "Type your answer, add photos of your working, or both"}
           onChange={(e) => props.onType(q, e.target.value)}
           onBlur={() => props.onBlurText(q)}
           onPaste={(e) => {

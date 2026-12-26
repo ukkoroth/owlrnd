@@ -4,11 +4,14 @@ import { tooManyRepeats, validateCards, type CardSlot, type WrittenCard } from "
 import { AiError, generateStructured } from "./client";
 import { flashcardsSchema } from "./schemas";
 import type { Audience } from "./voice";
+import type { SubjectStyle } from "@/domain/subjectStyle";
 
 /** 0.3 Flashcards (docs/plan-0.3-flashcards.md, AI addition): cards for a track's deck. */
 export type WriteFlashcardsInput = {
   audience: Audience;
   trackName: string;
+  /** "language" (owner, 2026-12-26): word, form and usage cards in the language itself. */
+  subjectStyle?: SubjectStyle;
   /** "Class 10" for a child; for a learner, a line describing their exam preparation (as for exams). */
   level: string;
   topics: { key: string; name: string; description: string }[];
@@ -43,7 +46,15 @@ const LEARNER_SYSTEM = PARENT_SYSTEM.replace("for a school student's practice tr
   .replace("the parent's material, at the student's class level", "the learner's own material, at the level of the exam they are preparing for")
   .replace("Write clearly for a school-age child; content must be suitable for children.", "Write clearly, in the style of the exam they are preparing for; content must be suitable for students.");
 
-export const flashcardsSystem = (audience: Audience) => (audience === "parent" ? PARENT_SYSTEM : LEARNER_SYSTEM);
+const LANGUAGE = `
+
+These are second-language cards (Hindi, Sanskrit, Marathi, French and the like):
+- Write the front and the answer in the language, in its own script (Hindi in Devanagari), with perfect standard spelling. Write the explanation in simple English, quoting words in their script.
+- A new word is learned both ways over the deck: from its use to its meaning, and from its meaning to the word. Show it in a short sentence, and give a noun with its gender, using a describing word that shows it ("ठंडी हवा", feminine).
+- Grammar cards ask for one form in a short sentence with a blank, or a pair to change (वचन, लिंग, विलोम); the explanation gives the rule or clue.
+- The answer is one word or form where possible, never a choice between two accepted spellings.`;
+
+export const flashcardsSystem = (audience: Audience, style: SubjectStyle = "science") => (audience === "parent" ? PARENT_SYSTEM : LEARNER_SYSTEM) + (style === "language" ? LANGUAGE : "");
 
 function prompt(input: WriteFlashcardsInput, previousErrors: string[]) {
   const name = (key: string) => input.topics.find((t) => t.key === key)?.name ?? key;
@@ -97,7 +108,7 @@ export async function writeFlashcards(input: WriteFlashcardsInput): Promise<Writ
   const examWording = [...input.examQuestions, ...input.missed.map((m) => m.question)];
   for (let attempt = 0; attempt < 2; attempt++) {
     const out = await generateStructured({
-      system: flashcardsSystem(input.audience),
+      system: flashcardsSystem(input.audience, input.subjectStyle),
       messages: [{ role: "user", content: prompt(input, errors) }],
       schema: flashcardsSchema,
       effort: "medium",

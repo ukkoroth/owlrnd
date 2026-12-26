@@ -4,7 +4,7 @@ import { loadLearner } from "./learners";
 import { and, asc, desc, eq, gt, isNotNull, isNull, lt, ne, sql } from "drizzle-orm";
 import { coverageMet, coverageOf, goalProgress, goalReached } from "@/domain/goals";
 import { addDays, examPoints, streakDays } from "@/domain/points";
-import { exactMatch, scoreOutOf10 } from "@/domain/scoring";
+import { exactLanguageMatch, exactMatch, scoreOutOf10 } from "@/domain/scoring";
 import { todayIn } from "@/domain/tracks";
 import { ai, type AnswerToMark } from "./ai";
 import { withAiContext } from "./ai/usage";
@@ -29,7 +29,7 @@ type QuestionMark = {
   points?: boolean[];
   readFromPhoto?: string | null;
   topics?: { topicId: string; correct: boolean }[];
-  /** Humanities (owner, 2026-12-15): "As per the textbook: …" when marks were given for other words. */
+  /** Humanities: "As per the textbook: …" when marks were given for other words. Languages: "Correct form: …". */
   textbookNote?: string | null;
   /** Humanities: parts the marker found in an older question written without them, stored on the question. */
   partsFound?: string[];
@@ -75,6 +75,7 @@ export async function markExamJob(payload: unknown) {
         longToAi.push({
           questionId: q.id,
           key: `W${longToAi.length + 1}`,
+          style,
           question: q.prompt,
           points: points.map((p) => p.text),
           modelAnswer: q.expectedAnswer ?? "",
@@ -88,7 +89,7 @@ export async function markExamJob(payload: unknown) {
     } else {
       const given = (a?.text ?? "").trim();
       if (!given) result.push({ ...base, awarded: 0, correct: false, reason: null, by: "rule" }); // blank counts as wrong (§5)
-      else if (exactMatch(q.expectedAnswer ?? "", given)) result.push({ ...base, awarded: q.marks, correct: true, reason: null, by: "rule" });
+      else if ((style === "language" ? exactLanguageMatch : exactMatch)(q.expectedAnswer ?? "", given)) result.push({ ...base, awarded: q.marks, correct: true, reason: null, by: "rule" });
       else
         toAi.push({
           questionId: q.id,
@@ -97,8 +98,8 @@ export async function markExamJob(payload: unknown) {
           expected: q.expectedAnswer ?? "",
           given,
           style,
-          // Humanities short answers asking for several things (owner, 2026-12-15): a mark per part.
-          parts: style === "humanities" ? (q.markingPoints ?? []).map((p) => p.text) : [],
+          // Humanities and language short answers asking for several things (owner, 2026-12-15): a mark per part.
+          parts: style !== "science" ? (q.markingPoints ?? []).map((p) => p.text) : [],
         });
     }
   }
@@ -126,7 +127,7 @@ export async function markExamJob(payload: unknown) {
     // Written answers, photos included, in one call; never limited by the daily limits or the budget either.
     const learner = await loadLearner(exam.studentId);
     const marked = await withAiContext({ purpose: "mark_answers", holder: learner ? holderRef(learner.holder) : null, studentId: exam.studentId }, () =>
-      ai().markLongAnswers(longToAi.map(({ key, question, points, modelAnswer, text, photos }) => ({ key, question, points, modelAnswer, text, photos }))),
+      ai().markLongAnswers(longToAi.map(({ key, style, question, points, modelAnswer, text, photos }) => ({ key, style, question, points, modelAnswer, text, photos }))),
     );
     for (const m of marked) {
       const src = longToAi.find((t) => t.key === m.key)!;

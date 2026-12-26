@@ -54,9 +54,9 @@ export function isMastered(strong: boolean, done: Set<Angle>): boolean {
 /** The required angles a topic still lacks, in ladder order (for "Not mastered yet: apply, explain"). */
 export const missingAngles = (done: Set<Angle>): Angle[] => ANGLES.filter((a) => required().includes(a) && !done.has(a));
 
-/** The ladder this track uses: without pictures, or before `picturesFromExam`, the picture angle is left out. */
-export function ladderFor(examNumber: number): Angle[] {
-  const pictures = rules.angles.pictures && examNumber >= rules.angles.picturesFromExam;
+/** The ladder this track uses: without pictures, or before `picturesFromExam`, the picture angle is left out (always, on language tracks). */
+export function ladderFor(examNumber: number, allowPictures = true): Angle[] {
+  const pictures = allowPictures && rules.angles.pictures && examNumber >= rules.angles.picturesFromExam;
   return ANGLES.filter((a) => a !== "picture" || pictures);
 }
 
@@ -85,8 +85,9 @@ export function assignAngles<S extends { topicKey: string; type: QuestionType; a
   slots: S[],
   doneByTopic: Map<string, Set<Angle>>,
   examNumber: number,
+  allowPictures = true,
 ): S[] {
-  const ladder = ladderFor(examNumber);
+  const ladder = ladderFor(examNumber, allowPictures);
   const fits = (a: Angle, t: QuestionType) => typeForAngle(a, t) === t;
   const onPaper = new Map<string, Set<Angle>>();
   for (const s of slots) {
@@ -129,6 +130,7 @@ export function assignAnglesFast<S extends { topicKey: string; type: QuestionTyp
   doneByTopic: Map<string, Set<Angle>>,
   examNumber: number,
   mcqShare: number = rules.mastery.fast.minMultipleChoiceShare,
+  allowPictures = true,
 ): S[] {
   const fits = (a: Angle, t: QuestionType) => typeForAngle(a, t) === t;
   const onPaper = new Map<string, Set<Angle>>();
@@ -156,7 +158,7 @@ export function assignAnglesFast<S extends { topicKey: string; type: QuestionTyp
   if (rest.length) {
     const seen = new Map(doneByTopic);
     for (const [k, used] of onPaper) seen.set(k, new Set([...(seen.get(k) ?? []), ...used]));
-    assignAngles(rest, seen, examNumber);
+    assignAngles(rest, seen, examNumber, allowPictures);
     for (const s of rest) note(s, s.angle!);
   }
   // Keep enough multiple choice on the paper.
@@ -164,7 +166,7 @@ export function assignAnglesFast<S extends { topicKey: string; type: QuestionTyp
   const mcq = () => slots.filter((s) => s.type === "multiple_choice").length;
   const free = slots.filter((s) => !(s.retryOf && s.retryAngle));
   for (const s of free) if (mcq() < floor && s.type === "short" && s.angle === "apply") s.type = "multiple_choice";
-  const ladder = ladderFor(examNumber);
+  const ladder = ladderFor(examNumber, allowPictures);
   for (const s of free.filter((x) => rest.includes(x))) {
     if (mcq() >= floor || s.type !== "short") continue;
     const used = onPaper.get(s.topicKey) ?? new Set<Angle>();
@@ -186,8 +188,8 @@ export function assignAnglesFast<S extends { topicKey: string; type: QuestionTyp
  * hasn't done) has no unused question yet, so the top-up writes one. `assign` gives the rest of the batch angles:
  * each topic's next angles not done and not already in stock, then the ladder again; a retry keeps its angle.
  */
-export function anglesForPoolWrite(done: Map<string, Set<Angle>>, stocked: Map<string, Set<Angle>>, examNumber: number, activeKeys: string[], fast = false) {
-  const ladder = ladderFor(examNumber);
+export function anglesForPoolWrite(done: Map<string, Set<Angle>>, stocked: Map<string, Set<Angle>>, examNumber: number, activeKeys: string[], fast = false, allowPictures = true) {
+  const ladder = ladderFor(examNumber, allowPictures);
   const gaps: { topicKey: string; angle: Angle }[] = [];
   for (const key of activeKeys) {
     // Faster mastery (owner, 2026-12-12): a topic's next angle is the first required one it lacks.
@@ -202,6 +204,7 @@ export function anglesForPoolWrite(done: Map<string, Set<Angle>>, stocked: Map<s
       slots.filter((s) => !s.angle),
       covered,
       examNumber,
+      allowPictures,
     );
     for (const s of slots) if (s.angle) s.type = typeForAngle(s.angle, s.type);
     return slots;

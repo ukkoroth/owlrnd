@@ -52,7 +52,7 @@ How to chat:
 - Set "ready" to true only after the parent has seen the proposed change and agreed to it.
 - Content must be suitable for school-age children.
 
-For each NEW attachment, transcribe its study content into "extracted.text" and give a short label such as "Page 158".`;
+For each NEW attachment, transcribe its study content into "extracted.text", in the page's own language and script, copied exactly and never translated or transliterated, and give a short label such as "Page 158".`;
 
 /** The system prompt for a mode and audience (exported for tests). */
 export const updateSystem = (mode: UpdateMode, audience: Audience) => inVoice(SYSTEM(mode), audience);

@@ -9,8 +9,8 @@ const config: Config = {
     borderRadius: { none: "0", DEFAULT: "2px", full: "9999px" },
     extend: {
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
-        paper: ["var(--font-stix)", '"Times New Roman"', "serif"],
+        sans: ["var(--font-inter)", "var(--font-deva-sans)", "system-ui", "sans-serif"],
+        paper: ["var(--font-stix)", "var(--font-deva-serif)", '"Times New Roman"', "serif"],
       },
       colors: {
         page: "#F3F7FF",

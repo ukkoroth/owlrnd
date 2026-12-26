@@ -30,7 +30,7 @@ export type WriteQuestionsInput = {
    * are new wordings of questions the learner missed.
    */
   bank?: boolean;
-  /** "humanities" (owner, 2026-12-15): short answers asking for several things list their parts, a mark each. */
+  /** "humanities" (owner, 2026-12-15): a mark per part. "language" (owner, 2026-12-26): written in the language itself. */
   subjectStyle?: SubjectStyle;
 };
 
@@ -76,8 +76,34 @@ Humanities paper. Short answers are marked for the idea, not the exact words, an
 - A short answer that asks for several things ("Name three…", "Name the town and the state…", "State two causes…") lists them in "parts": the expected answer for each part, in the textbook's words, at most ${rules.subjects.maxShortParts} parts. The question says how many things to give. The expected answer still gives the whole answer in one line.
 - A short answer that asks for one thing has "parts": null. Multiple choice always has "parts": null.`;
 
+/** Second-language papers (owner, 2026-12-26; docs/plan-second-language.md): like a school Hindi paper. */
+const LANGUAGE = `
+
+Second-language paper (Hindi, Sanskrit, Marathi, French and the like). These rules come before the general ones where they differ:
+- Write the prompt, options and expected answer in the language being learned, in its own script (Hindi in Devanagari, never in English letters), in words a second-language student of this level knows. For Sanskrit or an early beginner, follow the language the material itself uses for its instructions. Use a word harder than the material only when it is explained in the question.
+- Write "explanation" and "howItWorks" in simple English, quoting words in their own script, and name the rule or clue ("रोटी is feminine, so the verb is खाई"), so the student can use it again.
+- Spelling, gender, agreement and grammar in what you write must be perfect, in standard modern spelling (मानक हिंदी). Check every option, blank and expected answer once more before you answer. A wrong form appears only where the question is about finding or correcting it.
+- Test a word or form inside a meaningful sentence or a two- or three-line situation, not as a bare list item, unless the item is naturally bare (sandhi, samas, prefixes).
+- Each question tests one thing. If it tests spelling or a form, say so in the question ("शुद्ध वर्तनी लिखिए", "सही रूप भरिए"); if it tests meaning, ask for the idea ("अपने शब्दों में लिखिए").
+- A short answer must have one answer that can be marked fairly. Where several are right (पर्यायवाची, a word's use in a sentence), the expected answer gives one and lists others after "या".
+- Fill the blank: only one option or form may fit. The sentence must hold the clue that decides it (the gender, number, tense or ने).
+- Wrong options are mistakes second-language students really make: wrong gender or number agreement, ने or the wrong कारक चिह्न, short and long matras (ि/ी, ु/ू), a missing or extra bindu, aspirated letters (क/ख, द/ध), a word that sounds or looks alike, a literal translation from English. Exactly one option is right: never offer two accepted spellings (हिंदी/हिन्दी, गए/गये) as right and wrong.
+- Questions on a lesson or poem stay within the material. Never quote a line from a published text that the material does not contain, and never invent what happens in it. A short unseen passage (2-4 lines, inside the prompt) must be your own writing.
+
+Angles on a language paper:
+- recognise: pick the meaning in context, the correct spelling, the correct form or the correct sentence.
+- recall: produce the word or form from memory (विलोम, पर्यायवाची, वचन or लिंग change, संधि, समास विग्रह, a new word from the lesson).
+- apply: use it in a new sentence or situation: fill the blank, change the sentence (काल, वचन, वाच्य), correct the wrong sentence, or answer on a short unseen passage.
+- explain: one sentence in the language: why a character acts so, what a line means, or why this form is right.
+- exception: "कौन-सा वाक्य अशुद्ध है?" or "कौन-सा कथन सही नहीं है?", with the exceptions school papers like.
+- assertion_reason: "कथन (A): …" and "कारण (R): …" on separate lines, and the 4 options in this order: "A और R दोनों सही हैं, और R, A की सही व्याख्या है।" / "A और R दोनों सही हैं, पर R, A की सही व्याख्या नहीं है।" / "A सही है, पर R गलत है।" / "A गलत है, पर R सही है।" (for another language, the same in that language).
+
+Parts: a short answer that asks for several things ("दो पर्यायवाची लिखिए", "मूल शब्द और प्रत्यय अलग कीजिए") says how many, and lists the expected answer for each in "parts", at most ${rules.subjects.maxShortParts}, a mark each. Otherwise, and for multiple choice, "parts" is null.`;
+
+const STYLE_RULES: Record<SubjectStyle, string> = { science: "", humanities: HUMANITIES, language: LANGUAGE };
+
 export const systemFor = (audience: Audience, style: SubjectStyle = "science") =>
-  (audience === "parent" ? PARENT_SYSTEM : LEARNER_SYSTEM) + (style === "humanities" ? HUMANITIES : "");
+  (audience === "parent" ? PARENT_SYSTEM : LEARNER_SYSTEM) + STYLE_RULES[style];
 
 function prompt(input: WriteQuestionsInput, previousErrors: string[] = []) {
   return [

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { humanitiesResult, partsOf, shortMarking, subjectStyleOf } from "./subjectStyle";
+import { humanitiesResult, languageOf, noteParts, partsOf, shortMarking, subjectStyleOf } from "./subjectStyle";
 
 describe("subjectStyleOf (owner, 2026-12-15)", () => {
   it("reads humanities subjects from the track name", () => {
@@ -9,7 +9,7 @@ describe("subjectStyleOf (owner, 2026-12-15)", () => {
   });
   it("keeps science, maths and languages on the default marking", () => {
     expect(subjectStyleOf({ name: "Physics: Current electricity" })).toBe("science");
-    expect(subjectStyleOf({ name: "Hindi: Vyakaran" })).toBe("science");
+    expect(subjectStyleOf({ name: "English: Tenses" })).toBe("science");
     expect(subjectStyleOf({ name: "Geography" })).toBe("science");
     expect(subjectStyleOf({ name: null })).toBe("science");
   });
@@ -47,5 +47,27 @@ describe("humanitiesResult", () => {
     expect(humanitiesResult({ key: "A1" }, { correct: true, reason: "", textbookNote: note }).textbookNote).toBe(note);
     expect(humanitiesResult({ key: "A1" }, { correct: false, reason: "No.", textbookNote: note }).textbookNote).toBeNull();
     expect(humanitiesResult({ key: "A1", parts: ["a", "b"] }, { correct: false, reason: "No.", partsMet: [true, false], textbookNote: note }).textbookNote).toBe(note);
+  });
+});
+
+describe("second languages (owner, 2026-12-26)", () => {
+  it("reads the language from the track's name, in English or in its own script", () => {
+    for (const name of ["Hindi: Vyakaran", "hindi: Sandhi", "Hindi grammar: Samas", "Hindi (2nd language): Patra lekhan", "Hindi", "हिंदी: संधि", "हिन्दी व्याकरण: समास"]) {
+      expect(languageOf(name)?.code).toBe("hi");
+      expect(subjectStyleOf({ name })).toBe("language");
+    }
+    expect(languageOf("French: Le passé composé")?.code).toBe("fr");
+  });
+  it("leaves history and English alone", () => {
+    for (const name of ["French Revolution: Causes", "French Revolution", "German unification: Bismarck", "English: Tenses", "Physics: Light", null]) expect(languageOf(name)).toBeNull();
+  });
+  it("a Hindi track stored as science before this change is a language track; other stored styles win", () => {
+    expect(subjectStyleOf({ name: "Hindi: Sandhi", subjectStyle: "science" })).toBe("language");
+    expect(subjectStyleOf({ name: "Hindi: Sandhi", subjectStyle: "humanities" })).toBe("humanities");
+    expect(subjectStyleOf({ name: "Konkani: Verbs", subjectStyle: "language" })).toBe("language");
+  });
+  it("names a note by how it starts", () => {
+    expect(noteParts("Correct form: मेहनत करने से")).toEqual({ label: "Correct form", text: "मेहनत करने से" });
+    expect(noteParts("As per the textbook: Uncovered food")).toEqual({ label: "As per the textbook", text: "Uncovered food" });
   });
 });

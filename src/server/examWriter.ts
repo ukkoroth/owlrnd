@@ -69,12 +69,14 @@ export async function planNextExam(trackId: string, studentId: string, keyed: { 
   /** The same prompts per exam, newest exam first: a sample track picks the least recently used (domain/sampleBank). */
   const avoidByExam = recentExams.map((e) => recentRows.filter((r) => r.examId === e.id).map((r) => r.prompt));
 
-  const [track] = await db.select({ goalCoverage: tracks.goalCoverage }).from(tracks).where(eq(tracks.id, trackId));
+  const [track] = await db.select({ goalCoverage: tracks.goalCoverage, name: tracks.name, subjectStyle: tracks.subjectStyle }).from(tracks).where(eq(tracks.id, trackId));
   const mastery = coverageOf(track ?? {}) === "all_mastered";
   // Faster mastery (owner, 2026-12-12): on a mastery track, exam 1 counts and required angles are asked hard.
   const fast = mastery && rules.mastery.fast.enabled;
+  // A picture question adds nothing to a language paper (owner, 2026-12-26).
+  const pictures = !track || subjectStyleOf(track) !== "language";
   const marked = recentExams.filter((e) => e.status === "marked");
-  if (!marked.length) return { plan: withAngles(firstExamPlan(keyed.map((t) => t.key)), new Map(), 1, fast), avoid, avoidByExam, endGame: false, checkpoint: null };
+  if (!marked.length) return { plan: withAngles(firstExamPlan(keyed.map((t) => t.key)), new Map(), 1, fast, pictures), avoid, avoidByExam, endGame: false, checkpoint: null };
 
   const strengths = (await topicStrengths(studentId, [trackId])).get(trackId) ?? [];
   // On a mastery track (owner, 2026-12-11), a strong topic not yet mastered is still being worked on: it is planned
@@ -115,7 +117,7 @@ export async function planNextExam(trackId: string, studentId: string, keyed: { 
       retries++;
     }
   }
-  const angled = withAngles(plan, doneByTopic, nextNumber, fast);
+  const angled = withAngles(plan, doneByTopic, nextNumber, fast, pictures);
 
   // Checkpoints (owner, 2026-12-12): every few exams, fewer questions and two written answers on topics already tried.
   const cpTopics = keyed.map((t) => {
@@ -131,9 +133,9 @@ export async function planNextExam(trackId: string, studentId: string, keyed: { 
  * Angles (owner, 2026-12-11; domain/angles.ts): each slot takes its topic's next angle, a required angle on a topic
  * already tried asks for a harder question, and multiple choice still comes first on the paper.
  */
-function withAngles(plan: PlanSlot[], doneByTopic: Map<string, Set<Angle>>, examNumber: number, fast = false): PlanSlot[] {
-  if (fast) assignAnglesFast(plan, doneByTopic, examNumber);
-  else assignAngles(plan, doneByTopic, examNumber);
+function withAngles(plan: PlanSlot[], doneByTopic: Map<string, Set<Angle>>, examNumber: number, fast = false, allowPictures = true): PlanSlot[] {
+  if (fast) assignAnglesFast(plan, doneByTopic, examNumber, undefined, allowPictures);
+  else assignAngles(plan, doneByTopic, examNumber, allowPictures);
   for (const s of plan) if (wantsHarder(s.angle, doneByTopic.get(s.topicKey), fast)) s.minDifficulty = rules.mastery.minDifficulty;
   return plan.map((s, i) => ({ s, i })).sort((a, b) => Number(a.s.type !== "multiple_choice") - Number(b.s.type !== "multiple_choice") || a.i - b.i).map(({ s }) => s);
 }
@@ -199,7 +201,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
       try {
         const slots = next.checkpoint.slots;
         long = await withAiContext({ purpose: "write_exam", holder: holderRef(holder), studentId: student.id }, async () =>
-          ai().writeLongQuestions({ audience, trackName: track.name ?? "", level, topics: keyed, focusNotes: track.focusNotes, material: await material(), slots, avoid }),
+          ai().writeLongQuestions({ audience, trackName: track.name ?? "", level, topics: keyed, focusNotes: track.focusNotes, material: await material(), slots, avoid, subjectStyle: subjectStyleOf(track) }),
         );
         plan = next.checkpoint.plan;
       } catch (err) {

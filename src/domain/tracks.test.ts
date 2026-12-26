@@ -72,6 +72,7 @@ describe("sanitizePreview (never trust the AI's fields as-is)", () => {
   });
   it("keeps only a known subject style (owner, 2026-12-15)", () => {
     expect(sanitizePreview({ ...ready, subjectStyle: "humanities" }, today).subjectStyle).toBe("humanities");
+    expect(sanitizePreview({ ...ready, subjectStyle: "language" }, today).subjectStyle).toBe("language");
     expect(sanitizePreview({ ...ready, subjectStyle: "arts" as never }, today).subjectStyle).toBeNull();
     expect(sanitizePreview({ ...ready, subjectStyle: undefined }, today).subjectStyle).toBeNull();
   });

@@ -1,4 +1,5 @@
 import "server-only";
+import { languageOf } from "@/domain/subjectStyle";
 import type { Scene } from "@/domain/visualScene";
 import { examGate, pieceGatesFor } from "./missingPieces";
 import { and, asc, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
@@ -261,6 +262,8 @@ export type Paper = {
   startedAt: number | null;
   /** A checkpoint (owner, 2026-12-12): the paper ends with written answers. */
   checkpoint: boolean;
+  /** A second-language track (owner, 2026-12-26): its language, for the page's `lang` and the answer boxes. Else null. */
+  language: { name: string; code: string } | null;
 };
 
 /**
@@ -287,6 +290,7 @@ export async function getPaper(studentId: string, examId: string): Promise<Paper
     ...exam,
     startedAt: exam.startedAt?.getTime() ?? null,
     trackName: exam.trackName ?? "",
+    language: languageOf(exam.trackName),
     questions: qs.map((q) => ({ ...q, photos: photos.get(q.id) ?? [] })),
     answers: Object.fromEntries(ans.map((a) => [a.questionId, { chosenOption: a.chosenOption, text: a.text }])),
     answerSavedAt: Object.fromEntries(ans.map((a) => [a.questionId, a.savedAt.getTime()])),

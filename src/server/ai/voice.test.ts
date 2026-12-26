@@ -36,7 +36,7 @@ describe("prompts for a self-managed learner", () => {
 
   it("the update and question-writing prompts never mention a parent or a child either", () => {
     for (const mode of ["restart", "add"] as const) expect(updateSystem(mode, "learner")).not.toMatch(/parent|child/i);
-    expect(writeQuestionsSystem("learner")).not.toMatch(/parent|child/i);
+    for (const style of ["science", "humanities", "language"] as const) expect(writeQuestionsSystem("learner", style)).not.toMatch(/parent|child/i);
     expect(updateSystem("add", "parent")).toContain("A parent is changing");
     expect(writeQuestionsSystem("parent")).toContain("for school students");
   });
@@ -44,7 +44,7 @@ describe("prompts for a self-managed learner", () => {
 
 describe("flashcard writer (0.3)", () => {
   it("the learner's prompt never mentions a parent or a child", () => {
-    expect(flashcardsSystem("learner")).not.toMatch(/parent|child/i);
+    for (const style of ["science", "language"] as const) expect(flashcardsSystem("learner", style)).not.toMatch(/parent|child/i);
     expect(flashcardsSystem("parent")).toContain("school student");
   });
   it("checks the counts per topic and one card per missed question", () => {

@@ -128,6 +128,13 @@ export async function fakeMarkAnswers(answers: AnswerToMark[]): Promise<MarkedAn
         textbookNote: credited && otherWords ? `As per the textbook: ${a.expected.trim().replace(/\.$/, "")}. Write it this way in your exam.` : null,
       };
     }
+    if (a.style === "language") {
+      // Right when the expected words are there; "slip" in the answer stands for a spelling slip that costs nothing.
+      const partsMet = a.parts && a.parts.length >= 2 ? a.parts.map((p) => a.given.includes(p)) : null;
+      const correct = partsMet ? partsMet.every(Boolean) : a.given.includes(a.expected);
+      const credited = partsMet ? partsMet.some(Boolean) : correct;
+      return { key: a.key, correct, reason: correct ? "" : `The answer is ${a.expected}.`, partsMet, partsFound: null, textbookNote: credited && a.given.includes("slip") ? `Correct form: ${a.expected}` : null };
+    }
     const correct = has(a.given, a.expected);
     return { key: a.key, correct, reason: correct ? "" : `The answer is ${a.expected}.` };
   });

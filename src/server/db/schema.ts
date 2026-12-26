@@ -609,7 +609,7 @@ export const marks = pgTable(
     points: jsonb("points").$type<boolean[]>(),
     /** A written answer with photos: what the AI read from them, shown so a misread is easy to spot. */
     readFromPhoto: text("read_from_photo"),
-    /** Humanities (owner, 2026-12-15): marks given for the idea, with how the textbook puts it ("As per the textbook: …"). */
+    /** Humanities (owner, 2026-12-15): marks given for the idea, with how the textbook puts it ("As per the textbook: …"). Languages: "Correct form: …". */
     textbookNote: text("textbook_note"),
   },
   (t) => [primaryKey({ columns: [t.examId, t.questionId] })],

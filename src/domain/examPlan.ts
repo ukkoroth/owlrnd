@@ -68,7 +68,7 @@ export type WrittenQuestion = {
   figure?: Scene | null;
   /** The figure as the AI wrote it (JSON text), before it is checked and parsed into `figure`. */
   figureJson?: string | null;
-  /** Humanities short answers asking for several things (owner, 2026-12-15): one acceptable answer per part, a mark each. */
+  /** Humanities and language short answers asking for several things (owner, 2026-12-15): one acceptable answer per part, a mark each. */
   parts?: string[] | null;
 };
 
@@ -76,7 +76,7 @@ const samePrompt = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
 
 /** The whole expected answer (at least 4 letters, without a leading "the"/"a") appears in the question. */
 export function giveaway(prompt: string, expected: string): boolean {
-  const norm = (t: string) => ` ${t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
+  const norm = (t: string) => ` ${t.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim()} `;
   const answer = norm(expected).replace(/^ (the|a|an) /, " ").trim();
   return answer.replace(/ /g, "").length >= 4 && norm(prompt).includes(` ${answer} `);
 }

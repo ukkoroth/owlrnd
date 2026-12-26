@@ -1,4 +1,5 @@
 import "server-only";
+import { subjectStyleOf } from "@/domain/subjectStyle";
 import { pieceGatesFor } from "./missingPieces";
 import type { Scene } from "@/domain/visualScene";
 import { and, asc, count, desc, eq, gt, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
@@ -93,6 +94,7 @@ export async function writeDeck(trackId: string, reason: DeckReason, examId?: st
     ai().writeFlashcards({
       audience: holder.kind === "parent" ? "parent" : "learner",
       trackName: track.name ?? "",
+      subjectStyle: subjectStyleOf(track),
       level: student.type === "self_managed" ? `a learner preparing on their own for the exam in "${track.name ?? ""}"` : formatClass(student.className),
       topics: keyed.map((k) => ({ key: k.key, name: k.name, description: k.description })),
       material,

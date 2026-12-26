@@ -112,7 +112,7 @@ export async function writePool(trackId: string, forExam?: PlanSlot[]): Promise<
   const stocked = new Map<string, Set<Angle>>();
   for (const r of pool) if (!r.used && r.angle && r.topicKey) stocked.set(r.topicKey, new Set([...(stocked.get(r.topicKey) ?? []), r.angle]));
   const fast = coverageOf(track) === "all_mastered" && rules.mastery.fast.enabled;
-  const { gaps, assign } = anglesForPoolWrite(done, stocked, examsSoFar + 1, mix.filter((t) => !t.revision).map((t) => t.key), fast);
+  const { gaps, assign } = anglesForPoolWrite(done, stocked, examsSoFar + 1, mix.filter((t) => !t.revision).map((t) => t.key), fast, subjectStyleOf(track) !== "language");
   const plan =
     forExam ??
     assign(

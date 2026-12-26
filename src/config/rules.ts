@@ -429,11 +429,20 @@ export const rules = {
    * Humanities marking (owner, 2026-12-15): on these subjects a short answer is marked for its idea, not the textbook's
    * wording; any valid point that is true and relevant counts, even if the chapter doesn't give it; a question asking
    * for several things gets a mark per part. Matched against the subject in the track name ("Geography: …"), case
-   * ignored, when the track has no stored style. Languages are not listed: they keep the default marking.
+   * ignored, when the track has no stored style.
    */
   subjects: {
     humanities: ["Geography", "History", "Civics", "History and civics", "Political science", "Economics", "Social studies", "Social science", "EVS", "Environmental studies", "Sociology"],
-    /** Most parts (marks) a humanities short answer may ask for. */
+    /**
+     * Second languages (owner, 2026-12-26; docs/plan-second-language.md): written in the language itself; a question on a
+     * form (spelling, gender, sandhi…) needs that form right, a question on meaning is marked for the idea. English is
+     * not listed: it is the learners' first language at school. The value is the language's code, for the page's `lang`.
+     */
+    languages: {
+      Hindi: "hi", हिंदी: "hi", हिन्दी: "hi", Sanskrit: "sa", संस्कृत: "sa", Marathi: "mr", मराठी: "mr", Bengali: "bn", Gujarati: "gu", Punjabi: "pa",
+      Tamil: "ta", Telugu: "te", Kannada: "kn", Malayalam: "ml", French: "fr", German: "de", Spanish: "es",
+    } as Record<string, string>,
+    /** Most parts (marks) a humanities or language short answer may ask for. */
     maxShortParts: 3,
   },
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { languageOf } from "@/domain/subjectStyle";
 import type { Scene } from "@/domain/visualScene";
 import { coverageMet, coverageOf } from "@/domain/goals";
 import { ANGLE_NAMES, missingAngles } from "@/domain/angles";
@@ -161,6 +162,7 @@ export async function getMarkedPaper(studentId: string, examId: string) {
     testPrepKind: row.exam.testPrepKind,
     score: row.exam.score ?? 0,
     trackName: row.trackName ?? "",
+    language: languageOf(row.trackName),
     questions: qs.map(
       ({ q, m, a }): MarkedQuestion => ({
         id: q.id,
