@@ -12,6 +12,7 @@ import { COLUMN_GAP, QUESTION_GAP, sectionHeadings, usePaging } from "./usePagin
 import { enterFullscreen, exitFullscreen, FULLSCREEN_EVENTS, fullscreenSupported, isFullscreen } from "./fullscreen";
 import { rules } from "@/config/rules";
 import { usesOwnScript } from "@/domain/subjectStyle";
+import { useHindiTyping } from "./useHindiTyping";
 import { resizeImage } from "@/lib/resizeImage";
 
 const TEXT_SAVE_DELAY = 600;
@@ -522,6 +523,7 @@ function Question(props: {
   onRemovePhoto: (q: PaperQuestion, photoId: string) => void;
 }) {
   const { index, q, value, heading, measure, fill } = props;
+  const hindi = useHindiTyping({ on: props.language?.code === "hi" && q.type === "short", prompt: q.prompt, value: value.text ?? "", maxLength: 300, measure, onText: (t) => props.onType(q, t), onBlurText: () => props.onBlurText(q) });
   const n = index + 1;
   const id = `${measure ? "m" : "q"}-${q.id}`;
   const promptId = `${id}-prompt`;
@@ -599,12 +601,12 @@ function Question(props: {
               maxLength={300}
               autoComplete="off"
               {...boxFor(props.language)}
-              placeholder={props.language && usesOwnScript(props.language.code) ? `In ${props.language.name}, or in English letters` : "One word or one short sentence"}
-              onChange={(e) => props.onType(q, e.target.value)}
-              onBlur={() => props.onBlurText(q)}
+              placeholder={hindi.placeholder ?? (props.language && usesOwnScript(props.language.code) ? `In ${props.language.name}, or in English letters` : "One word or one short sentence")}
+              {...hindi.box}
               tabIndex={measure ? -1 : undefined}
               className="h-11 w-full max-w-[420px] rounded border border-paper-circle bg-white px-3 font-paper text-[17px] text-paper-ink placeholder:text-paper-muted focus:border-paper-select focus:outline focus:outline-1 focus:outline-paper-select"
             />
+            {hindi.strip}
             {/* Typed maths, as it reads (owner 2026-12-02): x^2 shows as x². A question with maths keeps one line under the
                 box for it, in the measured copy too, so paging counts it and the page never grows while typing. */}
             {hasMath(q.prompt) && (
@@ -632,6 +634,7 @@ function WrittenAnswer(props: Parameters<typeof Question>[0] & { id: string; pro
   const { q, value, measure, id, promptId, n, photos, uploading } = props;
   const inputRef = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
+  const hindi = useHindiTyping({ on: props.language?.code === "hi", prompt: q.prompt, value: value.text ?? "", maxLength: rules.checkpoint.maxTextLength, measure, onText: (t) => props.onType(q, t), onBlurText: () => props.onBlurText(q) });
   const full = photos.length + uploading >= rules.checkpoint.maxPhotos;
   const drop = measure
     ? {}
@@ -667,8 +670,7 @@ function WrittenAnswer(props: Parameters<typeof Question>[0] & { id: string; pro
           {...boxFor(props.language)}
           rows={5}
           placeholder={props.language ? "Type your answer, add photos of it on paper, or both" : "Type your answer, add photos of your working, or both"}
-          onChange={(e) => props.onType(q, e.target.value)}
-          onBlur={() => props.onBlurText(q)}
+          {...hindi.box}
           onPaste={(e) => {
             if (e.clipboardData.files.length) {
               e.preventDefault();
@@ -678,6 +680,7 @@ function WrittenAnswer(props: Parameters<typeof Question>[0] & { id: string; pro
           tabIndex={measure ? -1 : undefined}
           className={`block w-full resize-none ${props.fill ? "min-h-[132px] flex-1" : "h-[132px] max-w-[640px]"} rounded border border-paper-circle bg-white px-3 py-2 font-paper text-[17px] leading-snug text-paper-ink placeholder:text-paper-muted focus:border-paper-select focus:outline focus:outline-1 focus:outline-paper-select`}
         />
+        {hindi.strip}
         {hasMath(q.prompt) && (
           <p aria-hidden="true" data-math-preview className="math-preview mt-1.5 h-7 max-w-[640px] overflow-hidden text-ellipsis whitespace-nowrap font-paper text-[16px] leading-7 text-paper-muted">
             {!measure && value.text && hasMath(value.text) ? (

@@ -84,6 +84,7 @@ Second-language paper (Hindi, Sanskrit, Marathi, French and the like). These rul
 - Write "explanation" and "howItWorks" in simple English, quoting words in their own script, and name the rule or clue ("रोटी is feminine, so the verb is खाई"), so the student can use it again.
 - Spelling, gender, agreement and grammar in what you write must be perfect, in standard modern spelling (मानक हिंदी). Check every option, blank and expected answer once more before you answer. A wrong form appears only where the question is about finding or correcting it.
 - Test a word or form inside a meaningful sentence or a two- or three-line situation, not as a bare list item, unless the item is naturally bare (sandhi, samas, prefixes).
+- In Hindi, every spelling question contains the word वर्तनी: the answer box then stops helping with the letters.
 - Each question tests one thing. If it tests spelling or a form, say so in the question ("शुद्ध वर्तनी लिखिए", "सही रूप भरिए"); if it tests meaning, ask for the idea ("अपने शब्दों में लिखिए").
 - A short answer must have one answer that can be marked fairly. Where several are right (पर्यायवाची, a word's use in a sentence), the expected answer gives one and lists others after "या".
 - Fill the blank: only one option or form may fit. The sentence must hold the clue that decides it (the gender, number, tense or ने).

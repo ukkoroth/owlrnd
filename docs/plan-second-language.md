@@ -24,9 +24,17 @@ Not found: a CISCE examiners' report on Hindi, and an official Class 8 split of 
 - Devanagari relied on the computer having a font. The site now brings its own (Noto), fetched only by pages that show it.
 - The browser's spell check could underline a wrong spelling in an answer. It is off on language papers.
 
+## Hindi typing (owner, 2026-12-26)
+
+On by default for typed answers on Hindi papers. It runs in the browser: `src/domain/hindiTyping.ts` matches what was typed, by sound, against 23,000 common words in `public/hindi/words-1.txt` (wordfreq, CC BY-SA 4.0). Google's typing service was not used, because children's answers would leave the site.
+
+Measured 2026-12-26 on words typed by people (Dakshina, through AI4Bharat's Aksharantar test set), for words among the 5,000 most common: the right word goes in 85% of the time and is among those offered 94% of the time. In a made-up casual typing of 814 common words that end in a gender or number vowel, that vowel stayed right in 99.5%. Names and rare words are written as they sound and are often wrong; the learner can pick another or type again.
+
+What it gives away: a common word comes out with its right matras. So spelling and sandhi questions go letter by letter instead.
+
 ## Left out
 
-- An on-screen Hindi keyboard. English letters are accepted instead, except for spelling.
+- An on-screen Hindi keyboard: Hindi typing (below) covers it.
 - Listening and speaking.
 - Hindi in the mobile app's preloaded question bank.
 - Languages other than Hindi use the same instructions but have not been checked live. Urdu is not listed: it is written right to left, which the paper doesn't support.

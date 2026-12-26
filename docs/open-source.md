@@ -19,4 +19,5 @@ owlrnd is licensed **AGPL-3.0-or-later** (`LICENSE`, decided 2026-11-15; copyrig
 - `LICENSE` holds the unmodified AGPL-3.0 text from gnu.org.
 - `package.json` declares `"license": "AGPL-3.0-or-later"`; the README has a licence section.
 - Production dependencies checked: MIT, Apache-2.0, ISC, BSD, 0BSD, Unlicense, MIT-0, CC-BY-4.0 (data) and LGPL-3.0-or-later (`libvips` in `sharp`) are all compatible with AGPL-3.0.
+- `public/hindi/words-1.txt` (Hindi typing) is data from wordfreq under CC BY-SA 4.0, credited in `public/hindi/NOTICE.txt`; that file keeps its own licence.
 - The terms of use separate the hosted service from the software licence.
