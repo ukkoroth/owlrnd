@@ -25,7 +25,8 @@ describe("suggestExams (rules §7)", () => {
       [t("yesterday", { lastPracticedAt: new Date("2026-11-13") }), t("never"), t("last week", { lastPracticedAt: new Date("2026-11-07") })],
       today,
     );
-    expect(ids(out)).toEqual(["never", "last week", "yesterday"]);
+    // "yesterday" was practised last, so it is kept first; the others follow in order.
+    expect(ids(out)).toEqual(["yesterday", "never", "last week"]);
   });
 
   it("then the most weak topics", () => {
@@ -38,6 +39,34 @@ describe("suggestExams (rules §7)", () => {
       today,
     );
     expect(ids(out)).toEqual(["1", "2", "3"]);
+  });
+
+  describe("what the learner is in the middle of stays (owner, 2026-12-29)", () => {
+    const started = { id: "s", number: 2, status: "in_progress" as const };
+    const at = (d: string) => ({ lastPracticedAt: new Date(d) });
+    const older = [t("a", at("2026-11-01")), t("b", at("2026-11-02")), t("c", at("2026-11-03"))];
+
+    it("keeps the track practised last, and fills the rest by the usual order", () => {
+      expect(ids(suggestExams([...older, t("carbon", at("2026-11-14"))], today))).toEqual(["carbon", "a", "b"]);
+    });
+
+    it("keeps an exam in progress as well as the track practised last", () => {
+      expect(ids(suggestExams([...older, t("carbon", at("2026-11-14")), t("maths", { ...at("2026-11-10"), exam: started })], today))).toEqual(["maths", "carbon", "a"]);
+    });
+
+    it("keeps them ahead of tracks with a test coming up", () => {
+      const tests = older.map((x) => ({ ...x, testDate: "2026-11-20" }));
+      expect(ids(suggestExams([...tests, t("carbon", at("2026-11-14"))], today))).toEqual(["carbon", "a", "b"]);
+    });
+
+    it("never hides an exam in progress, even past 3", () => {
+      const four = ["1", "2", "3", "4"].map((id) => t(id, { exam: started }));
+      expect(ids(suggestExams([...four, t("ready")], today))).toEqual(["1", "2", "3", "4"]);
+    });
+
+    it("keeps no other track while the next exam of the one practised last is being written", () => {
+      expect(ids(suggestExams([...older, t("d", at("2026-11-04")), t("carbon", { ...at("2026-11-14"), exam: null })], today))).toEqual(["a", "b", "c"]);
+    });
   });
 });
 

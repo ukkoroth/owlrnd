@@ -286,6 +286,12 @@ function Today({
         When you finish one, a new suggestion takes its place. Do as many as you like.
         {suggestions.some((t) => decks.get(t.id)?.practise) && " Flashcards are quick practice: no marks, no effect on your goal."}
       </p>
+      {/* Active tracks with an exam waiting that got no card (owner, 2026-12-29). */}
+      {tracks.filter((t) => t.status === "active" && t.exam).length > suggestions.length && (
+        <Link href="/tracks" className="link mt-1 inline-flex min-h-touch items-center font-semibold">
+          See all tracks
+        </Link>
+      )}
     </section>
   );
 }

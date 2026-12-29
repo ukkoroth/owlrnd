@@ -354,6 +354,25 @@ test("Your tracks (4.1a) and the caught-up state (3g)", async ({ page }) => {
   }
 });
 
+test("Today keeps the track practised last, with See all tracks when others have no card (owner, 2026-12-29)", async ({ page }) => {
+  const { parent, student, studentId } = await createFamily();
+  try {
+    const daysAgo = (d: number) => new Date(Date.now() - d * 86_400_000);
+    for (const [name, days] of [["Biology: Cells", 9], ["Maths: Factorisation", 8], ["Physics: Light", 7], ["Chemistry: Carbon", 0.01]] as const) {
+      const { trackId } = await createTrackWithExam(studentId, { name, examNumber: 2 });
+      await addMarkedExam(studentId, trackId, { number: 1, startedAt: daysAgo(days + 0.01), submittedAt: daysAgo(days) });
+    }
+    await signInFully(page, student.username, student.password, parent.email, /\/today$/);
+    const section = page.getByRole("region", { name: "Suggested practice exams" });
+    await expect(section.getByRole("heading", { level: 3 })).toHaveText(["Chemistry: Carbon", "Maths: Factorisation", "Biology: Cells"]);
+    await section.getByRole("link", { name: "See all tracks" }).click();
+    await expect(page).toHaveURL(/\/tracks$/);
+    await expect(page.getByRole("main")).toContainText("Physics: Light");
+  } finally {
+    await deleteParentByEmail(parent.email);
+  }
+});
+
 test("all caught up (3g) when every track is paused or has reached its goal", async ({ page }) => {
   const { parent, student, studentId } = await createFamily();
   try {

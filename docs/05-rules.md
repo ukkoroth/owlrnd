@@ -129,10 +129,11 @@ Adaptivity happens **between** exams. The whole paper is shown at once and does 
 
 ## §7 Suggestions on the Today tab
 
-- Show up to 3 suggested exams, at most one per track.
+- Show up to 3 suggested exams, at most one per track. When more active tracks have an exam waiting, a **See all tracks** link follows the cards.
 - Only active tracks are eligible.
+- **Always kept** *(owner, 2026-12-29)*: every exam in progress (even if that makes more than 3), and the track practised last (latest exam handed in) once its next exam is ready. The order below fills the other places.
 - Order **(default)**: the track with the nearest upcoming test date first; then tracks not practised for the longest time; then the track with the most weak topics.
-- **Cards are shown most recently active first** *(owner, 2026-12-10)*: the order above picks which tracks are suggested; on Today, those exams, test prep rounds and exams being prepared show in one list, the track with the latest exam started or handed in (test prep rounds included) first. The first card with a button gets the filled one.
+- **Cards are shown most recently active first** *(owner, 2026-12-10)*: the rules above pick which tracks are suggested; on Today, those exams, test prep rounds and exams being prepared show in one list, the track with the latest exam started or handed in (test prep rounds included) first. The first card with a button gets the filled one.
 - **Completed tracks too** *(owner, 2026-12-11)*: Today's Completed list (tracks at their goal) is in the same order, most recently active first.
 - When the student finishes a suggested exam, a new suggestion takes its place, so a keen student can keep practising.
 - Show "N completed today".
