@@ -42,11 +42,13 @@ export function TrackChat({ studentId, audience, firstName, isFirst: isFirstProp
   const [preview, setPreview] = useState(initialPreview);
   const [createdTrackId, setCreatedTrackId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Learn first (owner, 2026-12-30): not taught in class yet, so short lessons come before the exams.
+  const [learnFirst, setLearnFirst] = useState(false);
   const [creating, startCreating] = useTransition();
 
   const create = () =>
     startCreating(async () => {
-      const res = await createTrack(studentId);
+      const res = await createTrack(studentId, learnFirst);
       if (res.ok) {
         setMessages(res.messages);
         setPreview(res.preview);
@@ -101,6 +103,8 @@ export function TrackChat({ studentId, audience, firstName, isFirst: isFirstProp
         audience={audience}
         hasDraft={messages.length > 0}
         onCreate={create}
+        learnFirst={learnFirst}
+        onLearnFirst={setLearnFirst}
       />
     </div>
   );
@@ -115,6 +119,8 @@ function PreviewPanel(props: {
   audience: TrackAudience;
   hasDraft: boolean;
   onCreate: () => void;
+  learnFirst: boolean;
+  onLearnFirst: (v: boolean) => void;
 }) {
   const { preview: p, ready, created } = props;
   const [discarding, startDiscard] = useTransition();
@@ -152,6 +158,20 @@ function PreviewPanel(props: {
         </Link>
       ) : (
         <>
+          {ready && rules.learnFirst.enabled && (
+            <fieldset className="mt-3 border-t border-line pt-3">
+              <legend className="float-left w-full text-sm font-semibold">{props.audience.kind === "parent" ? "Has this been taught in class?" : "Have you been taught this already?"}</legend>
+              {([[false, "Yes", ""], [true, "Not yet", "Short lessons first, then easier exams"]] as const).map(([value, label, note]) => (
+                <label key={label} className="clear-left flex min-h-touch cursor-pointer items-center gap-2.5 text-sm">
+                  <input type="radio" name="learnFirst" checked={props.learnFirst === value} onChange={() => props.onLearnFirst(value)} className="h-5 w-5 shrink-0 accent-brand" />
+                  <span>
+                    {label}
+                    {note && <span className="block text-[13px] text-ink-muted">{note}</span>}
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           <button type="button" className="btn-primary mt-4 w-full" disabled={!ready || props.creating} onClick={props.onCreate}>
             {props.creating ? "Creating…" : "Create track"}
           </button>

@@ -1,0 +1,261 @@
+"use client";
+
+import Link from "next/link";
+import { useState, useTransition } from "react";
+import { answerLessonCheck } from "@/app/_actions/learnFirst";
+import { rules } from "@/config/rules";
+import { ExamLink } from "@/components/exam/ExamLink";
+import { MathText } from "@/components/MathText";
+import { Preparing } from "@/components/Preparing";
+import { SceneStepper } from "@/components/visuals/SceneStepper";
+import type { AskedQuestion } from "@/domain/learnFirst";
+import type { LearnView, LessonView } from "@/server/learnFirst";
+
+const LETTERS = "ABCD";
+
+/**
+ * Learn first (owner, 2026-12-30): a part's lessons one after another. Each topic is a page to read, then two quick
+ * checks. A miss brings the idea again in simpler words and one more question, then the learner moves on. The part's
+ * exam opens at the end. Answers are marked on the server; the right option is only sent after a choice.
+ */
+export function LearnPart({ view, back, from }: { view: LearnView; back: string; from?: string }) {
+  // Answers given here win over the page's copy, which refreshes while the exam or a picture is on its way.
+  const [answered, setAnswered] = useState<Record<string, LessonView>>({});
+  const lessons = view.lessons.map((l) => (answered[l.id] ? { ...answered[l.id]!, scene: l.scene, drawing: l.drawing } : l));
+  const firstOpen = view.lessons.findIndex((l) => !l.done);
+  // Two steps per topic (read, check), then the end.
+  const [step, setStep] = useState(firstOpen < 0 ? view.lessons.length * 2 : firstOpen * 2);
+  const end = step >= lessons.length * 2;
+  const lesson = lessons[Math.floor(step / 2)];
+  const checking = step % 2 === 1;
+  const go = (n: number) => {
+    setStep(n);
+    window.scrollTo(0, 0);
+  };
+  const partHref = (p: number) => `/learn/${view.trackId}?part=${p}${from ? `&from=${from}` : ""}`;
+  const allDone = lessons.every((l) => l.done);
+
+  return (
+    <div>
+      <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b border-line bg-card px-4 md:px-8">
+        <div className="flex min-w-0 items-center gap-3.5 font-semibold">
+          <Link href={back} className="flex min-h-touch shrink-0 items-center text-brand">
+            ← {from === "tracks" ? "Tracks" : "Today"}
+          </Link>
+          <span className="truncate">
+            {view.trackName} · Part {view.part} of {view.parts}
+          </span>
+        </div>
+        <div className="flex items-center gap-2 text-sm font-semibold text-ink-muted" aria-label={end ? "All topics" : `Topic ${Math.floor(step / 2) + 1} of ${lessons.length}`}>
+          <span className="hidden sm:inline">{end ? "Done" : `Topic ${Math.floor(step / 2) + 1} of ${lessons.length}`}</span>
+          {lessons.map((l, i) => (
+            <i key={l.id} className={`block h-1.5 w-7 rounded-full ${i * 2 <= step ? "bg-brand" : "bg-pale-2"}`} />
+          ))}
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-[860px] px-4 pb-16 pt-9 md:px-6">
+        {!end && lesson && !checking && (
+          <section aria-labelledby="lesson-h">
+            <Kicker>{lesson.topicName}</Kicker>
+            <h1 id="lesson-h" className="mb-4 mt-1.5 text-[23px] leading-tight md:text-[28px]">
+              <MathText text={lesson.lesson.idea} />
+            </h1>
+            <div className="space-y-3.5 text-lg leading-relaxed">
+              {lesson.lesson.explain.map((p, i) => (
+                <p key={i}>
+                  <MathText text={p} />
+                </p>
+              ))}
+            </div>
+            {lesson.scene ? (
+              <div className="card mt-5">
+                <SceneStepper scene={lesson.scene} />
+              </div>
+            ) : (
+              lesson.drawing && <p className="mt-4 text-sm text-ink-muted">A picture for this topic is being drawn. It appears here by itself.</p>
+            )}
+            <div className="card mt-5">
+              <h2 className="text-lg">For example</h2>
+              <p className="mt-1 text-[17px] leading-relaxed">
+                <MathText text={lesson.lesson.example} />
+              </p>
+            </div>
+            <div className="card mt-5">
+              <h2 className="text-lg">Three things to remember</h2>
+              <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[17px] leading-relaxed">
+                {lesson.lesson.remember.map((p, i) => (
+                  <li key={i}>
+                    <MathText text={p} />
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <Nav back={step > 0 ? () => go(step - 1) : undefined} next={() => go(step + 1)} nextLabel="Next: two quick checks" />
+          </section>
+        )}
+
+        {!end && lesson && checking && (
+          <section aria-labelledby="check-h">
+            <Kicker>{lesson.topicName}</Kicker>
+            <h1 id="check-h" className="mb-2 mt-1.5 text-[23px] leading-tight md:text-[28px]">
+              Two quick checks
+            </h1>
+            <p className="text-lg leading-relaxed">These don&apos;t count towards any score.</p>
+            <div className="card mt-5">
+              {lesson.checks.map((c, i) => (
+                <div key={i} className="border-t border-line py-5 first:border-t-0 first:pt-1">
+                  <p className="text-[13px] font-semibold text-ink-muted">
+                    {i + 1} · {c.about}
+                  </p>
+                  {c.asked.map((q, k) => (
+                    <div key={k}>
+                      {k === 1 && lesson.simpler && (
+                        <div className="my-3 border-l-[3px] border-note-line bg-note-fill px-3.5 py-3 text-[16px] leading-relaxed">
+                          <p className="font-semibold">Put another way</p>
+                          <p>
+                            <MathText text={lesson.simpler} />
+                          </p>
+                        </div>
+                      )}
+                      <Question
+                        id={`c${i}-${k}`}
+                        q={q}
+                        onChoose={async (choice) => {
+                          const next = await answerLessonCheck(lesson.id, i, choice);
+                          if (next) setAnswered((all) => ({ ...all, [lesson.id]: next }));
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <Nav back={() => go(step - 1)} next={() => go(step + 1)} disabled={!lesson.done} nextLabel={step + 1 >= lessons.length * 2 ? "Finish this part" : `Next: ${lessons[(step + 1) / 2]!.topicName}`} />
+            {!lesson.done && <p className="mt-2 text-right text-sm text-ink-muted">Answer both checks to go on.</p>}
+          </section>
+        )}
+
+        {end && (
+          <section aria-labelledby="end-h">
+            <Kicker>
+              Part {view.part} of {view.parts}
+            </Kicker>
+            <h1 id="end-h" className="mb-3 mt-1.5 text-[23px] leading-tight md:text-[28px]">
+              {allDone ? "You've learned this part." : "Some checks are still to do."}
+            </h1>
+            <div className="card">
+              <h2 className="text-lg">In one line each</h2>
+              <ul className="mt-2 space-y-2 text-[17px] leading-relaxed">
+                {lessons.map((l, i) => (
+                  <li key={l.id}>
+                    <button type="button" className="link min-h-touch text-left font-semibold" onClick={() => go(i * 2)}>
+                      {l.topicName}
+                    </button>
+                    <span className="block">
+                      <MathText text={l.lesson.idea} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {view.part === view.current && view.state === "learning" && allDone && (
+              <div className="mt-6">
+                {view.exam ? (
+                  <>
+                    <p className="mb-3 text-lg">Now an easier exam on what you&apos;ve learned. It doesn&apos;t need to be perfect: {rules.learnFirst.goal.threshold} out of 10 is a good start.</p>
+                    <ExamLink href={`/exam/${view.exam.id}`} className="btn-primary h-[52px] px-6">
+                      Start exam {view.exam.number}
+                    </ExamLink>
+                  </>
+                ) : view.examWriting ? (
+                  <Preparing className="max-w-[420px]" label="Your exam is being prepared" note="Usually ready within a minute. It appears here by itself." />
+                ) : (
+                  <p className="text-ink-muted">Your exam isn&apos;t ready yet. It will be on Today when it is.</p>
+                )}
+              </div>
+            )}
+            {view.current > 1 && (
+              <nav aria-label="Parts" className="mt-7 flex flex-wrap items-center gap-x-4">
+                <span className="text-sm text-ink-muted">Read again:</span>
+                {Array.from({ length: view.current }, (_, i) => i + 1).map((p) =>
+                  p === view.part ? (
+                    <span key={p} aria-current="page" className="flex min-h-touch items-center font-semibold">
+                      Part {p}
+                    </span>
+                  ) : (
+                    <Link key={p} href={partHref(p)} className="link flex min-h-touch items-center font-semibold">
+                      Part {p}
+                    </Link>
+                  ),
+                )}
+              </nav>
+            )}
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}
+
+const Kicker = ({ children }: { children: React.ReactNode }) => <div className="text-[13px] font-bold uppercase tracking-[0.06em] text-ink-muted">{children}</div>;
+
+function Nav({ back, next, nextLabel, disabled = false }: { back?: () => void; next: () => void; nextLabel: string; disabled?: boolean }) {
+  return (
+    <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+      {back ? (
+        <button type="button" className="btn-outline h-[52px] px-6" onClick={back}>
+          Back
+        </button>
+      ) : (
+        <span />
+      )}
+      <button type="button" className="btn-primary min-h-[52px] px-6" disabled={disabled} onClick={next}>
+        {nextLabel}
+      </button>
+    </div>
+  );
+}
+
+function Question({ id, q, onChoose }: { id: string; q: AskedQuestion; onChoose: (choice: number) => Promise<void> }) {
+  const [pending, start] = useTransition();
+  const right = q.result && q.result.chose === q.result.rightIndex;
+  return (
+    <div>
+      <p id={id} className="my-1.5 font-paper text-lg">
+        <MathText text={q.question} />
+      </p>
+      <div role="group" aria-labelledby={id}>
+        {q.options.map((o, j) => {
+          const isRight = q.result && j === q.result.rightIndex;
+          const isWrong = q.result && j === q.result.chose && !isRight;
+          return (
+            <button
+              key={j}
+              type="button"
+              disabled={!!q.result || pending}
+              onClick={() => start(() => onChoose(j))}
+              className="my-0.5 flex min-h-[48px] w-full items-center gap-3 rounded border border-transparent px-2.5 py-1.5 text-left font-paper text-[17px] text-paper-ink hover:enabled:border-line-input focus-visible:border-line-input disabled:cursor-default"
+            >
+              <span
+                className={`flex h-[30px] w-[30px] flex-none items-center justify-center rounded-full border-[1.5px] font-sans text-sm font-semibold ${
+                  isRight ? "border-paper-select bg-paper-select text-white" : isWrong ? "border-paper-wrong bg-paper-wrong text-white" : "border-paper-circle text-paper-muted"
+                }`}
+              >
+                {LETTERS[j]}
+              </span>
+              <span>
+                <MathText text={o} />
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {q.result && (
+        <p className={`mt-2 rounded px-3 py-2.5 text-[15px] ${right ? "bg-ok-fill text-ok-text" : "bg-danger-fill text-danger-text"}`} aria-live="polite">
+          {right ? "✓" : "✗"} <MathText text={q.result.why} />
+        </p>
+      )}
+    </div>
+  );
+}

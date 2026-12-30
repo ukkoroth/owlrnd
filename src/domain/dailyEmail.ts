@@ -1,3 +1,4 @@
+import type { LearnGoal } from "./learnFirst";
 import { rules } from "@/config/rules";
 import { formatDuration } from "./activity";
 import { isEndGame, maxTopicsLeft } from "./endGame";
@@ -43,9 +44,11 @@ export const longDay = (iso: string) => new Intl.DateTimeFormat("en-GB", { weekd
 // ── Track stages ────────────────────────────────────────────────────────────
 
 /** The stages a track goes through (rules §3, §4, §9c), as the email names them. */
-export type Stage = "building_up" | "end_game" | "goal_reached" | "test_prep" | "mock_test" | "ready" | "completed" | "paused";
+export type Stage = "learning" | "basics_done" | "building_up" | "end_game" | "goal_reached" | "test_prep" | "mock_test" | "ready" | "completed" | "paused";
 
 export const STAGE_NAMES: Record<Stage, string> = {
+  learning: "Learning the basics",
+  basics_done: "Basics done",
   building_up: "Building up",
   end_game: "End-game",
   goal_reached: "Goal reached",
@@ -57,8 +60,9 @@ export const STAGE_NAMES: Record<Stage, string> = {
 };
 
 /** The stage an exam belonged to, from its own flags: the bar under the score strip. */
-export function examStage(e: { endGame: boolean; testPrepRound: number | null; testPrepKind: PrepKind | null }): Stage {
+export function examStage(e: { endGame: boolean; testPrepRound: number | null; testPrepKind: PrepKind | null; learnPart?: number | null }): Stage {
   if (e.testPrepRound) return e.testPrepKind === "mock" ? "mock_test" : "test_prep";
+  if (e.learnPart) return "learning";
   return e.endGame ? "end_game" : "building_up";
 }
 
@@ -74,6 +78,8 @@ export type StageInput = {
   goalThreshold: number;
   /** The latest test prep of a track that reached its goal, if any (server/testPrep.testPrepStates). */
   testPrep: TestPrepState | null;
+  /** Learn first (owner, 2026-12-30), while it is on. */
+  learn?: (LearnGoal & { state: "learning" | "basics_done" }) | null;
 };
 
 /** A topic is done when strong, or mastered on a mastery track (rules §9e). */
@@ -90,6 +96,7 @@ export function currentStage(input: StageInput): Stage {
     if (tp.ready) return "ready";
     return tp.kind === "mock" || tp.step === "mock" ? "mock_test" : "test_prep";
   }
+  if (input.learn) return input.learn.state;
   const mix = activeOf(input.topics).map((t, i) => ({
     key: `T${i + 1}`,
     name: t.name,
@@ -115,6 +122,18 @@ export function nextStage(input: StageInput, stage: Stage, learnerName: string, 
     return { name: STAGE_NAMES.goal_reached, needs: parts.length ? `when ${parts.join(" and ")}.` : "with the next good exam." };
   };
   switch (stage) {
+    case "learning": {
+      const g = input.learn!;
+      const { exams, threshold } = rules.learnFirst.goal;
+      const parts: string[] = [];
+      const more = Math.max(0, exams - g.goodExams);
+      const toLearn = Math.max(0, g.topicsTotal - g.topicsRight);
+      if (more) parts.push(`${plural(more, "more exam")} ${more === 1 ? "scores" : "score"} ${threshold} or more`);
+      if (toLearn) parts.push(`${plural(toLearn, "more topic")} ${toLearn === 1 ? "is" : "are"} answered right once`);
+      return { name: STAGE_NAMES.basics_done, needs: parts.length ? `when ${parts.join(" and ")}.` : "with the next exam." };
+    }
+    case "basics_done":
+      return { name: STAGE_NAMES.building_up, needs: 'once it has been taught in class: press "Taught in class now" on the track.' };
     case "building_up": {
       const endGameOn = rules.exam.endGame.enabled && input.coverage !== "off";
       if (!endGameOn || left === 0) return toGoal();
@@ -167,6 +186,8 @@ export type TrackDay = {
   goal: { progress: number; runLength: number; threshold: number; doneStart: number; doneEnd: number; total: number; word: "strong" | "mastered" } | null;
   flashcards: { sessions: number; cards: number; gotIt: number } | null;
   missingPiece: string[];
+  /** Topics whose lessons were done in the day (Learn first). */
+  learned?: string[];
 };
 
 export type ChildDay = {
@@ -196,7 +217,7 @@ export type DailyEmailModel = {
   sendHourLabel: string;
 };
 
-export const practised = (c: ChildDay) => c.tracks.some((t) => t.exams.length > 0 || t.flashcards !== null);
+export const practised = (c: ChildDay) => c.tracks.some((t) => t.exams.length > 0 || t.flashcards !== null || !!t.learned?.length);
 /** Send only when at least one child practised (no email on a quiet day). */
 export const worthSending = (m: DailyEmailModel) => m.children.some(practised);
 
@@ -219,7 +240,7 @@ export function subjectLine(m: DailyEmailModel): string {
   const parts = m.children.map((c) => {
     if (!practised(c)) return `${c.name} had a quiet day`;
     const n = examCount(c);
-    const did = n ? `${c.name} did ${plural(n, "exam")}` : `${c.name} did flashcards`;
+    const did = n ? `${c.name} did ${plural(n, "exam")}` : c.tracks.some((t) => t.flashcards) ? `${c.name} did flashcards` : `${c.name} did lessons`;
     return c.tracks.some(reachedGoal) ? `${did} and reached a goal` : did;
   });
   const body = m.children.length > 3 ? `${m.children.filter(practised).length} of ${m.children.length} children practised` : parts.join(" · ");
@@ -234,7 +255,7 @@ function introLine(m: DailyEmailModel): string {
       const n = examCount(c);
       const tracks = c.tracks.filter((t) => t.exams.length).length;
       const goal = c.tracks.filter(reachedGoal).map((t) => t.name);
-      const base = n ? `${c.name} did ${plural(n, "exam")}${tracks > 1 ? ` on ${tracks} tracks` : ""}${writingMs(c) >= 60_000 ? ` in ${formatDuration(writingMs(c))}` : ""}` : `${c.name} practised flashcards`;
+      const base = n ? `${c.name} did ${plural(n, "exam")}${tracks > 1 ? ` on ${tracks} tracks` : ""}${writingMs(c) >= 60_000 ? ` in ${formatDuration(writingMs(c))}` : ""}` : c.tracks.some((t) => t.flashcards) ? `${c.name} practised flashcards` : `${c.name} worked through lessons`;
       return `${base}${goal.length ? ` and reached the goal on ${goal.join(" and ")}` : ""}.`;
     })
     .join(" ");
@@ -288,10 +309,11 @@ export function renderText(m: DailyEmailModel): string {
       continue;
     }
     for (const t of c.tracks) {
-      out.push("", `${t.name} (${trackStats(t) || "flashcards"})`);
+      out.push("", `${t.name} (${trackStats(t) || (t.flashcards ? "flashcards" : "lessons")})`);
       out.push(`Now: ${STAGE_NAMES[t.stage]}${t.next ? ` -> Next: ${t.next.name}, ${t.next.needs}` : ""}`);
       if (t.exams.length) out.push(`Scores: ${t.exams.map((e) => `${e.label}${e.checkpoint ? " (checkpoint)" : ""}: ${e.score ?? "being marked"}`).join(", ")}`);
       for (const line of [firstLastLine(t), ...t.changes]) if (line) out.push(line);
+      if (t.learned?.length) out.push(`Learned: ${t.learned.join(", ")}`);
       if (t.nowStrong.length) out.push(`Now strong: ${t.nowStrong.join(", ")}`);
       if (t.nowMastered.length) out.push(`Now mastered: ${t.nowMastered.join(", ")}`);
       if (t.slipped.length) out.push(`No longer strong: ${t.slipped.join(", ")}`);
@@ -319,6 +341,8 @@ export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 
 /** Solid tag colours for each stage (design §Colour; white text only on the two dark blues). */
 const STAGE_COLOURS: Record<Stage, [string, string]> = {
+  learning: ["#E3ECFB", INK],
+  basics_done: ["#DCE9FF", INK],
   building_up: ["#DCE9FF", INK],
   end_game: ["#1E40AF", "#FFFFFF"],
   goal_reached: [INK, "#FFFFFF"],
@@ -387,6 +411,7 @@ function trackHtml(t: TrackDay): string {
   }
   const body: string[] = [];
   for (const c of t.changes) body.push(esc(c));
+  if (t.learned?.length) body.push(`${tag("Learned")} ${esc(t.learned.join(" · "))}`);
   if (t.nowStrong.length) body.push(`${tag("Now strong")} ${esc(t.nowStrong.join(" · "))}`);
   if (t.nowMastered.length) body.push(`${tag("Now mastered")} ${esc(t.nowMastered.join(" · "))}`);
   if (t.slipped.length) body.push(`${tag("No longer strong", "#FBEAE8", "#8C1D18")} ${esc(t.slipped.join(" · "))}`);

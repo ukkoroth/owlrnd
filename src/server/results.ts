@@ -1,4 +1,7 @@
 import "server-only";
+import { rules } from "@/config/rules";
+import { learnGoalStatus } from "@/domain/learnFirst";
+import { learnInfoFor } from "./learnFirst";
 import { languageOf } from "@/domain/subjectStyle";
 import type { Scene } from "@/domain/visualScene";
 import { coverageMet, coverageOf } from "@/domain/goals";
@@ -78,6 +81,17 @@ export async function getResult(studentId: string, examId: string) {
       nextFocus = `You've met the score part of the goal. The track finishes once every topic is mastered: answered right when asked to recall, apply and explain it. Still to do: ${left.join("; ")}. ${nextFocus}`;
     }
   }
+  // Learn first (owner, 2026-12-30): what comes next is a part of lessons, more practice, or class.
+  const learn = track.learnState && exam.learnPart !== null ? ((await learnInfoFor([track.id])).get(track.id) ?? null) : null;
+  if (learn) {
+    const { threshold, exams: need } = rules.learnFirst.goal;
+    nextFocus =
+      learn.step === "basics_done"
+        ? "You've got the basics of this chapter. When it has been taught in class, press \"Taught in class now\" on your track, and normal exams start."
+        : learn.practising
+          ? `You've been through every part. One more easier exam comes next, starting with the topics you haven't got right yet. Basics are done with ${threshold} / 10 or more in ${need} exams and every topic right once (${learnGoalStatus(learn)}).`
+          : `Part ${learn.part} of ${learn.parts} comes next: ${learn.topics.map((t) => t.name).join(", ")}. Short lessons first, then an easier exam.`;
+  }
   const strongCount = strengths.filter((t) => t.strength === "strong").length;
 
   return {
@@ -91,6 +105,7 @@ export async function getResult(studentId: string, examId: string) {
     strengths: summary.strengths,
     needsWork: summary.needsWork,
     nextFocus,
+    learn,
     goalReached: goalReachedNow,
     strongCount,
     topicCount: strengths.length,

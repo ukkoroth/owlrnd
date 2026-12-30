@@ -165,7 +165,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         ) : (
           <>
             <h2 id="next-h" className="text-[15px] font-bold uppercase tracking-wider">
-              Your next exam in this track
+              {r.learn?.step === "basics_done" ? "Basics done!" : r.learn ? "What comes next" : "Your next exam in this track"}
             </h2>
             <p className="mt-2 max-w-[760px] text-[16px] leading-relaxed">
               {r.nextFocus}

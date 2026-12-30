@@ -10,6 +10,7 @@ import { ai, type AnswerToMark } from "./ai";
 import { withAiContext } from "./ai/usage";
 import { db } from "./db";
 import { answerFiles, answers, examQuestions, exams, marks, pointsEvents, questions, students, topicResults, tracks } from "./db/schema";
+import { advanceLearning } from "./learnFirst";
 import { longResult, topicCredit } from "@/domain/checkpoint";
 import { fileStore } from "./files";
 import type { LongAnswerToMark } from "./ai";
@@ -233,14 +234,20 @@ export async function markExamJob(payload: unknown) {
     await tx.update(exams).set({ status: "marked", score, markedAt: new Date() }).where(eq(exams.id, examId));
     // Test prep never changes the goal, asks for no next exam and looks for no missing piece (owner, 2026-12-10).
     if (testPrep) return;
+    // Learn first (owner, 2026-12-30): its own low goal and its own next step; the normal goal doesn't move.
+    if (track!.learnState === "learning") {
+      await advanceLearning(tx, track!, exam);
+      await enqueue("missing_pieces", { examId }, { tx });
+      return;
+    }
 
     // Goal (rules §3): consecutive qualifying scores in this track, newest backwards.
     // Only exams since the goal was last set count (a restarted track starts again at 0). A checkpoint is left out
-    // (owner, 2026-12-12): with 6 marks, one missed point would break the run.
+    // (owner, 2026-12-12): with 6 marks, one missed point would break the run. So are the easier Learn first exams.
     const scores = await tx
       .select({ score: exams.score })
       .from(exams)
-      .where(and(eq(exams.trackId, exam.trackId), eq(exams.status, "marked"), isNull(exams.testPrepId), eq(exams.checkpoint, false), gt(exams.number, track!.goalSinceExam)))
+      .where(and(eq(exams.trackId, exam.trackId), eq(exams.status, "marked"), isNull(exams.testPrepId), eq(exams.checkpoint, false), isNull(exams.learnPart), gt(exams.number, track!.goalSinceExam)))
       .orderBy(asc(exams.number));
     const progress = goalProgress(scores.map((s) => s.score ?? 0), track!.goalThreshold ?? 8);
     // 0.2: the goal also needs every active topic covered (rules §3); `after` already holds this exam's results.

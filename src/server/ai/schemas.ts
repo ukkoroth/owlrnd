@@ -157,6 +157,24 @@ export const pieceLessonSchema = z.object({
 });
 export type PieceLessonOutput = z.infer<typeof pieceLessonSchema>;
 
+/** Learn first (owner, 2026-12-30): one short lesson per topic of a part. */
+export const topicLessonsSchema = z.object({
+  lessons: z.array(
+    z.object({
+      topicKey: z.string().describe("The topic's key exactly as given."),
+      idea: z.string().describe("The main idea of the topic in one plain sentence."),
+      explain: z.array(z.string()).describe("2 or 3 short paragraphs that teach the idea from nothing, each new term explained as it appears."),
+      example: z.string().describe("One everyday example the student knows, in one or two sentences."),
+      remember: z.array(z.string()).describe("Exactly 3 short things to remember."),
+      simpler: z.string().describe("The same idea again in 2-3 even simpler sentences, with a different comparison, for a student who missed a check."),
+      picture: z.string().describe("If a picture would make the idea clearly easier to see: one or two sentences saying what it should show. Otherwise empty."),
+      checks: z
+        .array(z.object({ about: z.string().describe("2-4 words: what this checks."), first: checkQuestion, retry: checkQuestion.describe("A different, simpler question on the same thing, asked after a miss.") }))
+        .describe("Exactly 2 checks, each on a different part of the lesson."),
+    }),
+  ),
+});
+
 export const testSheetSchema = z.object({
   intro: z.string().describe("One or two sentences to the student: what this sheet is and how to use it the day before the test."),
   points: z

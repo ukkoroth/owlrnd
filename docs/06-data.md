@@ -39,3 +39,8 @@ The things owlrnd stores and how they relate. Names are descriptive; choose your
 
 - `parents.daily_email`, `consent_requests.daily_email`: whether the recipient wants the morning email about yesterday's practice (default on).
 - `daily_emails`: recipient (kind `parent` or `consent`, id), the day covered, status (`queued`, `sent`, `skipped_empty`, `failed`), sent at. Unique per recipient and day. See `docs/plan-daily-email.md`.
+
+## Learn first (owner, 2026-12-30)
+
+- `tracks.learn_state`, `learn_part`, `learn_unlocked_part`; `topics.learn_part`; `exams.learn_part`: where a track is in Learn first (rules §9g).
+- `topic_lessons`: one per topic: the lesson, its picture, the learner's answers to its two checks, and when it was done. Deleted with the track or topic.

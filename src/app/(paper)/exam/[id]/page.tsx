@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ExamPaper } from "@/components/exam/ExamPaper";
 import { requirePractice } from "@/server/auth/current";
 import { getPaper, rushGuard, startExam } from "@/server/exams";
+import { learnGate } from "@/server/learnFirst";
 import { examGate } from "@/server/missingPieces";
 
 export const metadata: Metadata = { title: "Exam · owlrnd" };
@@ -19,6 +20,9 @@ export default async function ExamPage({ params }: { params: Promise<{ id: strin
   // The missing piece (owner, 2026-12-02): a waiting exam opens the lesson instead.
   const gate = await examGate(student.id, id);
   if (gate) redirect(`/missing-piece/${gate}`);
+  // Learn first (owner, 2026-12-30): the exam waits for the part's lessons.
+  const lessons = await learnGate(student.id, id);
+  if (lessons) redirect(`/learn/${lessons}`);
   // A fact from history now comes while the paper is marked (owner, 2026-12-12), on the marking page.
   if (!(await startExam(student.id, id))) redirect("/today");
   // Just started: it started now (rules §5a times the paper from its start).

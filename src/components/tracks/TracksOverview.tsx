@@ -153,7 +153,7 @@ export function TracksOverview({ audience, studentId: ownId, list, hasDraft, cre
                 </svg>
               </span>
               <p>
-                <strong>{live.length === 1 ? "First track created." : "Track created."}</strong> {words.firstExamWhere}
+                <strong>{live.length === 1 ? "First track created." : "Track created."}</strong> {live[0]?.learn ? words.firstExamWhere.replace("Its first exam is", "Its first lessons are").replace("its first exam", "its first lessons") : words.firstExamWhere}
               </p>
             </div>
           )}

@@ -15,6 +15,7 @@ import { sampleVisuals } from "@/content/visuals/samples";
 import { rules } from "@/config/rules";
 import type { TestSheet } from "@/domain/testPrep";
 import type { WriteTestSheetInput } from "./writeTestSheet";
+import type { WriteLessonsInput, WrittenLesson } from "./writeLessons";
 import type { Fact, WriteFactsInput } from "./writeFacts";
 import type { LongQuestion } from "@/domain/checkpoint";
 import type { LongAnswerToMark, MarkedLongAnswer, WriteLongQuestionsInput } from "./checkpoint";
@@ -309,6 +310,30 @@ export async function fakeMarkLongAnswers(answers: LongAnswerToMark[]): Promise<
       pointsMet,
       readFromPhoto: a.photos.length ? `Working read from ${a.photos.length} photo${a.photos.length === 1 ? "" : "s"}.` : null,
       feedback: pointsMet.every(Boolean) ? "" : "You explained part of it; add the missing steps.",
+    };
+  });
+}
+
+/** Learn first: a lesson per topic; the right option of every check is the first. */
+export async function fakeWriteLessons(input: WriteLessonsInput): Promise<WrittenLesson[]> {
+  return input.topics.map((t) => {
+    const q = (n: number, kind: string) => ({
+      question: `${kind} ${n} on ${t.name}?`,
+      options: [`Right ${n}`, `Wrong A ${n}`, `Wrong B ${n}`, `Wrong C ${n}`],
+      answer: 0,
+      why: ["That's it.", "Mixes it up.", "Mixes it up.", "Mixes it up."],
+    });
+    return {
+      topicKey: t.key,
+      picture: `A diagram of ${t.name}.`,
+      lesson: {
+        idea: `The main idea of ${t.name}.`,
+        explain: [`${t.name} starts from one simple fact.`, "Everything else follows from it."],
+        example: `You meet ${t.name} at home every day.`,
+        remember: ["The first thing.", "The second thing.", "The third thing."],
+        simpler: `Put more simply, ${t.name} is like sharing sweets.`,
+        checks: [1, 2].map((n) => ({ about: `Part ${n}`, first: q(n, "Check"), retry: q(n, "Another check") })),
+      },
     };
   });
 }

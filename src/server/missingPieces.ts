@@ -1,4 +1,5 @@
 import "server-only";
+import { learningNow } from "@/domain/learnFirst";
 import { and, asc, eq, inArray, isNull, lt, max, sql } from "drizzle-orm";
 import { rules } from "@/config/rules";
 import { holderRef } from "@/domain/accounts";
@@ -237,7 +238,8 @@ export async function missingPiecesJob(payload: unknown, ctx: JobContext = { att
     open = undefined;
   }
 
-  if (track.status !== "active") return { checked: false };
+  // Not while the basics are being taught (Learn first): misses are expected, and the lessons come first.
+  if (track.status !== "active" || exam.learnPart !== null || learningNow(track.learnState)) return { checked: false };
   const byTopic = await answersByTopic(learner.student.id, track.id);
   const checked = await db
     .select({ topicId: missingPieces.topicId, last: max(missingPieces.examNumber) })
@@ -446,7 +448,9 @@ export async function pieceGatesFor(studentId: string, trackIds: string[]): Prom
     .select()
     .from(missingPieces)
     .where(and(eq(missingPieces.studentId, studentId), inArray(missingPieces.trackId, trackIds), eq(missingPieces.status, "active")));
-  return new Map(rows.filter(pieceGates).map((p) => [p.trackId, { pieceId: p.id, note: p.lesson!.cardNote }]));
+  // A Learn first exam waits for its lessons only.
+  const learning = new Set((await db.select({ id: tracks.id, s: tracks.learnState }).from(tracks).where(inArray(tracks.id, trackIds))).filter((t) => learningNow(t.s)).map((t) => t.id));
+  return new Map(rows.filter((p) => pieceGates(p) && !learning.has(p.trackId)).map((p) => [p.trackId, { pieceId: p.id, note: p.lesson!.cardNote }]));
 }
 
 /**
@@ -455,11 +459,11 @@ export async function pieceGatesFor(studentId: string, trackIds: string[]): Prom
  */
 export async function examGate(studentId: string, examId: string): Promise<string | null> {
   const [e] = await db
-    .select({ trackId: exams.trackId, status: exams.status, number: exams.number, testPrepId: exams.testPrepId })
+    .select({ trackId: exams.trackId, status: exams.status, number: exams.number, testPrepId: exams.testPrepId, learnPart: exams.learnPart })
     .from(exams)
     .where(and(eq(exams.id, examId), eq(exams.studentId, studentId)));
-  // A test prep paper (owner, 2026-12-10) never waits for a missing piece.
-  if (!e || e.status !== "ready" || e.testPrepId) return null;
+  // A test prep paper (owner, 2026-12-10) never waits for a missing piece, nor does a Learn first exam.
+  if (!e || e.status !== "ready" || e.testPrepId || e.learnPart !== null) return null;
   const [p] = await db
     .select()
     .from(missingPieces)

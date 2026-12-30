@@ -1,3 +1,4 @@
+import { LearnLink, lessonsLine, partLine } from "@/components/learn/LearnBox";
 import { PieceButton, PieceNote } from "@/components/missingPiece/PieceButton";
 import { rules } from "@/config/rules";
 import type { Metadata } from "next";
@@ -117,7 +118,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 const examLine = (t: StudentTrack) =>
   t.exam?.checkpoint
     ? `${t.exam.questionCount > t.exam.written ? `${t.exam.questionCount} questions · ` : ""}${t.exam.written} written ${t.exam.written === 1 ? "answer" : "answers"} · about ${rules.checkpoint.minutes} minutes`
-    : `${t.exam?.questionCount ?? 10} questions${t.testDate ? ` · ${t.testLabel ?? "test"} on ${formatTestDate(t.testDate)}` : ""}`;
+    : `${t.exam?.questionCount ?? 10} ${t.learn ? "easier questions on what you've learned" : "questions"}${t.testDate ? ` · ${t.testLabel ?? "test"} on ${formatTestDate(t.testDate)}` : ""}`;
 
 /** "Exam 8 in this track", or "Exam 8 · checkpoint" (owner, 2026-12-12). */
 const examHeading = (t: StudentTrack) => (t.exam?.checkpoint ? `Exam ${t.exam.number} · checkpoint` : `Exam ${t.exam!.number} in this track`);
@@ -224,15 +225,18 @@ function Today({
   // Test prep (owner, 2026-12-10) sits with the other exams, one card per track from its first round until the
   // learner marks it completed after full marks (owner, 2026-12-11).
   const preps = tracks.filter((t) => testPrepOnToday(t.testPrepState));
-  if (suggestions.length === 0 && preps.length === 0) return <CaughtUp tracks={tracks} selfManaged={selfManaged} w={w} decks={decks} />;
+  // Learn first (owner, 2026-12-30): lessons to read before the next exam, always shown beside the suggestions.
+  const lessons = tracks.filter((t) => t.status === "active" && t.learn?.step === "lessons");
+  if (suggestions.length === 0 && preps.length === 0 && lessons.length === 0) return <CaughtUp tracks={tracks} selfManaged={selfManaged} w={w} decks={decks} />;
   // One list, the most recently active track first (owner, 2026-12-10); the first card gets the filled button.
   const cards = byLastActive([
     ...suggestions.map((t) => ({ kind: "exam" as const, t, lastActiveAt: t.lastActiveAt })),
     ...preps.map((t) => ({ kind: "prep" as const, t, lastActiveAt: t.lastActiveAt })),
+    ...lessons.map((t) => ({ kind: "learn" as const, t, lastActiveAt: t.lastActiveAt })),
     ...tracks.filter((t) => t.preparing).map((t) => ({ kind: "writing" as const, t, lastActiveAt: t.lastActiveAt })),
   ]);
   const first = cards.findIndex(
-    (c) => c.kind === "exam" || (c.kind === "prep" && (c.t.testPrepPaper || (c.t.testPrepNext && !c.t.testPrepNext.failed) || c.t.testPrepState?.step === "full_marks")),
+    (c) => c.kind === "exam" || c.kind === "learn" || (c.kind === "prep" && (c.t.testPrepPaper || (c.t.testPrepNext && !c.t.testPrepNext.failed) || c.t.testPrepState?.step === "full_marks")),
   );
   return (
     <section aria-labelledby="suggested">
@@ -267,6 +271,21 @@ function Today({
                 <PractiseButton trackId={t.id} trackName={t.name} deck={decks.get(t.id)} className="h-[52px] w-full px-3 text-base" />
               </div>
             </li>
+          ) : kind === "learn" ? (
+            <li key={`learn-${t.id}`} className="card relative flex flex-col overflow-hidden">
+              <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
+              <div>
+                <TrackTag name={t.name} colorIndex={t.colorIndex} />
+                <span className="ml-2 inline-flex items-center rounded-full bg-brand/10 px-2.5 py-0.5 text-[13px] font-semibold text-brand">Learn first</span>
+              </div>
+              <p className="mt-4 text-sm text-ink-muted">{partLine(t.learn!)}</p>
+              <h3 className="text-[21px] leading-snug">{t.name}</h3>
+              <p className="mb-5 mt-1 text-ink-muted">{lessonsLine(t.learn!)}</p>
+              <div className="mt-auto flex flex-col gap-2.5">
+                <LearnLink trackId={t.id} trackName={t.name} learn={t.learn!} primary={i === first} className="h-[52px] w-full text-base" />
+                <PractiseButton trackId={t.id} trackName={t.name} deck={decks.get(t.id)} className="h-[52px] w-full px-3 text-base" />
+              </div>
+            </li>
           ) : kind === "prep" ? (
             <TestPrepCard key={`prep-${t.id}`} t={t} primary={i === first} selfManaged={selfManaged} />
           ) : (
@@ -275,9 +294,9 @@ function Today({
               <div>
                 <TrackTag name={t.name} colorIndex={t.colorIndex} />
               </div>
-              <p className="mt-4 text-sm text-ink-muted">Exam {t.examsTaken + 1} in this track</p>
+              <p className="mt-4 text-sm text-ink-muted">{t.learn?.step === "writing" ? partLine(t.learn) : `Exam ${t.examsTaken + 1} in this track`}</p>
               <h3 className="text-[21px] leading-snug">{t.name}</h3>
-              <Preparing className="mt-auto pt-5" label="Exam being prepared" note="Usually ready within a minute. It appears here by itself." hold={t.hold} viewer={selfManaged ? "holder" : "child"} />
+              <Preparing className="mt-auto pt-5" label={t.learn?.step === "writing" ? "Lessons being prepared" : "Exam being prepared"} note={t.learn?.step === "writing" ? "Usually ready within two minutes. They appear here by themselves." : "Usually ready within a minute. It appears here by itself."} hold={t.hold} viewer={selfManaged ? "holder" : "child"} />
             </li>
           ),
         )}
@@ -401,7 +420,7 @@ function TestPrepCard({ t, primary, selfManaged }: { t: StudentTrack; primary: b
 }
 
 const statusOf = (t: StudentTrack, w: Words) =>
-  t.status === "paused" ? w.paused : t.status === "goal_reached" ? "Goal reached" : t.exam ? "Exam ready" : t.hold ? "Your next exam is on hold" : "Your next exam is being prepared";
+  t.status === "paused" ? w.paused : t.status === "goal_reached" ? "Goal reached" : t.learn?.step === "basics_done" ? "Basics done · waiting for class" : t.exam ? "Exam ready" : t.hold ? "Your next exam is on hold" : "Your next exam is being prepared";
 
 function CaughtUp({ tracks, selfManaged, w, decks }: { tracks: StudentTrack[]; selfManaged: boolean; w: Words; decks: Map<string, DeckCount> }) {
   // A new track whose first exam isn't written yet: say so, rather than "all caught up".

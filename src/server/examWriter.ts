@@ -23,6 +23,8 @@ import { sampleTrack } from "@/content/samples";
 import { assignAngles, assignAnglesFast, isAngle, wantsHarder, type Angle } from "@/domain/angles";
 import { coverageOf } from "@/domain/goals";
 import { checkpointDue, shortenPlan, writtenSlots, type LongQuestion, type WrittenSlot } from "@/domain/checkpoint";
+import { learnExamPlan } from "@/domain/learnFirst";
+import { askForLessons, learnExamContext } from "./learnFirst";
 import { shortMarking, subjectStyleOf } from "@/domain/subjectStyle";
 
 const RETRIES_PER_EXAM = 2;
@@ -155,6 +157,17 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
       await db.update(tracks).set({ nextExam: "ready", nextExamHold: null }).where(eq(tracks.id, trackId));
       return;
     }
+    // Learn first (owner, 2026-12-30): once the basics are done, no exams until the chapter is taught in class.
+    if (track.learnState === "basics_done") {
+      await db.update(tracks).set({ nextExam: "none", nextExamHold: null }).where(eq(tracks.id, trackId));
+      return;
+    }
+    const learn = track.learnState === "learning" ? await learnExamContext(track) : null;
+    // The part's lessons come first; writing them asks for this exam again.
+    if (track.learnState === "learning" && !learn) {
+      await askForLessons(trackId, track.learnPart);
+      return;
+    }
     const learner = await loadLearner(track.studentId);
     if (!learner) return;
     const { student, holder } = learner;
@@ -167,14 +180,18 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
       console.info(`[owlrnd consent] exam for track ${trackId} postponed until consent; retry ${retryAt.toISOString()}`);
       return;
     }
-    const tps = await db.select().from(topics).where(eq(topics.trackId, trackId)).orderBy(asc(topics.position));
+    const allTopics = await db.select().from(topics).where(eq(topics.trackId, trackId)).orderBy(asc(topics.position));
+    // While learning, only what has been taught so far.
+    const tps = learn ? allTopics.filter((t) => learn.topicIds.includes(t.id)) : allTopics;
     // No topics (the track was deleted meanwhile, or never got any): nothing to write.
     if (!tps.length) return;
     const keyed = tps.map((t, i) => ({ key: `T${i + 1}`, id: t.id, name: t.name, description: t.description, revisionOnly: t.revisionOnly }));
     const topicKeys = keyed.map((t) => t.key);
     const next = await planNextExam(trackId, track.studentId, keyed);
-    const { avoid, avoidByExam, endGame } = next;
-    let plan = next.plan;
+    const { avoid, avoidByExam } = next;
+    const endGame = !learn && next.endGame;
+    const keyOf = (id: string) => keyed.find((t) => t.id === id)!.key;
+    let plan = learn ? learnExamPlan(learn.fresh.map(keyOf), learn.earlier.map((e, i) => ({ ...e, key: keyOf(learn.earlierIds[i]!) }))) : next.plan;
 
     /** AI cost controls before any AI call: over the holder's daily limit or allowance, or the monthly budget, try again later. */
     const holdIfBlocked = async () => {
@@ -192,12 +209,12 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
     const audience = student.type === "self_managed" ? ("learner" as const) : ("parent" as const);
     const level = student.type === "self_managed" ? `a learner preparing on their own for the exam in "${track.name ?? ""}"` : formatClass(student.className);
     let materialText: string | null = null;
-    const material = async () => (materialText ??= await trackMaterial(trackId));
+    const material = async () => (materialText ??= `${learn ? `[Lessons the student has just had: ask only what these teach]\n${learn.taught}\n\n` : ""}${await trackMaterial(trackId)}`);
 
     // A checkpoint (owner, 2026-12-12): its written answers are written first. If the AI can't be used now or fails,
     // the paper is an ordinary one instead, so the learner is never kept waiting for it.
     let long: LongQuestion[] = [];
-    if (next.checkpoint && !sample && !(await examWriteBlocked(holder))) {
+    if (next.checkpoint && !learn && !sample && !(await examWriteBlocked(holder))) {
       try {
         const slots = next.checkpoint.slots;
         long = await withAiContext({ purpose: "write_exam", holder: holderRef(holder), studentId: student.id }, async () =>
@@ -213,6 +230,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
     // pool. Picking needs no AI, so it goes ahead even with the allowance used up; only writing more waits. The first
     // pool write waits until exam 1 has been taken and marked (here, when exam 2 is asked for), so a learner who never
     // comes back costs no more than before (measured 2026-11-18: a pool costs the same per question as a paper).
+    // Learn first exams are written for the lessons just read, so they skip the pool too.
     // A track set to "fresh" (owner, 2026-11-18) skips the pool: each exam is written by the AI as before.
     let fromPool: WrittenQuestion[] | null = null;
     let topUp = false;
@@ -220,7 +238,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
     const writtenOnly = long.length > 0 && !plan.length;
     if (writtenOnly) {
       fromPool = [];
-    } else if (!sample && track.questionMode === "fresh") {
+    } else if (!sample && (learn || track.questionMode === "fresh")) {
       if (await holdIfBlocked()) return;
     } else if (!sample) {
       let { pool, recentGroups } = await loadPool(trackId);
@@ -276,6 +294,16 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
     if (!written.length && !writtenOnly) throw new Error(`write_exam: nothing written for track ${trackId}`);
 
     await db.transaction(async (tx) => {
+      // Learn first may have been switched on or off meanwhile: this paper is then the wrong kind, so write another. And
+      // never a second open exam, when two jobs wrote one at the same time.
+      const [still] = await tx.select({ state: tracks.learnState, part: tracks.learnPart }).from(tracks).where(eq(tracks.id, trackId)).for("update");
+      if (!still) return;
+      const [already] = await tx.select({ id: exams.id }).from(exams).where(and(eq(exams.trackId, trackId), isNull(exams.testPrepId), inArray(exams.status, ["ready", "in_progress"]))).limit(1);
+      if (already) return;
+      if (still.state !== track.learnState || still.part !== track.learnPart) {
+        await enqueue("write_exam", { trackId }, { tx });
+        return;
+      }
       // The next free number: test prep papers (owner, 2026-12-10) take numbers too.
       const [{ n } = { n: 0 }] = await tx.select({ n: sql<number>`coalesce(max(${exams.number}), 0)::int` }).from(exams).where(eq(exams.trackId, trackId));
       // Pool questions already have rows; the sample bank's and the AI's papers are saved now.
@@ -323,7 +351,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
             )
             .returning({ id: questions.id })
         : [];
-      const [exam] = await tx.insert(exams).values({ studentId: track.studentId, trackId, number: n + 1, status: "ready", endGame, checkpoint: longRows.length > 0 }).returning();
+      const [exam] = await tx.insert(exams).values({ studentId: track.studentId, trackId, number: n + 1, status: "ready", endGame, checkpoint: longRows.length > 0, learnPart: learn ? track.learnPart : null }).returning();
       await tx.insert(examQuestions).values([...inserted, ...longRows].map((q, i) => ({ examId: exam!.id, questionId: q.id, position: i + 1 })));
       // Pictures for the paper's questions (shown under wrong answers once marked); old pool questions are drawn now.
       if (!sample) {

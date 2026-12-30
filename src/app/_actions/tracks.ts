@@ -43,9 +43,9 @@ export async function sendTurn(studentId: string, form: FormData): Promise<TurnR
 export type CreateResult = { ok: true; trackId: string; messages: ChatMessage[]; preview: StoredPreview } | { ok: false; error: string };
 
 /** "Create track". */
-export async function createTrack(studentId: string): Promise<CreateResult> {
+export async function createTrack(studentId: string, learnFirst = false): Promise<CreateResult> {
   const { actor } = await requireActor();
-  const res = await tracks.createTrackFromDraft(actor, studentId);
+  const res = await tracks.createTrackFromDraft(actor, studentId, { learnFirst: learnFirst === true });
   if (!res.ok) return res;
   const chat = await tracks.getTrackChat(actor, studentId, res.trackId);
   // No revalidatePath here: it would re-render this chat page, which would then no longer count the new track as

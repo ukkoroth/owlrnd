@@ -1,3 +1,5 @@
+import { LearnFirstButton, TaughtButton } from "@/components/learn/LearnActions";
+import { LearnBox, LearnLink } from "@/components/learn/LearnBox";
 import { PieceButton, PieceNote } from "@/components/missingPiece/PieceButton";
 import type { Metadata } from "next";
 import { examButtonLabel } from "@/domain/endGame";
@@ -26,6 +28,9 @@ export const dynamic = "force-dynamic";
 const statusLine = (t: StudentTrack) => {
   if (t.status === "paused") return "Paused by your parent";
   if (t.status === "goal_reached") return "Goal reached. Well done!";
+  if (t.learn?.step === "basics_done") return "Basics done";
+  if (t.learn?.step === "lessons") return "Lessons ready";
+  if (t.learn?.step === "writing") return "Lessons being prepared";
   const test = t.testDate ? ` · ${t.testLabel ?? "test"} on ${formatTestDate(t.testDate)}` : "";
   return (t.exam ? (t.exam.status === "in_progress" ? "Exam in progress" : "Next exam ready") : "Next exam being prepared") + test;
 };
@@ -41,7 +46,7 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
     const { created } = await searchParams;
     return (
       <>
-        {tracks.some((t) => t.status === "active" && !t.readyExam && t.nextExam !== "failed" && !t.nextExamHold) && <RefreshWhileWaiting />}
+        {tracks.some((t) => t.status === "active" && !t.readyExam && t.learn?.step !== "lessons" && t.learn?.step !== "basics_done" && t.nextExam !== "failed" && !t.nextExamHold) && <RefreshWhileWaiting />}
         <TracksOverview audience={{ kind: "learner" }} studentId={student.id} list={tracks} hasDraft={!!draft} created={!!created} timeZone={student.timeZone} decks={decks} />
         {tracks.length > 0 && (
           <div className="mt-3">
@@ -100,7 +105,11 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                       <NeedsWork topics={t.topics} />
                     </div>
                     <div className="mt-4">
-                      <GoalProgress threshold={t.goalThreshold} runLength={t.goalRunLength} progress={t.goalProgress} reached={t.status === "goal_reached"} topics={t.topics} coverage={coverageOf(t)} />
+                      {t.learn ? (
+                        <LearnBox learn={t.learn} />
+                      ) : (
+                        <GoalProgress threshold={t.goalThreshold} runLength={t.goalRunLength} progress={t.goalProgress} reached={t.status === "goal_reached"} topics={t.topics} coverage={coverageOf(t)} />
+                      )}
                     </div>
                     {t.testPrepReady && <ReadyLine ready={t.testPrepReady} timeZone={student.timeZone} className="mt-4" />}
                     <DeckLine deck={decks.get(t.id)} timeZone={student.timeZone} reached={t.status === "goal_reached"} />
@@ -112,6 +121,10 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                           <p className="text-ink-muted">Waiting for new topics from your parent</p>
                           <TestPrepButton trackId={t.id} trackName={t.name} className="h-12 px-5" />
                         </>
+                      ) : t.learn?.step === "lessons" ? (
+                        <LearnLink trackId={t.id} trackName={t.name} learn={t.learn} from="tracks" className="h-12 px-5" />
+                      ) : t.learn?.step === "basics_done" ? (
+                        <p className="text-ink-muted">No new exams until this has been taught in class</p>
                       ) : t.piece ? (
                         <>
                           <PieceNote note={t.piece.note} />
@@ -122,7 +135,7 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                           {examButtonLabel({ number: t.exam.number, started: t.exam.status === "in_progress", endGame: t.exam.endGame, checkpoint: t.exam.checkpoint })}
                         </ExamLink>
                       ) : (
-                        <Preparing label={`${t.examsTaken === 0 ? "Your first exam" : `Exam ${t.examsTaken + 1}`} is being prepared…`} note="Usually ready within a minute. This page updates by itself." hold={t.hold} viewer="child" />
+                        <Preparing label={t.learn?.step === "writing" ? "Your lessons are being prepared…" : `${t.examsTaken === 0 ? "Your first exam" : `Exam ${t.examsTaken + 1}`} is being prepared…`} note="Usually ready within a minute. This page updates by itself." hold={t.hold} viewer="child" />
                       )}
                       <PractiseButton trackId={t.id} trackName={t.name} deck={decks.get(t.id)} from="tracks" className="h-12 px-5" />
                       {(decks.get(t.id)?.total ?? 0) > 0 && (
@@ -130,6 +143,8 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                           Flashcards
                         </Link>
                       )}
+                      {t.status === "active" && t.learn && <TaughtButton trackId={t.id} studentId={student.id} trackName={t.name} basicsDone={t.learn.step === "basics_done"} />}
+                      {t.canLearnFirst && <LearnFirstButton trackId={t.id} studentId={student.id} trackName={t.name} />}
                     </div>
                   </li>
                 ))}

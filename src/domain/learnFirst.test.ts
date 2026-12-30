@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import { answerLesson, assignParts, basicsDone, checkView, initialLessonState, learnExamPlan, learnGoalStatus, lessonOver, partSizes, topicLessonProblems, type TopicLesson } from "./learnFirst";
+
+const q = (question: string, answer: number) => ({ question, options: ["a", "b", "c", "d"], answer, why: ["w0", "w1", "w2", "w3"] });
+const lesson = (over: Partial<TopicLesson> = {}): TopicLesson => ({
+  idea: "Idea",
+  explain: ["One.", "Two."],
+  example: "Example",
+  remember: ["1", "2", "3"],
+  simpler: "Simpler",
+  checks: [
+    { about: "A", first: q("A1", 1), retry: q("A2", 2) },
+    { about: "B", first: q("B1", 0), retry: q("B2", 3) },
+  ],
+  ...over,
+});
+
+describe("Learn first: parts", () => {
+  it("splits topics into parts of at most three, as even as possible", () => {
+    expect(partSizes(12)).toEqual([3, 3, 3, 3]);
+    expect(partSizes(10)).toEqual([3, 3, 2, 2]);
+    expect(partSizes(4)).toEqual([2, 2]);
+    expect(partSizes(1)).toEqual([1]);
+    expect(partSizes(0)).toEqual([]);
+  });
+  it("numbers later topics after the parts there are", () => {
+    expect(assignParts(4)).toEqual([1, 1, 2, 2]);
+    expect(assignParts(2, 5)).toEqual([5, 5]);
+  });
+});
+
+describe("Learn first: a lesson's checks", () => {
+  it("right first time ends the check; a miss brings one more question, then the learner moves on", () => {
+    const l = lesson();
+    let s = initialLessonState(l);
+    s = answerLesson(l, s, 0, 1)!;
+    expect(answerLesson(l, s, 0, 1)).toBeNull(); // over
+    s = answerLesson(l, s, 1, 2)!;
+    expect(lessonOver(l, s)).toBe(false);
+    s = answerLesson(l, s, 1, 0)!; // wrong again: moves on all the same
+    expect(lessonOver(l, s)).toBe(true);
+    expect(answerLesson(l, s, 1, 3)).toBeNull();
+  });
+  it("refuses choices that aren't there", () => {
+    const l = lesson();
+    for (const [slot, choice] of [[0, 4], [0, -1], [0, 0.5], [2, 0]] as const) expect(answerLesson(l, initialLessonState(l), slot, choice)).toBeNull();
+  });
+  it("never sends the right option before the answer", () => {
+    const c = lesson().checks[0]!;
+    expect(checkView(c, []).asked).toEqual([{ question: "A1", options: ["a", "b", "c", "d"], result: null }]);
+    const missed = checkView(c, [0]);
+    expect(missed.asked[0]!.result).toEqual({ chose: 0, rightIndex: 1, why: "w0" });
+    expect(missed.asked[1]!.result).toBeNull();
+    expect(missed).toMatchObject({ over: false, missedFirst: true });
+  });
+  it("refuses a lesson the AI got wrong", () => {
+    expect(topicLessonProblems(lesson())).toEqual([]);
+    expect(topicLessonProblems(lesson({ remember: ["1"] }))).toHaveLength(1);
+    expect(topicLessonProblems(lesson({ simpler: " " }))).toHaveLength(1);
+    expect(topicLessonProblems(lesson({ explain: ["x".repeat(2000)] }))).toHaveLength(1);
+    const same = { ...q("A1", 1), options: ["a", "a", "c", "d"] };
+    expect(topicLessonProblems(lesson({ checks: [{ about: "A", first: same, retry: q("A2", 1) }, lesson().checks[1]!] }))).toHaveLength(1);
+  });
+});
+
+describe("Learn first: the easier exam", () => {
+  const count = (plan: { topicKey: string }[], keys: string[]) => plan.filter((s) => keys.includes(s.topicKey)).length;
+  it("is mostly multiple choice, all easier, multiple choice first", () => {
+    const plan = learnExamPlan(["a", "b", "c"], []);
+    expect(plan).toHaveLength(10);
+    expect(plan.every((s) => s.easier)).toBe(true);
+    const mcq = plan.filter((s) => s.type === "multiple_choice").length;
+    expect(mcq).toBeGreaterThanOrEqual(6);
+    expect(plan.slice(0, mcq).every((s) => s.type === "multiple_choice")).toBe(true);
+    for (const k of ["a", "b", "c"]) expect(count(plan, [k])).toBeGreaterThanOrEqual(3);
+  });
+  it("puts most on the new part, and the rest on earlier topics not right yet first", () => {
+    const plan = learnExamPlan(["d", "e"], [{ key: "a", right: true, answered: 3 }, { key: "b", right: false, answered: 3 }, { key: "c", right: true, answered: 4 }, { key: "x", right: false, answered: 0 }]);
+    expect(count(plan, ["d", "e"])).toBe(6);
+    expect(count(plan, ["b"])).toBe(1);
+    expect(count(plan, ["x"])).toBe(1);
+    expect(count(plan, ["a", "b", "c", "x"])).toBe(4);
+  });
+  it("reaches every topic still to get right when practising after the last part", () => {
+    const earlier = Array.from({ length: 12 }, (_, i) => ({ key: `t${i}`, right: i > 2, answered: 2 }));
+    const plan = learnExamPlan([], earlier);
+    expect(plan).toHaveLength(10);
+    for (const k of ["t0", "t1", "t2"]) expect(count(plan, [k])).toBe(1);
+  });
+});
+
+describe("Learn first: basics done", () => {
+  it("needs two exams at 5 or more and every topic right once", () => {
+    expect(basicsDone({ goodExams: 2, topicsRight: 12, topicsTotal: 12 })).toBe(true);
+    expect(basicsDone({ goodExams: 1, topicsRight: 12, topicsTotal: 12 })).toBe(false);
+    expect(basicsDone({ goodExams: 4, topicsRight: 11, topicsTotal: 12 })).toBe(false);
+    expect(basicsDone({ goodExams: 2, topicsRight: 0, topicsTotal: 0 })).toBe(false);
+  });
+  it("says how far it is", () => {
+    expect(learnGoalStatus({ goodExams: 3, topicsRight: 7, topicsTotal: 12 })).toBe("2 of 2 exams · 7 of 12 topics right");
+  });
+});

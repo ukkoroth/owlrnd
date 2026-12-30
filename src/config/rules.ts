@@ -276,6 +276,26 @@ export const rules = {
     minutes: 15,
   },
 
+  /**
+   * Learn first (owner, 2026-12-30; docs/plan-learn-first.md): a chapter not taught in class yet is taught in parts of a
+   * few topics, each followed by an easier exam. The aim is a basic to average understanding, so its goal is low.
+   */
+  learnFirst: {
+    enabled: true,
+    topicsPerPart: 3,
+    checksPerTopic: 2,
+    /** The exam after a part: its length, how much is multiple choice, and how much is on the part just taught. */
+    questions: 10,
+    multipleChoiceShare: 0.7,
+    newPartShare: 0.6,
+    /** "Basics done": this many exams at `threshold` or more, and every topic answered right once. */
+    goal: { threshold: 5, exams: 2 },
+    /** About how long a part's lessons take, shown on the card. */
+    minutesPerPart: 10,
+    /** A topic's explanation, characters in all. */
+    maxExplain: 900,
+  },
+
   /** §2 Tracks */
   track: {
     maxTopics: 12,

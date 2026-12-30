@@ -1,3 +1,4 @@
+import { learnInfoFor } from "@/server/learnFirst";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/Breadcrumb";
@@ -31,7 +32,7 @@ export default async function ExamHistoryPage({ params }: { params: Promise<{ id
         track={track}
         exams={exams}
         strengths={strengths}
-        timeZone={student.timeZone}
+        timeZone={student.timeZone} learn={(await learnInfoFor([trackId])).get(trackId)}
       />
     </>
   );

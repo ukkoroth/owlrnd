@@ -1,3 +1,4 @@
+import type { LearnState, LessonState, TopicLesson } from "@/domain/learnFirst";
 import { sql } from "drizzle-orm";
 import { boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 import type { StoredPreview, StoredUpdate } from "@/domain/tracks";
@@ -177,7 +178,7 @@ export const signInFailures = pgTable(
 
 // ── AI cost controls ────────────────────────────────────────────────────────
 
-export const aiPurpose = pgEnum("ai_purpose", ["track_chat", "track_update", "write_exam", "mark_answers", "write_flashcards", "write_pool", "draw_visuals", "find_missing_piece", "write_test_prep", "write_test_sheet", "write_facts", "pick_fact_picture"]);
+export const aiPurpose = pgEnum("ai_purpose", ["track_chat", "track_update", "write_exam", "mark_answers", "write_flashcards", "write_pool", "draw_visuals", "find_missing_piece", "write_test_prep", "write_test_sheet", "write_facts", "pick_fact_picture", "write_lessons"]);
 
 /**
  * One row per Claude call, with its estimated cost. The family link is cleared if the account is deleted, so the
@@ -323,6 +324,12 @@ export const tracks = pgTable(
      * note when the textbook words it differently. Null on older tracks: read from the track name (domain/subjectStyle).
      */
     subjectStyle: text("subject_style").$type<SubjectStyle>(),
+    /** Learn first (owner, 2026-12-30; domain/learnFirst.ts): null on an ordinary track. */
+    learnState: text("learn_state").$type<LearnState>(),
+    /** The part being taught, from 1. */
+    learnPart: integer("learn_part").notNull().default(0),
+    /** A parent opened the exam of this part (and earlier ones) without its lessons. */
+    learnUnlockedPart: integer("learn_unlocked_part").notNull().default(0),
   },
   (t) => [index("tracks_student_idx").on(t.studentId, t.status)],
 );
@@ -339,6 +346,8 @@ export const topics = pgTable(
     position: integer("position").notNull(),
     addedInMessageId: uuid("added_in_message_id"),
     revisionOnly: boolean("revision_only").notNull().default(false),
+    /** Learn first: the part that teaches this topic, from 1; null when it isn't taught here. */
+    learnPart: integer("learn_part"),
   },
   (t) => [index("topics_track_idx").on(t.trackId, t.position)],
 );
@@ -518,6 +527,8 @@ export const exams = pgTable(
     testPrepKind: text("test_prep_kind").$type<"practice" | "mock">(),
     /** A checkpoint (owner, 2026-12-12): the paper ends with written answers (rules.checkpoint). */
     checkpoint: boolean("checkpoint").notNull().default(false),
+    /** An easier exam after lessons (Learn first, owner 2026-12-30): the part it follows. Never counts towards the normal goal. */
+    learnPart: integer("learn_part"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     startedAt: timestamp("started_at", { withTimezone: true }),
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
@@ -867,6 +878,33 @@ export const missingPieces = pgTable(
     index("missing_pieces_topic_idx").on(t.topicId, t.examNumber),
     uniqueIndex("missing_pieces_one_active").on(t.trackId).where(sql`status = 'active'`),
   ],
+);
+
+/**
+ * Learn first (owner, 2026-12-30): one short lesson per topic, written a part at a time, with the learner's answers to
+ * its two checks.
+ */
+export const topicLessons = pgTable(
+  "topic_lessons",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    trackId: uuid("track_id")
+      .notNull()
+      .references(() => tracks.id, { onDelete: "cascade" }),
+    topicId: uuid("topic_id")
+      .notNull()
+      .references(() => topics.id, { onDelete: "cascade" }),
+    lesson: jsonb("lesson").$type<TopicLesson>().notNull(),
+    /** Its picture, or null when none helps. */
+    scene: jsonb("scene").$type<Scene>(),
+    /** When the picture was drawn, or found not to help; null while still to do. */
+    pictureDoneAt: timestamp("picture_done_at", { withTimezone: true }),
+    state: jsonb("state").$type<LessonState>().notNull(),
+    /** Both checks over: the topic is learned. */
+    doneAt: timestamp("done_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("topic_lessons_topic_unique").on(t.topicId), index("topic_lessons_track_idx").on(t.trackId)],
 );
 
 // ── Daily email to parents (owner, 2026-12-17; docs/plan-daily-email.md) ─────────

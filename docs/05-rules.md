@@ -270,6 +270,19 @@ Every few exams, a short true story from history behind one of the paper's topic
 - To hand it in, at least 1 of the 2 must be answered, and at least a minute must have passed for each written answer (`rules.rushGuard.minSecondsPerWritten`).
 - If the written answers can't be written (AI limits or an error), the paper is an ordinary one. Written answers are never reused from the question pool, made into flashcards or used in test prep.
 
+## §9g Learn first *(owner, 2026-12-30; docs/plan-learn-first.md)*
+
+For a chapter not taught in class yet: the track teaches its key ideas before it examines them. The aim is a basic to average understanding, not full marks. Settings in `rules.learnFirst`.
+
+- **Turning it on.** Creating a track asks "Has this been taught in class?" (a self-managed learner: "Have you been taught this already?"). "Not yet" starts it with lessons. A running track has "Teach me this first" (parent: "Teach this first"), once per track; an exam waiting unstarted is replaced, one already started is finished first, and scores so far stay. The learner may use it too (permission `learnFirst`).
+- **Parts.** The topics are split in track order into parts of at most 3, as even as possible. Topics added later become further parts; if the basics were done, learning starts again with them.
+- **A lesson per topic** (AI §13): the main idea, a short explanation, a picture where one helps, an everyday example and three things to remember. Then two quick checks, marked on the server. A miss shows why, the idea again in simpler words and one more question; after a second miss the learner moves on. Checks never affect scores, points or topic strength.
+- **An easier exam after each part.** 10 questions, about 70% multiple choice, a step easier than usual, only on topics taught so far: about 6 on the new part, the rest on earlier topics, those not answered right yet first. No checkpoints (§9f), end-game or missing piece (§9b). It waits until every lesson of its part is done; a parent can open it without them (`unlockMissingPiece`), the learner can't.
+- **The next part opens** when that exam is marked, whatever the score. After the last part, more easier exams follow until the goal.
+- **"Basics done":** 5 / 10 or more in two of these exams (not necessarily in a row), and every topic answered right at least once in them. The track then waits, with no new exams.
+- **"Taught in class now"** (parent or learner, at any time) starts normal exams and the track's normal goal. Learn first exams never count towards the normal goal; their answers do count for topic strength (§4) and points (§8). The lessons stay readable.
+- **Daily email:** the stages "Learning the basics" and "Basics done", and the topics learned that day. A day with lessons only counts as practice.
+
 ## §10 Permissions
 
 From 0.2 the full table, with self-managed learners, is editions §2.3, enforced by one policy (`src/domain/permissions.ts`). For a parent and a parent-managed student it matches the table below.

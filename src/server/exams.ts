@@ -2,6 +2,7 @@ import "server-only";
 import { languageOf } from "@/domain/subjectStyle";
 import type { Scene } from "@/domain/visualScene";
 import { examGate, pieceGatesFor } from "./missingPieces";
+import { learnGate, learnInfoFor, type LearnInfo } from "./learnFirst";
 import { and, asc, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { rules } from "@/config/rules";
 import { submitBlock, type RushGuard, type SubmitBlock } from "@/domain/rushGuard";
@@ -38,12 +39,16 @@ export type StudentTrack = {
   /** The latest exam started or handed in on the track, test prep rounds included: Today's cards are in this order. */
   lastActiveAt: Date | null;
   weakTopics: number;
+  /** Learn first (owner, 2026-12-30), while it is on. While its lessons wait to be read, `exam` is null. */
+  learn: LearnInfo | null;
   /** The track's colour (domain/trackColors.ts). */
   colorIndex: number;
   /** The next exam is being written in the background (a running track with no exam waiting, not failed). */
   preparing: boolean;
   /** While preparing: why the writing is postponed (e.g. the AI allowance is used up), or null. */
   hold: ExamHold | null;
+  /** "Teach me this first" can be asked for: a running track that hasn't been through it. */
+  canLearnFirst: boolean;
   /** The next exam to take (ready) or to continue (in progress). overallNumber is set once it has started. */
   exam: {
     id: string;
@@ -90,6 +95,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
   const scores = await recentScores(ids);
   const gates = await pieceGatesFor(studentId, ids);
   const prepStates = await testPrepStates(ids);
+  const learning = await learnInfoFor(ids);
   const exs = await db
     .select({
       id: exams.id,
@@ -115,7 +121,9 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
   return rows.map((t) => {
     // Test prep papers (owner, 2026-12-10) are not the track's exams: they have their own page.
     const mine = exs.filter((e) => e.trackId === t.id && !e.testPrepId);
-    const open = mine.find((e) => e.status === "in_progress") ?? mine.find((e) => e.status === "ready");
+    const learn = learning.get(t.id) ?? null;
+    const lessonsFirst = learn?.step === "lessons" || learn?.step === "basics_done";
+    const open = lessonsFirst ? undefined : (mine.find((e) => e.status === "in_progress") ?? mine.find((e) => e.status === "ready"));
     const done = mine.filter((e) => e.submittedAt);
     const ts = strengths.get(t.id) ?? [];
     // An open test prep round (only on a finished track; a new test prep starts only once none is open).
@@ -140,7 +148,9 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
       lastActiveAt: lastActive(exs.filter((e) => e.trackId === t.id)),
       weakTopics: ts.filter((x) => x.strength === "needs_work").length,
       colorIndex: t.colorIndex,
-      preparing: t.status === "active" && !open && t.nextExam !== "failed",
+      learn,
+      canLearnFirst: rules.learnFirst.enabled && t.status === "active" && !t.learnState && !t.sampleKey,
+      preparing: t.status === "active" && !open && !lessonsFirst && t.nextExam !== "failed",
       hold: t.nextExamHold,
       exam: open
         ? {
@@ -310,6 +320,8 @@ export async function startExam(studentId: string, examId: string) {
     if (row.trackStatus !== (row.testPrepId ? "goal_reached" : "active")) return false;
     // The missing piece (owner, 2026-12-02): the exam waits until the lesson's four checks are right.
     if (await examGate(studentId, examId)) return false;
+    // Learn first (owner, 2026-12-30): the exam waits for the part's lessons.
+    if (await learnGate(studentId, examId)) return false;
     // Starting fixes the exam's overall number: the learner's nth exam on owlrnd (owner, 2026-11-16). One start at
     // a time per learner, so two exams can't get the same number.
     await db.transaction(async (tx) => {

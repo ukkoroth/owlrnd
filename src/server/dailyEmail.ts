@@ -1,3 +1,4 @@
+import { learnInfoFor } from "./learnFirst";
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { and, asc, desc, eq, gte, inArray, isNotNull, lt, max, sql, sum } from "drizzle-orm";
@@ -24,7 +25,7 @@ import { coverageOf } from "@/domain/goals";
 import { todayIn } from "@/domain/tracks";
 import type { PrepKind } from "@/domain/testPrep";
 import { db } from "./db";
-import { consentRequests, dailyEmails, exams, flashcardSessions, jobs, missingPieces, parents, pointsEvents, students, topicResults, topics, tracks } from "./db/schema";
+import { consentRequests, dailyEmails, exams, flashcardSessions, jobs, missingPieces, parents, pointsEvents, students, topicResults, topics, tracks, topicLessons } from "./db/schema";
 import { emailSender } from "./email";
 import { env } from "./env";
 import type { JobContext } from "./jobs/worker";
@@ -115,12 +116,14 @@ async function loadRecipient(kind: RecipientKind, id: string): Promise<Recipient
 
 type ExamRow = typeof exams.$inferSelect;
 const examLabelShort = (e: Pick<ExamRow, "number" | "testPrepRound">) => (e.testPrepRound ? `R${e.testPrepRound}` : String(e.number));
-const stageOf = (e: Pick<ExamRow, "endGame" | "testPrepRound" | "testPrepKind">) => examStage({ endGame: e.endGame, testPrepRound: e.testPrepRound, testPrepKind: (e.testPrepKind ?? null) as PrepKind | null });
+const stageOf = (e: Pick<ExamRow, "endGame" | "testPrepRound" | "testPrepKind" | "learnPart">) => examStage({ endGame: e.endGame, learnPart: e.learnPart, testPrepRound: e.testPrepRound, testPrepKind: (e.testPrepKind ?? null) as PrepKind | null });
 
 function stageChange(from: Stage, to: Stage, e: ExamRow): string {
   const at = e.testPrepRound ? `round ${e.testPrepRound}` : `exam ${e.number}`;
   if (to === "test_prep" && from !== "mock_test") return `Started test prep at ${at}`;
   if (to === "mock_test") return `Moved to the mock test at ${at}`;
+  if (to === "learning") return `Started learning the basics at ${at}`;
+  if (from === "learning") return `Basics taught: normal exams from ${at}`;
   if (to === "end_game") return `Moved to the end-game at ${at}`;
   return `Back to ${STAGE_NAMES[to].toLowerCase()} at ${at}`;
 }
@@ -169,33 +172,42 @@ async function childDay(r: Recipient, learner: Learner, day: string): Promise<Ch
     .from(flashcardSessions)
     .where(and(eq(flashcardSessions.studentId, learner.id), isNotNull(flashcardSessions.finishedAt), inDay(flashcardSessions.finishedAt)));
   const upNext = await upNextFor(learner.id);
+  // Learn first (owner, 2026-12-30): topics whose lessons were done in the day.
+  const learned = await db
+    .select({ trackId: topicLessons.trackId, name: topics.name, at: topicLessons.doneAt })
+    .from(topicLessons)
+    .innerJoin(topics, eq(topics.id, topicLessons.topicId))
+    .innerJoin(tracks, eq(tracks.id, topicLessons.trackId))
+    .where(and(eq(tracks.studentId, learner.id), isNotNull(topicLessons.doneAt), inDay(topicLessons.doneAt)))
+    .orderBy(asc(topicLessons.doneAt));
 
-  if (!dayExams.length && !sessions.length) {
+  if (!dayExams.length && !sessions.length && !learned.length) {
     const [lastExam] = await db.select({ at: max(exams.submittedAt) }).from(exams).where(and(eq(exams.studentId, learner.id), lt(exams.submittedAt, end)));
     const [lastCards] = await db.select({ at: max(flashcardSessions.finishedAt) }).from(flashcardSessions).where(and(eq(flashcardSessions.studentId, learner.id), lt(flashcardSessions.finishedAt, end)));
     const last = [lastExam?.at, lastCards?.at].filter((d): d is Date => !!d).sort((a, b) => b.getTime() - a.getTime())[0];
     return { name: learner.name, tracks: [], points: 0, upNext, lastPractised: last ? longDay(todayIn(r.timeZone, last)) : null, tracksUrl };
   }
 
-  const trackIds = [...new Set([...dayExams.map((e) => e.trackId), ...sessions.map((s) => s.trackId)])];
+  const trackIds = [...new Set([...dayExams.map((e) => e.trackId), ...sessions.map((s) => s.trackId), ...learned.map((l) => l.trackId)])];
   const trackRows = await db
     .select()
     .from(tracks)
     .where(and(inArray(tracks.id, trackIds), inArray(tracks.status, ["active", "paused", "goal_reached"])));
   // Order: the track practised first in the day comes first.
   const firstSeen = (id: string) => {
-    const e = dayExams.find((x) => x.trackId === id)?.submittedAt ?? sessions.find((s) => s.trackId === id)?.finishedAt ?? end;
+    const e = dayExams.find((x) => x.trackId === id)?.submittedAt ?? sessions.find((s) => s.trackId === id)?.finishedAt ?? learned.find((l) => l.trackId === id)?.at ?? end;
     return e.getTime();
   };
   trackRows.sort((a, b) => firstSeen(a.id) - firstSeen(b.id));
   const ids = trackRows.map((t) => t.id);
 
-  const [morning, night, now, preps, spans] = await Promise.all([
+  const [morning, night, now, preps, spans, learning] = await Promise.all([
     topicStrengths(learner.id, ids, db, start),
     topicStrengths(learner.id, ids, db, end),
     topicStrengths(learner.id, ids),
     testPrepStates(ids),
     examSpans(learner.id, dayExams.map((e) => e.id)),
+    learnInfoFor(ids),
   ]);
   const writing = new Map(spans.map((s) => [s.id!, examWritingTime(s)]));
 
@@ -238,6 +250,7 @@ async function childDay(r: Recipient, learner: Learner, day: string): Promise<Ch
       goalRunLength: t.goalRunLength ?? rules.goal.defaultRunLength,
       goalThreshold: t.goalThreshold ?? rules.goal.defaultThreshold,
       testPrep: preps.get(t.id) ?? null,
+      learn: learning.get(t.id) ?? null,
     };
     const stage = currentStage(input);
 
@@ -283,7 +296,7 @@ async function childDay(r: Recipient, learner: Learner, day: string): Promise<Ch
         .filter((x) => x.strength === "needs_work" && (missed.get(x.id)?.size ?? 0) > 0)
         .map((x) => ({ name: x.name, missedIn: missed.get(x.id)!.size, askedIn: asked.get(x.id)?.size ?? 0 })),
       goal:
-        t.status === "active" && active.length
+        t.status === "active" && !input.learn && active.length
           ? {
               progress: t.goalProgress,
               runLength: input.goalRunLength,
@@ -296,6 +309,7 @@ async function childDay(r: Recipient, learner: Learner, day: string): Promise<Ch
           : null,
       flashcards: dayCards.length ? { sessions: dayCards.length, cards: dayCards.reduce((n, s) => n + s.cardsSeen, 0), gotIt: dayCards.reduce((n, s) => n + s.gotIt, 0) } : null,
       missingPiece: pieceLines,
+      learned: learned.filter((l) => l.trackId === t.id).map((l) => l.name),
     });
   }
 

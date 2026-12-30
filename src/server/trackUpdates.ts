@@ -1,4 +1,6 @@
 import "server-only";
+import { learningNow } from "@/domain/learnFirst";
+import { assignLearnParts } from "./learnFirst";
 import { coverageOf } from "@/domain/goals";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, max } from "drizzle-orm";
 import { formatClass } from "@/domain/identity";
@@ -195,6 +197,12 @@ export async function updateTrack(input: { trackId: string; mode: UpdateMode; up
       update: { ...u, applied: true },
       createdAt: new Date(Math.max(Date.now(), (lastMsg?.at.getTime() ?? 0) + 1)),
     });
+
+    // Learn first (owner, 2026-12-30): new topics are taught too, in parts after the ones there are.
+    if (mode !== "restart" && learningNow(t!.learnState)) {
+      const firstNew = await assignLearnParts(trackId, tx);
+      if (firstNew && t!.learnState === "basics_done") await tx.update(tracks).set({ learnState: "learning", learnPart: firstNew }).where(eq(tracks.id, trackId));
+    }
 
     // A test prep paper not yet handed in ends with the restart: the track runs again (owner, 2026-12-10).
     if (mode === "restart") await tx.delete(exams).where(and(eq(exams.trackId, trackId), isNotNull(exams.testPrepId), inArray(exams.status, ["ready", "in_progress"])));

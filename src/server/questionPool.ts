@@ -1,4 +1,5 @@
 import "server-only";
+import { learningNow } from "@/domain/learnFirst";
 import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { holderRef } from "@/domain/accounts";
 import { formatClass } from "@/domain/identity";
@@ -173,6 +174,8 @@ export async function writePoolJob(payload: unknown) {
   const { trackId } = payload as { trackId: string };
   const [track] = await db.select().from(tracks).where(eq(tracks.id, trackId));
   if (!track || track.status === "draft" || track.status === "archived" || track.sampleKey || track.questionMode === "fresh") return;
+  // Learn first writes its own exams; the pool is filled once normal exams start.
+  if (learningNow(track.learnState)) return;
   const learner = await loadLearner(track.studentId);
   if (!learner) return;
   let postponed: "budget" | "allowance" | "consent" | null = null;
