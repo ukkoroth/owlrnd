@@ -75,6 +75,7 @@ test("How it works has its own page, with every study linked; the landing page k
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: /Rank-ready/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "Read the method and the science behind it" })).toHaveAttribute("href", "/how-it-works");
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(["How it works", "Sign in", /Get (started|access)/]);
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "How it works" }).click();
   await expect(page).toHaveURL(/\/how-it-works$/);
   await expect(page.getByRole("heading", { level: 1, name: "Exam-ready, in fewer exams." })).toBeVisible();

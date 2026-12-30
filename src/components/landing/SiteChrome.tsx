@@ -28,12 +28,6 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
           <Link href="/how-it-works" className={navLink}>
             How it works
           </Link>
-          <Link href={`${base}#flashcards`} className={navLink}>
-            Flashcards
-          </Link>
-          <Link href={`${base}#packages`} className={navLink}>
-            Packages
-          </Link>
           <Link href="/sign-in" className={navLink}>
             Sign in
           </Link>
