@@ -43,7 +43,7 @@ The rest of sign-up follows the chosen path:
 - There is one sign-in page at owlrnd.com/sign-in, with the field **"Email or username"**. Parents and self-managed learners use their email; parent-managed learners use the username the parent gave them.
 - The 6-digit code (rules §1) goes to whoever controls the account: the learner's own email for self-managed learners, and the parent's email for a parent and their children.
 - After sign-in, the app opens the right home screen for the role. A parent goes to **Your students**, and a learner (either kind) goes to the **Exams** dashboard.
-- The landing page is the **Rank-ready** page for self-managed learners. Nothing in the header or the first screen mentions parents. Lower down, a **For parents** section ("Setting this up for your child?", `#parents`) leads to sign-up with **For my child** already chosen, and the footer links to it. Share owlrnd.com/#parents with parents directly.
+- The landing page leads with the method, "Exam-ready, in fewer exams.", for school students and exam aspirants *(owner, 2026-12-30; was the Rank-ready page)*. Nothing in the header or the first screen mentions parents. Lower down, a **For parents** section ("Setting this up for your child?", `#parents`) leads to sign-up with **For my child** already chosen, and the footer links to it. Share owlrnd.com/#parents with parents directly.
 
 ### 2.3 Permissions
 

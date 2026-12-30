@@ -70,3 +70,14 @@ test("the package request form is limited per network address", async ({ browser
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Too many attempts from your network");
   await ctx.close();
 });
+
+test("the landing page leads with the method and links every study it cites (owner, 2026-12-30)", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Exam-ready, in fewer exams." })).toBeVisible();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "The science" }).click();
+  await expect(page).toHaveURL(/#science$/);
+  const science = page.locator("#science");
+  await expect(science.getByRole("listitem")).toHaveCount(6);
+  for (const a of await science.getByRole("link").all()) expect(await a.getAttribute("href")).toMatch(/^https:\/\//);
+  await expect(science).toContainText("not owlrnd itself");
+});

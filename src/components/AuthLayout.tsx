@@ -9,7 +9,7 @@ export const LEARNER_STEPS = ["Create your account", "Choose your exam or a pack
 
 type Props =
   | { variant: "tagline"; children: ReactNode }
-  /** sm-1a "Who is this account for?": the Rank-ready headline. */
+  /** sm-1a "Who is this account for?": the landing page's headline. */
   | { variant: "rank"; children: ReactNode }
   /** A headline and one paragraph (sm-1f, the parent's consent page). */
   | { variant: "message"; headline: ReactNode; lead: ReactNode; children: ReactNode }
@@ -37,12 +37,12 @@ export function AuthLayout(props: Props) {
           ) : props.variant === "rank" ? (
             <>
               <p className="text-[56px] font-semibold leading-[1.08] tracking-tight">
-                Rank-ready,
+                Exam-ready, in
                 <br />
-                every day.
+                fewer exams.
               </p>
               <p className="mt-6 max-w-[420px] text-[17px] leading-relaxed text-sidebar-muted">
-                Short, exam-style tests written for you, marked straight away, and built from what you got wrong last time.
+                Short exams built from your last result, that stop when every topic is mastered.
               </p>
             </>
           ) : props.variant === "tagline" ? (

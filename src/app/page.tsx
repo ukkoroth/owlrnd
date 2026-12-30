@@ -4,10 +4,10 @@ import { Landing } from "@/components/landing/Landing";
 import { getCurrentUser, homeFor } from "@/server/auth/current";
 
 // Landing hand-off of 2026-11-16, docs/03-behaviour.md (Metadata).
-const title = "owlrnd: rank-ready, every day";
+const title = "owlrnd: exam-ready, in fewer exams";
 const description =
-  "Pick your exam, attach the syllabus or your notes, and owlrnd writes exam-style tests for you, marks them, and builds every new test from what you got wrong on the last one.";
-const image = { url: "/brand/owlrnd-og-image-1200x630.png", width: 1200, height: 630, alt: "owlrnd: rank-ready, every day" };
+  "owlrnd finds what a student can't do yet, teaches what's missing, builds each short exam from the last result, and stops when every topic is mastered.";
+const image = { url: "/brand/owlrnd-og-image-1200x630.png", width: 1200, height: 630, alt: "owlrnd: exam-ready, in fewer exams" };
 
 export const metadata: Metadata = {
   title,

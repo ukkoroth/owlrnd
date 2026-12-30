@@ -10,7 +10,7 @@ test("M1 done-when: a parent signs up, verifies, signs out and signs back in wit
   try {
     // Signed out, "/" is the landing page. Sign-up "For my child" makes a parent account.
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: /Rank-ready/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /Exam-ready/ })).toBeVisible();
     await page.goto("/sign-up?for=child");
 
     await page.getByLabel("Your name").fill("Atticus Finch");

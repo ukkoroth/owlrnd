@@ -1,13 +1,25 @@
 # owlrnd
 
-Short, paper-style practice exams that adapt between exams, with flashcards in between. Learners preparing for an exam set up their own practice tracks; parents can set them up for school-age children, who just practise.
+Exam-ready, in fewer exams. owlrnd finds the gaps, teaches what's missing, builds each short, paper-style exam from the last result, and stops when every topic is mastered, with flashcards in between. Learners preparing for an exam set up their own practice tracks; parents can set them up for school-age children, who just practise.
+
+## The method
+
+1. **Learn it first, if it's new.** Chapters not taught in class yet start with short lessons and easier exams.
+2. **One paper to find the gaps.** The first exam is spread across the chapter.
+3. **Every paper is built from the last.** Most questions go to weak or untested topics; a missed question comes back in new words, a right one doesn't come back.
+4. **Prove it.** A topic is mastered once the student has recalled it, applied it and explained it.
+5. **Short end-game, then stop.** Papers shrink to the last few topics, and the track stops at its goal.
+
+It draws on research into [practice testing](https://source.washu.edu/2006/03/repeated-testtaking-better-for-retention-than-repeated-studying/), [mixed practice](https://ies.ed.gov/use-work/awards/efficacy-study-interleaved-mathematics-practice), [overlearning](https://digitalcommons.usf.edu/psy_facpub/1770/), [spacing](https://pubmed.ncbi.nlm.nih.gov/16719566/), [feedback](https://pubmed.ncbi.nlm.nih.gov/18491500/) and [mastery learning](https://doi.org/10.3102/00346543060002265). Those studies tested the methods, not owlrnd itself. The exact rules are in [`docs/05-rules.md`](docs/05-rules.md).
+
+## Project documents
 
 - **Brief and rules:** [`CLAUDE.md`](CLAUDE.md), [`docs/`](docs/) (`05-rules.md` is the source of truth), [`screens/`](screens/), [`mockups/`](mockups/)
 - **Build plan and progress:** [`PLAN.md`](PLAN.md)
 
 ## Screenshots
 
-![The owlrnd landing page: "Rank-ready, every day."](docs/images/landing.png)
+![The owlrnd landing page: "Exam-ready, in fewer exams."](docs/images/landing.png)
 
 <table>
   <tr>
