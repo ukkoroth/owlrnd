@@ -20,11 +20,28 @@ test("a track not taught in class yet starts with lessons; the exam opens after 
   try {
     await signInFully(page, parent.email, parent.password, parent.email, /\/students$/);
     await page.goto(`/students/${studentId}/tracks/new`);
+    // The question is there from the start; the starter for an untaught chapter answers it, and a reload keeps it.
+    await expect(page.getByRole("radio", { name: "Yes" })).toBeChecked();
+    if (shots) await page.screenshot({ path: "tmp/screenshots/new-track-panel/built-start.png" });
+    await page.getByRole("button", { name: "A chapter not taught in class yet" }).click();
+    await expect(page.getByRole("radio", { name: "Not yet" })).toBeChecked();
+    await page.reload();
+    await expect(page.getByRole("radio", { name: "Not yet" })).toBeChecked();
+    await page.getByRole("radio", { name: "Yes" }).check();
+    const info = page.getByRole("button", { name: "What Yes and Not yet mean" });
+    await info.hover();
+    await expect(page.getByRole("tooltip")).toContainText("Not yet: short lessons, then easier exams.");
+    await page.mouse.move(0, 0);
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
     await say(page, "Chemistry chapter 4: covalent bonds, carbon chains, saturated compounds and functional groups.");
     await expect(page.getByRole("main")).toContainText("Chemistry: Covalent bonds");
     await say(page, "Looks good.");
     await expect(page.getByRole("radio", { name: "Yes" })).toBeChecked();
     await page.getByRole("radio", { name: /Not yet/ }).check();
+    await expect(page.getByText(/First the basics: 5 \/ 10 in 2 exams/)).toBeVisible();
+    await info.hover();
+    if (shots) await page.screenshot({ path: "tmp/screenshots/new-track-panel/built-info.png" });
+    await page.mouse.move(0, 0);
     await shot(page, "1-create", false);
     await page.getByRole("button", { name: "Create track" }).click();
     await expect(page.getByText("It starts with the basics")).toBeVisible();

@@ -13,6 +13,8 @@ type Props = {
   onSend: (form: FormData) => Promise<string | null>;
   placeholder: string;
   starters?: readonly (readonly [string, string])[];
+  /** A starter was pressed (its label). */
+  onStarter?: (label: string) => void;
   /** Hide the message box (after the track is created or updated). */
   closed?: boolean;
   error?: string | null;
@@ -24,12 +26,15 @@ type Props = {
  * Files can also be dragged from the computer and dropped anywhere on the page; the message box lights up while they
  * are held over it. Photos are resized in the browser before upload; a failed turn keeps the parent's text and files.
  */
-export function ChatThread({ greeting, messages, onSend, placeholder, starters, closed, error: outerError }: Props) {
+export function ChatThread({ greeting, messages, onSend, placeholder, starters, onStarter, closed, error: outerError }: Props) {
   const [text, setText] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pendingTurn, setPendingTurn] = useState<{ text: string; labels: string[] } | null>(null);
   const [sending, startSending] = useTransition();
+  // Files are being prepared, or a message and its files are on their way: the box takes no typing (owner, 2026-12-30).
+  const [adding, setAdding] = useState(false);
+  const busy = adding || sending;
   const textRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -41,10 +46,21 @@ export function ChatThread({ greeting, messages, onSend, placeholder, starters, 
     if (!list?.length) return;
     const all = Array.from(list);
     const usable = all.filter(isPhotoOrPdf);
-    setError(usable.length < all.length ? "Only photos and PDFs can be added. The other files were left out." : null);
-    if (!usable.length) return;
-    const resized = await Promise.all(usable.map((f) => resizeImage(f, rules.chat.imageMaxEdgePx)));
-    setFiles((prev) => [...prev, ...resized].slice(0, rules.chat.maxFilesPerMessage));
+    const max = rules.chat.maxFilesPerMessage;
+    const problems = [
+      usable.length < all.length ? "Only photos and PDFs can be added. The other files were left out." : "",
+      files.length + usable.length > max ? `You can add up to ${max} files at a time. The rest were left out: send these first, then add more.` : "",
+    ].filter(Boolean);
+    setError(problems.join(" ") || null);
+    const fits = usable.slice(0, Math.max(0, max - files.length));
+    if (!fits.length) return;
+    setAdding(true);
+    try {
+      const resized = await Promise.all(fits.map((f) => resizeImage(f, rules.chat.imageMaxEdgePx)));
+      setFiles((prev) => [...prev, ...resized].slice(0, max));
+    } finally {
+      setAdding(false);
+    }
   };
 
   // Drag and drop: the whole page takes files while the message box is open, so a near miss doesn't make the browser
@@ -52,7 +68,7 @@ export function ChatThread({ greeting, messages, onSend, placeholder, starters, 
   const [dragging, setDragging] = useState(false);
   const addFilesRef = useRef(addFiles);
   addFilesRef.current = addFiles;
-  const canDrop = !closed && !sending;
+  const canDrop = !closed && !busy;
   useEffect(() => {
     if (!canDrop) {
       setDragging(false);
@@ -97,7 +113,7 @@ export function ChatThread({ greeting, messages, onSend, placeholder, starters, 
   }, [canDrop]);
 
   const send = () => {
-    if (sending || (!text.trim() && !files.length)) return;
+    if (busy || (!text.trim() && !files.length)) return;
     const fd = new FormData();
     fd.set("message", text);
     files.forEach((f) => fd.append("files", f));
@@ -134,6 +150,7 @@ export function ChatThread({ greeting, messages, onSend, placeholder, starters, 
                   className="btn-outline min-h-touch px-4 text-sm"
                   onClick={() => {
                     setText(template);
+                    onStarter?.(label);
                     textRef.current?.focus();
                   }}
                 >
@@ -188,7 +205,8 @@ export function ChatThread({ greeting, messages, onSend, placeholder, starters, 
           <textarea
             id="chat-message"
             ref={textRef}
-            value={text}
+            value={sending ? "" : text}
+            disabled={busy}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
@@ -198,8 +216,8 @@ export function ChatThread({ greeting, messages, onSend, placeholder, starters, 
             }}
             rows={2}
             maxLength={4000}
-            placeholder={placeholder}
-            className="w-full resize-y rounded bg-page/60 px-4 py-3 text-[16px] placeholder:text-ink-muted focus:outline-none"
+            placeholder={sending ? "Wait for owlrnd AI to answer…" : adding ? "Adding your files…" : placeholder}
+            className="w-full resize-y disabled:cursor-not-allowed disabled:resize-none disabled:bg-pale-2 rounded bg-page/60 px-4 py-3 text-[16px] placeholder:text-ink-muted focus:outline-none"
           />
           {/* While a turn is being read, its files show in the pending message above, not here,
               and no more can be added; they come back only if the turn fails. */}
@@ -216,16 +234,17 @@ export function ChatThread({ greeting, messages, onSend, placeholder, starters, 
             </ul>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            {!sending && (
+            {!busy && (
               <>
                 <FileButton label="Attach file" accept="image/*,application/pdf" onFiles={addFiles} icon={<PaperclipIcon />} />
                 <FileButton label="Take photo" accept="image/*" capture onFiles={addFiles} icon={<CameraIcon />} />
               </>
             )}
-            <button type="submit" className="btn-primary ml-auto px-8" disabled={sending || (!text.trim() && !files.length)}>
+            <button type="submit" className="btn-primary ml-auto px-8" disabled={busy || (!text.trim() && !files.length)}>
               Send
             </button>
           </div>
+          <p className="mt-2.5 text-[13px] text-ink-muted">Up to {rules.chat.maxFilesPerMessage} files at a time: photos or PDFs.</p>
         </form>
       )}
     </section>
@@ -335,7 +354,7 @@ export function PanelRows({ rows, needed = [] }: { rows: [string, string | null]
  * the window; its details scroll inside it while the title and the main button stay in view.
  */
 export const SIDE_CARD = "card flex flex-col p-5 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)]";
-export const SIDE_CARD_BODY = "min-h-0 flex-1 overflow-y-auto overscroll-contain lg:-mr-2 lg:pr-2";
+export const SIDE_CARD_BODY = "side-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain lg:-mr-2 lg:pr-2";
 /** The card's footer (its main button): pinned to the window's bottom edge while the card runs past it. */
 export const SIDE_CARD_FOOT = "shrink-0 bg-card lg:sticky lg:bottom-0 lg:-mb-5 lg:pb-5";
 

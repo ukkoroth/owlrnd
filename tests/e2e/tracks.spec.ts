@@ -31,13 +31,17 @@ test("M3 done-when: a parent creates a track from a description and photos, agre
     await expect(page.getByRole("list", { name: "Files to send" }).getByRole("listitem")).toHaveCount(2);
     await chatSend(page, "Physics unit test on 2099-11-20. Chapter 12: Ohm's law, resistors in series and resistors in parallel.");
     await expect(page.getByText("owlrnd AI is reading…")).toBeVisible();
+    // Nothing can be typed until the files are up and the AI has answered (owner, 2026-12-30).
+    await expect(page.getByLabel("Message")).toBeDisabled();
     // While the AI reads, no more files can be added and the sent files leave the message box.
     await expect(page.getByRole("button", { name: "Attach file" })).toHaveCount(0);
     await expect(page.getByRole("list", { name: "Files to send" })).toHaveCount(0);
     await expect(page.getByText(/I can create a track called "Physics: Ohm's law"/)).toBeVisible();
     await expect(page.getByRole("list", { name: "Attached" })).toContainText("Page 141");
     await expect(preview(page)).toContainText("Physics: Ohm's law");
-    await expect(preview(page)).toContainText("Ohm's law, Resistors in series, Resistors in parallel");
+    await expect(preview(page)).toContainText("3 topics");
+    await expect(preview(page).getByRole("listitem")).toContainText(["Ohm's law", "Resistors in series", "Resistors in parallel"]);
+    await expect(preview(page)).toContainText("2 files");
     await expect(preview(page)).toContainText("Fri 20 Nov");
     await expect(preview(page)).toContainText("8 / 10 or better in 3 exams in a row");
     // Name, topics and goal are in: Create track works now (owner, 2026-11-16), though the chat can go on.
@@ -205,7 +209,11 @@ for (const v of [
         page,
         "Physics unit test on 2099-11-20. Chapter 12: Ohm's law, resistors in series, resistors in parallel, electric power, heating effect of current, electric energy, resistivity, conductors and insulators, potential difference, electric current, circuit diagrams and ammeters.",
       );
-      await expect(preview(page)).toContainText("and 7 more (12 in all)");
+      // Every topic is listed; on a laptop the details scroll inside the card (owner, 2026-12-30).
+      await expect(preview(page)).toContainText("12 topics");
+      await expect(preview(page).getByRole("listitem")).toHaveCount(12);
+      if (v.n === "laptop") expect(await preview(page).locator(".side-scroll").evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
+      if (process.env.PW_SHOTS) await page.screenshot({ path: `tmp/screenshots/new-track-panel/built-long-${v.n}.png`, fullPage: v.n === "phone" });
       const create = page.getByRole("button", { name: "Create track" }).locator("visible=true").first();
       await expect(create).toBeEnabled({ timeout: 15_000 });
       // Wherever the page is scrolled, a Create track button is on screen (the card's, or the phone's bottom bar).
@@ -225,3 +233,20 @@ for (const v of [
     }
   });
 }
+
+test("the message box says how many files fit, and says so when more are added (owner, 2026-12-30)", async ({ page }) => {
+  const { parent, studentId } = await createFamily();
+  try {
+    await signInFully(page, parent.email, parent.password, parent.email, /\/students$/);
+    await page.goto(`/students/${studentId}/tracks/new`);
+    await expect(page.getByText("Up to 10 files at a time: photos or PDFs.")).toBeVisible();
+    const pdf = (n: number) => ({ name: `page-${n}.pdf`, mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") });
+    await page.getByTestId("attach-file-input").setInputFiles(Array.from({ length: 12 }, (_, i) => pdf(i + 1)));
+    await expect(page.getByRole("list", { name: "Files to send" }).getByRole("listitem")).toHaveCount(10);
+    await expect(page.getByText(/You can add up to 10 files at a time/)).toBeVisible();
+    await expect(page.getByLabel("Message")).toBeEnabled();
+    if (process.env.PW_SHOTS) await page.screenshot({ path: "tmp/screenshots/new-track-panel/built-files.png", fullPage: true });
+  } finally {
+    await deleteParentByEmail(parent.email);
+  }
+});

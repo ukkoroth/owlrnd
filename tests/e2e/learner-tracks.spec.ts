@@ -73,7 +73,8 @@ test("M9 done-when (1): sign up For me → choose your exam → build a track fr
     await page.getByTestId("attach-file-input").setInputFiles(["tests/fixtures-files/page-142.png", "tests/fixtures-files/page-143.png"]);
     await chat(page, "JEE Physics on 2099-11-20. Chapter 12: Ohm's law, resistors in series and resistors in parallel.");
     const preview = page.getByRole("complementary", { name: "New track preview" });
-    await expect(preview).toContainText("Ohm's law, Resistors in series, Resistors in parallel");
+    await expect(preview).toContainText("3 topics");
+    await expect(preview.getByRole("listitem")).toContainText(["Ohm's law", "Resistors in series", "Resistors in parallel"]);
     await expect(preview).toContainText("Exam date");
     await chat(page, "Yes, looks good.");
     await expect(preview).toContainText("Ready");
