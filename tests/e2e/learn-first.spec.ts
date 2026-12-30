@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { closeDb, createFamily, deleteParentByEmail } from "../fixtures";
+import { closeDb, createFamily, createTrackWithExam, deleteParentByEmail, giveLessons } from "../fixtures";
 import { signInFully, signOut } from "./helpers";
 
 test.afterAll(closeDb);
@@ -91,6 +91,45 @@ test("a track not taught in class yet starts with lessons; the exam opens after 
     await page.getByRole("button", { name: /Taught in class now/ }).click();
     await page.getByRole("button", { name: "Start normal exams" }).click();
     await expect(page.getByRole("button", { name: /Taught in class now/ })).toHaveCount(0);
+  } finally {
+    await deleteParentByEmail(parent.email);
+  }
+});
+
+// Lessons for Hindi (owner, 2026-12-30): taught in English, with the Hindi marked as Hindi for screen readers.
+test("a Hindi lesson: the picture's words are drawn, and Hindi options are marked as Hindi", async ({ page }) => {
+  const { parent, student, studentId } = await createFamily();
+  const q = (question: string, options: string[], answer: number) => ({ question, options, answer, why: options.map(() => "रोटी is feminine, so the verb is खाई.") });
+  const checks = [
+    { about: "Verb with ने", first: q("राम ने रोटी ___।", ["खाया", "खाई", "खाए", "खाता"], 1), retry: q("सीता ने आम ___।", ["खाया", "खाई", "खाती", "खाते"], 0) },
+    { about: "Which word it follows", first: q("In राम ने रोटी खाई, which word does खाई match?", ["राम", "ने", "रोटी", "None of them"], 2), retry: q("In सीमा जाती है, which word does जाती match?", ["सीमा", "है", "ने", "None of them"], 0) },
+  ];
+  const lesson = {
+    idea: "With ने, the verb matches the object; without ने, it matches the doer.",
+    explain: ["Look at two sentences: राम ने रोटी खाई (Ram ate a roti) and राम ने आम खाया (Ram ate a mango). The doer is the same, but the verb changed.", "रोटी is feminine, so the verb is खाई. आम is masculine, so the verb is खाया."],
+    example: "मैंने किताब पढ़ी। (I read a book.) किताब is feminine, so the verb is पढ़ी.",
+    remember: ["With ने, the verb matches the कर्म (object).", "Without ने, it matches the कर्ता (doer).", "Look for ने first."],
+    simpler: "ने turns the verb away from the person and towards the thing.",
+    checks,
+  };
+  const word = (x: number, s: string) => ({ t: "text", at: [x, 90], s, size: 18 });
+  const scene = { size: [400, 150], alt: "An arrow from खाई to रोटी", steps: [{ caption: "रोटी is feminine, so the verb is खाई.", add: [word(70, "राम"), word(140, "ने"), word(220, "रोटी"), word(310, "खाई"), { t: "seg", a: [310, 65], b: [220, 65], color: "right", arrow: "end" }] }] };
+  try {
+    const { trackId } = await createTrackWithExam(studentId, { name: "Hindi: Vyakaran", topicNames: ["ने और क्रिया का मेल"] });
+    await giveLessons(trackId, [{ lesson, scene }]);
+    await signInFully(page, student.username, student.password, parent.email, /\/today$/);
+    await page.goto(`/learn/${trackId}`);
+    await expect(page.getByText("ने और क्रिया का मेल")).toHaveAttribute("lang", "hi");
+    await expect(page.getByRole("img", { name: "An arrow from खाई to रोटी" }).getByText("रोटी")).toBeVisible();
+    await shot(page, "10-hindi-lesson");
+    await page.getByRole("button", { name: "Next: two quick checks" }).click();
+    await expect(page.getByText("खाई", { exact: true }).first()).toHaveAttribute("lang", "hi");
+    // A question or option with English in it is read as English.
+    await expect(page.getByText("None of them")).not.toHaveAttribute("lang", /./);
+    await page.getByRole("button", { name: "B खाई" }).click();
+    await page.getByRole("button", { name: "C रोटी" }).click();
+    await shot(page, "11-hindi-checks");
+    await expect(page.getByRole("button", { name: "Finish this part" })).toBeEnabled();
   } finally {
     await deleteParentByEmail(parent.email);
   }

@@ -9,9 +9,13 @@ import { MathText } from "@/components/MathText";
 import { Preparing } from "@/components/Preparing";
 import { SceneStepper } from "@/components/visuals/SceneStepper";
 import type { AskedQuestion } from "@/domain/learnFirst";
+import { usesOwnScript } from "@/domain/subjectStyle";
 import type { LearnView, LessonView } from "@/server/learnFirst";
 
 const LETTERS = "ABCD";
+
+/** `lang` for a text wholly in the track's language ("राम ने रोटी खाई।"), so it is read out right; lessons mix it with English. */
+const langOf = (text: string, code?: string) => (code && usesOwnScript(code) && !/[a-z]/i.test(text) && /\p{L}/u.test(text) ? code : undefined);
 
 /**
  * Learn first (owner, 2026-12-30): a part's lessons one after another. Each topic is a page to read, then two quick
@@ -57,7 +61,7 @@ export function LearnPart({ view, back, from }: { view: LearnView; back: string;
       <main className="mx-auto max-w-[860px] px-4 pb-16 pt-9 md:px-6">
         {!end && lesson && !checking && (
           <section aria-labelledby="lesson-h">
-            <Kicker>{lesson.topicName}</Kicker>
+            <Kicker lang={langOf(lesson.topicName, view.language?.code)}>{lesson.topicName}</Kicker>
             <h1 id="lesson-h" className="mb-4 mt-1.5 text-[23px] leading-tight md:text-[28px]">
               <MathText text={lesson.lesson.idea} />
             </h1>
@@ -97,7 +101,7 @@ export function LearnPart({ view, back, from }: { view: LearnView; back: string;
 
         {!end && lesson && checking && (
           <section aria-labelledby="check-h">
-            <Kicker>{lesson.topicName}</Kicker>
+            <Kicker lang={langOf(lesson.topicName, view.language?.code)}>{lesson.topicName}</Kicker>
             <h1 id="check-h" className="mb-2 mt-1.5 text-[23px] leading-tight md:text-[28px]">
               Two quick checks
             </h1>
@@ -121,6 +125,7 @@ export function LearnPart({ view, back, from }: { view: LearnView; back: string;
                       <Question
                         id={`c${i}-${k}`}
                         q={q}
+                        lang={view.language?.code}
                         onChoose={async (choice) => {
                           const next = await answerLessonCheck(lesson.id, i, choice);
                           if (next) setAnswered((all) => ({ ...all, [lesson.id]: next }));
@@ -198,7 +203,7 @@ export function LearnPart({ view, back, from }: { view: LearnView; back: string;
   );
 }
 
-const Kicker = ({ children }: { children: React.ReactNode }) => <div className="text-[13px] font-bold uppercase tracking-[0.06em] text-ink-muted">{children}</div>;
+const Kicker = ({ children, lang }: { children: React.ReactNode; lang?: string }) => <div lang={lang} className="text-[13px] font-bold uppercase tracking-[0.06em] text-ink-muted">{children}</div>;
 
 function Nav({ back, next, nextLabel, disabled = false }: { back?: () => void; next: () => void; nextLabel: string; disabled?: boolean }) {
   return (
@@ -217,12 +222,12 @@ function Nav({ back, next, nextLabel, disabled = false }: { back?: () => void; n
   );
 }
 
-function Question({ id, q, onChoose }: { id: string; q: AskedQuestion; onChoose: (choice: number) => Promise<void> }) {
+function Question({ id, q, lang, onChoose }: { id: string; q: AskedQuestion; lang?: string; onChoose: (choice: number) => Promise<void> }) {
   const [pending, start] = useTransition();
   const right = q.result && q.result.chose === q.result.rightIndex;
   return (
     <div>
-      <p id={id} className="my-1.5 font-paper text-lg">
+      <p id={id} lang={langOf(q.question, lang)} className="my-1.5 font-paper text-lg">
         <MathText text={q.question} />
       </p>
       <div role="group" aria-labelledby={id}>
@@ -244,7 +249,7 @@ function Question({ id, q, onChoose }: { id: string; q: AskedQuestion; onChoose:
               >
                 {LETTERS[j]}
               </span>
-              <span>
+              <span lang={langOf(o, lang)}>
                 <MathText text={o} />
               </span>
             </button>

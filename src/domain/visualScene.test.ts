@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sampleVisuals } from "@/content/visuals/samples";
-import { checkScene, parseScene, polar, resolvePoint, type Scene } from "./visualScene";
+import { checkScene, labelProblems, parseScene, polar, resolvePoint, type Scene } from "./visualScene";
 
 const base = (): Scene => ({
   size: [400, 240],
@@ -67,5 +67,37 @@ describe("checkScene", () => {
     expect(errorsOf({ ...base(), script: "x" }).length).toBeGreaterThan(0);
     expect(parseScene("{nope")).toEqual({ ok: false, errors: ["the scene is not valid JSON"] });
     expect(parseScene(JSON.stringify(base())).ok).toBe(true);
+  });
+});
+
+describe("label length", () => {
+  const withText = (s: string) => ({ ...base(), steps: [{ caption: "A label.", add: [{ t: "text", at: [200, 100], s }] }] });
+  it("names the label that is too long, and doesn't count Hindi vowel signs", () => {
+    expect(errorsOf(withText("the verb matches the object"))[0]).toContain('"the verb matches the object" has 27');
+    const hindi = "सीमा ने मीठी रोटी खाई थी";
+    expect(hindi.length).toBeGreaterThan(20);
+    expect(errorsOf(withText(hindi))).toEqual([]);
+    expect(errorsOf(withText(" "))[0]).toContain("labels must be 1–24");
+  });
+});
+
+describe("labelProblems (lesson pictures, owner 2026-12-30)", () => {
+  const withItems = (...add: Scene["steps"][number]["add"]): Scene => ({ size: [460, 290], alt: "Idioms", steps: [{ caption: "Idioms.", add }] });
+
+  it("finds a label cut off at the edge, in Hindi too", () => {
+    expect(labelProblems(withItems({ t: "text", at: [30, 85], s: "नौ दो ग्यारह होना", size: 16 }))[0]).toContain("runs outside the frame");
+    expect(labelProblems(withItems({ t: "text", at: [30, 85], s: "नौ दो ग्यारह होना", size: 16, anchor: "start" }))).toEqual([]);
+    expect(labelProblems(withItems({ t: "text", at: [440, 85], s: "Governor-General", anchor: "start" }))).toHaveLength(1);
+  });
+
+  it("finds a filled box drawn over a label, and allows a box drawn first", () => {
+    const box = { t: "rect" as const, x: 270, y: 60, w: 175, h: 205, fill: "pale" as const };
+    const text = { t: "text" as const, at: [340, 85] as [number, number], s: "भाग जाना" };
+    expect(labelProblems(withItems(text, box))[0]).toContain('hides the text "भाग जाना"');
+    expect(labelProblems(withItems(box, text))).toEqual([]);
+  });
+
+  it("has nothing to say about the preview scenes", () => {
+    for (const v of sampleVisuals) expect(labelProblems(v.scene), v.key).toEqual([]);
   });
 });

@@ -452,7 +452,7 @@ export const rules = {
    * ignored, when the track has no stored style.
    */
   subjects: {
-    humanities: ["Geography", "History", "Civics", "History and civics", "Political science", "Economics", "Social studies", "Social science", "EVS", "Environmental studies", "Sociology"],
+    humanities: ["Geography", "History", "Civics", "History and civics", "Political science", "Economics", "Social", "Social studies", "Social science", "Social sciences", "SST", "EVS", "Environmental studies", "Sociology"],
     /**
      * Second languages (owner, 2026-12-26; docs/plan-second-language.md): written in the language itself; a question on a
      * form (spelling, gender, sandhi…) needs that form right, a question on meaning is marked for the idea. English is

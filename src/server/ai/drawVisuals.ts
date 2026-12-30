@@ -1,8 +1,9 @@
 import "server-only";
 import { rules } from "@/config/rules";
 import { sampleVisuals } from "@/content/visuals/samples";
-import { parseScene, type Scene } from "@/domain/visualScene";
+import { labelProblems, parseScene, type Scene } from "@/domain/visualScene";
 import { generateStructured } from "./client";
+import type { SubjectStyle } from "@/domain/subjectStyle";
 import { drawVisualsSchema } from "./schemas";
 import type { Audience } from "./voice";
 
@@ -22,6 +23,8 @@ export type DrawVisualsInput = {
   audience: Audience;
   trackName: string;
   level: string;
+  /** Lessons only: what suits a history or Hindi lesson differs from a science one. */
+  subjectStyle?: SubjectStyle;
   items: VisualItem[];
 };
 
@@ -44,7 +47,7 @@ export const SCENE_FORMAT = `The scene format (JSON text in "scene"):
   {"t":"hatch","a":p,"b":p,"side":1|-1} the hatching behind a mirror line.
   {"t":"angle","at":p,"from":deg,"to":deg,"r":radius,"label":"36°","lr":label distance,"la":label angle,"color"} an arc between two directions.
   {"t":"dot","at":p,"label":"F","dx","dy","color"}
-  {"t":"text","at":p,"s":"text","color","size":10–22,"anchor":"start"|"middle"|"end","bold":true}
+  {"t":"text","at":p,"s":"text","color","size":10–22,"anchor":"start"|"middle"|"end","bold":true} centred on "at" unless "anchor" says otherwise; later items cover earlier ones, so add a box before its text.
   {"t":"dim","a":p,"b":p,"label":"11 cm","color","lx","ly","anchor"} a measurement line with end ticks.
   {"t":"group","id":"fish","at":p,"about":[x,y],"opacity","items":[shapes drawn relative to "at"]} something that moves or turns.
   {"t":"move","id":group id,"by":[dx,dy],"dur":ms} {"t":"rotate","id":group id,"deg":degrees clockwise,"dur":ms} {"t":"fade","id":any id,"to":0–1}
@@ -79,7 +82,15 @@ Return one entry per item, in order, with its key.`;
  * Lessons of Learn first (owner, 2026-12-30): the learner is meeting the idea for the first time and the lesson's writer
  * has said what the picture should show, so the "return null for definitions" rule for marked papers doesn't apply.
  */
-const forLessons = (system: string) =>
+const LESSON_STYLE: Record<SubjectStyle, string> = {
+  science: "",
+  humanities: `- A humanities lesson: labelled boxes joined by arrows for causes and results, a timeline with evenly placed events in the right order, or before and after side by side. Draw no map, border, portrait, flag or emblem; for places, a chain of labelled boxes in the order things happened. Dates and names exactly as in the lesson.
+`,
+  language: `- A second-language lesson: words of the language in their own script, exactly as spelled in the lesson, at size 16 or more; captions in simple English. Write a sentence word by word, each word its own "text", with room between them, and an arrow just above the words from the word that changes to the word it follows. Put the English meaning under a word in "muted".
+`,
+};
+
+const forLessons = (system: string, style: SubjectStyle = "science") =>
   system
     .replace(/A picture is shown under a wrong answer[^.]*\. It explains the idea behind the answer/, "The items are short lessons on a topic new to the reader. The picture is shown inside the lesson, and explains its main idea")
     .replace(
@@ -91,7 +102,14 @@ const forLessons = (system: string) =>
 
 `,
     )
-    .replace(SLIP, "- Show only what is true: no wrong versions or common slips. Use \"right\" (navy) for what matters most.\n")
+    .replace(
+      SLIP,
+      `- Show only what is true: no wrong versions or common slips. Use "right" (navy) for what matters most.
+- Colours and fills are only the eight names listed below: use the same one for several groups if needed.
+- A label longer than ${rules.visuals.maxLabel} characters is two "text" items, one under the other.
+- Captions explain; they never praise.
+` + LESSON_STYLE[style],
+    )
     .replace("The last step states the answer.", "The last step states the main idea.");
 
 const LEARNER_SYSTEM = SYSTEM.replace("for school students", "for learners").replace("at the student's level", "at the learner's level").replace("Content must be suitable for school-age children.", "Content must be suitable for students.");
@@ -128,7 +146,8 @@ export async function drawVisuals(input: DrawVisualsInput): Promise<DrawnVisuals
   const out: DrawnVisuals = new Map(input.items.map((i) => [i.key, null]));
   let problems = new Map<string, string[]>();
   const base = input.audience === "parent" ? SYSTEM : LEARNER_SYSTEM;
-  const system = input.items.every((i) => i.kind === "lesson") ? forLessons(base) : base;
+  const lessons = input.items.every((i) => i.kind === "lesson");
+  const system = lessons ? forLessons(base, input.subjectStyle) : base;
   for (let attempt = 0; attempt < 2; attempt++) {
     const res = await generateStructured({
       system,
@@ -141,8 +160,9 @@ export async function drawVisuals(input: DrawVisualsInput): Promise<DrawnVisuals
     for (const p of res.pictures) {
       if (!asked.has(p.key) || p.scene == null) continue;
       const checked = parseScene(p.scene);
-      if (checked.ok) out.set(p.key, checked.scene);
-      else next.set(p.key, checked.errors);
+      const errors = !checked.ok ? checked.errors : lessons ? labelProblems(checked.scene) : [];
+      if (checked.ok && !errors.length) out.set(p.key, checked.scene);
+      else next.set(p.key, errors);
     }
     if (!next.size) break;
     if (attempt === 1) console.warn("[owlrnd visuals] no picture, checks failed twice", Object.fromEntries(next));

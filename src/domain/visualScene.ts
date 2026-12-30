@@ -99,7 +99,9 @@ export function checkScene(raw: unknown): SceneCheck {
     else if (!inFrame(at)) errors.push(`${where}: point (${Math.round(at[0])}, ${Math.round(at[1])}) is outside the ${w}×${h} frame`);
   };
   const checkLabel = (where: string, s: string | undefined) => {
-    if (s !== undefined && (!s.trim() || s.length > V.maxLabel)) errors.push(`${where}: labels must be 1–${V.maxLabel} characters`);
+    // Hindi vowel signs take no room of their own, so they don't count. The label is named, so the AI's retry can shorten it.
+    const n = s === undefined ? 1 : s.trim() && [...s.replace(/\p{M}/gu, "")].length;
+    if (!n || n > V.maxLabel) errors.push(`${where}: labels must be 1–${V.maxLabel} characters${n ? ` ("${s}" has ${n}: shorten it or split it into two texts)` : ""}`);
   };
 
   const ids = new Map<string, "group" | "shape">();
@@ -148,6 +150,33 @@ export function checkScene(raw: unknown): SceneCheck {
   if (count > V.maxItems) errors.unshift(`at most ${V.maxItems} shapes in a scene (this one has ${count})`);
 
   return errors.length ? { ok: false, errors: [...new Set(errors)].slice(0, 10) } : { ok: true, scene };
+}
+
+/** About how wide a label is drawn, on the low side. Vowel signs and other marks take no room of their own. */
+const labelWidth = (s: string, size: number) => [...s.replace(/\p{M}/gu, "")].length * size * (/[\u0900-\u0DFF]/.test(s) ? 0.55 : 0.46);
+
+/**
+ * Lesson pictures (owner, 2026-12-30) hold more words than other pictures: labels cut off at the frame's edge, or hidden
+ * by a filled box drawn after them. Worded for the AI, like checkScene's problems.
+ */
+export function labelProblems(scene: Scene): string[] {
+  const errors: string[] = [];
+  const [w] = scene.size;
+  const texts: { s: string; at: [number, number] }[] = [];
+  for (const it of [...(scene.base ?? []), ...scene.steps.flatMap((s) => s.add)]) {
+    if (it.t === "text") {
+      const at = resolvePoint(scene.points, it.at);
+      if (!at) continue;
+      const wide = labelWidth(it.s, it.size ?? 13);
+      const left = at[0] - (it.anchor === "start" ? 0 : it.anchor === "end" ? wide : wide / 2);
+      if (left < -3 || left + wide > w + 3) errors.push(`the text "${it.s}" runs outside the frame: move it, or set its anchor (without one it is centred on "at")`);
+      texts.push({ s: it.s, at });
+    } else if (it.t === "rect") {
+      const hidden = texts.find((t) => t.at[0] > it.x && t.at[0] < it.x + it.w && t.at[1] > it.y && t.at[1] < it.y + it.h);
+      if (hidden) errors.push(`a filled rect hides the text "${hidden.s}": add the rect before the text`);
+    }
+  }
+  return [...new Set(errors)].slice(0, 10);
 }
 
 /** A scene written as JSON text by the AI. */

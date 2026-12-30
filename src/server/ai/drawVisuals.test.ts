@@ -62,6 +62,24 @@ describe("drawVisuals (AI §8)", () => {
     }
   });
 
+  it("draws a history or Hindi lesson its own way, and asks again when a lesson's label is cut off", async () => {
+    const cut = JSON.stringify({ size: [400, 200], alt: "An idiom", steps: [{ caption: "An idiom.", add: [{ t: "text", at: [10, 80], s: "आँखों का तारा", size: 16 }] }] });
+    const lesson = { ...item("L1"), kind: "lesson" as const };
+    replies = [{ pictures: [{ key: "L1", scene: cut }] }, { pictures: [{ key: "L1", scene: good }] }];
+    const out = await drawVisuals({ ...input, subjectStyle: "language", items: [lesson] });
+    expect(out.get("L1")).toEqual(sampleVisuals[0]!.scene);
+    expect(calls).toHaveLength(2);
+    expect(calls[0]!.system).toContain("A second-language lesson:");
+    expect(calls[1]!.content).toContain("runs outside the frame");
+
+    calls.length = 0;
+    replies = [{ pictures: [{ key: "L1", scene: good }] }, { pictures: [{ key: "L1", scene: good }] }];
+    await drawVisuals({ ...input, subjectStyle: "humanities", items: [lesson] });
+    await drawVisuals({ ...input, subjectStyle: "science", items: [lesson] });
+    expect(calls[0]!.system).toContain("Draw no map");
+    expect(calls[1]!.system).not.toMatch(/Draw no map|second-language lesson/);
+  });
+
   it("makes one call when every scene passes", async () => {
     replies = [{ pictures: [{ key: "Q1", scene: null }, { key: "Q2", scene: good }, { key: "Q3", scene: null }] }];
     await drawVisuals(input);

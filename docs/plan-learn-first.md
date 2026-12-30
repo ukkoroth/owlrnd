@@ -17,6 +17,16 @@ The rules are in `05-rules.md` §9g, the AI call in `07-ai.md` §13.
 - AI: `server/ai/writeLessons.ts`.
 - Screens: `/learn/[trackId]` (lessons and checks); a "Learn first" card on Today; the "Learning the basics" box and buttons on the Tracks pages; the question on the new-track panel.
 
+## Hindi and Social (owner, 2026-12-30)
+
+The first lessons were written with science in mind. Tried on a Hindi grammar chapter, a Hindi poem and the Revolt of 1857, they were already usable, with these faults, now fixed:
+
+- A poem whose text wasn't in the material was quoted from memory, and the exam then used the quotations. Now a line is quoted only from the material.
+- History pictures included a map drawn from memory. Now places are a chain of boxes.
+- A Hindi label could be cut off, or hidden under a box. Lesson pictures are now checked for both.
+- Tracks named "Social: …" or "SST: …" with no stored style were treated as science (`rules.subjects.humanities`).
+- Screen readers read Hindi options as English: they are now marked with the language.
+
 ## Left out
 
 - Asking the AI questions during a lesson, videos and reading aloud.

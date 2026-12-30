@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { emptyPreview } from "@/domain/tracks";
 import { buildTrackChatRequest } from "./trackChat";
 import { updateSystem } from "./trackUpdate";
+import { lessonsSystem } from "./writeLessons";
 import { systemFor as writeQuestionsSystem } from "./writeQuestions";
 import { checkFlashcards, flashcardsSystem } from "./writeFlashcards";
 
@@ -63,5 +64,21 @@ describe("flashcard writer (0.3)", () => {
     expect(checkFlashcards(input, [card("One?"), card("Two?"), card("Three?", "M1")])).toEqual([]);
     expect(checkFlashcards(input, [card("One?"), card("Three?", "M1")])).toHaveLength(1);
     expect(checkFlashcards(input, [card("One?"), card("Two?")])).toHaveLength(1);
+  });
+});
+
+describe("lessons for each kind of subject (Learn first, owner 2026-12-30)", () => {
+  it("history and Hindi chapters are taught their own way, science as before", () => {
+    for (const audience of ["parent", "learner"] as const) {
+      const [science, humanities, language] = (["science", "humanities", "language"] as const).map((subjectStyle) => lessonsSystem({ audience, subjectStyle }));
+      expect(lessonsSystem({ audience })).toBe(science);
+      expect(humanities).toContain("This is a humanities chapter");
+      expect(humanities).toContain("no map");
+      expect(language).toContain("Quote a line only if the material contains it");
+      expect(science).not.toMatch(/humanities chapter|second-language chapter/);
+    }
+  });
+  it("a self-managed learner's lessons never mention a parent or a child", () => {
+    for (const subjectStyle of ["science", "humanities", "language"] as const) expect(lessonsSystem({ audience: "learner", subjectStyle })).not.toMatch(/parent|child/i);
   });
 });

@@ -302,3 +302,15 @@ export async function createMissingPiece(studentId: string, trackId: string, opt
   );
   return rows[0].id as string;
 }
+
+/** Turns a track into one that is learning (Learn first), with part 1's lessons written: one per topic, in order. */
+export async function giveLessons(trackId: string, lessons: { lesson: { checks: unknown[] }; scene?: unknown }[]) {
+  await pool.query(`update tracks set learn_state = 'learning', learn_part = 1 where id = $1`, [trackId]);
+  const { rows } = await pool.query(`update topics set learn_part = 1 where track_id = $1 returning id, position`, [trackId]);
+  for (const t of rows as { id: string; position: number }[]) {
+    const l = lessons[t.position]!;
+    await pool.query(`insert into topic_lessons (track_id, topic_id, lesson, state, scene, picture_done_at) values ($1, $2, $3, $4, $5, now())`, [
+      trackId, t.id, JSON.stringify(l.lesson), JSON.stringify({ answers: l.lesson.checks.map(() => []) }), l.scene ? JSON.stringify(l.scene) : null,
+    ]);
+  }
+}

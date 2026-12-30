@@ -18,7 +18,7 @@ import {
   type TopicLesson,
 } from "@/domain/learnFirst";
 import type { Actor } from "@/domain/permissions";
-import { subjectStyleOf } from "@/domain/subjectStyle";
+import { languageOf, subjectStyleOf } from "@/domain/subjectStyle";
 import type { Scene } from "@/domain/visualScene";
 import { ai } from "./ai";
 import { examWriteBlocked, withAiContext } from "./ai/usage";
@@ -310,6 +310,7 @@ export async function writeLessonsJob(payload: unknown, ctx: JobContext) {
               audience,
               trackName: track.name ?? "",
               level,
+              subjectStyle: style,
               items: toDraw.map((w) => ({ key: w.topicKey, kind: "lesson", prompt: `${w.lesson.idea} Picture: ${w.picture}`, options: [], answer: w.lesson.idea, explanation: w.lesson.explain.join(" ") })),
             }),
           );
@@ -348,6 +349,8 @@ export type LessonView = {
 export type LearnView = {
   trackId: string;
   trackName: string;
+  /** A second-language track's language, for the page's `lang`; null otherwise. */
+  language: { name: string; code: string } | null;
   part: number;
   parts: number;
   /** The part being taught now; earlier ones can be read again. */
@@ -400,6 +403,7 @@ export async function getLearnView(actor: Actor, trackId: string, part?: number)
   return {
     trackId,
     trackName: track.name ?? "",
+    language: languageOf(track.name),
     part: wanted,
     parts: Math.max(track.learnPart, ...all.map((t) => t.learnPart!)),
     current: track.learnPart,

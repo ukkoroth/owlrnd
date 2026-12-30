@@ -6,6 +6,8 @@ describe("subjectStyleOf (owner, 2026-12-15)", () => {
     expect(subjectStyleOf({ name: "Geography: Disasters - Natural and Human-made" })).toBe("humanities");
     expect(subjectStyleOf({ name: "history: The Mughals" })).toBe("humanities");
     expect(subjectStyleOf({ name: "History and civics: The Union Parliament" })).toBe("humanities");
+    expect(subjectStyleOf({ name: "Social: The Revolt of 1857" })).toBe("humanities");
+    expect(subjectStyleOf({ name: "SST: Resources" })).toBe("humanities");
   });
   it("keeps science, maths and languages on the default marking", () => {
     expect(subjectStyleOf({ name: "Physics: Current electricity" })).toBe("science");
