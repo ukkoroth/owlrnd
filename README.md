@@ -1,8 +1,8 @@
 # owlrnd
 
-Exam-ready, in fewer exams. owlrnd finds the gaps, teaches what's missing, builds each short, paper-style exam from the last result, and stops when every topic is mastered, with flashcards in between. Learners preparing for an exam set up their own practice tracks; parents can set them up for school-age children, who just practise.
+Short, paper-style practice exams that adapt between exams, with flashcards in between. Learners preparing for an exam set up their own practice tracks; parents can set them up for school-age children, who just practise.
 
-## The method
+## The method: exam-ready, in fewer exams
 
 1. **Learn it first, if it's new.** Chapters not taught in class yet start with short lessons and easier exams.
 2. **One paper to find the gaps.** The first exam is spread across the chapter.
@@ -19,7 +19,7 @@ It draws on research into [practice testing](https://source.washu.edu/2006/03/re
 
 ## Screenshots
 
-![The owlrnd landing page: "Exam-ready, in fewer exams."](docs/images/landing.png)
+![The owlrnd landing page: "Rank-ready, every day."](docs/images/landing.png)
 
 <table>
   <tr>

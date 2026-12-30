@@ -25,11 +25,11 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
           {site.sourceUrl && <GitHubBadge href={site.sourceUrl} />}
         </div>
         <nav aria-label="Main" className="flex flex-wrap items-center gap-x-6 gap-y-1">
-          <Link href={`${base}#how`} className={navLink}>
+          <Link href="/how-it-works" className={navLink}>
             How it works
           </Link>
-          <Link href={`${base}#science`} className={navLink}>
-            The science
+          <Link href={`${base}#flashcards`} className={navLink}>
+            Flashcards
           </Link>
           <Link href={`${base}#packages`} className={navLink}>
             Packages
