@@ -167,7 +167,7 @@ export const topicLessonsSchema = z.object({
       example: z.string().describe("One everyday example the student knows, in one or two sentences."),
       remember: z.array(z.string()).describe("Exactly 3 short things to remember."),
       simpler: z.string().describe("The same idea again in 2-3 even simpler sentences, with a different comparison, for a student who missed a check."),
-      picture: z.string().describe("If a picture would make the idea clearly easier to see: one or two sentences saying what it should show. Otherwise empty."),
+      picture: z.string().describe("One or two sentences: what a simple labelled diagram of the idea should show. Empty only when a diagram could do no more than repeat the words."),
       checks: z
         .array(z.object({ about: z.string().describe("2-4 words: what this checks."), first: checkQuestion, retry: checkQuestion.describe("A different, simpler question on the same thing, asked after a miss.") }))
         .describe("Exactly 2 checks, each on a different part of the lesson."),

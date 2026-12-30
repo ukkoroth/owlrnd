@@ -34,7 +34,7 @@ Each lesson takes about two minutes to read:
 - remember: exactly 3 short things to remember; the exam will be about these.
 - simpler: the same idea again in 2 or 3 even simpler sentences with a different comparison. It is shown when the student misses a check, so it must not simply repeat the explanation.
 - checks: exactly 2, each on a different part of the lesson. Each has a first question and an easier retry question on the same thing. Every question has 4 different options with exactly one right, and one short reason per option, which doesn't start with "Right" or "Wrong" (a tick or cross is shown beside it). Everything needed to answer is in the lesson. Vary the position of the right option.
-- picture: say what a simple diagram should show if one would clearly help (a structure, a set-up, a process, a comparison); otherwise leave it empty.
+- picture: in one or two sentences, what a simple labelled diagram should show. Nearly every topic has one: a structure, a set-up, a process, two forms side by side, where something is found, or a small sorting tree of the kinds. Only facts from the lesson. Leave it empty only when a diagram could do no more than repeat the words.
 
 Rules:
 - Stay strictly within the given topics and the material, at the student's level. Use the material's terms, units and notation, and never contradict it. If the material doesn't cover a topic, use the standard school facts for that topic and level.

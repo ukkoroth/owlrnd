@@ -35,7 +35,7 @@ async function main() {
   const taught = lessons.map((l) => `${l.lesson.idea}\n${l.lesson.explain.join("\n")}\nRemember: ${l.lesson.remember.join("; ")}`).join("\n\n");
   const [scenes, questions] = await Promise.all([
     withAiContext({ purpose: "draw_visuals", holder: null }, () =>
-      drawVisuals({ ...base, items: lessons.filter((l) => l.picture).map((l) => ({ key: l.topicKey, kind: "question" as const, prompt: `${l.lesson.idea} Picture: ${l.picture}`, options: [], answer: l.lesson.idea, explanation: l.lesson.explain.join(" ") })) }),
+      drawVisuals({ ...base, items: lessons.filter((l) => l.picture).map((l) => ({ key: l.topicKey, kind: "lesson" as const, prompt: `${l.lesson.idea} Picture: ${l.picture}`, options: [], answer: l.lesson.idea, explanation: l.lesson.explain.join(" ") })) }),
     ).then((r) => (console.log(`pictures drawn at ${took()}`), Object.fromEntries(r))),
     withAiContext({ purpose: "write_exam", holder: null }, () =>
       writeQuestions({ ...base, topics, focusNotes: "", material: `[Lessons the student has just had: ask only what these teach]\n${taught}\n\n${MATERIAL}`, plan: learnExamPlan(["L1", "L2", "L3"], []), avoid: [], deckFronts: [] }),

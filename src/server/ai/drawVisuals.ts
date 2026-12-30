@@ -9,7 +9,8 @@ import type { Audience } from "./voice";
 export type VisualItem = {
   /** Q1, Q2 … for questions; C1, C2 … for cards. */
   key: string;
-  kind: "question" | "card";
+  /** A lesson (Learn first) asks for a picture its writer described: drawn unless it can't be drawn truthfully. */
+  kind: "question" | "card" | "lesson";
   prompt: string;
   /** Multiple-choice options, empty otherwise. */
   options: string[];
@@ -51,18 +52,21 @@ export const SCENE_FORMAT = `The scene format (JSON text in "scene"):
 - Each step adds a little; motion (move, rotate) is for things that really move in the idea.`;
 
 
-const SYSTEM = `You add short animated pictures to practice questions and flashcards for school students. A picture is shown under a wrong answer on the marked exam paper, and on the answer side of a flashcard. It explains the idea behind the answer in up to ${rules.visuals.maxSteps} steps, each with a one-line caption.
-
-When to draw:
+const WHEN = `When to draw:
 - Only when a picture makes the idea clearly easier to understand than the explanation sentence: geometry and angles, rays and diagrams, positions and directions, motion, processes in stages, comparing sizes or amounts, counting parts of a shape, number lines, graphs.
 - Return null for everything else: names of things, definitions, vocabulary, dates, recall of facts, opinions, and anything where the picture would only repeat the words. Null is a good answer; most history or language questions get null.
 - When unsure, return null.
 
-What to draw:
+`;
+const SLIP = `- Where a common slip exists (often the idea behind a wrong option), show it once in "wrong" (red) and then the right idea in "right" (navy). Word it neutrally ("A common slip is…", "65° would mean…"): the student may or may not have made it. Never write "you wrote" or "your answer".
+`;
+
+const SYSTEM = `You add short animated pictures to practice questions and flashcards for school students. A picture is shown under a wrong answer on the marked exam paper, and on the answer side of a flashcard. It explains the idea behind the answer in up to ${rules.visuals.maxSteps} steps, each with a one-line caption.
+
+${WHEN}What to draw:
 - Use only what is in the item: its question, answer and explanation. Never add facts, numbers or topics that aren't there.
 - Use the item's own numbers and labels, and its units and notation.
-- Where a common slip exists (often the idea behind a wrong option), show it once in "wrong" (red) and then the right idea in "right" (navy). Word it neutrally ("A common slip is…", "65° would mean…"): the student may or may not have made it. Never write "you wrote" or "your answer".
-- Captions: plain, encouraging, at the student's level, one sentence each, at most ${rules.visuals.maxCaption} characters. The last step states the answer.
+${SLIP}- Captions: plain, encouraging, at the student's level, one sentence each, at most ${rules.visuals.maxCaption} characters. The last step states the answer.
 - Content must be suitable for school-age children.
 
 ${SCENE_FORMAT}
@@ -70,6 +74,25 @@ Example, for "A ray bounces off a plane mirror and the reflected ray makes 54° 
 ${EXAMPLE}
 
 Return one entry per item, in order, with its key.`;
+
+/**
+ * Lessons of Learn first (owner, 2026-12-30): the learner is meeting the idea for the first time and the lesson's writer
+ * has said what the picture should show, so the "return null for definitions" rule for marked papers doesn't apply.
+ */
+const forLessons = (system: string) =>
+  system
+    .replace(/A picture is shown under a wrong answer[^.]*\. It explains the idea behind the answer/, "The items are short lessons on a topic new to the reader. The picture is shown inside the lesson, and explains its main idea")
+    .replace(
+      WHEN,
+      `When to draw:
+- Each lesson says what its picture should show ("Picture: …"). Draw it, simplified to what the shapes below can show clearly: a structure, a set-up, a process, forms or kinds side by side, a small sorting tree with labels.
+- Definitions and kinds of things are worth a picture here, because the reader has not met them before.
+- Return null only if it can't be drawn truthfully with these shapes.
+
+`,
+    )
+    .replace(SLIP, "- Show only what is true: no wrong versions or common slips. Use \"right\" (navy) for what matters most.\n")
+    .replace("The last step states the answer.", "The last step states the main idea.");
 
 const LEARNER_SYSTEM = SYSTEM.replace("for school students", "for learners").replace("at the student's level", "at the learner's level").replace("Content must be suitable for school-age children.", "Content must be suitable for students.");
 
@@ -82,7 +105,7 @@ function prompt(input: DrawVisualsInput, problems: Map<string, string[]>) {
     ...items.map((i) =>
       [
         `<item key="${i.key}" kind="${i.kind}">`,
-        `${i.kind === "question" ? "Question" : "Card front"}: ${i.prompt}`,
+        `${i.kind === "lesson" ? "Lesson" : i.kind === "question" ? "Question" : "Card front"}: ${i.prompt}`,
         i.options.length ? `Options: ${i.options.map((o, k) => `${"ABCD"[k]}) ${o}`).join("  ")}` : "",
         `Answer: ${i.answer}`,
         `Explanation: ${i.explanation}`,
@@ -104,9 +127,11 @@ function prompt(input: DrawVisualsInput, problems: Map<string, string[]>) {
 export async function drawVisuals(input: DrawVisualsInput): Promise<DrawnVisuals> {
   const out: DrawnVisuals = new Map(input.items.map((i) => [i.key, null]));
   let problems = new Map<string, string[]>();
+  const base = input.audience === "parent" ? SYSTEM : LEARNER_SYSTEM;
+  const system = input.items.every((i) => i.kind === "lesson") ? forLessons(base) : base;
   for (let attempt = 0; attempt < 2; attempt++) {
     const res = await generateStructured({
-      system: input.audience === "parent" ? SYSTEM : LEARNER_SYSTEM,
+      system,
       messages: [{ role: "user", content: prompt(input, problems) }],
       schema: drawVisualsSchema,
       effort: rules.visuals.effort,
@@ -120,6 +145,7 @@ export async function drawVisuals(input: DrawVisualsInput): Promise<DrawnVisuals
       else next.set(p.key, checked.errors);
     }
     if (!next.size) break;
+    if (attempt === 1) console.warn("[owlrnd visuals] no picture, checks failed twice", Object.fromEntries(next));
     problems = next;
   }
   return out;

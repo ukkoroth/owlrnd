@@ -310,7 +310,7 @@ export async function writeLessonsJob(payload: unknown, ctx: JobContext) {
               audience,
               trackName: track.name ?? "",
               level,
-              items: toDraw.map((w) => ({ key: w.topicKey, kind: "question", prompt: `${w.lesson.idea} Picture: ${w.picture}`, options: [], answer: w.lesson.idea, explanation: w.lesson.explain.join(" ") })),
+              items: toDraw.map((w) => ({ key: w.topicKey, kind: "lesson", prompt: `${w.lesson.idea} Picture: ${w.picture}`, options: [], answer: w.lesson.idea, explanation: w.lesson.explain.join(" ") })),
             }),
           );
         } catch (err) {
