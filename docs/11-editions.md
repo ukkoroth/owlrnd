@@ -50,6 +50,7 @@ The rest of sign-up follows the chosen path:
 | Action | Self-managed learner | Parent-managed learner | Parent |
 | --- | --- | --- | --- |
 | Practise exams, see own results and points | Yes | Yes | No (views only) |
+| Ask for a mark to be checked again *(2026-12-31)* | Yes | Yes | Yes |
 | Create, edit, pause, archive tracks | Yes | No | Yes |
 | Add a package | Yes | No | Yes |
 | Add topics after a goal is reached | Yes | No | Yes |

@@ -23,8 +23,9 @@ function roomIn(area: HTMLElement): number {
  * page is shown in `areaRef`, which is exactly as tall as the space left in the window. Re-pages on resize and when
  * the serif font loads, staying on the page that holds the block the reader was last on.
  */
-export function usePaging(count: number, opts: { onePerColumn?: boolean } = {}) {
+export function usePaging(count: number, opts: { onePerColumn?: boolean; /** Changes when the blocks' contents do: they are measured and paged again. */ version?: string } = {}) {
   const onePerColumn = !!opts.onePerColumn;
+  const version = opts.version ?? "";
   const [pages, setPages] = useState<Pages | null>(null);
   const [columns, setColumns] = useState(2);
   const [page, setPage] = useState(0);
@@ -91,6 +92,16 @@ export function usePaging(count: number, opts: { onePerColumn?: boolean } = {}) 
       clearTimeout(t);
     };
   }, [layout]);
+
+  // The contents changed (a mark checked again): page again, staying with the question the reader was on.
+  const laidOutVersion = useRef(version);
+  useLayoutEffect(() => {
+    if (laidOutVersion.current === version) return;
+    laidOutVersion.current = version;
+    slack.current = 0;
+    retries.current = 0;
+    layout();
+  }, [version, layout]);
 
   // Safety net for rules §5: if a shown column still runs past the bottom (the measurement didn't match the real
   // render), hold back that much room and page again. A lone question taller than the page is left as it is.

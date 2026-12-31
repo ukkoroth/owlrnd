@@ -9,7 +9,7 @@ import { ai, type ChatAttachmentInput } from "./ai";
 import { chatBlocked, withAiContext } from "./ai/usage";
 import { db } from "./db";
 import { discardFiles, fileKeysForTrack } from "./jobs/files";
-import { attachments, exams, topics, trackMessages, tracks } from "./db/schema";
+import { markRechecks, attachments, exams, topics, trackMessages, tracks } from "./db/schema";
 import { fileStore } from "./files";
 import { enqueue } from "./jobs/queue";
 import { topicStrengths } from "./progress";
@@ -346,8 +346,10 @@ export async function examHistory(actor: Actor, trackId: string) {
     .where(and(eq(exams.trackId, trackId), eq(exams.status, "marked")))
     .orderBy(desc(exams.number));
   const lines = await examTopicLines(rows.map((r) => r.id));
+  // Marks checked again (rules §6a), so a changed score explains itself.
+  const checks = rows.length ? await db.select({ examId: markRechecks.examId, status: markRechecks.status }).from(markRechecks).where(and(inArray(markRechecks.examId, rows.map((r) => r.id)), inArray(markRechecks.status, ["raised", "kept"]))) : [];
   return {
     ...own,
-    exams: rows.map((r) => ({ ...r, score: r.score ?? 0, submittedAt: r.submittedAt!, strong: lines.get(r.id)?.strong ?? [], needsWork: lines.get(r.id)?.needsWork ?? [] })),
+    exams: rows.map((r) => ({ ...r, score: r.score ?? 0, submittedAt: r.submittedAt!, strong: lines.get(r.id)?.strong ?? [], needsWork: lines.get(r.id)?.needsWork ?? [], checked: checks.filter((c) => c.examId === r.id).length, raised: checks.filter((c) => c.examId === r.id && c.status === "raised").length })),
   };
 }

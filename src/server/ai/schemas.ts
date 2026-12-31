@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RECHECK_SITUATIONS } from "@/domain/recheck";
 
 // Structured-output schemas. Kept to plain types (no min/max), because ranges are enforced by the app afterwards
 // (src/domain/tracks.ts, src/domain/examPlan.ts), which also keeps the JSON schema simple for structured outputs.
@@ -74,6 +75,14 @@ export const markedAnswersSchema = z.object({
     }),
   ),
 });
+export const recheckedMarkSchema = z.object({
+  situation: z.enum(RECHECK_SITUATIONS).describe("Which of the listed situations this is."),
+  fullMarks: z.boolean().describe("True when the whole answer deserves full marks."),
+  pointsMet: z.array(z.boolean()).nullable().describe("When <points> are given: one entry per point, in order, true if the answer gives it. Null when none are given."),
+  parts: z.array(z.object({ text: z.string().describe("What this part asks for, with its right answer."), met: z.boolean() })).nullable().describe("Only for a short answer with no <points> whose question asked for several things: those things, each met or not. Null otherwise."),
+  message: z.string().describe("One or two short, kind sentences to the student."),
+});
+
 export type MarkedAnswersOutput = z.infer<typeof markedAnswersSchema>;
 
 export const trackUpdateSchema = z.object({

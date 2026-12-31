@@ -37,6 +37,8 @@ export type Action =
   | "unlockMissingPiece"
   /** Learn first (owner, 2026-12-30): ask to be taught the basics, and say the chapter has been taught in class. The learner too. */
   | "learnFirst"
+  /** Ask for a mark to be checked again (owner, 2026-12-31): the learner, or their parent. */
+  | "recheckMark"
   | "deleteAccount";
 
 /** Actions on the actor's own account rather than on a learner. */
@@ -44,9 +46,9 @@ const ACCOUNT_ACTIONS = new Set<Action>(["changeOwnPassword", "manageChildren", 
 
 /** What each kind of account may do to a learner it is allowed to see. */
 const ON_LEARNER: Record<"parent" | LearnerType, ReadonlySet<Action>> = {
-  parent: new Set(["manageTracks", "addPackage", "addTopics", "viewProgress", "manageChildren", "unlockMissingPiece", "learnFirst"]),
-  self_managed: new Set(["practise", "manageTracks", "addPackage", "addTopics", "viewProgress", "learnFirst"]),
-  parent_managed: new Set(["practise", "viewProgress", "learnFirst"]),
+  parent: new Set(["manageTracks", "addPackage", "addTopics", "viewProgress", "manageChildren", "unlockMissingPiece", "learnFirst", "recheckMark"]),
+  self_managed: new Set(["practise", "manageTracks", "addPackage", "addTopics", "viewProgress", "learnFirst", "recheckMark"]),
+  parent_managed: new Set(["practise", "viewProgress", "learnFirst", "recheckMark"]),
 };
 
 /** What each kind of account may do to its own account. */

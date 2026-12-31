@@ -11,8 +11,9 @@ import { nextExamFocus, nextExamPlan } from "@/domain/examMix";
 import { endGamePlan } from "@/domain/endGame";
 import { examTopicSummary } from "@/domain/topicStrength";
 import type { ExamSpan, ScoredExam } from "@/domain/activity";
+import type { RecheckView } from "@/domain/recheck";
 import { db } from "./db";
-import { answerFiles, answers, examQuestions, exams, marks, pointsEvents, questions, students, topics, tracks } from "./db/schema";
+import { answerFiles, answers, examQuestions, exams, markRechecks, marks, pointsEvents, questions, students, topics, tracks } from "./db/schema";
 import { topicStrengths } from "./progress";
 
 /** Total points (rules §8: the sum of points events; never decreases). */
@@ -148,6 +149,8 @@ export type MarkedQuestion = {
   photos: string[];
   /** Humanities (owner, 2026-12-15): marks given for the idea, with how the textbook puts it. */
   textbookNote: string | null;
+  /** "Check this mark again" (owner, 2026-12-31), once asked for. */
+  recheck: RecheckView | null;
 };
 
 /** 4.1f. Answers are shown only once the exam is marked (AI §6). */
@@ -160,11 +163,12 @@ export async function getMarkedPaper(studentId: string, examId: string) {
     .where(and(eq(exams.id, examId), eq(exams.studentId, studentId)));
   if (!row || row.exam.status !== "marked") return null;
   const qs = await db
-    .select({ q: questions, m: marks, a: answers })
+    .select({ q: questions, m: marks, a: answers, r: markRechecks })
     .from(examQuestions)
     .innerJoin(questions, eq(questions.id, examQuestions.questionId))
     .innerJoin(marks, and(eq(marks.examId, examQuestions.examId), eq(marks.questionId, examQuestions.questionId)))
     .leftJoin(answers, and(eq(answers.examId, examQuestions.examId), eq(answers.questionId, examQuestions.questionId)))
+    .leftJoin(markRechecks, and(eq(markRechecks.examId, examQuestions.examId), eq(markRechecks.questionId, examQuestions.questionId)))
     .where(eq(examQuestions.examId, examId))
     .orderBy(asc(examQuestions.position));
   const photos = await photosOf(examId);
@@ -179,7 +183,7 @@ export async function getMarkedPaper(studentId: string, examId: string) {
     trackName: row.trackName ?? "",
     language: languageOf(row.trackName),
     questions: qs.map(
-      ({ q, m, a }): MarkedQuestion => ({
+      ({ q, m, a, r }): MarkedQuestion => ({
         id: q.id,
         type: q.type,
         prompt: q.prompt,
@@ -203,6 +207,13 @@ export async function getMarkedPaper(studentId: string, examId: string) {
         readFromPhoto: m.readFromPhoto,
         photos: photos.get(q.id) ?? [],
         textbookNote: m.textbookNote,
+        recheck: r && {
+          status: r.status,
+          message: r.message,
+          before: { awarded: r.awardedBefore, marks: r.marksBefore },
+          after: r.awardedAfter !== null && r.marksAfter !== null ? { awarded: r.awardedAfter, marks: r.marksAfter } : null,
+          by: r.askedBy,
+        },
       }),
     ),
   };

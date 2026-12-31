@@ -466,6 +466,15 @@ export const rules = {
     maxShortParts: 3,
   },
 
+  /** §6a "Check this mark again" (owner, 2026-12-31): once per question, on demand. */
+  recheck: {
+    enabled: true,
+    /** Checks a learner's exams can have in 24 hours, whoever asks. */
+    perDay: 20,
+    /** Characters in "Why do you think it's right?". */
+    maxNote: 300,
+  },
+
   /** §7 Suggestions on the Today tab */
   suggestions: {
     max: 3,

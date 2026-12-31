@@ -11,12 +11,14 @@ import { deleteFilesJob } from "./files";
 import { dailyEmailTickJob, sendDailyEmailJob } from "../dailyEmail";
 import { factPicturesJob, writeFactsJob } from "../facts";
 import { writeLessonsJob } from "../learnFirst";
+import { recheckMarkJob } from "../recheck";
 import { registerHandler } from "./worker";
 
 /** Every background job type, registered once per server process (src/instrumentation.ts). */
 export function registerAllHandlers() {
   registerHandler("write_exam", writeExamJob);
   registerHandler("mark_exam", (payload) => markExamJob(payload));
+  registerHandler("recheck_mark", recheckMarkJob);
   registerHandler("delete_files", deleteFilesJob);
   registerHandler("write_flashcards", (payload) => writeFlashcardsJob(payload));
   registerHandler("write_pool", (payload) => writePoolJob(payload));

@@ -19,7 +19,7 @@ type Props = {
   audience: TrackAudience;
   studentId: string;
   track: Track;
-  exams: { id: string; number: number; testPrepRound: number | null; testPrepKind?: "practice" | "mock" | null; score: number; submittedAt: Date; strong: string[]; needsWork: string[] }[];
+  exams: { id: string; number: number; testPrepRound: number | null; testPrepKind?: "practice" | "mock" | null; score: number; submittedAt: Date; strong: string[]; needsWork: string[]; /** Marks checked again, and how many went up. */ checked: number; raised: number }[];
   strengths: TopicWithStrength[];
   timeZone: string;
   /** Learn first, while it is on. */
@@ -68,7 +68,14 @@ export function TrackHistory({ audience, studentId, track, exams, strengths, tim
                   {examLabel(e)}
                 </th>
                 <td className="whitespace-nowrap px-5 py-3">{day(e.submittedAt)}</td>
-                <td className="whitespace-nowrap px-5 py-3 font-semibold">{e.score} / 10</td>
+                <td className="whitespace-nowrap px-5 py-3 font-semibold">
+                  {e.score} / 10
+                  {e.checked > 0 && (
+                    <span className="block text-[13px] font-normal text-ink-muted">
+                      {e.checked} {e.checked === 1 ? "mark" : "marks"} checked again, {e.raised} raised
+                    </span>
+                  )}
+                </td>
                 <td className="px-5 py-3">{names(e.strong)}</td>
                 <td className="px-5 py-3">{names(e.needsWork)}</td>
                 <td className="whitespace-nowrap px-5 py-3">

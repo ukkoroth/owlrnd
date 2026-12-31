@@ -1,3 +1,4 @@
+import type { RecheckSituation } from "@/domain/recheck";
 import type { LearnState, LessonState, TopicLesson } from "@/domain/learnFirst";
 import { sql } from "drizzle-orm";
 import { boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
@@ -178,7 +179,7 @@ export const signInFailures = pgTable(
 
 // ── AI cost controls ────────────────────────────────────────────────────────
 
-export const aiPurpose = pgEnum("ai_purpose", ["track_chat", "track_update", "write_exam", "mark_answers", "write_flashcards", "write_pool", "draw_visuals", "find_missing_piece", "write_test_prep", "write_test_sheet", "write_facts", "pick_fact_picture", "write_lessons"]);
+export const aiPurpose = pgEnum("ai_purpose", ["track_chat", "track_update", "write_exam", "mark_answers", "write_flashcards", "write_pool", "draw_visuals", "find_missing_piece", "write_test_prep", "write_test_sheet", "write_facts", "pick_fact_picture", "write_lessons", "recheck_mark"]);
 
 /**
  * One row per Claude call, with its estimated cost. The family link is cleared if the account is deleted, so the
@@ -622,6 +623,35 @@ export const marks = pgTable(
     readFromPhoto: text("read_from_photo"),
     /** Humanities (owner, 2026-12-15): marks given for the idea, with how the textbook puts it ("As per the textbook: …"). Languages: "Correct form: …". */
     textbookNote: text("textbook_note"),
+  },
+  (t) => [primaryKey({ columns: [t.examId, t.questionId] })],
+);
+
+/** "Check this mark again" (owner, 2026-12-31; rules §6a): at most one per question of an exam. A failed one may be asked again. */
+export const markRechecks = pgTable(
+  "mark_rechecks",
+  {
+    examId: uuid("exam_id")
+      .notNull()
+      .references(() => exams.id, { onDelete: "cascade" }),
+    questionId: uuid("question_id")
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    status: text("status").$type<"checking" | "raised" | "kept" | "failed">().notNull().default("checking"),
+    askedBy: text("asked_by").$type<"learner" | "parent">().notNull(),
+    /** Why they think it's right, in their words. */
+    note: text("note"),
+    situation: text("situation").$type<RecheckSituation>(),
+    /** To the learner. */
+    message: text("message"),
+    awardedBefore: integer("awarded_before").notNull(),
+    marksBefore: integer("marks_before").notNull(),
+    awardedAfter: integer("awarded_after"),
+    marksAfter: integer("marks_after"),
+    scoreBefore: integer("score_before").notNull(),
+    scoreAfter: integer("score_after"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    doneAt: timestamp("done_at", { withTimezone: true }),
   },
   (t) => [primaryKey({ columns: [t.examId, t.questionId] })],
 );

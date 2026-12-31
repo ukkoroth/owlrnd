@@ -1,5 +1,5 @@
 import "server-only";
-import { fakeDrawVisuals, fakeFindMissingPiece, fakeMarkAnswers, fakeWritePieceLesson, fakeTrackChat, fakeTrackUpdate, fakeWriteFlashcards, fakeWriteQuestions, fakeWriteTestSheet, fakeWriteFacts, fakePickFactPicture, fakeWriteLongQuestions, fakeMarkLongAnswers, fakeWriteLessons } from "./fake";
+import { fakeDrawVisuals, fakeFindMissingPiece, fakeMarkAnswers, fakeWritePieceLesson, fakeTrackChat, fakeTrackUpdate, fakeWriteFlashcards, fakeWriteQuestions, fakeWriteTestSheet, fakeWriteFacts, fakePickFactPicture, fakeWriteLongQuestions, fakeMarkLongAnswers, fakeWriteLessons, fakeRecheckMark } from "./fake";
 import { markLongAnswers, writeLongQuestions } from "./checkpoint";
 import { drawVisuals } from "./drawVisuals";
 import { findMissingPiece, writePieceLesson } from "./findMissingPiece";
@@ -8,6 +8,7 @@ import { markAnswers } from "./markAnswers";
 import { trackChat } from "./trackChat";
 import { writeQuestions } from "./writeQuestions";
 import { writeFlashcards } from "./writeFlashcards";
+import { recheckMark } from "./recheckMark";
 import { writeLessons } from "./writeLessons";
 import { writeTestSheet } from "./writeTestSheet";
 import { pickFactPicture, writeFacts } from "./writeFacts";
@@ -15,8 +16,8 @@ import { pickFactPicture, writeFacts } from "./writeFacts";
 /** The AI calls the app makes. OWLRND_FAKE_AI=1 swaps in the deterministic fake (automated tests). */
 export function ai() {
   return process.env.OWLRND_FAKE_AI === "1"
-    ? { trackChat: fakeTrackChat, writeQuestions: fakeWriteQuestions, markAnswers: fakeMarkAnswers, trackUpdate: fakeTrackUpdate, writeFlashcards: fakeWriteFlashcards, drawVisuals: fakeDrawVisuals, findMissingPiece: fakeFindMissingPiece, writePieceLesson: fakeWritePieceLesson, writeTestSheet: fakeWriteTestSheet, writeFacts: fakeWriteFacts, pickFactPicture: fakePickFactPicture, writeLongQuestions: fakeWriteLongQuestions, markLongAnswers: fakeMarkLongAnswers, writeLessons: fakeWriteLessons }
-    : { trackChat, writeQuestions, markAnswers, trackUpdate: trackUpdateChat, writeFlashcards, drawVisuals, findMissingPiece, writePieceLesson, writeTestSheet, writeFacts, pickFactPicture, writeLongQuestions, markLongAnswers, writeLessons };
+    ? { trackChat: fakeTrackChat, writeQuestions: fakeWriteQuestions, markAnswers: fakeMarkAnswers, trackUpdate: fakeTrackUpdate, writeFlashcards: fakeWriteFlashcards, drawVisuals: fakeDrawVisuals, findMissingPiece: fakeFindMissingPiece, writePieceLesson: fakeWritePieceLesson, writeTestSheet: fakeWriteTestSheet, writeFacts: fakeWriteFacts, pickFactPicture: fakePickFactPicture, writeLongQuestions: fakeWriteLongQuestions, markLongAnswers: fakeMarkLongAnswers, writeLessons: fakeWriteLessons, recheckMark: fakeRecheckMark }
+    : { trackChat, writeQuestions, markAnswers, trackUpdate: trackUpdateChat, writeFlashcards, drawVisuals, findMissingPiece, writePieceLesson, writeTestSheet, writeFacts, pickFactPicture, writeLongQuestions, markLongAnswers, writeLessons, recheckMark };
 }
 
 export { AiError } from "./client";
@@ -30,4 +31,5 @@ export type { AnswerToMark, MarkedAnswer } from "./markAnswers";
 export type { LongAnswerToMark, MarkedLongAnswer, WriteLongQuestionsInput } from "./checkpoint";
 export type { TrackUpdateInput } from "./trackUpdate";
 export type { FindMissingPieceInput, FoundMissingPiece, WritePieceLessonInput, WrittenPieceLesson } from "./findMissingPiece";
+export type { RecheckMarkInput } from "./recheckMark";
 export type { WriteLessonsInput, WrittenLesson } from "./writeLessons";

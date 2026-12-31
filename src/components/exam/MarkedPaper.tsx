@@ -1,13 +1,14 @@
 "use client";
 
 import { MathText } from "@/components/MathText";
-import { useMemo } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { MarkedQuestion } from "@/server/results";
 import { SceneView } from "@/components/visuals/SceneView";
 import { FigureView } from "@/components/visuals/FigureView";
 import { COLUMN_GAP, QUESTION_GAP, sectionHeadings, usePaging } from "./usePaging";
 import { longLabel } from "@/domain/checkpoint";
 import { noteParts } from "@/domain/subjectStyle";
+import { RecheckDialog, RecheckLine, useRecheckPolling } from "./Recheck";
 
 type Props = {
   paper: { id: string; number: number; score: number; trackName: string; language?: { code: string } | null; questions: MarkedQuestion[] };
@@ -18,6 +19,8 @@ type Props = {
   doneLabel?: string;
   /** Where a written answer's photos are served from: the learner's own route, or the parent's. */
   photoBase?: string;
+  /** The learner is reading it, not their parent. */
+  mine?: boolean;
 };
 
 /**
@@ -25,9 +28,18 @@ type Props = {
  * and a one-line reason for each miss. A miss with a picture shows it under the reason, playing when its page comes
  * up (docs/plan-wrong-answer-visuals.md). Paged like the exam, picture included, so it never scrolls either (rules §5).
  */
-export function MarkedPaper({ paper, backHref, backLabel = "Back to result", doneHref = "/today", doneLabel = "Back to dashboard", photoBase }: Props) {
+export function MarkedPaper({ paper, backHref, backLabel = "Back to result", doneHref = "/today", doneLabel = "Back to dashboard", photoBase, mine = true }: Props) {
   const qs = paper.questions;
-  const { areaRef, measureRef, pages, columns, page, setPage, pageCount } = usePaging(qs.length);
+  const { areaRef, measureRef, pages, columns, page, setPage, pageCount, noteCurrent } = usePaging(qs.length, { version: qs.map((q) => `${q.awarded}/${q.marks}${q.recheck?.status ?? ""}`).join(" ") });
+  // "Check this mark again" (owner, 2026-12-31; rules §6a).
+  useRecheckPolling(qs);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [asking, setAsking] = useState<number | null>(null);
+  const ask = (i: number) => {
+    noteCurrent(i);
+    setAsking(i);
+    dialogRef.current?.showModal();
+  };
   const headings = useMemo(() => sectionHeadings(qs.map((q) => q.type)), [qs]);
   const isLast = page >= pageCount - 1;
   const noteLabels = [...new Set(qs.flatMap((q) => (q.textbookNote ? [noteParts(q.textbookNote).label] : [])))];
@@ -35,9 +47,9 @@ export function MarkedPaper({ paper, backHref, backLabel = "Back to result", don
   const photos = photoBase ?? `/api/exam/${paper.id}/photos`;
   const render = (i: number, measure: boolean) =>
     qs[i]!.type === "long" ? (
-      <MarkedWritten key={i} index={i} q={qs[i]!} heading={headings[i]} lang={paper.language?.code} measure={measure} photoBase={photos} />
+      <MarkedWritten key={i} index={i} q={qs[i]!} heading={headings[i]} lang={paper.language?.code} measure={measure} photoBase={photos} onAsk={ask} />
     ) : (
-      <Marked key={i} index={i} q={qs[i]!} heading={headings[i]} lang={paper.language?.code} measure={measure} />
+      <Marked key={i} index={i} q={qs[i]!} heading={headings[i]} lang={paper.language?.code} measure={measure} onAsk={ask} />
     );
 
   return (
@@ -101,11 +113,12 @@ export function MarkedPaper({ paper, backHref, backLabel = "Back to result", don
           </div>
         </footer>
       </main>
+      <RecheckDialog dialogRef={dialogRef} examId={paper.id} index={asking ?? 0} q={asking === null ? null : qs[asking]!} mine={mine} />
     </div>
   );
 }
 
-function Marked({ index, q, heading, lang, measure }: { index: number; q: MarkedQuestion; heading?: string; lang?: string; measure: boolean }) {
+function Marked({ index, q, heading, lang, measure, onAsk }: { index: number; q: MarkedQuestion; heading?: string; lang?: string; measure: boolean; onAsk: (i: number) => void }) {
   // Humanities short answers asking for several things are marked part by part (owner, 2026-12-15).
   const parts = q.type === "short" && q.points?.length ? q.points : null;
   const partly = !q.correct && q.awarded > 0;
@@ -183,6 +196,12 @@ function Marked({ index, q, heading, lang, measure }: { index: number; q: Marked
             <MathText text={q.explanation} />
           </p>
         )}
+        {q.correct && q.chosenOption !== null && q.chosenOption !== q.correctOption && (
+          <p className="mt-2.5 text-[16px]">
+            Your answer, <span className="font-bold"><MathText text={q.options[q.chosenOption] ?? ""} /></span>, was given the mark too.
+          </p>
+        )}
+        <RecheckLine index={index} q={q} onAsk={onAsk} />
         {!q.correct && q.visual && <SceneView scene={q.visual} still={measure} className="mt-3" />}
       </div>
     </div>
@@ -210,7 +229,7 @@ function TextbookNote({ text }: { text: string }) {
  * A checkpoint's written answer, marked (owner, 2026-12-12): the marks, the learner's answer and photos, what was read
  * from the photos, and each marking point met or missed with its topic. Then the model answer.
  */
-function MarkedWritten({ index, q, heading, lang, measure, photoBase }: { index: number; q: MarkedQuestion; heading?: string; lang?: string; measure: boolean; photoBase: string }) {
+function MarkedWritten({ index, q, heading, lang, measure, photoBase, onAsk }: { index: number; q: MarkedQuestion; heading?: string; lang?: string; measure: boolean; photoBase: string; onAsk: (i: number) => void }) {
   const full = q.awarded >= q.marks;
   const tone = full ? "text-paper-select" : "text-paper-wrong";
   return (
@@ -270,6 +289,7 @@ function MarkedWritten({ index, q, heading, lang, measure, photoBase }: { index:
             </p>
           </div>
         )}
+        <RecheckLine index={index} q={q} onAsk={onAsk} />
       </div>
     </div>
   );

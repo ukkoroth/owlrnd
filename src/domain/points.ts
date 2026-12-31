@@ -48,6 +48,24 @@ export function examPoints(i: ExamPointsInput): PointsLine[] {
   return lines;
 }
 
+/**
+ * What a mark raised by a second check (rules §6a) adds, as lines of their own: points already earned never change.
+ * `full`: the exam was among the day's first ones, which earn more than correct answers.
+ */
+export function recheckPoints(i: { nowCorrect: boolean; correctBefore: number; previousCorrect: number | null; topicsNowStrong: string[]; nowPerfect: boolean; full: boolean }): PointsLine[] {
+  const p = rules.points;
+  const lines: PointsLine[] = [];
+  if (i.nowCorrect) {
+    const points = Math.min((i.correctBefore + 1) * p.perCorrect, p.perCorrectCap) - Math.min(i.correctBefore * p.perCorrect, p.perCorrectCap);
+    if (points > 0) lines.push({ kind: "correct", points, label: "1 correct answer, after a second check" });
+  }
+  if (!i.full) return lines;
+  if (i.nowCorrect && i.previousCorrect !== null && i.correctBefore >= i.previousCorrect) lines.push({ kind: "improvement", points: p.perExtraCorrectVsLast, label: "Beat your last score in this track by 1 more" });
+  for (const name of i.topicsNowStrong) lines.push({ kind: "topic_strong", points: p.weakTopicBecomesStrong, label: `${name} is now strong` });
+  if (i.nowPerfect) lines.push({ kind: "perfect", points: p.perfectBonus, label: "A perfect 10 / 10" });
+  return lines;
+}
+
 export const totalOf = (lines: { points: number }[]) => lines.reduce((s, l) => s + l.points, 0);
 
 /** ISO date `n` days after `iso` (calendar arithmetic, no time zones involved). */

@@ -127,6 +127,15 @@ Adaptivity happens **between** exams. The whole paper is shown at once and does 
 - The marked paper (4.1f) shows the correct answer, the student's wrong answer and a one-line reason for each miss. Marked written answers (4.1g) show a verdict, marks, what a full answer includes and short feedback.
 - After marking, update topic strength (§4), goal progress (§3) and points (§8).
 
+## §6a Check this mark again *(owner, 2026-12-31)*
+
+- On the marked paper, every answered question that lost marks has **Check this mark again**, for the learner and for their parent (permission `recheckMark`), with room to say why. Blank answers can't be checked. **Once per question**; a check that failed for a technical reason can be asked again.
+- The AI looks at the question, figure, key, answer, photos and the track's material afresh (AI §14). **A mark can go up or stay, never down**, and the learner gets a short reason either way.
+- **Full marks** for: a wrong key, or a question that depends on a limit it neither gives nor points to; a right answer in other words or by another method; a typing slip whose meaning is beyond doubt; an answer simply marked wrong. **A mark per part** (2 or 3) when a one-mark short answer asked for several things and some were right: the question carries those marks from then on. Otherwise the mark stays.
+- A raised mark changes the exam's score (which never goes down), the topic result, the goal and the points: only what it adds, as lines of their own. If that meets the goal, the track stops and its waiting exam is dropped, unless an exam is being taken, marked or written. A next exam already prepared otherwise stays. Flashcards made from a question found at fault are removed.
+- Exam history shows "1 mark checked again, 1 raised". At most 20 checks a day per learner **(default)**; checks need AI allowance and budget, unlike marking. Settings: `rules.recheck`.
+- Marking itself is unchanged. New science and maths short answers carry one mark, so each asks for **one thing**, and any question states a limit its answer depends on (AI §3).
+
 ## §7 Suggestions on the Today tab
 
 - Show up to 3 suggested exams, at most one per track. When more active tracks have an exam waiting, a **See all tracks** link follows the cards.

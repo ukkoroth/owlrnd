@@ -15,6 +15,8 @@ import { sampleVisuals } from "@/content/visuals/samples";
 import { rules } from "@/config/rules";
 import type { TestSheet } from "@/domain/testPrep";
 import type { WriteTestSheetInput } from "./writeTestSheet";
+import type { RecheckVerdict } from "@/domain/recheck";
+import type { RecheckMarkInput } from "./recheckMark";
 import type { WriteLessonsInput, WrittenLesson } from "./writeLessons";
 import type { Fact, WriteFactsInput } from "./writeFacts";
 import type { LongQuestion } from "@/domain/checkpoint";
@@ -108,6 +110,25 @@ function titleCase(s: string) {
 }
 
 /** Fake marking: right if the answer contains the expected answer's longest word. */
+/**
+ * Reads the note: "fault" → a faulty question, "parts" → the first of three parts was right (or one more marking point),
+ * "crash" → an error, anything else → the mark stays.
+ */
+export async function fakeRecheckMark(i: RecheckMarkInput): Promise<RecheckVerdict> {
+  const note = (i.note ?? "").toLowerCase();
+  if (note.includes("crash")) throw new Error("fake recheck failure");
+  if (note.includes("fault")) return { situation: "faulty_question", fullMarks: true, pointsMet: null, parts: null, message: "The question didn't give the limit it depends on, so your answer is fair too." };
+  if (note.includes("parts"))
+    return {
+      situation: "partly_right",
+      fullMarks: false,
+      pointsMet: i.points ? i.points.map((p, n) => p.met || n === i.points!.findIndex((x) => !x.met)) : null,
+      parts: i.points ? null : [{ text: "the first thing", met: true }, { text: "the second thing", met: true }, { text: "the third thing", met: false }],
+      message: "Two of the three things were right. The third was missing.",
+    };
+  return { situation: "stays", fullMarks: false, pointsMet: null, parts: null, message: "The answer the question asks for is different." };
+}
+
 export async function fakeMarkAnswers(answers: AnswerToMark[]): Promise<MarkedAnswer[]> {
   const has = (given: string, expected: string) => {
     const key = expected.toLowerCase().split(/\W+/).sort((x, y) => y.length - x.length)[0] ?? "";

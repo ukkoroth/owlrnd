@@ -29,6 +29,7 @@
     "ai:visuals": "tsx --conditions=react-server scripts/visuals-smoke.ts",
     "ai:piece": "tsx --conditions=react-server scripts/missing-piece-smoke.ts",
     "ai:learn": "tsx --conditions=react-server scripts/learn-first-smoke.ts",
+    "ai:recheck": "tsx --conditions=react-server scripts/recheck-smoke.ts",
     "ai:remark": "tsx --conditions=react-server scripts/remark-dry-run.ts",
     "ai:hindi": "tsx --env-file=.env.local --conditions=react-server scripts/hindi-smoke.ts",
     "s3:check": "tsx --conditions=react-server scripts/s3-check.ts",

@@ -41,6 +41,7 @@ Rules:
 - Use the units, notation and terms of the material.
 - Multiple choice: exactly 4 options, exactly one correct; the three wrong options are plausible and reflect common mistakes. Do not use "all of the above" or "none of the above". Put the correct option in a varied position.
 - Short answer: answerable with a word, a number with its unit, or one sentence. Give the expected answer.
+- Every question can be answered fairly from its own words. If the right answer depends on a limit, a range, a definition or a table in the material that a sensible student could take differently (which level counts as "noise", which sounds are "safe"), give that limit in the question, or ask for the limit itself. Check that no wrong option could be defended as right.
 - Each question has a one-line explanation of the right answer, shown to the student after marking.
 - Vary the difficulty (1 easy to 5 hard) across the paper, mostly 2–3 for a first exam. A plan line marked "difficulty N+" must be at least N, on any exam.
 - Write clearly for a school-age child; content must be suitable for children.
@@ -101,7 +102,12 @@ Angles on a language paper:
 
 Parts: a short answer that asks for several things ("दो पर्यायवाची लिखिए", "मूल शब्द और प्रत्यय अलग कीजिए") says how many, and lists the expected answer for each in "parts", at most ${rules.subjects.maxShortParts}, a mark each. Otherwise, and for multiple choice, "parts" is null.`;
 
-const STYLE_RULES: Record<SubjectStyle, string> = { science: "", humanities: HUMANITIES, language: LANGUAGE };
+/** Science and maths short answers carry one mark (owner, 2026-12-31), so asking for several things would lose it all for one gap. */
+const SCIENCE = `
+
+Short answers here carry one mark, all or nothing, so each asks for one thing: one name, one value with its unit, or one reason. Never join several tasks ("state the formula, find both frequencies and say how many times it changed"; "name it and give its symbol and unit"). Pick the one that tests the topic best and give the rest in the question. A calculation asks for its final value only. This also holds when a "retry" line's old question asked for several things.`;
+
+const STYLE_RULES: Record<SubjectStyle, string> = { science: SCIENCE, humanities: HUMANITIES, language: LANGUAGE };
 
 export const systemFor = (audience: Audience, style: SubjectStyle = "science") =>
   (audience === "parent" ? PARENT_SYSTEM : LEARNER_SYSTEM) + STYLE_RULES[style];
