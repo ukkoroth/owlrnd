@@ -144,7 +144,7 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                         </Link>
                       )}
                       {t.status === "active" && t.learn && <TaughtButton trackId={t.id} studentId={student.id} trackName={t.name} basicsDone={t.learn.step === "basics_done"} />}
-                      {t.canLearnFirst && <LearnFirstButton trackId={t.id} studentId={student.id} trackName={t.name} />}
+                      {t.canLearnFirst && <LearnFirstButton trackId={t.id} studentId={student.id} trackName={t.name} again={t.learnedBefore} />}
                     </div>
                   </li>
                 ))}

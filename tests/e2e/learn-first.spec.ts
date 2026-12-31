@@ -91,6 +91,16 @@ test("a track not taught in class yet starts with lessons; the exam opens after 
     await page.getByRole("button", { name: /Taught in class now/ }).click();
     await page.getByRole("button", { name: "Start normal exams" }).click();
     await expect(page.getByRole("button", { name: /Taught in class now/ })).toHaveCount(0);
+
+    // Pressed by mistake: the way back is still there, more than once (owner, 2026-12-31).
+    for (let i = 0; i < 2; i++) {
+      await page.getByRole("button", { name: /Teach me this first/ }).click();
+      await page.getByRole("button", { name: "Back to the basics" }).click();
+      await expect(page.getByRole("button", { name: /Teach me this first/ })).toHaveCount(0);
+      await page.getByRole("button", { name: /Taught in class now/ }).click();
+      await page.getByRole("button", { name: "Start normal exams" }).click();
+      await expect(page.getByRole("button", { name: /Teach me this first/ })).toBeVisible();
+    }
   } finally {
     await deleteParentByEmail(parent.email);
   }

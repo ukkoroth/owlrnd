@@ -47,13 +47,17 @@ function Ask({ label, ariaLabel, question, confirm, act }: { label: string; aria
 }
 
 /** "Teach me this first" (the learner) or "Teach this first" (their parent). */
-export function LearnFirstButton({ trackId, studentId, trackName, childName }: Props & { childName?: string }) {
+export function LearnFirstButton({ trackId, studentId, trackName, childName, again }: Props & { childName?: string; again?: boolean }) {
   return (
     <Ask
       label={childName ? "Teach this first" : "Teach me this first"}
       ariaLabel={`${childName ? "Teach this first" : "Teach me this first"}: ${trackName}`}
-      question={`Not taught in class yet? ${childName ?? "You"} ${childName ? "gets" : "get"} short lessons, a few topics at a time, each part followed by an easier exam. An exam waiting now is replaced. Scores so far stay.`}
-      confirm="Start with the basics"
+      question={
+        again
+          ? "Back to the basics, from where the lessons stopped. An exam waiting now is replaced. Scores so far stay."
+          : `Not taught in class yet? ${childName ?? "You"} ${childName ? "gets" : "get"} short lessons, a few topics at a time, each part followed by an easier exam. An exam waiting now is replaced. Scores so far stay.`
+      }
+      confirm={again ? "Back to the basics" : "Start with the basics"}
       act={() => startLearnFirst(trackId, studentId)}
     />
   );

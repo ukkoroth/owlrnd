@@ -1,4 +1,3 @@
-import { rules } from "@/config/rules";
 import { LearnFirstButton, TaughtButton, UnlockExamButton } from "./learn/LearnActions";
 import { LearnBox, LearnLink } from "./learn/LearnBox";
 import { PieceButton } from "@/components/missingPiece/PieceButton";
@@ -12,6 +11,7 @@ import { pauseTrack, resumeTrack, retryExam } from "@/app/_actions/tracks";
 import { ArchiveButton } from "./ArchiveButton";
 import { TrackEdge, TrackTag } from "./TrackTag";
 import { coverageOf, trackCompletion } from "@/domain/goals";
+import { canLearnFirst } from "@/domain/learnFirst";
 import { newTrackHref, trackHref, trackWords, updateHref, type TrackAudience } from "@/domain/trackView";
 import type { DeckCount } from "@/server/flashcards";
 import { DeckLine, PractiseButton } from "./flashcards/Practise";
@@ -193,7 +193,7 @@ export function TrackCard({
             )}
             {t.status === "active" && childName && t.learn?.step === "lessons" && <UnlockExamButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} childName={childName} />}
             {t.status === "active" && t.learn && <TaughtButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} basicsDone={t.learn.step === "basics_done"} />}
-            {rules.learnFirst.enabled && t.status === "active" && !t.learnState && !t.sampleKey && <LearnFirstButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} childName={childName} />}
+            {canLearnFirst(t) && <LearnFirstButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} childName={childName} again={t.learnState === "taught"} />}
             {t.status === "active" && (
               <form action={pauseTrack.bind(null, t.id, t.studentId)}>
                 <button className="link min-h-touch font-semibold no-underline hover:underline" aria-label={`Pause ${t.name}`}>

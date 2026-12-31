@@ -1,4 +1,5 @@
 import "server-only";
+import { canLearnFirst } from "@/domain/learnFirst";
 import { languageOf } from "@/domain/subjectStyle";
 import type { Scene } from "@/domain/visualScene";
 import { examGate, pieceGatesFor } from "./missingPieces";
@@ -49,6 +50,8 @@ export type StudentTrack = {
   hold: ExamHold | null;
   /** "Teach me this first" can be asked for: a running track that hasn't been through it. */
   canLearnFirst: boolean;
+  /** Learn first was on and ended with "Taught in class now": turning it on again goes on where it stopped. */
+  learnedBefore: boolean;
   /** The next exam to take (ready) or to continue (in progress). overallNumber is set once it has started. */
   exam: {
     id: string;
@@ -149,7 +152,8 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
       weakTopics: ts.filter((x) => x.strength === "needs_work").length,
       colorIndex: t.colorIndex,
       learn,
-      canLearnFirst: rules.learnFirst.enabled && t.status === "active" && !t.learnState && !t.sampleKey,
+      canLearnFirst: canLearnFirst(t),
+      learnedBefore: t.learnState === "taught",
       preparing: t.status === "active" && !open && !lessonsFirst && t.nextExam !== "failed",
       hold: t.nextExamHold,
       exam: open

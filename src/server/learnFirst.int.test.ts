@@ -164,6 +164,51 @@ describe("Learn first", () => {
     expect(all.map((e) => [e.id === examId, e.status])).toEqual([[true, "marked"], [false, "ready"]]);
   });
 
+  it("can be turned on again after Taught in class now, and goes on where it stopped", async () => {
+    const { parent, child, trackId } = await newTrack();
+    const me = learnerActor(child);
+    const again = async () => {
+      expect(await taughtInClass(me, trackId)).toBe(true);
+      await runWriting(trackId);
+      expect((await readyExam(trackId))!.learnPart).toBeNull();
+      expect((await getStudentTracks(child.id))[0]).toMatchObject({ canLearnFirst: true, learnedBefore: true });
+      expect(await startLearnFirst(me, trackId)).toBe(true);
+      expect((await getStudentTracks(child.id))[0]!.canLearnFirst).toBe(false);
+      await runWriting(trackId);
+    };
+    // Clicked back and forth: part 1's lessons wait again, with one done as before.
+    for (const slot of [0, 1]) await answerLessonCheck(me, (await getLearnView(me, trackId))!.lessons[0]!.id, slot, 0);
+    await again();
+    await again();
+    expect((await learnInfoFor([trackId])).get(trackId)).toMatchObject({ step: "lessons", part: 1, topics: [{ done: true }, { done: false }] });
+    expect((await readyExam(trackId))!.learnPart).toBe(1);
+
+    // From part 2: the part and the good exam are kept.
+    await learnPart(child, trackId);
+    await takeExam(child, trackId, 10);
+    await again();
+    expect((await learnInfoFor([trackId])).get(trackId)).toMatchObject({ step: "lessons", part: 2, goodExams: 1, topicsRight: 2 });
+
+    // After basics done it waits for class again, with no exam.
+    await learnPart(child, trackId);
+    await takeExam(child, trackId, 10);
+    expect((await trackRow(trackId)).learnState).toBe("basics_done");
+    expect(await taughtInClass(parentActor(parent.id), trackId)).toBe(true);
+    await runWriting(trackId);
+    expect(await startLearnFirst(parentActor(parent.id), trackId)).toBe(true);
+    await runWriting(trackId);
+    expect(await trackRow(trackId)).toMatchObject({ learnState: "basics_done", nextExam: "none" });
+    expect(await readyExam(trackId)).toBeUndefined();
+
+    // A topic added while it was normal is taught next.
+    expect(await taughtInClass(me, trackId)).toBe(true);
+    await runWriting(trackId);
+    await db.insert(topics).values({ trackId, name: "Extra topic", position: 99 });
+    expect(await startLearnFirst(me, trackId)).toBe(true);
+    await runWriting(trackId);
+    expect((await learnInfoFor([trackId])).get(trackId)).toMatchObject({ step: "lessons", part: 3, parts: 3 });
+  });
+
   it("lets an exam already started finish first, then teaches", async () => {
     const parent = await makeParent();
     const child = await makeStudent(parent.id);

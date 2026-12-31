@@ -7,6 +7,7 @@ import {
   answerLesson,
   assignParts,
   basicsDone,
+  canLearnFirst,
   checkView,
   initialLessonState,
   learningNow,
@@ -63,14 +64,35 @@ export async function beginLearning(trackId: string, tx: Tx) {
   await enqueue("write_exam", { trackId }, { tx });
 }
 
-/** "Teach me this first": only on a running track that has never been through it. The learner may ask too. */
+/**
+ * Back to Learn first after "Taught in class now" (owner, 2026-12-31: that may have been a slip or a try-out). It goes on
+ * where it stopped: the part, the lessons done and the exams so far all count. Topics added meanwhile become further parts.
+ */
+async function resumeLearning(track: Track, tx: Tx) {
+  await assignLearnParts(track.id, tx);
+  await tx.delete(exams).where(waitingExam(track.id));
+  await tx.update(tracks).set({ learnState: "learning" }).where(eq(tracks.id, track.id));
+  const info = (await learnInfoFor([track.id], tx)).get(track.id)!;
+  // The basics were done already: it waits for class again, with no new exam.
+  if (basicsDone(info)) {
+    await tx.update(tracks).set({ learnState: "basics_done", nextExam: "none", nextExamHold: null }).where(eq(tracks.id, track.id));
+    return;
+  }
+  // The current part has had its exam (it was the last one, or was marked meanwhile): the next part, when there is one.
+  const [had] = await tx.select({ id: exams.id }).from(exams).where(and(eq(exams.trackId, track.id), eq(exams.learnPart, track.learnPart), eq(exams.status, "marked"))).limit(1);
+  await tx.update(tracks).set({ ...(had && track.learnPart < info.parts ? { learnPart: track.learnPart + 1 } : {}), nextExam: "writing", nextExamHold: null }).where(eq(tracks.id, track.id));
+  await enqueue("write_exam", { trackId: track.id }, { tx });
+}
+
+/** "Teach me this first": on a running track that isn't learning now, as often as wanted. The learner may ask too. */
 export async function startLearnFirst(actor: Actor, trackId: string): Promise<boolean> {
   const own = await authorizeTrack(actor, "learnFirst", trackId);
-  if (!own || !rules.learnFirst.enabled) return false;
+  if (!own) return false;
   return db.transaction(async (tx) => {
     const [t] = await tx.select().from(tracks).where(eq(tracks.id, trackId)).for("update");
-    if (!t || t.status !== "active" || t.sampleKey || t.learnState) return false;
-    await beginLearning(trackId, tx);
+    if (!t || !canLearnFirst(t)) return false;
+    if (t.learnState === "taught") await resumeLearning(t, tx);
+    else await beginLearning(trackId, tx);
     return true;
   });
 }

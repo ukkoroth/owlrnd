@@ -13,6 +13,10 @@ import { usableQuestion, type CheckQuestion } from "./missingPiece";
 export type LearnState = "learning" | "basics_done" | "taught";
 export const learningNow = (s: LearnState | null | undefined) => s === "learning" || s === "basics_done";
 
+/** Whether "Teach me this first" is offered: on any running track not learning now, also after "Taught in class now" (owner, 2026-12-31). */
+export const canLearnFirst = (t: { status: string; learnState: LearnState | null; sampleKey: string | null }) =>
+  rules.learnFirst.enabled && t.status === "active" && !t.sampleKey && !learningNow(t.learnState);
+
 export type LessonCheck = {
   /** 2–4 words: what it checks. */
   about: string;
