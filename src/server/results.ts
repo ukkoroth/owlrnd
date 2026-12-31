@@ -6,7 +6,7 @@ import { languageOf } from "@/domain/subjectStyle";
 import type { Scene } from "@/domain/visualScene";
 import { coverageMet, coverageOf } from "@/domain/goals";
 import { ANGLE_NAMES, missingAngles } from "@/domain/angles";
-import { and, asc, count, desc, eq, inArray, isNotNull, isNull, sum } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, isNotNull, isNull, sum } from "drizzle-orm";
 import { nextExamFocus, nextExamPlan } from "@/domain/examMix";
 import { endGamePlan } from "@/domain/endGame";
 import { examTopicSummary } from "@/domain/topicStrength";
@@ -87,12 +87,20 @@ export async function getResult(studentId: string, examId: string) {
   if (learn) {
     const { threshold, exams: need } = rules.learnFirst.goal;
     nextFocus =
-      learn.step === "basics_done"
+      learn.weak
+        ? learn.practising
+          ? `One more easier exam comes next, starting with the topics you haven't got right yet. Normal exams come back after ${threshold} / 10 or more in ${need} exams and every topic right once (${learnGoalStatus(learn)}).`
+          : `Short lessons come next, on ${learn.topics.map((t) => t.name).join(", ")}, then an easier exam.`
+        : learn.step === "basics_done"
         ? "You've got the basics of this chapter. When it has been taught in class, press \"Taught in class now\" on your track, and normal exams start."
         : learn.practising
           ? `You've been through every part. One more easier exam comes next, starting with the topics you haven't got right yet. Basics are done with ${threshold} / 10 or more in ${need} exams and every topic right once (${learnGoalStatus(learn)}).`
           : `Part ${learn.part} of ${learn.parts} comes next: ${learn.topics.map((t) => t.name).join(", ")}. Short lessons first, then an easier exam.`;
   }
+  // The exam that ended a round on weak topics (owner, 2026-12-31): normal exams return, or the next topics can be taught.
+  const roundDone = !learn && exam.learnRound > 0 && exam.learnRound === track.learnRound && !track.learnFocus && track.status === "active" && !(await db.select({ id: exams.id }).from(exams).where(and(eq(exams.trackId, track.id), eq(exams.status, "marked"), gt(exams.number, exam.number))).limit(1)).length;
+  const nextWeak = roundDone && strengths.some((t) => !t.revisionOnly && t.strength === "needs_work");
+  if (roundDone) nextFocus = `You've got these topics right. Normal exams are back by themselves.${nextWeak ? " Or carry on with lessons on your next weakest topics." : ""}`;
   const strongCount = strengths.filter((t) => t.strength === "strong").length;
 
   return {
@@ -107,6 +115,8 @@ export async function getResult(studentId: string, examId: string) {
     needsWork: summary.needsWork,
     nextFocus,
     learn,
+    roundDone,
+    nextWeak,
     goalReached: goalReachedNow,
     strongCount,
     topicCount: strengths.length,

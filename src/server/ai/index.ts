@@ -32,4 +32,4 @@ export type { LongAnswerToMark, MarkedLongAnswer, WriteLongQuestionsInput } from
 export type { TrackUpdateInput } from "./trackUpdate";
 export type { FindMissingPieceInput, FoundMissingPiece, WritePieceLessonInput, WrittenPieceLesson } from "./findMissingPiece";
 export type { RecheckMarkInput } from "./recheckMark";
-export type { WriteLessonsInput, WrittenLesson } from "./writeLessons";
+export type { PractisedTopic, WriteLessonsInput, WrittenLesson } from "./writeLessons";

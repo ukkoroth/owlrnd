@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { rules } from "@/config/rules";
 import { holderRef } from "@/domain/accounts";
 import { formatClass } from "@/domain/identity";
@@ -8,10 +8,12 @@ import {
   assignParts,
   basicsDone,
   canLearnFirst,
+  learnChoice,
   checkView,
   initialLessonState,
   learningNow,
   lessonOver,
+  type LearnChoice,
   type LearnGoal,
   type LearnState,
   type LessonCheckView,
@@ -21,24 +23,38 @@ import {
 import type { Actor } from "@/domain/permissions";
 import { languageOf, subjectStyleOf } from "@/domain/subjectStyle";
 import type { Scene } from "@/domain/visualScene";
-import { ai } from "./ai";
+import { ai, type PractisedTopic } from "./ai";
 import { examWriteBlocked, withAiContext } from "./ai/usage";
 import { learnerConsent } from "./consent";
 import { db } from "./db";
-import { exams, jobs, topicLessons, topicResults, topics, tracks } from "./db/schema";
+import { answers, exams, jobs, marks, questions, topicLessons, topicResults, topics, tracks } from "./db/schema";
 import { trackMaterial } from "./examWriter";
 import { enqueue } from "./jobs/queue";
 import type { JobContext } from "./jobs/worker";
 import { authorizeTrack, loadLearner, type Track } from "./learners";
+import { topicStrengths } from "./progress";
 
 /**
  * Learn first (owner, 2026-12-30; rules in domain/learnFirst.ts, docs/plan-learn-first.md). While a track is "learning",
  * write_exam (examWriter.ts) writes the part's lessons first (the write_lessons job here), then the part's easier exam,
  * which waits until the lessons are done. The next part opens when that exam is marked.
+ *
+ * A round on weak topics (owner, 2026-12-31) works the same way with one part, `tracks.learnFocus`: its lessons and exams
+ * carry the round's number (`learnRound`; the chapter's own are 0), so each run counts only its own. When its goal is
+ * met, normal exams return by themselves.
  */
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Executor = typeof db | Tx;
+
+/** The lessons and exams the track is on: 0 the chapter's, else a round on weak topics. */
+const roundOf = (t: Pick<Track, "learnFocus" | "learnRound">) => (t.learnFocus ? t.learnRound : 0);
+/** The topics being taught, with their part: the chapter's, or the round's (all in one part). */
+function runTopics<T extends { id: string; learnPart: number | null }>(t: Pick<Track, "learnFocus">, tps: T[]): (T & { part: number })[] {
+  if (t.learnFocus) return tps.filter((x) => t.learnFocus!.topicIds.includes(x.id)).map((x) => ({ ...x, part: 1 }));
+  return tps.filter((x) => x.learnPart !== null).map((x) => ({ ...x, part: x.learnPart! }));
+}
+const partOf = (t: Pick<Track, "learnFocus" | "learnPart">) => (t.learnFocus ? 1 : t.learnPart);
 
 // ── Starting and ending ────────────────────────────────────────────────────
 
@@ -60,8 +76,18 @@ const waitingExam = (trackId: string) => and(eq(exams.trackId, trackId), eq(exam
 export async function beginLearning(trackId: string, tx: Tx) {
   await assignLearnParts(trackId, tx);
   await tx.delete(exams).where(waitingExam(trackId));
-  await tx.update(tracks).set({ learnState: "learning", learnPart: 1, learnUnlockedPart: 0, nextExam: "writing", nextExamHold: null }).where(eq(tracks.id, trackId));
+  await tx.update(tracks).set({ learnState: "learning", learnPart: 1, learnUnlockedPart: 0, learnFocus: null, learnStoppedAt: null, nextExam: "writing", nextExamHold: null }).where(eq(tracks.id, trackId));
   await enqueue("write_exam", { trackId }, { tx });
+}
+
+/** Starts a round on weak topics (owner, 2026-12-31). A waiting exam not started yet is dropped. */
+async function beginWeakRound(track: Track, topicIds: string[], tx: Tx) {
+  await tx.delete(exams).where(waitingExam(track.id));
+  await tx
+    .update(tracks)
+    .set({ learnState: "learning", learnFocus: { topicIds }, learnRound: track.learnRound + 1, learnStoppedAt: null, nextExam: "writing", nextExamHold: null })
+    .where(eq(tracks.id, track.id));
+  await enqueue("write_exam", { trackId: track.id }, { tx });
 }
 
 /**
@@ -69,35 +95,89 @@ export async function beginLearning(trackId: string, tx: Tx) {
  * where it stopped: the part, the lessons done and the exams so far all count. Topics added meanwhile become further parts.
  */
 async function resumeLearning(track: Track, tx: Tx) {
-  await assignLearnParts(track.id, tx);
+  if (!track.learnFocus) await assignLearnParts(track.id, tx);
   await tx.delete(exams).where(waitingExam(track.id));
-  await tx.update(tracks).set({ learnState: "learning" }).where(eq(tracks.id, track.id));
+  await tx.update(tracks).set({ learnState: "learning", learnFocus: track.learnFocus, learnStoppedAt: null }).where(eq(tracks.id, track.id));
   const info = (await learnInfoFor([track.id], tx)).get(track.id)!;
   // The basics were done already: it waits for class again, with no new exam.
   if (basicsDone(info)) {
     await tx.update(tracks).set({ learnState: "basics_done", nextExam: "none", nextExamHold: null }).where(eq(tracks.id, track.id));
     return;
   }
+  if (track.learnFocus) {
+    await tx.update(tracks).set({ nextExam: "writing", nextExamHold: null }).where(eq(tracks.id, track.id));
+    await enqueue("write_exam", { trackId: track.id }, { tx });
+    return;
+  }
   // The current part has had its exam (it was the last one, or was marked meanwhile): the next part, when there is one.
-  const [had] = await tx.select({ id: exams.id }).from(exams).where(and(eq(exams.trackId, track.id), eq(exams.learnPart, track.learnPart), eq(exams.status, "marked"))).limit(1);
+  const [had] = await tx.select({ id: exams.id }).from(exams).where(and(eq(exams.trackId, track.id), eq(exams.learnPart, track.learnPart), eq(exams.learnRound, 0), eq(exams.status, "marked"))).limit(1);
   await tx.update(tracks).set({ ...(had && track.learnPart < info.parts ? { learnPart: track.learnPart + 1 } : {}), nextExam: "writing", nextExamHold: null }).where(eq(tracks.id, track.id));
   await enqueue("write_exam", { trackId: track.id }, { tx });
 }
 
-/** "Teach me this first": on a running track that isn't learning now, as often as wanted. The learner may ask too. */
-export async function startLearnFirst(actor: Actor, trackId: string): Promise<boolean> {
+/** What "Teach me this first" would do now (domain/learnFirst.ts learnChoice). */
+async function chooseLearning(track: Track, tx: Pick<typeof db, "select">): Promise<{ choice: LearnChoice; names: Map<string, string> }> {
+  const marked = await tx
+    .select({ number: exams.number, learnPart: exams.learnPart, learnRound: exams.learnRound })
+    .from(exams)
+    .where(and(eq(exams.trackId, track.id), eq(exams.status, "marked"), isNull(exams.testPrepId)));
+  const normal = marked.filter((e) => e.learnPart === null);
+  const strengths = (await topicStrengths(track.studentId, [track.id], tx)).get(track.id) ?? [];
+  // The latest round's topics, until a normal exam has shown how they stand.
+  const lastRound = track.learnRound ? Math.max(0, ...marked.filter((e) => e.learnRound === track.learnRound).map((e) => e.number)) : 0;
+  const fresh = lastRound > 0 && !normal.some((e) => e.number > lastRound);
+  const taught = fresh ? new Set((await tx.select({ id: topicLessons.topicId }).from(topicLessons).where(and(eq(topicLessons.trackId, track.id), eq(topicLessons.round, track.learnRound)))).map((r) => r.id)) : new Set<string>();
+  const tps = await tx.select({ part: topics.learnPart, revisionOnly: topics.revisionOnly }).from(topics).where(eq(topics.trackId, track.id));
+  // The chapter's own lessons, whatever is on now.
+  const chapter = track.learnPart > 0 && tps.every((t) => t.revisionOnly || t.part !== null) ? (await infoOf([{ ...track, learnState: "learning", learnFocus: null }], tx)).get(track.id)! : null;
+  const choice = learnChoice({
+    stopped: track.learnState === "taught" && track.learnStoppedAt !== null && !normal.some((e) => e.number > track.learnStoppedAt!),
+    chapterDone: !!chapter && basicsDone(chapter),
+    normalExams: normal.length,
+    topics: strengths.map((t) => ({ ...t, justTaught: taught.has(t.id) })),
+  });
+  return { choice, names: new Map(strengths.map((t) => [t.id, t.name])) };
+}
+
+/** What the button's panel says before anything changes. */
+export type LearnChoiceView = { kind: LearnChoice["kind"]; topics: string[]; more: number; whole: boolean; noneWeak: boolean; /** The chapter's lessons were begun before. */ begun: boolean };
+
+export async function getLearnChoice(actor: Actor, trackId: string): Promise<LearnChoiceView | null> {
+  const own = await authorizeTrack(actor, "learnFirst", trackId);
+  if (!own || !canLearnFirst(own.track)) return null;
+  const { choice, names } = await chooseLearning(own.track, db);
+  const ids = choice.kind === "weak" ? choice.topicIds : choice.kind === "resume" ? (own.track.learnFocus?.topicIds ?? []) : [];
+  return {
+    kind: choice.kind,
+    topics: ids.flatMap((id) => names.get(id) ?? []),
+    more: choice.kind === "weak" ? choice.more : 0,
+    whole: choice.kind === "weak" && choice.whole,
+    noneWeak: choice.kind === "whole" && choice.noneWeak,
+    begun: own.track.learnPart > 0,
+  };
+}
+
+/**
+ * "Teach me this first": on a running track that isn't learning now, as often as wanted. The learner may ask too. It
+ * picks by progress (learnChoice); `whole` asks for the whole chapter where weak topics were picked.
+ */
+export async function startLearnFirst(actor: Actor, trackId: string, whole = false): Promise<boolean> {
   const own = await authorizeTrack(actor, "learnFirst", trackId);
   if (!own) return false;
   return db.transaction(async (tx) => {
     const [t] = await tx.select().from(tracks).where(eq(tracks.id, trackId)).for("update");
     if (!t || !canLearnFirst(t)) return false;
-    if (t.learnState === "taught") await resumeLearning(t, tx);
+    const { choice } = await chooseLearning(t, tx);
+    if (choice.kind === "none") return false;
+    if (choice.kind === "resume") await resumeLearning(t, tx);
+    else if (choice.kind === "weak" && !(whole && choice.whole)) await beginWeakRound(t, choice.topicIds, tx);
+    else if (t.learnPart > 0) await resumeLearning({ ...t, learnFocus: null }, tx);
     else await beginLearning(trackId, tx);
     return true;
   });
 }
 
-/** "Taught in class now": normal exams and the normal goal from here. An exam already started is finished first. */
+/** "Taught in class now" ("Back to normal exams" in a round on weak topics): normal exams and the normal goal from here. An exam already started is finished first. */
 export async function taughtInClass(actor: Actor, trackId: string): Promise<boolean> {
   const own = await authorizeTrack(actor, "learnFirst", trackId);
   if (!own) return false;
@@ -106,8 +186,9 @@ export async function taughtInClass(actor: Actor, trackId: string): Promise<bool
     if (!t || !learningNow(t.learnState) || (t.status !== "active" && t.status !== "paused")) return false;
     await tx.delete(exams).where(waitingExam(trackId));
     const active = t.status === "active";
+    const [{ last } = { last: 0 }] = await tx.select({ last: sql<number>`coalesce(max(${exams.number}), 0)::int` }).from(exams).where(eq(exams.trackId, trackId));
     // A paused track gets its exam when it is resumed.
-    await tx.update(tracks).set({ learnState: "taught", nextExam: active ? "writing" : "none", nextExamHold: null }).where(eq(tracks.id, trackId));
+    await tx.update(tracks).set({ learnState: "taught", learnStoppedAt: last, nextExam: active ? "writing" : "none", nextExamHold: null }).where(eq(tracks.id, trackId));
     if (active) await enqueue("write_exam", { trackId }, { tx });
     return true;
   });
@@ -117,7 +198,8 @@ export async function taughtInClass(actor: Actor, trackId: string): Promise<bool
 export async function unlockLearnExam(actor: Actor, trackId: string): Promise<boolean> {
   const own = await authorizeTrack(actor, "unlockMissingPiece", trackId);
   if (!own || own.track.learnState !== "learning") return false;
-  await db.update(tracks).set({ learnUnlockedPart: own.track.learnPart }).where(and(eq(tracks.id, trackId), eq(tracks.learnState, "learning")));
+  const focus = own.track.learnFocus;
+  await db.update(tracks).set(focus ? { learnFocus: { ...focus, unlocked: true } } : { learnUnlockedPart: own.track.learnPart }).where(and(eq(tracks.id, trackId), eq(tracks.learnState, "learning")));
   return true;
 }
 
@@ -125,6 +207,8 @@ export async function unlockLearnExam(actor: Actor, trackId: string): Promise<bo
 
 export type LearnInfo = LearnGoal & {
   state: "learning" | "basics_done";
+  /** A round on the weakest topics, not the whole chapter. */
+  weak: boolean;
   part: number;
   parts: number;
   /** The part's topics, each learned or not. */
@@ -142,48 +226,56 @@ export type LearnInfo = LearnGoal & {
 
 /** Per track with Learn first on: where it stands. Tracks without it (or already taught in class) are left out. */
 export async function learnInfoFor(trackIds: string[], tx: Pick<typeof db, "select"> = db): Promise<Map<string, LearnInfo>> {
+  if (!trackIds.length) return new Map();
+  return infoOf(await tx.select().from(tracks).where(and(inArray(tracks.id, trackIds), inArray(tracks.learnState, ["learning", "basics_done"]))), tx);
+}
+
+async function infoOf(rows: Track[], tx: Pick<typeof db, "select">): Promise<Map<string, LearnInfo>> {
   const out = new Map<string, LearnInfo>();
-  if (!trackIds.length) return out;
-  const rows = await tx.select().from(tracks).where(and(inArray(tracks.id, trackIds), inArray(tracks.learnState, ["learning", "basics_done"])));
   if (!rows.length) return out;
   const ids = rows.map((r) => r.id);
-  const tps = await tx.select().from(topics).where(and(inArray(topics.trackId, ids), isNotNull(topics.learnPart))).orderBy(asc(topics.position));
-  const lessons = await tx.select({ topicId: topicLessons.topicId, state: topicLessons.state, doneAt: topicLessons.doneAt }).from(topicLessons).where(inArray(topicLessons.trackId, ids));
-  const lessonOf = new Map(lessons.map((l) => [l.topicId, l]));
-  const exs = await tx.select({ trackId: exams.trackId, status: exams.status, score: exams.score, learnPart: exams.learnPart }).from(exams).where(and(inArray(exams.trackId, ids), isNull(exams.testPrepId)));
+  const tps = await tx.select().from(topics).where(inArray(topics.trackId, ids)).orderBy(asc(topics.position));
+  const lessons = await tx.select({ topicId: topicLessons.topicId, round: topicLessons.round, state: topicLessons.state, doneAt: topicLessons.doneAt }).from(topicLessons).where(inArray(topicLessons.trackId, ids));
+  const lessonOf = new Map(lessons.map((l) => [`${l.topicId}:${l.round}`, l]));
+  const exs = await tx.select({ trackId: exams.trackId, status: exams.status, score: exams.score, learnPart: exams.learnPart, learnRound: exams.learnRound }).from(exams).where(and(inArray(exams.trackId, ids), isNull(exams.testPrepId)));
   const right = await rightTopics(ids, tx);
   for (const t of rows) {
-    const mine = tps.filter((x) => x.trackId === t.id);
-    const now = mine.filter((x) => x.learnPart === t.learnPart);
-    const learnExams = exs.filter((e) => e.trackId === t.id && e.learnPart !== null);
+    const round = roundOf(t);
+    const part = partOf(t);
+    const mine = runTopics(t, tps.filter((x) => x.trackId === t.id));
+    const now = mine.filter((x) => x.part === part);
+    const lesson = (id: string) => lessonOf.get(`${id}:${round}`);
+    const unlocked = t.learnFocus ? !!t.learnFocus.unlocked : t.learnUnlockedPart >= t.learnPart;
+    const learnExams = exs.filter((e) => e.trackId === t.id && e.learnPart !== null && e.learnRound === round);
     const open = exs.some((e) => e.trackId === t.id && e.status === "in_progress");
-    const written = now.every((x) => lessonOf.has(x.id));
-    const learned = now.every((x) => lessonOf.get(x.id)?.doneAt);
+    const written = now.every((x) => lesson(x.id));
+    const learned = now.every((x) => lesson(x.id)?.doneAt);
     out.set(t.id, {
       state: t.learnState as "learning" | "basics_done",
-      part: t.learnPart,
-      parts: Math.max(t.learnPart, ...mine.map((x) => x.learnPart!)),
-      topics: now.map((x) => ({ name: x.name, done: !!lessonOf.get(x.id)?.doneAt })),
-      step: t.learnState === "basics_done" ? "basics_done" : open || learned || (written && t.learnUnlockedPart >= t.learnPart) ? "exam" : written ? "lessons" : "writing",
-      started: now.some((x) => lessonOf.get(x.id)?.state.answers.some((a) => a.length > 0)),
-      practising: mine.every((x) => x.learnPart! <= t.learnPart) && learnExams.some((e) => e.status === "marked" && e.learnPart === t.learnPart),
+      weak: !!t.learnFocus,
+      part,
+      parts: Math.max(part, ...mine.map((x) => x.part)),
+      topics: now.map((x) => ({ name: x.name, done: !!lesson(x.id)?.doneAt })),
+      step: t.learnState === "basics_done" ? "basics_done" : open || learned || (written && unlocked) ? "exam" : written ? "lessons" : "writing",
+      started: now.some((x) => lesson(x.id)?.state.answers.some((a) => a.length > 0)),
+      practising: mine.every((x) => x.part <= part) && learnExams.some((e) => e.status === "marked" && e.learnPart === part),
       goodExams: learnExams.filter((e) => e.status === "marked" && (e.score ?? 0) >= rules.learnFirst.goal.threshold).length,
-      topicsRight: mine.filter((x) => right.has(x.id)).length,
+      topicsRight: mine.filter((x) => right.has(`${x.id}:${round}`)).length,
       topicsTotal: mine.length,
     });
   }
   return out;
 }
 
-/** Topics answered right at least once in a Learn first exam. */
+/** Topics answered right at least once in a Learn first exam, as "topicId:round". */
 async function rightTopics(trackIds: string[], tx: Pick<typeof db, "select">): Promise<Set<string>> {
   const rows = await tx
-    .select({ id: topicResults.topicId })
+    .select({ id: topicResults.topicId, round: exams.learnRound })
     .from(topicResults)
     .innerJoin(exams, eq(exams.id, topicResults.examId))
     .where(and(inArray(exams.trackId, trackIds), isNotNull(exams.learnPart), eq(topicResults.correct, true)))
-    .groupBy(topicResults.topicId);
-  return new Set(rows.map((r) => r.id));
+    .groupBy(topicResults.topicId, exams.learnRound);
+  return new Set(rows.map((r) => `${r.id}:${r.round}`));
 }
 
 /** The track whose lessons a ready exam waits for, or null. An exam already started is never held. */
@@ -197,13 +289,15 @@ export async function learnGate(studentId: string, examId: string): Promise<stri
 
 /** What the exam writer needs for the part's exam: null while its lessons aren't written yet. */
 export async function learnExamContext(track: Track): Promise<{ topicIds: string[]; fresh: string[]; earlier: Omit<TaughtTopic, "key">[]; earlierIds: string[]; taught: string } | null> {
-  const tps = await db.select().from(topics).where(and(eq(topics.trackId, track.id), isNotNull(topics.learnPart))).orderBy(asc(topics.position));
-  const lessons = new Map((await db.select().from(topicLessons).where(eq(topicLessons.trackId, track.id))).map((l) => [l.topicId, l.lesson]));
-  const taught = tps.filter((t) => t.learnPart! <= track.learnPart);
-  if (!taught.length || taught.some((t) => t.learnPart === track.learnPart && !lessons.has(t.id))) return null;
+  const round = roundOf(track);
+  const part = partOf(track);
+  const tps = runTopics(track, await db.select().from(topics).where(eq(topics.trackId, track.id)).orderBy(asc(topics.position)));
+  const lessons = new Map((await db.select().from(topicLessons).where(and(eq(topicLessons.trackId, track.id), eq(topicLessons.round, round)))).map((l) => [l.topicId, l.lesson]));
+  const taught = tps.filter((t) => t.part <= part);
+  if (!taught.length || taught.some((t) => t.part === part && !lessons.has(t.id))) return null;
   // The part has had its exam already (the last part): extra practice over everything taught.
-  const [had] = await db.select({ id: exams.id }).from(exams).where(and(eq(exams.trackId, track.id), eq(exams.learnPart, track.learnPart), eq(exams.status, "marked"))).limit(1);
-  const fresh = had ? [] : taught.filter((t) => t.learnPart === track.learnPart);
+  const [had] = await db.select({ id: exams.id }).from(exams).where(and(eq(exams.trackId, track.id), eq(exams.learnPart, part), eq(exams.learnRound, round), eq(exams.status, "marked"))).limit(1);
+  const fresh = had ? [] : taught.filter((t) => t.part === part);
   const earlier = taught.filter((t) => !fresh.includes(t));
   const right = await rightTopics([track.id], db);
   const answered = new Map(
@@ -212,7 +306,7 @@ export async function learnExamContext(track: Track): Promise<{ topicIds: string
         .select({ id: topicResults.topicId, n: sql<number>`count(*)::int` })
         .from(topicResults)
         .innerJoin(exams, eq(exams.id, topicResults.examId))
-        .where(and(eq(exams.trackId, track.id), isNotNull(exams.learnPart)))
+        .where(and(eq(exams.trackId, track.id), isNotNull(exams.learnPart), eq(exams.learnRound, round)))
         .groupBy(topicResults.topicId)
     ).map((r) => [r.id, r.n]),
   );
@@ -220,7 +314,7 @@ export async function learnExamContext(track: Track): Promise<{ topicIds: string
     topicIds: taught.map((t) => t.id),
     fresh: fresh.map((t) => t.id),
     earlierIds: earlier.map((t) => t.id),
-    earlier: earlier.map((t) => ({ right: right.has(t.id), answered: answered.get(t.id) ?? 0 })),
+    earlier: earlier.map((t) => ({ right: right.has(`${t.id}:${round}`), answered: answered.get(t.id) ?? 0 })),
     taught: taught
       .filter((t) => lessons.has(t.id))
       .map((t) => {
@@ -240,10 +334,14 @@ export async function advanceLearning(tx: Tx, track: Track, exam: { learnPart: n
   if (!info || info.state !== "learning") return;
   const active = track.status === "active";
   if (basicsDone(info)) {
-    await tx.update(tracks).set({ learnState: "basics_done", nextExam: "none", nextExamHold: null }).where(eq(tracks.id, track.id));
+    // A round on weak topics ends by itself: normal exams again. Nothing was stopped by hand, so there is nothing to go on with.
+    if (info.weak) {
+      await tx.update(tracks).set({ learnState: "taught", learnFocus: null, learnStoppedAt: null, nextExam: active ? "writing" : "none", nextExamHold: null }).where(eq(tracks.id, track.id));
+      if (active) await enqueue("write_exam", { trackId: track.id }, { tx });
+    } else await tx.update(tracks).set({ learnState: "basics_done", nextExam: "none", nextExamHold: null }).where(eq(tracks.id, track.id));
     return;
   }
-  const next = exam.learnPart === track.learnPart && track.learnPart < info.parts;
+  const next = !info.weak && exam.learnPart === track.learnPart && track.learnPart < info.parts;
   await tx
     .update(tracks)
     .set({ ...(next ? { learnPart: track.learnPart + 1 } : {}), nextExam: active ? "writing" : "none", nextExamHold: null })
@@ -254,32 +352,35 @@ export async function advanceLearning(tx: Tx, track: Track, exam: { learnPart: n
 // ── Writing the lessons ────────────────────────────────────────────────────
 
 /** Asks for the part's lessons, once: a job already writing them asks for the exam itself, or is waited for. */
-export async function askForLessons(trackId: string, part: number) {
+export async function askForLessons(track: Track) {
+  const [trackId, part, round] = [track.id, partOf(track), roundOf(track)];
   const pending = await db
     .select({ payload: jobs.payload })
     .from(jobs)
-    .where(and(eq(jobs.type, "write_lessons"), inArray(jobs.status, ["queued", "running"]), sql`${jobs.payload}->>'trackId' = ${trackId}`, sql`${jobs.payload}->>'part' = ${String(part)}`));
-  if (!pending.length) await enqueue("write_lessons", { trackId, part });
+    .where(and(eq(jobs.type, "write_lessons"), inArray(jobs.status, ["queued", "running"]), sql`${jobs.payload}->>'trackId' = ${trackId}`, sql`${jobs.payload}->>'part' = ${String(part)}`, sql`coalesce(${jobs.payload}->>'round', '0') = ${String(round)}`));
+  if (!pending.length) await enqueue("write_lessons", { trackId, part, ...(round ? { round } : {}) });
   // Being written ahead: nothing would ask for the exam afterwards, so look again shortly.
   else if (pending.every((p) => (p.payload as { ahead?: boolean }).ahead)) await enqueue("write_exam", { trackId }, { runAt: new Date(Date.now() + 10_000) });
 }
 
 /**
- * Job "write_lessons": payload { trackId, part, ahead? }. Writes the part's missing lessons in one call, asks for its exam,
+ * Job "write_lessons": payload { trackId, part, round?, ahead? }. Writes the part's missing lessons in one call, asks for its exam,
  * then draws the pictures. `ahead`: the next part, written while the learner takes this part's exam; nothing waits on it,
  * so it is dropped when the AI can't be used now or fails.
  */
 export async function writeLessonsJob(payload: unknown, ctx: JobContext) {
-  const { trackId, part, ahead } = payload as { trackId: string; part: number; ahead?: boolean };
+  const { trackId, part, ahead, round = 0 } = payload as { trackId: string; part: number; ahead?: boolean; round?: number };
   try {
     const [track] = await db.select().from(tracks).where(eq(tracks.id, trackId));
     if (!track || track.learnState !== "learning" || track.status === "archived" || track.status === "draft") return;
+    // For lessons no longer wanted (stopped, or another round since): the run that is on asks for its own.
+    if (round !== roundOf(track)) return;
     const learner = await loadLearner(track.studentId);
     if (!learner) return;
     const { student, holder } = learner;
-    const tps = await db.select().from(topics).where(and(eq(topics.trackId, trackId), isNotNull(topics.learnPart))).orderBy(asc(topics.position));
-    const have = new Set((await db.select({ id: topicLessons.topicId }).from(topicLessons).where(eq(topicLessons.trackId, trackId))).map((r) => r.id));
-    const todo = tps.filter((t) => t.learnPart === part && !have.has(t.id));
+    const tps = runTopics(track, await db.select().from(topics).where(eq(topics.trackId, trackId)).orderBy(asc(topics.position)));
+    const have = new Set((await db.select({ id: topicLessons.topicId }).from(topicLessons).where(and(eq(topicLessons.trackId, trackId), eq(topicLessons.round, round)))).map((r) => r.id));
+    const todo = tps.filter((t) => t.part === part && !have.has(t.id));
     if (todo.length) {
       const consent = (await learnerConsent(student)).practiseAllowed;
       const blocked = consent ? await examWriteBlocked(holder) : { reason: "consent" as const, retryAt: new Date(Date.now() + 6 * 60 * 60_000) };
@@ -295,14 +396,16 @@ export async function writeLessonsJob(payload: unknown, ctx: JobContext) {
       const keyed = todo.map((t, i) => ({ key: `L${i + 1}`, id: t.id, name: t.name, description: t.description }));
       const style = subjectStyleOf(track);
       const material = await trackMaterial(trackId);
+      const practised = round ? await practisedTopics(track, keyed) : undefined;
       const written = await withAiContext({ purpose: "write_lessons", holder: holderRef(holder), studentId: student.id }, () =>
         ai().writeLessons({
           audience,
           trackName: track.name ?? "",
           level,
           topics: keyed.map(({ key, name, description }) => ({ key, name, description })),
-          earlier: tps.filter((t) => t.learnPart! < part).map((t) => t.name),
-          later: tps.filter((t) => t.learnPart! > part).map((t) => t.name),
+          earlier: practised ? practised.strong : tps.filter((t) => t.part < part).map((t) => t.name),
+          later: tps.filter((t) => t.part > part).map((t) => t.name),
+          practised: practised?.topics,
           material,
           subjectStyle: style,
         }),
@@ -313,12 +416,13 @@ export async function writeLessonsJob(payload: unknown, ctx: JobContext) {
           written.map((w) => ({
             trackId,
             topicId: keyed.find((k) => k.key === w.topicKey)!.id,
+            round,
             lesson: w.lesson,
             state: initialLessonState(w.lesson),
             pictureDoneAt: w.picture && rules.visuals.enabled ? null : new Date(),
           })),
         )
-        .onConflictDoNothing({ target: topicLessons.topicId });
+        .onConflictDoNothing({ target: [topicLessons.topicId, topicLessons.round] });
       if (!ahead) await enqueue("write_exam", { trackId });
 
       // The pictures: a bonus. The lessons can be read meanwhile, and go on without them if drawing fails.
@@ -339,7 +443,7 @@ export async function writeLessonsJob(payload: unknown, ctx: JobContext) {
         } catch (err) {
           console.error(`[owlrnd learn] pictures for track ${trackId} part ${part} not drawn`, err);
         }
-        for (const [i, w] of toDraw.entries()) await db.update(topicLessons).set({ scene: drawn.get(w.topicKey) ?? null, pictureDoneAt: new Date() }).where(eq(topicLessons.topicId, ids[i]!));
+        for (const [i, w] of toDraw.entries()) await db.update(topicLessons).set({ scene: drawn.get(w.topicKey) ?? null, pictureDoneAt: new Date() }).where(and(eq(topicLessons.topicId, ids[i]!), eq(topicLessons.round, round)));
       }
       return;
     }
@@ -352,6 +456,34 @@ export async function writeLessonsJob(payload: unknown, ctx: JobContext) {
     if (ctx.isLastAttempt) await db.update(tracks).set({ nextExam: "failed", nextExamHold: null }).where(eq(tracks.id, trackId));
     throw err;
   }
+}
+
+/** What a round's lessons are written from: each topic's recent wrong answers and earlier lesson, and the topics already strong. */
+async function practisedTopics(track: Track, keyed: { key: string; id: string }[]): Promise<{ topics: PractisedTopic[]; strong: string[] }> {
+  const strong = ((await topicStrengths(track.studentId, [track.id])).get(track.id) ?? []).filter((t) => t.strength === "strong").map((t) => t.name);
+  const out: PractisedTopic[] = [];
+  for (const k of keyed) {
+    const rows = await db
+      .select({ q: questions, chosen: answers.chosenOption, text: answers.text })
+      .from(marks)
+      .innerJoin(exams, eq(exams.id, marks.examId))
+      .innerJoin(questions, eq(questions.id, marks.questionId))
+      .leftJoin(answers, and(eq(answers.examId, marks.examId), eq(answers.questionId, marks.questionId)))
+      .where(and(eq(exams.studentId, track.studentId), eq(questions.trackId, track.id), eq(questions.topicId, k.id), sql`${marks.verdict} <> 'correct'`))
+      .orderBy(desc(exams.submittedAt))
+      .limit(rules.learnFirst.weak.mistakesPerTopic);
+    const [before] = await db.select({ lesson: topicLessons.lesson }).from(topicLessons).where(eq(topicLessons.topicId, k.id)).orderBy(desc(topicLessons.createdAt)).limit(1);
+    out.push({
+      key: k.key,
+      mistakes: rows.map(({ q, chosen, text }) => ({
+        question: q.prompt,
+        right: (q.type === "multiple_choice" ? q.options[q.correctOption ?? -1] : q.expectedAnswer) ?? "",
+        given: (q.type === "multiple_choice" ? q.options[chosen ?? -1] : text?.trim() || (q.type === "long" ? "(on paper, not typed)" : null)) || null,
+      })),
+      before: before ? { idea: before.lesson.idea, example: before.lesson.example } : null,
+    });
+  }
+  return { topics: out, strong };
 }
 
 // ── The learner's side ─────────────────────────────────────────────────────
@@ -375,8 +507,12 @@ export type LearnView = {
   language: { name: string; code: string } | null;
   part: number;
   parts: number;
-  /** The part being taught now; earlier ones can be read again. */
-  current: number;
+  /** A round on weak topics, not a part of the chapter. */
+  weak: boolean;
+  /** The lessons being taught now: their exam comes next. */
+  live: boolean;
+  /** Everything taught so far, to read again: the chapter's parts, then the rounds on weak topics. */
+  shelf: { label: string; part: number; round: number; here: boolean }[];
   lessons: LessonView[];
   /** The exam waiting behind the current part's lessons, once written. */
   exam: { id: string; number: number } | null;
@@ -404,17 +540,20 @@ function lessonView(row: typeof topicLessons.$inferSelect, topicName: string): L
 }
 
 /** A part's lessons, if `actor` may practise on the track and they are written. Later parts stay closed. */
-export async function getLearnView(actor: Actor, trackId: string, part?: number): Promise<LearnView | null> {
+export async function getLearnView(actor: Actor, trackId: string, part?: number, round?: number): Promise<LearnView | null> {
   const own = await authorizeTrack(actor, "practise", trackId);
   if (!own?.track.learnState || own.track.status === "archived") return null;
   const { track } = own;
-  const wanted = part && part >= 1 && part <= track.learnPart ? part : track.learnPart;
+  const nowRound = track.learnFocus ? track.learnRound : track.learnPart > 0 ? 0 : track.learnRound;
+  const wantedRound = round && round >= 1 && round <= track.learnRound ? round : part && track.learnPart > 0 ? 0 : nowRound;
+  const wanted = wantedRound ? 1 : part && part >= 1 && part <= track.learnPart ? part : track.learnPart;
   const all = await db.select().from(topics).where(and(eq(topics.trackId, trackId), isNotNull(topics.learnPart))).orderBy(asc(topics.position));
+  const rounds = (await db.selectDistinct({ round: topicLessons.round }).from(topicLessons).where(and(eq(topicLessons.trackId, trackId), gt(topicLessons.round, 0))).orderBy(asc(topicLessons.round))).map((r) => r.round);
   const rows = await db
     .select({ l: topicLessons, name: topics.name })
     .from(topicLessons)
     .innerJoin(topics, eq(topics.id, topicLessons.topicId))
-    .where(and(eq(topicLessons.trackId, trackId), eq(topics.learnPart, wanted)))
+    .where(and(eq(topicLessons.trackId, trackId), eq(topicLessons.round, wantedRound), wantedRound ? undefined : eq(topics.learnPart, wanted)))
     .orderBy(asc(topics.position));
   if (!rows.length) return null;
   const [open] = await db
@@ -427,8 +566,13 @@ export async function getLearnView(actor: Actor, trackId: string, part?: number)
     trackName: track.name ?? "",
     language: languageOf(track.name),
     part: wanted,
-    parts: Math.max(track.learnPart, ...all.map((t) => t.learnPart!)),
-    current: track.learnPart,
+    parts: wantedRound ? 1 : Math.max(track.learnPart, ...all.map((t) => t.learnPart!)),
+    weak: wantedRound > 0,
+    live: track.learnState === "learning" && wantedRound === roundOf(track) && wanted === partOf(track),
+    shelf: [
+      ...Array.from({ length: track.learnPart }, (_, i) => ({ label: `Part ${i + 1}`, part: i + 1, round: 0, here: !wantedRound && wanted === i + 1 })),
+      ...rounds.map((r, i) => ({ label: `Weak topics ${i + 1}`, part: 1, round: r, here: r === wantedRound })),
+    ],
     lessons: rows.map((r) => lessonView(r.l, r.name)),
     exam: track.status === "active" ? (open ?? null) : null,
     examWriting: track.status === "active" && !open && track.nextExam === "writing" && !track.nextExamHold,
@@ -448,7 +592,7 @@ export async function answerLessonCheck(actor: Actor, lessonId: string, slot: nu
     const [track] = await tx.select().from(tracks).where(eq(tracks.id, found.trackId)).for("update");
     const [row] = await tx.select().from(topicLessons).where(eq(topicLessons.id, lessonId));
     const [topic] = await tx.select().from(topics).where(eq(topics.id, row!.topicId));
-    if ((topic!.learnPart ?? 0) > track!.learnPart) return null; // a part not opened yet
+    if (!row!.round && (topic!.learnPart ?? 0) > track!.learnPart) return null; // a part not opened yet
     const state = answerLesson(row!.lesson, row!.state, slot, choice);
     if (!state) return lessonView(row!, topic!.name);
     const doneNow = !row!.doneAt && lessonOver(row!.lesson, state);
@@ -457,7 +601,7 @@ export async function answerLessonCheck(actor: Actor, lessonId: string, slot: nu
       .set({ state, ...(doneNow ? { doneAt: new Date() } : {}) })
       .where(eq(topicLessons.id, lessonId))
       .returning();
-    if (doneNow && track!.learnState === "learning" && topic!.learnPart === track!.learnPart) {
+    if (doneNow && track!.learnState === "learning" && !track!.learnFocus && !row!.round && topic!.learnPart === track!.learnPart) {
       const info = (await learnInfoFor([track!.id], tx)).get(track!.id)!;
       if (info.topics.every((t) => t.done) && info.part < info.parts) await enqueue("write_lessons", { trackId: track!.id, part: info.part + 1, ahead: true }, { tx, maxAttempts: 1 });
     }

@@ -192,8 +192,8 @@ export function TrackCard({
               </Link>
             )}
             {t.status === "active" && childName && t.learn?.step === "lessons" && <UnlockExamButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} childName={childName} />}
-            {t.status === "active" && t.learn && <TaughtButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} basicsDone={t.learn.step === "basics_done"} />}
-            {canLearnFirst(t) && <LearnFirstButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} childName={childName} again={t.learnState === "taught"} />}
+            {t.status === "active" && t.learn && <TaughtButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} basicsDone={t.learn.step === "basics_done"} weak={t.learn.weak} />}
+            {canLearnFirst(t) && <LearnFirstButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} childName={childName} />}
             {t.status === "active" && (
               <form action={pauseTrack.bind(null, t.id, t.studentId)}>
                 <button className="link min-h-touch font-semibold no-underline hover:underline" aria-label={`Pause ${t.name}`}>

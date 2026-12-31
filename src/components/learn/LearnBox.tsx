@@ -10,11 +10,11 @@ const Book = () => (
 );
 
 /** "Part 2 of 4" and what it is about, for a card. */
-export const partLine = (l: LearnInfo) => (l.practising ? "Every part taught · practising the basics" : `Part ${l.part} of ${l.parts}: ${l.topics.map((t) => t.name).join(" · ")}`);
+export const partLine = (l: LearnInfo) => (l.weak ? `${l.practising ? "Taught, now practising" : "Weakest topics"}: ${l.topics.map((t) => t.name).join(" · ")}` : l.practising ? "Every part taught · practising the basics" : `Part ${l.part} of ${l.parts}: ${l.topics.map((t) => t.name).join(" · ")}`);
 
 /** Opens the part's lessons; it takes the place of Start exam while they wait. */
 export function LearnLink({ trackId, trackName, learn, primary = true, from, className = "" }: { trackId: string; trackName: string; learn: LearnInfo; primary?: boolean; from?: "tracks"; className?: string }) {
-  const label = learn.started ? "Continue learning" : `Learn part ${learn.part}`;
+  const label = learn.started ? "Continue learning" : learn.weak ? "Start the lessons" : `Learn part ${learn.part}`;
   return (
     <Link href={`/learn/${trackId}${from ? `?from=${from}` : ""}`} className={`${primary ? "btn-primary" : "btn-outline border-brand text-brand"} ${className}`} aria-label={`${label}: ${trackName}`}>
       <Book />
@@ -29,7 +29,7 @@ export function LearnBox({ learn }: { learn: LearnInfo }) {
   return (
     <div className="rounded bg-page px-3 py-2.5 text-sm">
       <p>
-        <strong>{done ? "Basics done." : "Learning the basics."}</strong> {done ? "Normal exams start once the chapter has been taught in class." : `Goal: ${learnGoalLabel()}.`}
+        <strong>{done ? "Basics done." : learn.weak ? "Working on the weakest topics." : "Learning the basics."}</strong> {done ? "Normal exams start once the chapter has been taught in class." : `Goal: ${learnGoalLabel()}.${learn.weak ? " Then normal exams come back by themselves." : ""}`}
       </p>
       {!done && (
         <>
@@ -38,11 +38,11 @@ export function LearnBox({ learn }: { learn: LearnInfo }) {
             {partLine(learn)}
             {learn.step === "lessons" && ` · ${learn.topics.filter((t) => t.done).length} of ${learn.topics.length} learned`}
           </p>
-          <ul className="mt-2 flex gap-1" aria-hidden="true">
+          {!learn.weak && <ul className="mt-2 flex gap-1" aria-hidden="true">
             {Array.from({ length: learn.parts }, (_, i) => (
               <li key={i} className={`h-2 flex-1 rounded ${i + 1 < learn.part || learn.practising ? "bg-brand" : "bg-pale-2"}`} />
             ))}
-          </ul>
+          </ul>}
         </>
       )}
     </div>

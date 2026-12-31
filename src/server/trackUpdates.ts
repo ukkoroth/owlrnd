@@ -199,7 +199,7 @@ export async function updateTrack(input: { trackId: string; mode: UpdateMode; up
     });
 
     // Learn first (owner, 2026-12-30): new topics are taught too, in parts after the ones there are.
-    if (mode !== "restart" && learningNow(t!.learnState)) {
+    if (mode !== "restart" && learningNow(t!.learnState) && !t!.learnFocus) {
       const firstNew = await assignLearnParts(trackId, tx);
       if (firstNew && t!.learnState === "basics_done") await tx.update(tracks).set({ learnState: "learning", learnPart: firstNew }).where(eq(tracks.id, trackId));
     }

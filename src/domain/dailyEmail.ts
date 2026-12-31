@@ -44,10 +44,11 @@ export const longDay = (iso: string) => new Intl.DateTimeFormat("en-GB", { weekd
 // ── Track stages ────────────────────────────────────────────────────────────
 
 /** The stages a track goes through (rules §3, §4, §9c), as the email names them. */
-export type Stage = "learning" | "basics_done" | "building_up" | "end_game" | "goal_reached" | "test_prep" | "mock_test" | "ready" | "completed" | "paused";
+export type Stage = "learning" | "weak_topics" | "basics_done" | "building_up" | "end_game" | "goal_reached" | "test_prep" | "mock_test" | "ready" | "completed" | "paused";
 
 export const STAGE_NAMES: Record<Stage, string> = {
   learning: "Learning the basics",
+  weak_topics: "Working on weak topics",
   basics_done: "Basics done",
   building_up: "Building up",
   end_game: "End-game",
@@ -60,9 +61,9 @@ export const STAGE_NAMES: Record<Stage, string> = {
 };
 
 /** The stage an exam belonged to, from its own flags: the bar under the score strip. */
-export function examStage(e: { endGame: boolean; testPrepRound: number | null; testPrepKind: PrepKind | null; learnPart?: number | null }): Stage {
+export function examStage(e: { endGame: boolean; testPrepRound: number | null; testPrepKind: PrepKind | null; learnPart?: number | null; learnRound?: number }): Stage {
   if (e.testPrepRound) return e.testPrepKind === "mock" ? "mock_test" : "test_prep";
-  if (e.learnPart) return "learning";
+  if (e.learnPart) return e.learnRound ? "weak_topics" : "learning";
   return e.endGame ? "end_game" : "building_up";
 }
 
@@ -79,7 +80,7 @@ export type StageInput = {
   /** The latest test prep of a track that reached its goal, if any (server/testPrep.testPrepStates). */
   testPrep: TestPrepState | null;
   /** Learn first (owner, 2026-12-30), while it is on. */
-  learn?: (LearnGoal & { state: "learning" | "basics_done" }) | null;
+  learn?: (LearnGoal & { state: "learning" | "basics_done"; /** A round on weak topics (owner, 2026-12-31). */ weak?: boolean }) | null;
 };
 
 /** A topic is done when strong, or mastered on a mastery track (rules §9e). */
@@ -96,7 +97,7 @@ export function currentStage(input: StageInput): Stage {
     if (tp.ready) return "ready";
     return tp.kind === "mock" || tp.step === "mock" ? "mock_test" : "test_prep";
   }
-  if (input.learn) return input.learn.state;
+  if (input.learn) return input.learn.weak ? "weak_topics" : input.learn.state;
   const mix = activeOf(input.topics).map((t, i) => ({
     key: `T${i + 1}`,
     name: t.name,
@@ -122,7 +123,8 @@ export function nextStage(input: StageInput, stage: Stage, learnerName: string, 
     return { name: STAGE_NAMES.goal_reached, needs: parts.length ? `when ${parts.join(" and ")}.` : "with the next good exam." };
   };
   switch (stage) {
-    case "learning": {
+    case "learning":
+    case "weak_topics": {
       const g = input.learn!;
       const { exams, threshold } = rules.learnFirst.goal;
       const parts: string[] = [];
@@ -130,7 +132,7 @@ export function nextStage(input: StageInput, stage: Stage, learnerName: string, 
       const toLearn = Math.max(0, g.topicsTotal - g.topicsRight);
       if (more) parts.push(`${plural(more, "more exam")} ${more === 1 ? "scores" : "score"} ${threshold} or more`);
       if (toLearn) parts.push(`${plural(toLearn, "more topic")} ${toLearn === 1 ? "is" : "are"} answered right once`);
-      return { name: STAGE_NAMES.basics_done, needs: parts.length ? `when ${parts.join(" and ")}.` : "with the next exam." };
+      return { name: stage === "weak_topics" ? "Normal exams" : STAGE_NAMES.basics_done, needs: parts.length ? `when ${parts.join(" and ")}.` : "with the next exam." };
     }
     case "basics_done":
       return { name: STAGE_NAMES.building_up, needs: 'once it has been taught in class: press "Taught in class now" on the track.' };
@@ -342,6 +344,7 @@ export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 /** Solid tag colours for each stage (design §Colour; white text only on the two dark blues). */
 const STAGE_COLOURS: Record<Stage, [string, string]> = {
   learning: ["#E3ECFB", INK],
+  weak_topics: ["#E3ECFB", INK],
   basics_done: ["#DCE9FF", INK],
   building_up: ["#DCE9FF", INK],
   end_game: ["#1E40AF", "#FFFFFF"],

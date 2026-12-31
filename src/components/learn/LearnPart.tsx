@@ -36,7 +36,8 @@ export function LearnPart({ view, back, from }: { view: LearnView; back: string;
     setStep(n);
     window.scrollTo(0, 0);
   };
-  const partHref = (p: number) => `/learn/${view.trackId}?part=${p}${from ? `&from=${from}` : ""}`;
+  const shelfHref = (s: LearnView["shelf"][number]) => `/learn/${view.trackId}?${s.round ? `round=${s.round}` : `part=${s.part}`}${from ? `&from=${from}` : ""}`;
+  const title = view.weak ? "Your weak topics" : `Part ${view.part} of ${view.parts}`;
   const allDone = lessons.every((l) => l.done);
 
   return (
@@ -47,7 +48,7 @@ export function LearnPart({ view, back, from }: { view: LearnView; back: string;
             ← {from === "tracks" ? "Tracks" : "Today"}
           </Link>
           <span className="truncate">
-            {view.trackName} · Part {view.part} of {view.parts}
+            {view.trackName} · {title}
           </span>
         </div>
         <div className="flex items-center gap-2 text-sm font-semibold text-ink-muted" aria-label={end ? "All topics" : `Topic ${Math.floor(step / 2) + 1} of ${lessons.length}`}>
@@ -136,18 +137,16 @@ export function LearnPart({ view, back, from }: { view: LearnView; back: string;
                 </div>
               ))}
             </div>
-            <Nav back={() => go(step - 1)} next={() => go(step + 1)} disabled={!lesson.done} nextLabel={step + 1 >= lessons.length * 2 ? "Finish this part" : `Next: ${lessons[(step + 1) / 2]!.topicName}`} />
+            <Nav back={() => go(step - 1)} next={() => go(step + 1)} disabled={!lesson.done} nextLabel={step + 1 >= lessons.length * 2 ? view.weak ? "Finish" : "Finish this part" : `Next: ${lessons[(step + 1) / 2]!.topicName}`} />
             {!lesson.done && <p className="mt-2 text-right text-sm text-ink-muted">Answer both checks to go on.</p>}
           </section>
         )}
 
         {end && (
           <section aria-labelledby="end-h">
-            <Kicker>
-              Part {view.part} of {view.parts}
-            </Kicker>
+            <Kicker>{title}</Kicker>
             <h1 id="end-h" className="mb-3 mt-1.5 text-[23px] leading-tight md:text-[28px]">
-              {allDone ? "You've learned this part." : "Some checks are still to do."}
+              {allDone ? view.weak ? "You've learned these topics." : "You've learned this part." : "Some checks are still to do."}
             </h1>
             <div className="card">
               <h2 className="text-lg">In one line each</h2>
@@ -164,7 +163,7 @@ export function LearnPart({ view, back, from }: { view: LearnView; back: string;
                 ))}
               </ul>
             </div>
-            {view.part === view.current && view.state === "learning" && allDone && (
+            {view.live && allDone && (
               <div className="mt-6">
                 {view.exam ? (
                   <>
@@ -180,17 +179,17 @@ export function LearnPart({ view, back, from }: { view: LearnView; back: string;
                 )}
               </div>
             )}
-            {view.current > 1 && (
-              <nav aria-label="Parts" className="mt-7 flex flex-wrap items-center gap-x-4">
+            {view.shelf.length > 1 && (
+              <nav aria-label="Lessons so far" className="mt-7 flex flex-wrap items-center gap-x-4">
                 <span className="text-sm text-ink-muted">Read again:</span>
-                {Array.from({ length: view.current }, (_, i) => i + 1).map((p) =>
-                  p === view.part ? (
-                    <span key={p} aria-current="page" className="flex min-h-touch items-center font-semibold">
-                      Part {p}
+                {view.shelf.map((s) =>
+                  s.here ? (
+                    <span key={s.label} aria-current="page" className="flex min-h-touch items-center font-semibold">
+                      {s.label}
                     </span>
                   ) : (
-                    <Link key={p} href={partHref(p)} className="link flex min-h-touch items-center font-semibold">
-                      Part {p}
+                    <Link key={s.label} href={shelfHref(s)} className="link flex min-h-touch items-center font-semibold">
+                      {s.label}
                     </Link>
                   ),
                 )}

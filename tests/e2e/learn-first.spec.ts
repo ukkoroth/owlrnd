@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { closeDb, createFamily, createTrackWithExam, deleteParentByEmail, giveLessons } from "../fixtures";
+import { closeDb, createFamily, createTrackWithExam, deleteParentByEmail, giveLessons, giveWrongExams } from "../fixtures";
 import { signInFully, signOut } from "./helpers";
 
 test.afterAll(closeDb);
@@ -101,6 +101,42 @@ test("a track not taught in class yet starts with lessons; the exam opens after 
       await page.getByRole("button", { name: "Start normal exams" }).click();
       await expect(page.getByRole("button", { name: /Teach me this first/ })).toBeVisible();
     }
+  } finally {
+    await deleteParentByEmail(parent.email);
+  }
+});
+
+// "Teach me this first" picks by progress (owner, 2026-12-31): after 3 exams, the weakest topics.
+test("a track with progress: the panel names the weakest topics, and a round on them starts and stops", async ({ page }) => {
+  const { parent, student, studentId } = await createFamily({ studentName: "Scout" });
+  try {
+    const { trackId } = await createTrackWithExam(studentId, { name: "Maths: Linear equations", topicNames: ["Cross multiplication", "Solution sets", "Solving inequalities", "Word problems"] });
+    await giveWrongExams(trackId, 3);
+    await signInFully(page, student.username, student.password, parent.email, /\/today$/);
+    await page.goto("/tracks");
+    await page.getByRole("button", { name: /Teach me this first/ }).click();
+    const panel = page.getByRole("group", { name: "Teach me this first" });
+    await expect(panel.getByRole("listitem")).toHaveText(["Cross multiplication", "Solution sets", "Solving inequalities"]);
+    await expect(panel).toContainText("1 more weak topic can follow");
+    await expect(panel.getByRole("button", { name: "Teach the whole chapter instead" })).toBeVisible();
+    await shot(page, "20-weak-panel");
+    await panel.getByRole("button", { name: "Teach these 3 topics" }).click();
+    await expect(page.getByText("Working on the weakest topics.")).toBeVisible();
+    await expect(async () => {
+      await page.reload();
+      await expect(page.getByRole("link", { name: "Start the lessons: Maths: Linear equations" })).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 40_000 });
+    await shot(page, "21-weak-card");
+    await page.goto("/today");
+    await expect(page.getByText("Weak topics", { exact: true })).toBeVisible();
+    await page.getByRole("link", { name: /Start the lessons/ }).first().click();
+    await expect(page.getByText("Maths: Linear equations · Your weak topics")).toBeVisible();
+    await shot(page, "22-weak-lesson");
+    await page.goto("/tracks");
+    await page.getByRole("button", { name: /Back to normal exams/ }).click();
+    await page.getByRole("button", { name: "Start normal exams" }).click();
+    await page.getByRole("button", { name: /Teach me this first/ }).click();
+    await expect(page.getByText("from where they stopped")).toBeVisible();
   } finally {
     await deleteParentByEmail(parent.email);
   }

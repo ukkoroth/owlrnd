@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { LearnFirstButton } from "@/components/learn/LearnActions";
 import { learnerWords } from "@/domain/trackView";
 import { requireShell } from "@/server/auth/current";
 import { getPaper } from "@/server/exams";
@@ -165,11 +166,12 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         ) : (
           <>
             <h2 id="next-h" className="text-[15px] font-bold uppercase tracking-wider">
-              {r.learn?.step === "basics_done" ? "Basics done!" : r.learn ? "What comes next" : "Your next exam in this track"}
+              {r.roundDone ? "Well done: these topics are learned" : r.learn?.step === "basics_done" ? "Basics done!" : r.learn ? "What comes next" : "Your next exam in this track"}
             </h2>
             <p className="mt-2 max-w-[760px] text-[16px] leading-relaxed">
               {r.nextFocus}
             </p>
+            {r.nextWeak && <LearnFirstButton trackId={r.track.id} studentId={student.id} trackName={r.track.name} label="Teach me the next topics" />}
           </>
         )}
         <div className="mt-6 flex flex-wrap items-center gap-4">

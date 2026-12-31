@@ -349,7 +349,7 @@ export async function fakeWriteLessons(input: WriteLessonsInput): Promise<Writte
       picture: `A diagram of ${t.name}.`,
       lesson: {
         idea: `The main idea of ${t.name}.`,
-        explain: [`${t.name} starts from one simple fact.`, "Everything else follows from it."],
+        explain: [input.practised ? `You have met ${t.name} before: ${input.practised.find((p) => p.key === t.key)?.mistakes.length ?? 0} slips to put right.` : `${t.name} starts from one simple fact.`, "Everything else follows from it."],
         example: `You meet ${t.name} at home every day.`,
         remember: ["The first thing.", "The second thing.", "The third thing."],
         simpler: `Put more simply, ${t.name} is like sharing sweets.`,

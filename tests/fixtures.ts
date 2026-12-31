@@ -314,3 +314,24 @@ export async function giveLessons(trackId: string, lessons: { lesson: { checks: 
     ]);
   }
 }
+
+/** `n` marked exams with every answer wrong, one multiple choice question per topic, numbered from 101; the waiting exam stays. */
+export async function giveWrongExams(trackId: string, n: number) {
+  const { rows: tps } = await pool.query(`select t.id, k.student_id from topics t join tracks k on k.id = t.track_id where t.track_id = $1 order by t.position`, [trackId]);
+  for (let e = 0; e < n; e++) {
+    const { rows: ex } = await pool.query(
+      `insert into exams (student_id, track_id, number, status, score, submitted_at, marked_at) values ($1, $2, $3, 'marked', 0, now() - interval '1 day', now() - interval '1 day') returning id`,
+      [tps[0].student_id, trackId, 101 + e],
+    );
+    for (const [i, t] of tps.entries()) {
+      const { rows: q } = await pool.query(
+        `insert into questions (track_id, topic_id, type, prompt, options, correct_option, explanation, difficulty) values ($1, $2, 'multiple_choice', $3, '["1","2","3","4"]', 0, 'Because.', 2) returning id`,
+        [trackId, t.id, `Past question ${e}-${i}?`],
+      );
+      await pool.query(`insert into exam_questions (exam_id, question_id, position) values ($1, $2, $3)`, [ex[0].id, q[0].id, i + 1]);
+      await pool.query(`insert into answers (exam_id, question_id, chosen_option) values ($1, $2, 1)`, [ex[0].id, q[0].id]);
+      await pool.query(`insert into marks (exam_id, question_id, marks_awarded, verdict, marked_by) values ($1, $2, 0, 'missed', 'rule')`, [ex[0].id, q[0].id]);
+      await pool.query(`insert into topic_results (student_id, topic_id, exam_id, question_id, correct, answered_at) values ($1, $2, $3, $4, false, now() - interval '1 day')`, [tps[0].student_id, t.id, ex[0].id, q[0].id]);
+    }
+  }
+}

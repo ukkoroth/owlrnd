@@ -165,7 +165,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
     const learn = track.learnState === "learning" ? await learnExamContext(track) : null;
     // The part's lessons come first; writing them asks for this exam again.
     if (track.learnState === "learning" && !learn) {
-      await askForLessons(trackId, track.learnPart);
+      await askForLessons(track);
       return;
     }
     const learner = await loadLearner(track.studentId);
@@ -296,11 +296,11 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
     await db.transaction(async (tx) => {
       // Learn first may have been switched on or off meanwhile: this paper is then the wrong kind, so write another. And
       // never a second open exam, when two jobs wrote one at the same time.
-      const [still] = await tx.select({ state: tracks.learnState, part: tracks.learnPart }).from(tracks).where(eq(tracks.id, trackId)).for("update");
+      const [still] = await tx.select({ state: tracks.learnState, part: tracks.learnPart, round: tracks.learnRound, focus: tracks.learnFocus }).from(tracks).where(eq(tracks.id, trackId)).for("update");
       if (!still) return;
       const [already] = await tx.select({ id: exams.id }).from(exams).where(and(eq(exams.trackId, trackId), isNull(exams.testPrepId), inArray(exams.status, ["ready", "in_progress"]))).limit(1);
       if (already) return;
-      if (still.state !== track.learnState || still.part !== track.learnPart) {
+      if (still.state !== track.learnState || still.part !== track.learnPart || still.round !== track.learnRound || !still.focus !== !track.learnFocus) {
         await enqueue("write_exam", { trackId }, { tx });
         return;
       }
@@ -351,7 +351,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
             )
             .returning({ id: questions.id })
         : [];
-      const [exam] = await tx.insert(exams).values({ studentId: track.studentId, trackId, number: n + 1, status: "ready", endGame, checkpoint: longRows.length > 0, learnPart: learn ? track.learnPart : null }).returning();
+      const [exam] = await tx.insert(exams).values({ studentId: track.studentId, trackId, number: n + 1, status: "ready", endGame, checkpoint: longRows.length > 0, learnPart: learn ? (track.learnFocus ? 1 : track.learnPart) : null, learnRound: learn && track.learnFocus ? track.learnRound : 0 }).returning();
       await tx.insert(examQuestions).values([...inserted, ...longRows].map((q, i) => ({ examId: exam!.id, questionId: q.id, position: i + 1 })));
       // Pictures for the paper's questions (shown under wrong answers once marked); old pool questions are drawn now.
       if (!sample) {

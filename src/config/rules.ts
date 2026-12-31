@@ -294,6 +294,11 @@ export const rules = {
     minutesPerPart: 10,
     /** A topic's explanation, characters in all. */
     maxExplain: 900,
+    /**
+     * "Teach me this first" on a track with some progress teaches its weakest topics instead of the whole chapter (owner,
+     * 2026-12-31): after this many normal exams, with this share of the topics asked, `topics` of them at a time.
+     */
+    weak: { afterExams: 3, askedShare: 0.5, topics: 3, mistakesPerTopic: 4 },
   },
 
   /** §2 Tracks */

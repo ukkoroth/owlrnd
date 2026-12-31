@@ -116,13 +116,15 @@ async function loadRecipient(kind: RecipientKind, id: string): Promise<Recipient
 
 type ExamRow = typeof exams.$inferSelect;
 const examLabelShort = (e: Pick<ExamRow, "number" | "testPrepRound">) => (e.testPrepRound ? `R${e.testPrepRound}` : String(e.number));
-const stageOf = (e: Pick<ExamRow, "endGame" | "testPrepRound" | "testPrepKind" | "learnPart">) => examStage({ endGame: e.endGame, learnPart: e.learnPart, testPrepRound: e.testPrepRound, testPrepKind: (e.testPrepKind ?? null) as PrepKind | null });
+const stageOf = (e: Pick<ExamRow, "endGame" | "testPrepRound" | "testPrepKind" | "learnPart" | "learnRound">) => examStage({ endGame: e.endGame, learnPart: e.learnPart, learnRound: e.learnRound, testPrepRound: e.testPrepRound, testPrepKind: (e.testPrepKind ?? null) as PrepKind | null });
 
 function stageChange(from: Stage, to: Stage, e: ExamRow): string {
   const at = e.testPrepRound ? `round ${e.testPrepRound}` : `exam ${e.number}`;
   if (to === "test_prep" && from !== "mock_test") return `Started test prep at ${at}`;
   if (to === "mock_test") return `Moved to the mock test at ${at}`;
   if (to === "learning") return `Started learning the basics at ${at}`;
+  if (to === "weak_topics") return `Started lessons on weak topics at ${at}`;
+  if (from === "weak_topics") return `Weak topics taught: normal exams from ${at}`;
   if (from === "learning") return `Basics taught: normal exams from ${at}`;
   if (to === "end_game") return `Moved to the end-game at ${at}`;
   return `Back to ${STAGE_NAMES[to].toLowerCase()} at ${at}`;

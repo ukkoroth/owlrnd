@@ -50,8 +50,6 @@ export type StudentTrack = {
   hold: ExamHold | null;
   /** "Teach me this first" can be asked for: a running track that hasn't been through it. */
   canLearnFirst: boolean;
-  /** Learn first was on and ended with "Taught in class now": turning it on again goes on where it stopped. */
-  learnedBefore: boolean;
   /** The next exam to take (ready) or to continue (in progress). overallNumber is set once it has started. */
   exam: {
     id: string;
@@ -153,7 +151,6 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
       colorIndex: t.colorIndex,
       learn,
       canLearnFirst: canLearnFirst(t),
-      learnedBefore: t.learnState === "taught",
       preparing: t.status === "active" && !open && !lessonsFirst && t.nextExam !== "failed",
       hold: t.nextExamHold,
       exam: open

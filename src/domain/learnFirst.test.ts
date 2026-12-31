@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerLesson, assignParts, basicsDone, checkView, initialLessonState, learnExamPlan, learnGoalStatus, lessonOver, partSizes, topicLessonProblems, type TopicLesson } from "./learnFirst";
+import { learnChoice, type ChoiceTopic, answerLesson, assignParts, basicsDone, checkView, initialLessonState, learnExamPlan, learnGoalStatus, lessonOver, partSizes, topicLessonProblems, type TopicLesson } from "./learnFirst";
 
 const q = (question: string, answer: number) => ({ question, options: ["a", "b", "c", "d"], answer, why: ["w0", "w1", "w2", "w3"] });
 const lesson = (over: Partial<TopicLesson> = {}): TopicLesson => ({
@@ -86,6 +86,31 @@ describe("Learn first: the easier exam", () => {
     const plan = learnExamPlan([], earlier);
     expect(plan).toHaveLength(10);
     for (const k of ["t0", "t1", "t2"]) expect(count(plan, [k])).toBe(1);
+  });
+});
+
+describe("Teach me this first: what it picks (owner, 2026-12-31)", () => {
+  const topic = (id: string, right: number, of: number, over: Partial<ChoiceTopic> = {}): ChoiceTopic => ({ id, strength: of === 0 ? "not_tested" : right / of >= 0.8 ? "strong" : "needs_work", revisionOnly: false, answered: of, recent: { right, of }, justTaught: false, ...over });
+  const base = { stopped: false, chapterDone: false, normalExams: 3, topics: [topic("a", 3, 5), topic("b", 0, 5), topic("c", 5, 5), topic("d", 2, 5), topic("e", 2, 5), topic("f", 0, 0)] };
+  it("teaches the weakest topics once there is enough progress, ties in track order", () => {
+    expect(learnChoice(base)).toEqual({ kind: "weak", topicIds: ["b", "d", "e"], more: 1, whole: true });
+  });
+  it("teaches the whole chapter before that: under 3 exams, or under half the topics asked", () => {
+    expect(learnChoice({ ...base, normalExams: 2 })).toEqual({ kind: "whole", noneWeak: false });
+    expect(learnChoice({ ...base, topics: [topic("a", 0, 5), topic("b", 0, 0), topic("c", 0, 0)] })).toEqual({ kind: "whole", noneWeak: false });
+  });
+  it("goes on where it was stopped by hand, whatever the progress", () => {
+    expect(learnChoice({ ...base, stopped: true })).toEqual({ kind: "resume" });
+  });
+  it("leaves topics just taught for last, and revision topics out", () => {
+    const topics = [topic("a", 0, 5, { justTaught: true }), topic("b", 2, 5), topic("c", 0, 5, { revisionOnly: true }), topic("d", 3, 5)];
+    expect(learnChoice({ ...base, topics })).toMatchObject({ topicIds: ["b", "d", "a"], more: 0 });
+  });
+  it("offers the whole chapter when nothing is weak, unless it has been taught", () => {
+    const topics = [topic("a", 5, 5), topic("b", 5, 5)];
+    expect(learnChoice({ ...base, topics })).toEqual({ kind: "whole", noneWeak: true });
+    expect(learnChoice({ ...base, topics, chapterDone: true })).toEqual({ kind: "none" });
+    expect(learnChoice({ ...base, normalExams: 0, chapterDone: true })).toMatchObject({ kind: "weak", whole: false });
   });
 });
 

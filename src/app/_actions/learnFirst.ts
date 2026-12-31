@@ -19,9 +19,15 @@ function refresh(studentId: string, trackId: string) {
   revalidatePath(`/students/${studentId}/tracks/${trackId}`);
 }
 
-export async function startLearnFirst(trackId: string, studentId: string): Promise<boolean> {
+/** What "Teach me this first" would do now, for its panel. */
+export async function getLearnChoice(trackId: string): Promise<learn.LearnChoiceView | null> {
   const { actor } = await requireActor();
-  const ok = await learn.startLearnFirst(actor, trackId);
+  return learn.getLearnChoice(actor, trackId);
+}
+
+export async function startLearnFirst(trackId: string, studentId: string, whole = false): Promise<boolean> {
+  const { actor } = await requireActor();
+  const ok = await learn.startLearnFirst(actor, trackId, whole === true);
   refresh(studentId, trackId);
   return ok;
 }

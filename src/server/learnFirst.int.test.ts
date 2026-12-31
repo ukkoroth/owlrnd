@@ -7,8 +7,9 @@ import { db } from "./db";
 import { exams, jobs, questions, topicLessons, topics, tracks } from "./db/schema";
 import { writeExamJob } from "./examWriter";
 import { getPaper, getStudentTracks, saveAnswer, startExam, submitExam } from "./exams";
-import { answerLessonCheck, getLearnView, learnGate, learnInfoFor, startLearnFirst, taughtInClass, unlockLearnExam, writeLessonsJob } from "./learnFirst";
+import { answerLessonCheck, getLearnChoice, getLearnView, learnGate, learnInfoFor, startLearnFirst, taughtInClass, unlockLearnExam, writeLessonsJob } from "./learnFirst";
 import { markExamJob } from "./marking";
+import { getResult } from "./results";
 import { createTrackFromDraft, listTracks, sendChatTurn } from "./tracks";
 
 // Learn first (owner, 2026-12-30). Runs against the docker Postgres with the fake AI.
@@ -171,7 +172,7 @@ describe("Learn first", () => {
       expect(await taughtInClass(me, trackId)).toBe(true);
       await runWriting(trackId);
       expect((await readyExam(trackId))!.learnPart).toBeNull();
-      expect((await getStudentTracks(child.id))[0]).toMatchObject({ canLearnFirst: true, learnedBefore: true });
+      expect((await getStudentTracks(child.id))[0]).toMatchObject({ canLearnFirst: true });
       expect(await startLearnFirst(me, trackId)).toBe(true);
       expect((await getStudentTracks(child.id))[0]!.canLearnFirst).toBe(false);
       await runWriting(trackId);
@@ -207,6 +208,90 @@ describe("Learn first", () => {
     expect(await startLearnFirst(me, trackId)).toBe(true);
     await runWriting(trackId);
     expect((await learnInfoFor([trackId])).get(trackId)).toMatchObject({ step: "lessons", part: 3, parts: 3 });
+  });
+
+  it("teaches the weakest topics after 3 normal exams, goes back to normal by itself, and can teach the next ones", async () => {
+    const { parent, child, trackId } = await newTrack(false);
+    const me = learnerActor(child);
+    expect((await getLearnChoice(me, trackId))!).toMatchObject({ kind: "whole", begun: false });
+    for (let i = 0; i < 3; i++) await takeExam(child, trackId, 0);
+    const goal = (await trackRow(trackId)).goalProgress;
+    const choice = (await getLearnChoice(parentActor(parent.id), trackId))!;
+    expect(choice).toMatchObject({ kind: "weak", more: 1, whole: true });
+    expect(choice.topics).toHaveLength(3);
+
+    // Its lessons come from the wrong answers; the exam waits for them and asks only these topics.
+    expect(await startLearnFirst(me, trackId)).toBe(true);
+    await runWriting(trackId);
+    expect((await learnInfoFor([trackId])).get(trackId)).toMatchObject({ weak: true, step: "lessons", part: 1, parts: 1, topicsTotal: 3, goodExams: 0 });
+    const view = (await getLearnView(me, trackId))!;
+    expect(view).toMatchObject({ weak: true, live: true });
+    expect([...view.lessons.map((l) => l.topicName)].sort()).toEqual([...choice.topics].sort());
+    expect(view.lessons[0]!.lesson.explain[0]).toContain("4 slips");
+    const exam = (await readyExam(trackId))!;
+    expect(exam).toMatchObject({ learnPart: 1, learnRound: 1, checkpoint: false });
+    expect(await learnGate(child.id, exam.id)).toBe(trackId);
+    const asked = await db.selectDistinct({ name: topics.name }).from(questions).innerJoin(topics, eq(topics.id, questions.topicId)).where(sql`${questions.id} in (select question_id from exam_questions where exam_id = ${exam.id})`);
+    expect(asked.map((a) => a.name).sort()).toEqual([...choice.topics].sort());
+
+    // Stopped by hand and pressed again: on where it was, with the same topics.
+    expect(await taughtInClass(me, trackId)).toBe(true);
+    await runWriting(trackId);
+    expect((await readyExam(trackId))!.learnPart).toBeNull();
+    expect(await getLearnChoice(me, trackId)).toMatchObject({ kind: "resume" });
+    expect(await startLearnFirst(me, trackId)).toBe(true);
+    await runWriting(trackId);
+    expect(await db.select().from(topicLessons).where(eq(topicLessons.trackId, trackId))).toHaveLength(3);
+
+    // Two good exams end the round; a normal exam follows, and the normal goal hasn't moved.
+    await learnPart(child, trackId);
+    await takeExam(child, trackId, 10);
+    expect((await learnInfoFor([trackId])).get(trackId)).toMatchObject({ practising: true, goodExams: 1, step: "exam" });
+    const last = await takeExam(child, trackId, 10);
+    expect(await trackRow(trackId)).toMatchObject({ learnState: "taught", learnFocus: null, learnStoppedAt: null, learnRound: 1, goalProgress: goal, status: "active" });
+    expect((await readyExam(trackId))!).toMatchObject({ learnPart: null, learnRound: 0 });
+    const result = (await getResult(child.id, last.id))!;
+    expect(result.roundDone).toBe(true);
+    expect(result.nextFocus).toContain("Normal exams are back");
+    const mail = (await buildDailyEmail("parent", parent.id, todayIn("UTC")))!;
+    expect(JSON.stringify(mail.model)).toContain("lessons on weak topics");
+
+    // The next round starts with the topic not taught yet, and has lessons of its own.
+    const next = (await getLearnChoice(me, trackId))!;
+    expect(next.kind).toBe("weak");
+    expect(choice.topics).not.toContain(next.topics[0]);
+    expect(await startLearnFirst(me, trackId)).toBe(true);
+    await runWriting(trackId);
+    expect((await learnInfoFor([trackId])).get(trackId)).toMatchObject({ weak: true, goodExams: 0, topicsRight: 0, step: "lessons" });
+    expect((await getLearnView(me, trackId))!.shelf.map((s) => [s.label, s.here])).toEqual([["Weak topics 1", false], ["Weak topics 2", true]]);
+    expect((await getLearnView(me, trackId, undefined, 1))!).toMatchObject({ live: false });
+  });
+
+  it("teaches the whole chapter instead when asked, and a parent can open a round's exam without the lessons", async () => {
+    const { parent, child, trackId } = await newTrack(false);
+    for (let i = 0; i < 3; i++) await takeExam(child, trackId, 0);
+    expect(await startLearnFirst(learnerActor(child), trackId, true)).toBe(true);
+    await runWriting(trackId);
+    expect((await learnInfoFor([trackId])).get(trackId)).toMatchObject({ weak: false, part: 1, parts: 2, step: "lessons" });
+
+    // Stopped, then a normal exam: weak topics are picked now, and the chapter's place is kept.
+    await learnPart(child, trackId);
+    await takeExam(child, trackId, 10);
+    expect((await trackRow(trackId)).learnPart).toBe(2);
+    await taughtInClass(learnerActor(child), trackId);
+    await runWriting(trackId);
+    await takeExam(child, trackId, 0);
+    expect(await startLearnFirst(parentActor(parent.id), trackId)).toBe(true);
+    await runWriting(trackId);
+    const exam = (await readyExam(trackId))!;
+    expect(exam.learnRound).toBe(1);
+    expect(await unlockLearnExam(parentActor(parent.id), trackId)).toBe(true);
+    expect(await learnGate(child.id, exam.id)).toBeNull();
+    await db.update(tracks).set({ learnState: "taught", learnFocus: null }).where(eq(tracks.id, trackId));
+    expect(await getLearnChoice(learnerActor(child), trackId)).toMatchObject({ kind: "weak", whole: true, begun: true });
+    expect(await startLearnFirst(learnerActor(child), trackId, true)).toBe(true);
+    await runWriting(trackId);
+    expect((await learnInfoFor([trackId])).get(trackId)).toMatchObject({ weak: false, part: 2, goodExams: 1 });
   });
 
   it("lets an exam already started finish first, then teaches", async () => {

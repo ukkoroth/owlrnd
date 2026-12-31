@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, eq, inArray, lt } from "drizzle-orm";
+import { rules } from "@/config/rules";
 import { rightAnswersToStrong, strengthOverTime, type Strength } from "@/domain/topicStrength";
 import { doneAngles, isAngle, isMastered, type Angle, type AngleResult } from "@/domain/angles";
 import { db } from "./db";
@@ -11,7 +12,7 @@ import { examQuestions, questions, topicResults, topics } from "./db/schema";
  * `answered`: how many answers the topic has had so far (the planner asks the least-asked topics first).
  * `toStrong`: right answers in a row it still needs to turn strong (0 when strong), drawn as progress in the strip.
  */
-export type TopicWithStrength = { id: string; name: string; position: number; strength: Strength; revisionOnly: boolean; done: Set<Angle>; mastered: boolean; answered: number; toStrong: number };
+export type TopicWithStrength = { id: string; name: string; position: number; strength: Strength; revisionOnly: boolean; done: Set<Angle>; mastered: boolean; answered: number; toStrong: number; /** Its last answers (rules.topicStrength.window). */ recent: { right: number; of: number } };
 
 /**
  * Every topic of the given tracks with the student's current strength (rules §4: last 5 answers per topic; once
@@ -54,7 +55,9 @@ export async function topicStrengths(
     const done = doneAngles(byAngle.get(t.id) ?? []);
     const answered = groups.reduce((n, g) => n + g.results.length, 0);
     const toStrong = rightAnswersToStrong(groups.flatMap((g) => g.results), strength === "strong");
-    out.get(t.trackId)!.push({ id: t.id, name: t.name, position: t.position, strength, revisionOnly: t.revisionOnly, done, mastered: isMastered(strength === "strong", done), answered, toStrong });
+    const last = groups.flatMap((g) => g.results).slice(-rules.topicStrength.window);
+    const recent = { right: last.filter(Boolean).length, of: last.length };
+    out.get(t.trackId)!.push({ id: t.id, name: t.name, position: t.position, strength, revisionOnly: t.revisionOnly, done, mastered: isMastered(strength === "strong", done), answered, toStrong, recent });
   }
   return out;
 }

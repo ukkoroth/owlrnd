@@ -1,5 +1,5 @@
 import type { RecheckSituation } from "@/domain/recheck";
-import type { LearnState, LessonState, TopicLesson } from "@/domain/learnFirst";
+import type { LearnFocus, LearnState, LessonState, TopicLesson } from "@/domain/learnFirst";
 import { sql } from "drizzle-orm";
 import { boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 import type { StoredPreview, StoredUpdate } from "@/domain/tracks";
@@ -331,6 +331,12 @@ export const tracks = pgTable(
     learnPart: integer("learn_part").notNull().default(0),
     /** A parent opened the exam of this part (and earlier ones) without its lessons. */
     learnUnlockedPart: integer("learn_unlocked_part").notNull().default(0),
+    /** A round on the weakest topics (owner, 2026-12-31): its topics; null when the whole chapter is taught. Kept when stopped by hand, so it can go on. */
+    learnFocus: jsonb("learn_focus").$type<LearnFocus>(),
+    /** Rounds on weak topics so far; the number of the current or latest one. */
+    learnRound: integer("learn_round").notNull().default(0),
+    /** The track's last exam number when the lessons were ended by hand; null when they weren't. */
+    learnStoppedAt: integer("learn_stopped_at"),
   },
   (t) => [index("tracks_student_idx").on(t.studentId, t.status)],
 );
@@ -530,6 +536,8 @@ export const exams = pgTable(
     checkpoint: boolean("checkpoint").notNull().default(false),
     /** An easier exam after lessons (Learn first, owner 2026-12-30): the part it follows. Never counts towards the normal goal. */
     learnPart: integer("learn_part"),
+    /** The round on weak topics it belongs to; 0 for the chapter's parts and every other exam. */
+    learnRound: integer("learn_round").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     startedAt: timestamp("started_at", { withTimezone: true }),
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
@@ -911,7 +919,7 @@ export const missingPieces = pgTable(
 );
 
 /**
- * Learn first (owner, 2026-12-30): one short lesson per topic, written a part at a time, with the learner's answers to
+ * Learn first (owner, 2026-12-30): one short lesson per topic (and per round on weak topics), written a part at a time, with the learner's answers to
  * its two checks.
  */
 export const topicLessons = pgTable(
@@ -924,6 +932,8 @@ export const topicLessons = pgTable(
     topicId: uuid("topic_id")
       .notNull()
       .references(() => topics.id, { onDelete: "cascade" }),
+    /** The round on weak topics it was written for; 0 for the chapter's own lessons. */
+    round: integer("round").notNull().default(0),
     lesson: jsonb("lesson").$type<TopicLesson>().notNull(),
     /** Its picture, or null when none helps. */
     scene: jsonb("scene").$type<Scene>(),
@@ -934,7 +944,7 @@ export const topicLessons = pgTable(
     doneAt: timestamp("done_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("topic_lessons_topic_unique").on(t.topicId), index("topic_lessons_track_idx").on(t.trackId)],
+  (t) => [uniqueIndex("topic_lessons_topic_round_unique").on(t.topicId, t.round), index("topic_lessons_track_idx").on(t.trackId)],
 );
 
 // ── Daily email to parents (owner, 2026-12-17; docs/plan-daily-email.md) ─────────

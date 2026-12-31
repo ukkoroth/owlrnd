@@ -1,6 +1,7 @@
 import { rules } from "@/config/rules";
 import { assignTypes, type PlanSlot } from "./examPlan";
 import { usableQuestion, type CheckQuestion } from "./missingPiece";
+import type { Strength } from "./topicStrength";
 
 /**
  * Learn first (owner, 2026-12-30; docs/plan-learn-first.md): for a chapter not taught in class yet. The track's topics
@@ -16,6 +17,46 @@ export const learningNow = (s: LearnState | null | undefined) => s === "learning
 /** Whether "Teach me this first" is offered: on any running track not learning now, also after "Taught in class now" (owner, 2026-12-31). */
 export const canLearnFirst = (t: { status: string; learnState: LearnState | null; sampleKey: string | null }) =>
   rules.learnFirst.enabled && t.status === "active" && !t.sampleKey && !learningNow(t.learnState);
+
+/** A round on the weakest topics (owner, 2026-12-31), while it is on: which topics. `unlocked`: a parent opened its exam without the lessons. */
+export type LearnFocus = { topicIds: string[]; unlocked?: boolean };
+
+export type ChoiceTopic = {
+  id: string;
+  strength: Strength;
+  revisionOnly: boolean;
+  answered: number;
+  /** Its last answers (rules.topicStrength.window). */
+  recent: { right: number; of: number };
+  /** Taught in the round just finished, with no normal exam since. */
+  justTaught: boolean;
+};
+/**
+ * What "Teach me this first" does. "resume": on where the lessons were stopped. "weak": lessons on the weakest topics.
+ * "whole": the whole chapter, from the start or where it stopped. "none": nothing left to teach.
+ */
+export type LearnChoice =
+  | { kind: "resume" }
+  | { kind: "weak"; topicIds: string[]; /** Weak topics left for later rounds. */ more: number; /** The whole chapter can be chosen instead. */ whole: boolean }
+  | { kind: "whole"; /** There is progress, and no topic is weak now. */ noneWeak: boolean }
+  | { kind: "none" };
+
+/**
+ * Picks by progress (owner, 2026-12-31). `stopped`: lessons were ended by hand and no normal exam has been marked since,
+ * so it may have been a slip. `chapterDone`: every topic has been through the chapter's lessons and the basics were done.
+ */
+export function learnChoice(i: { stopped: boolean; chapterDone: boolean; normalExams: number; topics: ChoiceTopic[] }): LearnChoice {
+  if (i.stopped) return { kind: "resume" };
+  const { afterExams, askedShare, topics: atATime } = rules.learnFirst.weak;
+  const active = i.topics.filter((t) => !t.revisionOnly);
+  const enough = i.chapterDone || (i.normalExams >= afterExams && active.filter((t) => t.answered > 0).length >= active.length * askedShare);
+  if (!enough) return { kind: "whole", noneWeak: false };
+  const share = (t: ChoiceTopic) => (t.recent.of ? t.recent.right / t.recent.of : 0);
+  // The sort is stable: ties stay in track order.
+  const weak = active.filter((t) => t.strength === "needs_work").sort((a, b) => Number(a.justTaught) - Number(b.justTaught) || share(a) - share(b));
+  if (weak.length) return { kind: "weak", topicIds: weak.slice(0, atATime).map((t) => t.id), more: Math.max(0, weak.length - atATime), whole: !i.chapterDone };
+  return i.chapterDone ? { kind: "none" } : { kind: "whole", noneWeak: true };
+}
 
 export type LessonCheck = {
   /** 2–4 words: what it checks. */

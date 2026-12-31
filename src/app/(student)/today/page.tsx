@@ -276,7 +276,7 @@ function Today({
               <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
               <div>
                 <TrackTag name={t.name} colorIndex={t.colorIndex} />
-                <span className="ml-2 inline-flex items-center rounded-full bg-brand/10 px-2.5 py-0.5 text-[13px] font-semibold text-brand">Learn first</span>
+                <span className="ml-2 inline-flex items-center rounded-full bg-brand/10 px-2.5 py-0.5 text-[13px] font-semibold text-brand">{t.learn!.weak ? "Weak topics" : "Learn first"}</span>
               </div>
               <p className="mt-4 text-sm text-ink-muted">{partLine(t.learn!)}</p>
               <h3 className="text-[21px] leading-snug">{t.name}</h3>
