@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { closeDb, createFamily, createTrackWithExam, deleteParentByEmail, giveLessons, giveWrongExams } from "../fixtures";
+import { closeDb, createFamily, createTrackWithExam, deleteParentByEmail, finishBasics, giveLessons, giveWrongExams, lessonVisits } from "../fixtures";
 import { signInFully, signOut } from "./helpers";
 
 test.afterAll(closeDb);
@@ -137,6 +137,43 @@ test("a track with progress: the panel names the weakest topics, and a round on 
     await page.getByRole("button", { name: "Start normal exams" }).click();
     await page.getByRole("button", { name: /Teach me this first/ }).click();
     await expect(page.getByText("from where they stopped")).toBeVisible();
+  } finally {
+    await deleteParentByEmail(parent.email);
+  }
+});
+
+// The basics done (owner, 2027-01-01): "Start normal exams" is on Today and on the track; lesson time shows on Today.
+test("once the basics are done, normal exams start from Today, and the time on lessons shows", async ({ page }) => {
+  const { parent, student, studentId } = await createFamily({ studentName: "Scout" });
+  try {
+    const { trackId } = await createTrackWithExam(studentId, { name: "Chemistry: Carbon", topicNames: ["Diamond", "Graphite"] });
+    const q = (question: string) => ({ question, options: ["Yes", "No", "Maybe", "Never"], answer: 0, why: ["a", "b", "c", "d"] });
+    const check = (n: number) => ({ about: "Idea", first: q(`Q${n}?`), retry: q(`R${n}?`) });
+    const lesson = { idea: "Carbon has forms.", explain: ["One.", "Two."], example: "A pencil.", remember: ["a", "b", "c"], simpler: "Same atoms.", checks: [check(1), check(2)] };
+    await giveLessons(trackId, [{ lesson }, { lesson }]);
+    await signInFully(page, student.username, student.password, parent.email, /\/today$/);
+
+    // A visit is kept as the lessons are read.
+    await page.goto(`/learn/${trackId}`);
+    await expect.poll(() => lessonVisits(trackId)).toHaveLength(1);
+    await page.getByRole("button", { name: "Next: two quick checks" }).click();
+    await expect.poll(async () => (await lessonVisits(trackId))[0]!.ms).toBeGreaterThan(0);
+
+    await page.goto("/today");
+    await finishBasics(trackId, 25);
+    await page.goto("/tracks");
+    await expect(page.getByRole("button", { name: "Start normal exams: Chemistry: Carbon" })).toBeVisible();
+    await shot(page, "30-basics-track");
+    await page.goto("/today");
+    await expect(page.getByText(/25 min learning today/)).toBeVisible();
+    await expect(page.getByText("Basics done", { exact: true })).toBeVisible();
+    await shot(page, "31-basics-today", false);
+    await page.getByRole("button", { name: "Start normal exams: Chemistry: Carbon" }).click();
+    await expect(page.getByRole("button", { name: /Start normal exams/ })).toHaveCount(0);
+    await expect(async () => {
+      await page.reload();
+      await expect(page.getByRole("link", { name: /Start exam/ }).first()).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 40_000 });
   } finally {
     await deleteParentByEmail(parent.email);
   }

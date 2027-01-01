@@ -29,7 +29,7 @@ export function LearnBox({ learn }: { learn: LearnInfo }) {
   return (
     <div className="rounded bg-page px-3 py-2.5 text-sm">
       <p>
-        <strong>{done ? "Basics done." : learn.weak ? "Working on the weakest topics." : "Learning the basics."}</strong> {done ? "Normal exams start once the chapter has been taught in class." : `Goal: ${learnGoalLabel()}.${learn.weak ? " Then normal exams come back by themselves." : ""}`}
+        <strong>{done ? "Basics done." : learn.weak ? "Working on the weakest topics." : "Learning the basics."}</strong> {done ? "Normal exams can start now, or wait until class has covered the chapter." : `Goal: ${learnGoalLabel()}.${learn.weak ? " Then normal exams come back by themselves." : ""}`}
       </p>
       {!done && (
         <>

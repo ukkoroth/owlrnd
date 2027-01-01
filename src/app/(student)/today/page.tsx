@@ -15,7 +15,9 @@ import { coverageOf, trackCompletion } from "@/domain/goals";
 import { requireShell } from "@/server/auth/current";
 import { getStudentDashboard, recentExams, type RecentExam, type StudentTrack } from "@/server/exams";
 import { examScores, examSpans, examTopicLines, practiceTimes } from "@/server/results";
-import { dailyWritingTime, examWritingTime, formatDuration } from "@/domain/activity";
+import { StartNormalButton } from "@/components/learn/LearnActions";
+import { learnVisitsOf } from "@/server/learnTime";
+import { dailyLearningTime, dailyWritingTime, examWritingTime, formatDuration } from "@/domain/activity";
 import { todayIn } from "@/domain/tracks";
 import { ExamScoresChart } from "@/components/charts/ExamScoresChart";
 import { ActivityCharts } from "@/components/charts/ActivityCharts";
@@ -93,7 +95,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </>
         ) : tab === "today" ? (
           <>
-            <Today suggestions={dash.suggestions} completed={dash.completed} tracks={dash.tracks} done={completedToday(dash.recent.map((r) => r.submittedAt), tz)} writingToday={dailyWritingTime(await examSpans(student.id), tz).get(todayIn(tz)) ?? 0} selfManaged={selfManaged} w={w} decks={decks} />
+            <Today studentId={student.id} learningToday={dailyLearningTime(await learnVisitsOf(student.id), tz).get(todayIn(tz)) ?? 0} suggestions={dash.suggestions} completed={dash.completed} tracks={dash.tracks} done={completedToday(dash.recent.map((r) => r.submittedAt), tz)} writingToday={dailyWritingTime(await examSpans(student.id), tz).get(todayIn(tz)) ?? 0} selfManaged={selfManaged} w={w} decks={decks} />
             {/* A track with test prep under way is a card above, until marked completed (owner, 2026-12-11). */}
             <Completed tracks={dash.tracks.filter((t) => !testPrepOnToday(t.testPrepState))} decks={decks} />
             {dash.tracks.length > 0 && (
@@ -194,6 +196,8 @@ function Today({
   tracks,
   done,
   writingToday,
+  learningToday,
+  studentId,
   selfManaged,
   w,
   decks,
@@ -206,6 +210,9 @@ function Today({
   done: number;
   /** Milliseconds spent writing exams today, start to submit (owner, 2026-11-22). */
   writingToday: number;
+  /** Milliseconds on lessons today (owner, 2027-01-01). */
+  learningToday: number;
+  studentId: string;
   selfManaged: boolean;
   w: Words;
 }) {
@@ -227,16 +234,19 @@ function Today({
   const preps = tracks.filter((t) => testPrepOnToday(t.testPrepState));
   // Learn first (owner, 2026-12-30): lessons to read before the next exam, always shown beside the suggestions.
   const lessons = tracks.filter((t) => t.status === "active" && t.learn?.step === "lessons");
-  if (suggestions.length === 0 && preps.length === 0 && lessons.length === 0) return <CaughtUp tracks={tracks} selfManaged={selfManaged} w={w} decks={decks} />;
+  // The basics done (owner, 2027-01-01): normal exams are one press away, not only on the tracks page.
+  const basics = tracks.filter((t) => t.status === "active" && t.learn?.step === "basics_done");
+  if (suggestions.length === 0 && preps.length === 0 && lessons.length === 0 && basics.length === 0) return <CaughtUp tracks={tracks} selfManaged={selfManaged} w={w} decks={decks} />;
   // One list, the most recently active track first (owner, 2026-12-10); the first card gets the filled button.
   const cards = byLastActive([
     ...suggestions.map((t) => ({ kind: "exam" as const, t, lastActiveAt: t.lastActiveAt })),
     ...preps.map((t) => ({ kind: "prep" as const, t, lastActiveAt: t.lastActiveAt })),
     ...lessons.map((t) => ({ kind: "learn" as const, t, lastActiveAt: t.lastActiveAt })),
+    ...basics.map((t) => ({ kind: "basics" as const, t, lastActiveAt: t.lastActiveAt })),
     ...tracks.filter((t) => t.preparing).map((t) => ({ kind: "writing" as const, t, lastActiveAt: t.lastActiveAt })),
   ]);
   const first = cards.findIndex(
-    (c) => c.kind === "exam" || c.kind === "learn" || (c.kind === "prep" && (c.t.testPrepPaper || (c.t.testPrepNext && !c.t.testPrepNext.failed) || c.t.testPrepState?.step === "full_marks")),
+    (c) => c.kind === "exam" || c.kind === "learn" || c.kind === "basics" || (c.kind === "prep" && (c.t.testPrepPaper || (c.t.testPrepNext && !c.t.testPrepNext.failed) || c.t.testPrepState?.step === "full_marks")),
   );
   return (
     <section aria-labelledby="suggested">
@@ -244,13 +254,19 @@ function Today({
         <h2 id="suggested" className="text-xl">
           Suggested practice exams
         </h2>
-        {completed > 0 && (
+        {(completed > 0 || learningToday >= 60_000) && (
           <p className="flex items-center gap-1.5 text-[15px] font-semibold text-ink-muted">
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2.6">
               <path d="M5 12.5l4.5 4.5L19 7.5" />
             </svg>
             {/* The total on owlrnd (owner, 2026-11-16), with today's count when there is one. */}
-            {completed} {completed === 1 ? "exam" : "exams"} completed{done > 0 ? ` · ${done} today · ${formatDuration(writingToday)} writing` : ""}
+            {[
+              completed > 0 && `${completed} ${completed === 1 ? "exam" : "exams"} completed`,
+              done > 0 && `${done} today · ${formatDuration(writingToday)} writing`,
+              learningToday >= 60_000 && `${formatDuration(learningToday)} learning${done > 0 ? "" : " today"}`,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
         )}
       </div>
@@ -283,6 +299,21 @@ function Today({
               <p className="mb-5 mt-1 text-ink-muted">{lessonsLine(t.learn!)}</p>
               <div className="mt-auto flex flex-col gap-2.5">
                 <LearnLink trackId={t.id} trackName={t.name} learn={t.learn!} primary={i === first} className="h-[52px] w-full text-base" />
+                <PractiseButton trackId={t.id} trackName={t.name} deck={decks.get(t.id)} className="h-[52px] w-full px-3 text-base" />
+              </div>
+            </li>
+          ) : kind === "basics" ? (
+            <li key={`basics-${t.id}`} className="card relative flex flex-col overflow-hidden">
+              <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
+              <div>
+                <TrackTag name={t.name} colorIndex={t.colorIndex} />
+                <span className="ml-2 inline-flex items-center rounded-full bg-brand/10 px-2.5 py-0.5 text-[13px] font-semibold text-brand">Basics done</span>
+              </div>
+              <p className="mt-4 text-sm text-ink-muted">Every part learned</p>
+              <h3 className="text-[21px] leading-snug">{t.name}</h3>
+              <p className="mb-5 mt-1 text-ink-muted">Normal exams come next. Start now, or wait until class has covered it.</p>
+              <div className="mt-auto flex flex-col gap-2.5">
+                <StartNormalButton trackId={t.id} studentId={studentId} trackName={t.name} primary={i === first} className="h-[52px] w-full text-base" />
                 <PractiseButton trackId={t.id} trackName={t.name} deck={decks.get(t.id)} className="h-[52px] w-full px-3 text-base" />
               </div>
             </li>
@@ -420,7 +451,7 @@ function TestPrepCard({ t, primary, selfManaged }: { t: StudentTrack; primary: b
 }
 
 const statusOf = (t: StudentTrack, w: Words) =>
-  t.status === "paused" ? w.paused : t.status === "goal_reached" ? "Goal reached" : t.learn?.step === "basics_done" ? "Basics done · waiting for class" : t.exam ? "Exam ready" : t.hold ? "Your next exam is on hold" : "Your next exam is being prepared";
+  t.status === "paused" ? w.paused : t.status === "goal_reached" ? "Goal reached" : t.learn?.step === "basics_done" ? "Basics done · normal exams next" : t.exam ? "Exam ready" : t.hold ? "Your next exam is on hold" : "Your next exam is being prepared";
 
 function CaughtUp({ tracks, selfManaged, w, decks }: { tracks: StudentTrack[]; selfManaged: boolean; w: Words; decks: Map<string, DeckCount> }) {
   // A new track whose first exam isn't written yet: say so, rather than "all caught up".

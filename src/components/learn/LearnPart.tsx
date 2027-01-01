@@ -7,6 +7,7 @@ import { rules } from "@/config/rules";
 import { ExamLink } from "@/components/exam/ExamLink";
 import { MathText } from "@/components/MathText";
 import { Preparing } from "@/components/Preparing";
+import { useLearnTime } from "./useLearnTime";
 import { SceneStepper } from "@/components/visuals/SceneStepper";
 import type { AskedQuestion } from "@/domain/learnFirst";
 import { usesOwnScript } from "@/domain/subjectStyle";
@@ -32,7 +33,9 @@ export function LearnPart({ view, back, from }: { view: LearnView; back: string;
   const end = step >= lessons.length * 2;
   const lesson = lessons[Math.floor(step / 2)];
   const checking = step % 2 === 1;
+  const moved = useLearnTime(view.trackId);
   const go = (n: number) => {
+    moved();
     setStep(n);
     window.scrollTo(0, 0);
   };
@@ -129,6 +132,7 @@ export function LearnPart({ view, back, from }: { view: LearnView; back: string;
                         lang={view.language?.code}
                         onChoose={async (choice) => {
                           const next = await answerLessonCheck(lesson.id, i, choice);
+                          moved();
                           if (next) setAnswered((all) => ({ ...all, [lesson.id]: next }));
                         }}
                       />

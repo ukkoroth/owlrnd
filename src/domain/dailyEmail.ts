@@ -135,7 +135,7 @@ export function nextStage(input: StageInput, stage: Stage, learnerName: string, 
       return { name: stage === "weak_topics" ? "Normal exams" : STAGE_NAMES.basics_done, needs: parts.length ? `when ${parts.join(" and ")}.` : "with the next exam." };
     }
     case "basics_done":
-      return { name: STAGE_NAMES.building_up, needs: 'once it has been taught in class: press "Taught in class now" on the track.' };
+      return { name: STAGE_NAMES.building_up, needs: 'when you are ready, or once class has covered it: press "Start normal exams" on the track.' };
     case "building_up": {
       const endGameOn = rules.exam.endGame.enabled && input.coverage !== "off";
       if (!endGameOn || left === 0) return toGoal();

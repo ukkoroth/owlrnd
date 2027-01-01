@@ -118,7 +118,7 @@ export function examWritingTime({ startedAt, submittedAt, answeredAt = [] }: Exa
 
 /**
  * Time spent writing exams per day, in milliseconds, in the student's time zone (owner, 2026-11-22): each submitted
- * exam's writing time (examWritingTime), counted on the day it was submitted. Time elsewhere in the app doesn't count.
+ * exam's writing time (examWritingTime), counted on the day it was submitted. Lessons are counted apart (dailyLearningTime).
  */
 export function dailyWritingTime(spans: ExamSpan[], timeZone: string): Map<string, number> {
   const m = new Map<string, number>();
@@ -126,6 +126,16 @@ export function dailyWritingTime(spans: ExamSpan[], timeZone: string): Map<strin
     if (!span.startedAt) continue;
     const day = todayIn(timeZone, span.submittedAt);
     m.set(day, (m.get(day) ?? 0) + examWritingTime(span));
+  }
+  return m;
+}
+
+/** Time spent on lessons per day, in milliseconds, in the student's time zone (owner, 2027-01-01): each visit on the day of its last move. */
+export function dailyLearningTime(visits: { lastAt: Date; ms: number }[], timeZone: string): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const v of visits) {
+    const day = todayIn(timeZone, v.lastAt);
+    m.set(day, (m.get(day) ?? 0) + v.ms);
   }
   return m;
 }

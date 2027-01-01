@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { LearnFirstButton } from "@/components/learn/LearnActions";
+import { LearnFirstButton, StartNormalButton } from "@/components/learn/LearnActions";
 import { learnerWords } from "@/domain/trackView";
 import { requireShell } from "@/server/auth/current";
 import { getPaper } from "@/server/exams";
@@ -171,6 +171,11 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
             <p className="mt-2 max-w-[760px] text-[16px] leading-relaxed">
               {r.nextFocus}
             </p>
+            {r.learn?.step === "basics_done" && r.track.status === "active" && (
+              <div className="mt-4 flex flex-col items-start gap-2">
+                <StartNormalButton trackId={r.track.id} studentId={student.id} trackName={r.track.name} toToday />
+              </div>
+            )}
             {r.nextWeak && <LearnFirstButton trackId={r.track.id} studentId={student.id} trackName={r.track.name} label="Teach me the next topics" />}
           </>
         )}

@@ -1,4 +1,4 @@
-import { LearnFirstButton, TaughtButton } from "@/components/learn/LearnActions";
+import { LearnFirstButton, StartNormalButton, TaughtButton } from "@/components/learn/LearnActions";
 import { LearnBox, LearnLink } from "@/components/learn/LearnBox";
 import { PieceButton, PieceNote } from "@/components/missingPiece/PieceButton";
 import type { Metadata } from "next";
@@ -124,7 +124,7 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                       ) : t.learn?.step === "lessons" ? (
                         <LearnLink trackId={t.id} trackName={t.name} learn={t.learn} from="tracks" className="h-12 px-5" />
                       ) : t.learn?.step === "basics_done" ? (
-                        <p className="text-ink-muted">No new exams until this has been taught in class</p>
+                        <StartNormalButton trackId={t.id} studentId={student.id} trackName={t.name} />
                       ) : t.piece ? (
                         <>
                           <PieceNote note={t.piece.note} />
@@ -143,7 +143,7 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                           Flashcards
                         </Link>
                       )}
-                      {t.status === "active" && t.learn && <TaughtButton trackId={t.id} studentId={student.id} trackName={t.name} basicsDone={t.learn.step === "basics_done"} weak={t.learn.weak} />}
+                      {t.status === "active" && t.learn && t.learn.step !== "basics_done" && <TaughtButton trackId={t.id} studentId={student.id} trackName={t.name} basicsDone={false} weak={t.learn.weak} />}
                       {t.canLearnFirst && <LearnFirstButton trackId={t.id} studentId={student.id} trackName={t.name} />}
                     </div>
                   </li>

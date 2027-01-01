@@ -315,6 +315,18 @@ export async function giveLessons(trackId: string, lessons: { lesson: { checks: 
   }
 }
 
+/** The time kept on a track's lessons. */
+export const lessonVisits = async (trackId: string): Promise<{ ms: number }[]> => (await pool.query(`select ms from learn_visits where track_id = $1`, [trackId])).rows;
+
+/** Puts a track giveLessons set up at "Basics done", with `minutes` on its lessons today. */
+export async function finishBasics(trackId: string, minutes: number) {
+  await pool.query(`update topic_lessons set done_at = now() where track_id = $1`, [trackId]);
+  await pool.query(`delete from exams where track_id = $1`, [trackId]);
+  await pool.query(`update tracks set learn_state = 'basics_done', next_exam = 'none' where id = $1`, [trackId]);
+  await pool.query(`delete from learn_visits where track_id = $1`, [trackId]);
+  await pool.query(`insert into learn_visits (student_id, track_id, ms) select student_id, id, $2::int from tracks where id = $1`, [trackId, minutes * 60_000]);
+}
+
 /** `n` marked exams with every answer wrong, one multiple choice question per topic, numbered from 101; the waiting exam stays. */
 export async function giveWrongExams(trackId: string, n: number) {
   const { rows: tps } = await pool.query(`select t.id, k.student_id from topics t join tracks k on k.id = t.track_id where t.track_id = $1 order by t.position`, [trackId]);

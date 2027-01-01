@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activityGrid, dailyCounts, dailyWritingTime, examWritingTime, formatDuration, last7Days, scoreSummary, type ScoredExam } from "./activity";
+import { activityGrid, dailyCounts, dailyLearningTime, dailyWritingTime, examWritingTime, formatDuration, last7Days, scoreSummary, type ScoredExam } from "./activity";
 
 describe("activity (rules §9)", () => {
   it("counts exams per day in the student's time zone", () => {
@@ -112,6 +112,18 @@ describe("time spent writing exams (owner, 2026-11-22)", () => {
     };
     expect(examWritingTime(steady)).toBe(40 * 60_000);
     expect(examWritingTime({ startedAt: null, submittedAt: steady.submittedAt })).toBe(0);
+  });
+
+  it("adds up the day's lessons, in the student's time zone (owner, 2027-01-01)", () => {
+    const visits = [
+      { lastAt: new Date("2027-01-01T08:00:00Z"), ms: 10 * 60_000 },
+      { lastAt: new Date("2027-01-01T08:39:00Z"), ms: 5 * 60_000 },
+      { lastAt: new Date("2027-01-01T20:00:00Z"), ms: 60_000 },
+    ];
+    expect([...dailyLearningTime(visits, "Asia/Kolkata")]).toEqual([
+      ["2027-01-01", 15 * 60_000],
+      ["2027-01-02", 60_000],
+    ]);
   });
 
   it("formats durations", () => {

@@ -3,12 +3,23 @@
 import { revalidatePath } from "next/cache";
 import { requireActor, requirePractice } from "@/server/auth/current";
 import * as learn from "@/server/learnFirst";
+import { moveLearnVisit, startLearnVisit } from "@/server/learnTime";
 
 // Learn first (owner, 2026-12-30). Each call goes through the permission policy in the server functions.
 
 export async function answerLessonCheck(lessonId: string, slot: number, choice: number) {
   const { actor } = await requirePractice();
   return learn.answerLessonCheck(actor, lessonId, slot, choice);
+}
+
+/** Time on the lessons (owner, 2027-01-01): a visit starts when they come on screen, and grows at each move. */
+export async function openLessons(trackId: string): Promise<string | null> {
+  const { actor } = await requirePractice();
+  return startLearnVisit(actor, trackId);
+}
+export async function moveInLessons(trackId: string, visitId: string): Promise<void> {
+  const { actor } = await requirePractice();
+  await moveLearnVisit(actor, trackId, visitId);
 }
 
 function refresh(studentId: string, trackId: string) {

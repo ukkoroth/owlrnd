@@ -8,6 +8,7 @@ import { exams, jobs, questions, topicLessons, topics, tracks } from "./db/schem
 import { writeExamJob } from "./examWriter";
 import { getPaper, getStudentTracks, saveAnswer, startExam, submitExam } from "./exams";
 import { answerLessonCheck, getLearnChoice, getLearnView, learnGate, learnInfoFor, startLearnFirst, taughtInClass, unlockLearnExam, writeLessonsJob } from "./learnFirst";
+import { learnVisitsOf, moveLearnVisit, startLearnVisit } from "./learnTime";
 import { markExamJob } from "./marking";
 import { getResult } from "./results";
 import { createTrackFromDraft, listTracks, sendChatTurn } from "./tracks";
@@ -145,6 +146,26 @@ describe("Learn first", () => {
     expect((await trackRow(trackId)).goalProgress).toBe(1);
     // The lessons can still be read.
     expect((await getLearnView(me, trackId, 1))!.lessons).toHaveLength(2);
+  });
+
+  it("keeps the time on lessons, with idle gaps capped, for the learner only (owner, 2027-01-01)", async () => {
+    const { parent, child, trackId } = await newTrack();
+    const me = learnerActor(child);
+    const at = (min: number) => new Date(Date.UTC(2027, 0, 1, 8, min));
+    const visit = (await startLearnVisit(me, trackId, at(0)))!;
+    await moveLearnVisit(me, trackId, visit, at(3));
+    await moveLearnVisit(me, trackId, visit, at(5));
+    await moveLearnVisit(me, trackId, visit, at(4)); // late to arrive: adds nothing
+    await moveLearnVisit(me, trackId, visit, at(55)); // left open: 15 of the 50 minutes
+    expect(await learnVisitsOf(child.id)).toEqual([{ lastAt: at(55), ms: 20 * 60_000 }]);
+
+    const other = await makeStudent(parent.id);
+    expect(await startLearnVisit(learnerActor(other), trackId)).toBeNull();
+    await moveLearnVisit(learnerActor(other), trackId, visit, at(58));
+    expect((await learnVisitsOf(child.id))[0]!.ms).toBe(20 * 60_000);
+    // Opened and left at once: nothing to show.
+    await startLearnVisit(me, trackId, at(59));
+    expect(await learnVisitsOf(child.id)).toHaveLength(1);
   });
 
   it("starts on a track that has had exams: the waiting exam is replaced, the scores stay", async () => {

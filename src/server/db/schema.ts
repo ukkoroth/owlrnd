@@ -947,6 +947,26 @@ export const topicLessons = pgTable(
   (t) => [uniqueIndex("topic_lessons_topic_round_unique").on(t.topicId, t.round), index("topic_lessons_track_idx").on(t.trackId)],
 );
 
+/** A stretch of time with a track's lessons on screen (owner, 2027-01-01; server/learnTime.ts). */
+export const learnVisits = pgTable(
+  "learn_visits",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    trackId: uuid("track_id")
+      .notNull()
+      .references(() => tracks.id, { onDelete: "cascade" }),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    /** The last move in it: a page turned, a check answered, the lessons left. */
+    lastAt: timestamp("last_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Time learning so far, idle gaps capped. */
+    ms: integer("ms").notNull().default(0),
+  },
+  (t) => [index("learn_visits_student_idx").on(t.studentId, t.lastAt)],
+);
+
 // ── Daily email to parents (owner, 2026-12-17; docs/plan-daily-email.md) ─────────
 
 export const dailyEmailStatus = pgEnum("daily_email_status", ["queued", "sent", "skipped_empty", "failed"]);

@@ -92,7 +92,7 @@ export async function getResult(studentId: string, examId: string) {
           ? `One more easier exam comes next, starting with the topics you haven't got right yet. Normal exams come back after ${threshold} / 10 or more in ${need} exams and every topic right once (${learnGoalStatus(learn)}).`
           : `Short lessons come next, on ${learn.topics.map((t) => t.name).join(", ")}, then an easier exam.`
         : learn.step === "basics_done"
-        ? "You've got the basics of this chapter. When it has been taught in class, press \"Taught in class now\" on your track, and normal exams start."
+        ? "You've got the basics of this chapter. Normal exams come next: start them now, or wait until class has covered it. The button is on Today too."
         : learn.practising
           ? `You've been through every part. One more easier exam comes next, starting with the topics you haven't got right yet. Basics are done with ${threshold} / 10 or more in ${need} exams and every topic right once (${learnGoalStatus(learn)}).`
           : `Part ${learn.part} of ${learn.parts} comes next: ${learn.topics.map((t) => t.name).join(", ")}. Short lessons first, then an easier exam.`;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { getLearnChoice, startLearnFirst, taughtInClass, unlockLearnExam } from "@/app/_actions/learnFirst";
 import type { LearnChoiceView } from "@/server/learnFirst";
@@ -135,11 +136,46 @@ function panelText(c: LearnChoiceView, childName?: string): { intro: string; aft
   }
 }
 
+/**
+ * Once the basics are done, the learner's next step (owner, 2027-01-01): one press on Today, on their track or on the
+ * result that got them there, and normal exams start. `toToday`: then goes to Today, where the exam appears.
+ */
+export function StartNormalButton({ trackId, studentId, trackName, toToday = false, primary = true, className = "h-12 px-5" }: Props & { toToday?: boolean; primary?: boolean; className?: string }) {
+  const router = useRouter();
+  const [failed, setFailed] = useState(false);
+  const [pending, start] = useTransition();
+  return (
+    <>
+      <button
+        type="button"
+        className={`${primary ? "btn-primary" : "btn-outline border-brand text-brand"} ${className}`}
+        disabled={pending}
+        aria-label={`Start normal exams: ${trackName}`}
+        onClick={() =>
+          start(async () => {
+            const ok = await taughtInClass(trackId, studentId).catch(() => false);
+            setFailed(!ok);
+            if (ok && toToday) router.push("/today");
+          })
+        }
+      >
+        {pending ? "One moment…" : "Start normal exams"}
+      </button>
+      {failed && (
+        <p role="alert" className="text-sm font-semibold text-danger-text">
+          That didn&apos;t work. Reload the page and try again.
+        </p>
+      )}
+    </>
+  );
+}
+
 export function TaughtButton({ trackId, studentId, trackName, basicsDone, weak = false }: Props & { basicsDone: boolean; /** A round on weak topics, not the whole chapter. */ weak?: boolean }) {
+  const label = weak ? "Back to normal exams" : basicsDone ? "Start normal exams" : "Taught in class now";
   return (
     <Ask
-      label={weak ? "Back to normal exams" : "Taught in class now"}
-      ariaLabel={`${weak ? "Back to normal exams" : "Taught in class now"}: ${trackName}`}
+      label={label}
+      ariaLabel={`${label}: ${trackName}`}
       question={weak ? "The lessons on these topics stop and normal exams start. You can come back to them." : basicsDone ? "Normal exams start, with the track's normal goal." : "The lessons stop and normal exams start, with the track's normal goal."}
       confirm="Start normal exams"
       act={() => taughtInClass(trackId, studentId)}

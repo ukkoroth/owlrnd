@@ -514,7 +514,8 @@ export const rules = {
     maxShade: 4,
     /**
      * Time spent writing exams: the gap between two moves on a paper (start, each answer saved, submit) counts up to
-     * this many minutes, so a paper left open overnight doesn't count the night (owner, 2026-11-24).
+     * this many minutes, so a paper left open overnight doesn't count the night (owner, 2026-11-24). Lessons too: the
+     * gap between two moves on their pages (owner, 2027-01-01).
      */
     writingGapMinutes: 15,
   },

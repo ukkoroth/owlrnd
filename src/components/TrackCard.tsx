@@ -1,4 +1,4 @@
-import { LearnFirstButton, TaughtButton, UnlockExamButton } from "./learn/LearnActions";
+import { LearnFirstButton, StartNormalButton, TaughtButton, UnlockExamButton } from "./learn/LearnActions";
 import { LearnBox, LearnLink } from "./learn/LearnBox";
 import { PieceButton } from "@/components/missingPiece/PieceButton";
 import { trackDays, trackDaysLabel, trackStatusLine } from "@/domain/tracks";
@@ -48,6 +48,7 @@ export function TrackCard({
   const practise = flashcards && deck.practise;
   // Learn first (owner, 2026-12-30).
   const lessons = audience.kind === "learner" && t.status === "active" && t.learn?.step === "lessons";
+  const basicsDone = audience.kind === "learner" && t.status === "active" && t.learn?.step === "basics_done";
   const noExamYet = t.learn?.step === "lessons" || t.learn?.step === "basics_done";
   const childName = audience.kind === "parent" ? audience.studentName : undefined;
   // Test prep (owner, 2026-12-10): a learner's finished track, started only by pressing it.
@@ -148,10 +149,11 @@ export function TrackCard({
         </p>
       )}
 
-      {(start || practise || testPrep || lessons) && (
+      {(start || practise || testPrep || lessons || basicsDone) && (
         <div className="mt-5 flex flex-col gap-2.5 border-t border-line pt-4">
           {testPrep && <TestPrepButton trackId={t.id} trackName={t.name ?? ""} label={testPrepButtonLabel(t.testPrepState)} className="h-12 px-5" />}
           {lessons && <LearnLink trackId={t.id} trackName={t.name ?? ""} learn={t.learn!} from="tracks" className="h-12 px-5" />}
+          {basicsDone && <StartNormalButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} />}
           {start && t.readyExam?.pieceId && <PieceButton pieceId={t.readyExam.pieceId} from="tracks" className="h-12 px-5" ariaLabel={`The missing piece: ${t.name}`} />}
           {start && t.readyExam && !t.readyExam.pieceId && (
             <ExamLink href={`/exam/${t.readyExam.id}`} className="btn-primary h-12 px-5" aria-label={`${examButtonLabel(t.readyExam)} in ${t.name}`}>
@@ -162,7 +164,7 @@ export function TrackCard({
         </div>
       )}
 
-      <div className={`flex flex-wrap items-center gap-x-4 gap-y-0 ${start || practise || testPrep || lessons ? "mt-3" : "mt-5 border-t border-line pt-4"}`}>
+      <div className={`flex flex-wrap items-center gap-x-4 gap-y-0 ${start || practise || testPrep || lessons || basicsDone ? "mt-3" : "mt-5 border-t border-line pt-4"}`}>
         {t.status === "goal_reached" ? (
           <>
             {t.sampleKey ? (
@@ -192,7 +194,7 @@ export function TrackCard({
               </Link>
             )}
             {t.status === "active" && childName && t.learn?.step === "lessons" && <UnlockExamButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} childName={childName} />}
-            {t.status === "active" && t.learn && <TaughtButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} basicsDone={t.learn.step === "basics_done"} weak={t.learn.weak} />}
+            {t.status === "active" && t.learn && !basicsDone && <TaughtButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} basicsDone={t.learn.step === "basics_done"} weak={t.learn.weak} />}
             {canLearnFirst(t) && <LearnFirstButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} childName={childName} />}
             {t.status === "active" && (
               <form action={pauseTrack.bind(null, t.id, t.studentId)}>
