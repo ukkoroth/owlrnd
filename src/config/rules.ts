@@ -284,14 +284,30 @@ export const rules = {
     enabled: true,
     topicsPerPart: 3,
     checksPerTopic: 2,
-    /** The exam after a part: its length, how much is multiple choice, and how much is on the part just taught. */
+    /** The exam after a part: its length, how much is multiple choice (owner, 2027-01-02: half; was 0.7), and how much is on the part just taught. */
     questions: 10,
-    multipleChoiceShare: 0.7,
+    multipleChoiceShare: 0.5,
     newPartShare: 0.6,
-    /** "Basics done": this many exams at `threshold` or more, and every topic answered right once. */
-    goal: { threshold: 5, exams: 2 },
+    /**
+     * Once every part is taught, and in a round on weak topics (owner, 2027-01-02): exams between the easier ones and
+     * normal ones, mostly answers from memory.
+     */
+    bridge: { multipleChoiceShare: 0.3, minDifficulty: 2, maxDifficulty: 3 },
+    /**
+     * "Basics done" (owner, 2027-01-02): a bridge exam at `threshold` or more, with at least `shortShare` of its short
+     * answers right, on this many different days, and every topic answered right once.
+     */
+    goal: { threshold: 5, exams: 2, shortShare: 0.5 },
+    /** The first normal exams after it stay at the bridge level: after the chapter, and after a round on weak topics (mostly on those). */
+    gentleExams: { chapter: 2, weakRound: 1 },
+    /**
+     * Recall (owner, 2027-01-02; domain/recall.ts): short questions from memory after a part's lessons. A miss comes
+     * back after `gap` other questions until right `rightAfterMiss` times; after `maxMisses` it waits for another day.
+     * Missed facts return after `days` (the learner's days), at most `perDay` a day.
+     */
+    recall: { factsPerTopic: 2, maxAnswer: 120, maxTyped: 300, gap: 3, rightAfterMiss: 2, maxMisses: 4, days: [1, 3, 7], perDay: 6, triesPerDay: 2 },
     /** About how long a part's lessons take, shown on the card. */
-    minutesPerPart: 10,
+    minutesPerPart: 20,
     /** A topic's explanation, characters in all. */
     maxExplain: 900,
     /**

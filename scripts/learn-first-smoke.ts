@@ -1,7 +1,7 @@
 /**
  * Live check of Learn first (docs/07-ai.md §13; needs ANTHROPIC_API_KEY):
  *   npm run ai:learn -- [chemistry|hindi|poem|social|geography|weak-maths|weak-hindi] [out.json]
- * Writes one part of a chapter: its lessons, their pictures and the easier exam, side by side, and prints the time and
+ * Writes one part of a chapter: its lessons, their pictures its recall questions, the easier exam and a bridge exam, side by side, and prints the time and
  * cost. "poem" is a Hindi chapter whose text isn't in the material, so nothing may be quoted or made up from it.
  * The "weak-" ones write a round on weak topics from (made-up) wrong answers.
  * Everything goes to out.json (default tmp/learn-first-smoke-<subject>.json).
@@ -120,6 +120,7 @@ const SUBJECTS: Record<string, Subject> = {
 
 async function main() {
   const { writeLessons } = await import("@/server/ai/writeLessons");
+  const { writeRecall } = await import("@/server/ai/writeRecall");
   const { drawVisuals } = await import("@/server/ai/drawVisuals");
   const { writeQuestions } = await import("@/server/ai/writeQuestions");
   const { withAiContext } = await import("@/server/ai/usage");
@@ -137,7 +138,7 @@ async function main() {
   const lessons = await withAiContext({ purpose: "write_lessons", holder: null }, () => writeLessons({ ...base, topics, earlier: [], later, material, practised }));
   console.log(`lessons written at ${took()}`);
   const taught = lessons.map((l) => `${l.lesson.idea}\n${l.lesson.explain.join("\n")}\nRemember: ${l.lesson.remember.join("; ")}`).join("\n\n");
-  const [scenes, questions] = await Promise.all([
+  const [scenes, questions, bridge, recall] = await Promise.all([
     withAiContext({ purpose: "draw_visuals", holder: null }, () =>
       // One call per lesson, side by side, so the check stays short; the app draws a part's pictures in one call.
       Promise.all(lessons.filter((l) => l.picture).map((l) => drawVisuals({ ...base, items: [{ key: l.topicKey, kind: "lesson" as const, prompt: `${l.lesson.idea} Picture: ${l.picture}`, options: [], answer: l.lesson.idea, explanation: l.lesson.explain.join(" ") }] }))),
@@ -145,9 +146,15 @@ async function main() {
     withAiContext({ purpose: "write_exam", holder: null }, () =>
       writeQuestions({ ...base, topics, focusNotes: "", material: `[Lessons the student has just had: ask only what these teach]\n${taught}\n\n${material}`, plan: learnExamPlan(topics.map((t) => t.key), []), avoid: [], deckFronts: [] }),
     ).then((r) => (console.log(`exam written at ${took()}`), r)),
+    withAiContext({ purpose: "write_exam", holder: null }, () =>
+      writeQuestions({ ...base, topics, focusNotes: "", material: `[Lessons the student has just had: ask only what these teach]\n${taught}\n\n${material}`, plan: learnExamPlan(topics.map((t) => t.key), [], true), avoid: [], deckFronts: [] }),
+    ).then((r) => (console.log(`bridge exam written at ${took()}`), r)),
+    withAiContext({ purpose: "write_lessons", holder: null }, () =>
+      writeRecall({ trackName: base.trackName, level: base.level, subjectStyle: base.subjectStyle, lessons: lessons.map((l) => ({ key: l.topicKey, topic: topics.find((t) => t.key === l.topicKey)!.name, lesson: l.lesson })) }),
+    ).then((r) => (console.log(`recall questions written at ${took()}`), r)),
   ]);
   const [{ cost } = { cost: "0" }] = await db.select({ cost: sum(aiUsage.costUsd) }).from(aiUsage).where(gte(aiUsage.createdAt, since));
-  writeFileSync(outFile, JSON.stringify({ lessons, scenes, questions }, null, 2));
+  writeFileSync(outFile, JSON.stringify({ lessons, recall, scenes, questions, bridge }, null, 2));
   console.log(`all ${took()} · $${Number(cost).toFixed(3)} · wrote ${outFile}`);
   process.exit(0);
 }

@@ -10,6 +10,7 @@ import {
   canLearnFirst,
   learnChoice,
   checkView,
+  goodDays,
   initialLessonState,
   learningNow,
   lessonOver,
@@ -27,12 +28,14 @@ import { ai, type PractisedTopic } from "./ai";
 import { examWriteBlocked, withAiContext } from "./ai/usage";
 import { learnerConsent } from "./consent";
 import { db } from "./db";
-import { answers, exams, jobs, marks, questions, topicLessons, topicResults, topics, tracks } from "./db/schema";
+import { answers, exams, jobs, marks, questions, students, topicLessons, topicResults, topics, tracks } from "./db/schema";
 import { trackMaterial } from "./examWriter";
 import { enqueue } from "./jobs/queue";
 import type { JobContext } from "./jobs/worker";
 import { authorizeTrack, loadLearner, type Track } from "./learners";
+import { askForRecall, dueViewOf, recallBeingWritten, recallFor, recallLeft, roundView, statesOf, type RecallView } from "./learnRecall";
 import { topicStrengths } from "./progress";
+import { todayIn } from "@/domain/tracks";
 
 /**
  * Learn first (owner, 2026-12-30; rules in domain/learnFirst.ts, docs/plan-learn-first.md). While a track is "learning",
@@ -132,7 +135,8 @@ async function chooseLearning(track: Track, tx: Pick<typeof db, "select">): Prom
   const chapter = track.learnPart > 0 && tps.every((t) => t.revisionOnly || t.part !== null) ? (await infoOf([{ ...track, learnState: "learning", learnFocus: null }], tx)).get(track.id)! : null;
   const choice = learnChoice({
     stopped: track.learnState === "taught" && track.learnStoppedAt !== null && !normal.some((e) => e.number > track.learnStoppedAt!),
-    chapterDone: !!chapter && basicsDone(chapter),
+    // Basics done, or every part taught and normal exams taken since (tracks from before the goal asked for bridge exams).
+    chapterDone: !!chapter && (basicsDone(chapter) || (chapter.practising && normal.some((e) => e.number > Math.max(0, ...marked.filter((x) => x.learnPart !== null && !x.learnRound).map((x) => x.number))))),
     normalExams: normal.length,
     topics: strengths.map((t) => ({ ...t, justTaught: taught.has(t.id) })),
   });
@@ -220,8 +224,12 @@ export type LearnInfo = LearnGoal & {
   step: "writing" | "lessons" | "exam" | "basics_done";
   /** The learner has begun this part's lessons. */
   started: boolean;
-  /** Every part has been taught and had its exam: these are extra exams until the goal. */
+  /** Every part has been taught and had its exam: these are bridge exams until the goal. */
   practising: boolean;
+  /** Recall questions still to get right once the part's lessons are read (owner, 2027-01-02). */
+  recallLeft: number;
+  /** Today already has its good exam: the next one counts from tomorrow. */
+  goodToday: boolean;
 };
 
 /** Per track with Learn first on: where it stands. Tracks without it (or already taught in class) are left out. */
@@ -235,11 +243,17 @@ async function infoOf(rows: Track[], tx: Pick<typeof db, "select">): Promise<Map
   if (!rows.length) return out;
   const ids = rows.map((r) => r.id);
   const tps = await tx.select().from(topics).where(inArray(topics.trackId, ids)).orderBy(asc(topics.position));
-  const lessons = await tx.select({ topicId: topicLessons.topicId, round: topicLessons.round, state: topicLessons.state, doneAt: topicLessons.doneAt }).from(topicLessons).where(inArray(topicLessons.trackId, ids));
+  const lessons = await tx.select({ topicId: topicLessons.topicId, round: topicLessons.round, state: topicLessons.state, doneAt: topicLessons.doneAt, id: topicLessons.id, recall: topicLessons.recall, recallState: topicLessons.recallState }).from(topicLessons).where(inArray(topicLessons.trackId, ids));
   const lessonOf = new Map(lessons.map((l) => [`${l.topicId}:${l.round}`, l]));
-  const exs = await tx.select({ trackId: exams.trackId, status: exams.status, score: exams.score, learnPart: exams.learnPart, learnRound: exams.learnRound }).from(exams).where(and(inArray(exams.trackId, ids), isNull(exams.testPrepId)));
+  const exs = await tx.select({ id: exams.id, trackId: exams.trackId, status: exams.status, score: exams.score, submittedAt: exams.submittedAt, learnPart: exams.learnPart, learnRound: exams.learnRound, bridge: exams.learnBridge }).from(exams).where(and(inArray(exams.trackId, ids), isNull(exams.testPrepId)));
   const right = await rightTopics(ids, tx);
+  const zones = new Map((await tx.select({ id: students.id, timeZone: students.timeZone }).from(students).where(inArray(students.id, rows.map((r) => r.studentId)))).map((s) => [s.id, s.timeZone]));
+  const bridges = exs.filter((e) => e.bridge && e.status === "marked");
+  const shorts = bridges.length
+    ? await tx.select({ examId: marks.examId, verdict: marks.verdict }).from(marks).innerJoin(questions, eq(questions.id, marks.questionId)).where(and(inArray(marks.examId, bridges.map((e) => e.id)), eq(questions.type, "short")))
+    : [];
   for (const t of rows) {
+    const zone = zones.get(t.studentId)!;
     const round = roundOf(t);
     const part = partOf(t);
     const mine = runTopics(t, tps.filter((x) => x.trackId === t.id));
@@ -249,7 +263,17 @@ async function infoOf(rows: Track[], tx: Pick<typeof db, "select">): Promise<Map
     const learnExams = exs.filter((e) => e.trackId === t.id && e.learnPart !== null && e.learnRound === round);
     const open = exs.some((e) => e.trackId === t.id && e.status === "in_progress");
     const written = now.every((x) => lesson(x.id));
-    const learned = now.every((x) => lesson(x.id)?.doneAt);
+    const read = now.every((x) => lesson(x.id)?.doneAt);
+    const toRecall = read ? recallLeft(now.map((x) => lesson(x.id)!)) : 0;
+    const learned = read && !toRecall;
+    const good = goodDays(
+      bridges
+        .filter((e) => e.trackId === t.id && e.learnRound === round)
+        .map((e) => {
+          const typed = shorts.filter((s) => s.examId === e.id);
+          return { day: todayIn(zone, e.submittedAt ?? new Date()), score: e.score ?? 0, shorts: typed.length, shortsRight: typed.filter((s) => s.verdict === "correct").length };
+        }),
+    );
     out.set(t.id, {
       state: t.learnState as "learning" | "basics_done",
       weak: !!t.learnFocus,
@@ -257,9 +281,11 @@ async function infoOf(rows: Track[], tx: Pick<typeof db, "select">): Promise<Map
       parts: Math.max(part, ...mine.map((x) => x.part)),
       topics: now.map((x) => ({ name: x.name, done: !!lesson(x.id)?.doneAt })),
       step: t.learnState === "basics_done" ? "basics_done" : open || learned || (written && unlocked) ? "exam" : written ? "lessons" : "writing",
-      started: now.some((x) => lesson(x.id)?.state.answers.some((a) => a.length > 0)),
+      started: now.some((x) => lesson(x.id)?.state.answers.some((a) => a.length > 0) || statesOf(lesson(x.id) ?? { recall: null, recallState: null }).some((s) => s.sort)),
       practising: mine.every((x) => x.part <= part) && learnExams.some((e) => e.status === "marked" && e.learnPart === part),
-      goodExams: learnExams.filter((e) => e.status === "marked" && (e.score ?? 0) >= rules.learnFirst.goal.threshold).length,
+      recallLeft: toRecall,
+      goodToday: good.includes(todayIn(zone)),
+      goodExams: good.length,
       topicsRight: mine.filter((x) => right.has(`${x.id}:${round}`)).length,
       topicsTotal: mine.length,
     });
@@ -288,7 +314,7 @@ export async function learnGate(studentId: string, examId: string): Promise<stri
 // ── Exams of a track that is learning ──────────────────────────────────────
 
 /** What the exam writer needs for the part's exam: null while its lessons aren't written yet. */
-export async function learnExamContext(track: Track): Promise<{ topicIds: string[]; fresh: string[]; earlier: Omit<TaughtTopic, "key">[]; earlierIds: string[]; taught: string } | null> {
+export async function learnExamContext(track: Track): Promise<{ topicIds: string[]; fresh: string[]; earlier: Omit<TaughtTopic, "key">[]; earlierIds: string[]; taught: string; /** An exam between the easier ones and normal ones (owner, 2027-01-02). */ bridge: boolean } | null> {
   const round = roundOf(track);
   const part = partOf(track);
   const tps = runTopics(track, await db.select().from(topics).where(eq(topics.trackId, track.id)).orderBy(asc(topics.position)));
@@ -311,6 +337,8 @@ export async function learnExamContext(track: Track): Promise<{ topicIds: string
     ).map((r) => [r.id, r.n]),
   );
   return {
+    // A learner in a round on weak topics has met the chapter before, so it has no easier exam first.
+    bridge: !!had || round > 0,
     topicIds: taught.map((t) => t.id),
     fresh: fresh.map((t) => t.id),
     earlierIds: earlier.map((t) => t.id),
@@ -323,6 +351,21 @@ export async function learnExamContext(track: Track): Promise<{ topicIds: string
       })
       .join("\n\n"),
   };
+}
+
+/**
+ * The first normal exams after the lessons stay at the bridge level (owner, 2027-01-02): `gentleExams.chapter` after the
+ * chapter's, and `weakRound` after a round on weak topics, mostly on those. Null for an ordinary exam. Counted from the
+ * last Learn first exam; lessons that never led to one change nothing.
+ */
+export async function gentleExamContext(track: Track): Promise<{ fresh: string[] } | null> {
+  if (track.learnState !== "taught") return null;
+  const done = await db.select({ part: exams.learnPart, round: exams.learnRound }).from(exams).where(and(eq(exams.trackId, track.id), eq(exams.status, "marked"), isNull(exams.testPrepId))).orderBy(desc(exams.number)).limit(rules.learnFirst.gentleExams.chapter + 1);
+  const since = done.findIndex((e) => e.part !== null);
+  if (since < 0) return null;
+  const { round } = done[since]!;
+  if (since >= (round ? rules.learnFirst.gentleExams.weakRound : rules.learnFirst.gentleExams.chapter)) return null;
+  return { fresh: round ? (await db.select({ id: topicLessons.topicId }).from(topicLessons).where(and(eq(topicLessons.trackId, track.id), eq(topicLessons.round, round)))).map((r) => r.id) : [] };
 }
 
 /**
@@ -410,6 +453,7 @@ export async function writeLessonsJob(payload: unknown, ctx: JobContext) {
           subjectStyle: style,
         }),
       );
+      const recall = await recallFor(track, level, holder, written.map((w) => ({ key: w.topicKey, topic: keyed.find((k) => k.key === w.topicKey)!.name, lesson: w.lesson })));
       await db
         .insert(topicLessons)
         .values(
@@ -419,6 +463,7 @@ export async function writeLessonsJob(payload: unknown, ctx: JobContext) {
             round,
             lesson: w.lesson,
             state: initialLessonState(w.lesson),
+            recall: recall.get(w.topicKey) ?? null,
             pictureDoneAt: w.picture && rules.visuals.enabled ? null : new Date(),
           })),
         )
@@ -499,6 +544,8 @@ export type LessonView = {
   drawing: boolean;
   checks: LessonCheckView[];
   done: boolean;
+  /** The quick sort before the lesson (owner, 2027-01-02): its question, and how it went; null without one. */
+  sort: { question: string; result: "right" | "missed" | null } | null;
 };
 export type LearnView = {
   trackId: string;
@@ -518,6 +565,12 @@ export type LearnView = {
   exam: { id: string; number: number } | null;
   /** It is still being written. */
   examWriting: boolean;
+  /** The recall round after the current part's lessons (owner, 2027-01-02); null when there is none. */
+  recall: RecallView | null;
+  /** Its questions are still being written. */
+  recallWriting: boolean;
+  /** What was missed on earlier days and comes back today. */
+  due: RecallView;
   state: LearnState;
 };
 
@@ -536,6 +589,7 @@ function lessonView(row: typeof topicLessons.$inferSelect, topicName: string): L
     drawing: !row.pictureDoneAt && Date.now() - row.createdAt.getTime() < DRAWING_MS,
     checks: views,
     done: !!row.doneAt,
+    sort: row.recall?.length ? { question: row.recall[0]!.question, result: statesOf(row)[0]!.sort ?? null } : null,
   };
 }
 
@@ -556,6 +610,11 @@ export async function getLearnView(actor: Actor, trackId: string, part?: number,
     .where(and(eq(topicLessons.trackId, trackId), eq(topicLessons.round, wantedRound), wantedRound ? undefined : eq(topics.learnPart, wanted)))
     .orderBy(asc(topics.position));
   if (!rows.length) return null;
+  const live = track.learnState === "learning" && wantedRound === roundOf(track) && wanted === partOf(track);
+  // Lessons from before the recall questions (or whose questions failed) get them when they are opened; not once they
+  // have all been read, so an exam already open never closes again.
+  if (live && rows.some((r) => !r.l.doneAt)) await askForRecall(trackId, rows.filter((r) => r.l.recall === null).map((r) => r.l.id));
+  const [student] = await db.select({ timeZone: students.timeZone }).from(students).where(eq(students.id, track.studentId));
   const [open] = await db
     .select({ id: exams.id, number: exams.number })
     .from(exams)
@@ -568,7 +627,10 @@ export async function getLearnView(actor: Actor, trackId: string, part?: number,
     part: wanted,
     parts: wantedRound ? 1 : Math.max(track.learnPart, ...all.map((t) => t.learnPart!)),
     weak: wantedRound > 0,
-    live: track.learnState === "learning" && wantedRound === roundOf(track) && wanted === partOf(track),
+    live,
+    recall: live ? roundView(rows.map((r) => ({ ...r.l, topicName: r.name }))) : null,
+    recallWriting: live && rows.some((r) => r.l.recall === null) && (await recallBeingWritten(trackId)),
+    due: await dueViewOf(trackId, student!.timeZone),
     shelf: [
       ...Array.from({ length: track.learnPart }, (_, i) => ({ label: `Part ${i + 1}`, part: i + 1, round: 0, here: !wantedRound && wanted === i + 1 })),
       ...rounds.map((r, i) => ({ label: `Weak topics ${i + 1}`, part: 1, round: r, here: r === wantedRound })),

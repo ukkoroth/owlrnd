@@ -8,6 +8,7 @@ import { exams, jobs, questions, topicLessons, topics, tracks } from "./db/schem
 import { writeExamJob } from "./examWriter";
 import { getPaper, getStudentTracks, saveAnswer, startExam, submitExam } from "./exams";
 import { answerLessonCheck, getLearnChoice, getLearnView, learnGate, learnInfoFor, startLearnFirst, taughtInClass, unlockLearnExam, writeLessonsJob } from "./learnFirst";
+import { answerRecall, writeRecallJob, type RecallMode } from "./learnRecall";
 import { learnVisitsOf, moveLearnVisit, startLearnVisit } from "./learnTime";
 import { markExamJob } from "./marking";
 import { getResult } from "./results";
@@ -20,7 +21,7 @@ beforeAll(() => {
   process.env.STORAGE_DIR = "./storage/test";
 });
 afterAll(async () => {
-  await db.delete(jobs).where(inArray(jobs.type, ["write_exam", "write_lessons", "mark_exam", "missing_pieces", "write_flashcards", "write_pool", "draw_visuals"]));
+  await db.delete(jobs).where(inArray(jobs.type, ["write_exam", "write_lessons", "write_recall", "mark_exam", "missing_pieces", "write_flashcards", "write_pool", "draw_visuals"]));
   await cleanup();
 });
 const ctx = { attempt: 1, isLastAttempt: true };
@@ -54,11 +55,23 @@ async function newTrack(learnFirst = true) {
   await runWriting(res.trackId);
   return { parent, child: child as Kid, trackId: res.trackId };
 }
-/** Does the current part's lessons, every check right. */
+/** Does the current part's lessons and answers from memory, all right. */
 async function learnPart(kid: Kid, trackId: string) {
   const view = (await getLearnView(learnerActor(kid), trackId))!;
   for (const l of view.lessons) for (const slot of [0, 1]) await answerLessonCheck(learnerActor(kid), l.id, slot, 0);
+  await recall(kid, trackId);
 }
+/** The round after the lessons, every answer right. */
+async function recall(kid: Kid, trackId: string) {
+  let next = (await getLearnView(learnerActor(kid), trackId))!.recall?.next;
+  while (next) {
+    const r = await answerRecall(learnerActor(kid), trackId, "round", next.lessonId, next.index, `answer ${next.index + 1}`);
+    if (!r.ok) throw new Error("recall answer refused");
+    next = r.view!.next;
+  }
+}
+/** Puts the track's marked exams a day back, as if the next one is taken tomorrow. */
+const nextDay = (trackId: string) => db.update(exams).set({ submittedAt: sql`${exams.submittedAt} - interval '1 day'` }).where(and(eq(exams.trackId, trackId), eq(exams.status, "marked")));
 /** Takes, hands in and marks the ready exam with `right` answers right, then runs the writing that follows. */
 async function takeExam(kid: Kid, trackId: string, right: number) {
   const exam = (await readyExam(trackId))!;
@@ -103,6 +116,10 @@ describe("Learn first", () => {
     const missed = (await answerLessonCheck(me, view.lessons[1]!.id, 0, 2))!; // missed again: moves on
     expect(missed.simpler).toBeTruthy();
     await answerLessonCheck(me, view.lessons[1]!.id, 1, 0);
+    // Then the answers from memory (owner, 2027-01-02).
+    expect((await learnInfoFor([trackId])).get(trackId)).toMatchObject({ step: "lessons", recallLeft: 4 });
+    expect(await learnGate(child.id, exam1.id)).toBe(trackId);
+    await recall(child, trackId);
     expect(await learnGate(child.id, exam1.id)).toBeNull();
     const ahead = await jobsOf("write_lessons", trackId);
     expect(ahead.map((j) => j.payload)).toEqual([{ trackId, part: 2, ahead: true }]);
@@ -112,14 +129,23 @@ describe("Learn first", () => {
     // The exam opens part 2, whatever its score. It never moves the normal goal.
     await takeExam(child, trackId, 10);
     info = (await learnInfoFor([trackId])).get(trackId)!;
-    expect(info).toMatchObject({ part: 2, step: "lessons", goodExams: 1, topicsRight: 2 });
+    expect(info).toMatchObject({ part: 2, step: "lessons", goodExams: 0, topicsRight: 2 });
     expect((await trackRow(trackId)).goalProgress).toBe(0);
 
-    // A low score doesn't count; after the last part more easier exams come, with no lessons before them.
+    // A low score doesn't count; after the last part come bridge exams, with no lessons before them.
     await learnPart(child, trackId);
     await takeExam(child, trackId, 0);
     info = (await learnInfoFor([trackId])).get(trackId)!;
-    expect(info).toMatchObject({ state: "learning", step: "exam", practising: true, goodExams: 1 });
+    expect(info).toMatchObject({ state: "learning", step: "exam", practising: true, goodExams: 0 });
+    expect(await readyExam(trackId)).toMatchObject({ learnBridge: true });
+    // Two good ones on one day count once; the day after, the basics are done.
+    await takeExam(child, trackId, 10);
+    await takeExam(child, trackId, 10);
+    expect((await learnInfoFor([trackId])).get(trackId)).toMatchObject({ goodExams: 1, goodToday: true });
+    await nextDay(trackId);
+    // Six of the seven typed answers wrong: the multiple choice alone isn't enough.
+    await takeExam(child, trackId, 4);
+    expect((await learnInfoFor([trackId])).get(trackId)).toMatchObject({ goodExams: 1, goodToday: false });
     await takeExam(child, trackId, 10);
     expect(await trackRow(trackId)).toMatchObject({ learnState: "basics_done", nextExam: "none", status: "active", goalProgress: 0 });
     expect(await readyExam(trackId)).toBeUndefined();
@@ -139,11 +165,15 @@ describe("Learn first", () => {
     expect(normal.learnPart).toBeNull();
     expect(await learnGate(child.id, normal.id)).toBeNull();
     expect((await learnInfoFor([trackId])).size).toBe(0);
-    // Exam 4 is a checkpoint, which never counts (rules §9f); exam 5 does.
-    await takeExam(child, trackId, 10);
-    expect((await trackRow(trackId)).goalProgress).toBe(0);
-    await takeExam(child, trackId, 10);
-    expect((await trackRow(trackId)).goalProgress).toBe(1);
+    // The first two are gentler, never a checkpoint, and count as normal exams do (owner, 2027-01-02).
+    const levels = async (examId: string) => (await db.select({ d: questions.difficulty }).from(questions).where(sql`${questions.id} in (select question_id from exam_questions where exam_id = ${examId})`)).map((x) => x.d);
+    for (const n of [1, 2]) {
+      const gentle = (await readyExam(trackId))!;
+      expect(gentle).toMatchObject({ learnPart: null, learnBridge: false, checkpoint: false, endGame: false });
+      expect((await levels(gentle.id)).every((d) => d === 2)).toBe(true);
+      await takeExam(child, trackId, 10);
+      expect((await trackRow(trackId)).goalProgress).toBe(n);
+    }
     // The lessons can still be read.
     expect((await getLearnView(me, trackId, 1))!.lessons).toHaveLength(2);
   });
@@ -209,10 +239,13 @@ describe("Learn first", () => {
     await learnPart(child, trackId);
     await takeExam(child, trackId, 10);
     await again();
-    expect((await learnInfoFor([trackId])).get(trackId)).toMatchObject({ step: "lessons", part: 2, goodExams: 1, topicsRight: 2 });
+    expect((await learnInfoFor([trackId])).get(trackId)).toMatchObject({ step: "lessons", part: 2, goodExams: 0, topicsRight: 2 });
 
     // After basics done it waits for class again, with no exam.
     await learnPart(child, trackId);
+    await takeExam(child, trackId, 10);
+    await takeExam(child, trackId, 10);
+    await nextDay(trackId);
     await takeExam(child, trackId, 10);
     expect((await trackRow(trackId)).learnState).toBe("basics_done");
     expect(await taughtInClass(parentActor(parent.id), trackId)).toBe(true);
@@ -250,7 +283,7 @@ describe("Learn first", () => {
     expect([...view.lessons.map((l) => l.topicName)].sort()).toEqual([...choice.topics].sort());
     expect(view.lessons[0]!.lesson.explain[0]).toContain("4 slips");
     const exam = (await readyExam(trackId))!;
-    expect(exam).toMatchObject({ learnPart: 1, learnRound: 1, checkpoint: false });
+    expect(exam).toMatchObject({ learnPart: 1, learnRound: 1, learnBridge: true, checkpoint: false });
     expect(await learnGate(child.id, exam.id)).toBe(trackId);
     const asked = await db.selectDistinct({ name: topics.name }).from(questions).innerJoin(topics, eq(topics.id, questions.topicId)).where(sql`${questions.id} in (select question_id from exam_questions where exam_id = ${exam.id})`);
     expect(asked.map((a) => a.name).sort()).toEqual([...choice.topics].sort());
@@ -268,14 +301,19 @@ describe("Learn first", () => {
     await learnPart(child, trackId);
     await takeExam(child, trackId, 10);
     expect((await learnInfoFor([trackId])).get(trackId)).toMatchObject({ practising: true, goodExams: 1, step: "exam" });
+    const mail = (await buildDailyEmail("parent", parent.id, todayIn("UTC")))!;
+    expect(JSON.stringify(mail.model)).toContain("lessons on weak topics");
+    await nextDay(trackId);
     const last = await takeExam(child, trackId, 10);
     expect(await trackRow(trackId)).toMatchObject({ learnState: "taught", learnFocus: null, learnStoppedAt: null, learnRound: 1, goalProgress: goal, status: "active" });
-    expect((await readyExam(trackId))!).toMatchObject({ learnPart: null, learnRound: 0 });
+    const back = (await readyExam(trackId))!;
+    expect(back).toMatchObject({ learnPart: null, learnRound: 0 });
+    // The first normal exam after a round is mostly on its topics.
+    const mix = await db.select({ name: topics.name }).from(questions).innerJoin(topics, eq(topics.id, questions.topicId)).where(sql`${questions.id} in (select question_id from exam_questions where exam_id = ${back.id})`);
+    expect(mix.filter((m) => choice.topics.includes(m.name)).length).toBeGreaterThanOrEqual(6);
     const result = (await getResult(child.id, last.id))!;
     expect(result.roundDone).toBe(true);
     expect(result.nextFocus).toContain("Normal exams are back");
-    const mail = (await buildDailyEmail("parent", parent.id, todayIn("UTC")))!;
-    expect(JSON.stringify(mail.model)).toContain("lessons on weak topics");
 
     // The next round starts with the topic not taught yet, and has lessons of its own.
     const next = (await getLearnChoice(me, trackId))!;
@@ -312,7 +350,67 @@ describe("Learn first", () => {
     expect(await getLearnChoice(learnerActor(child), trackId)).toMatchObject({ kind: "weak", whole: true, begun: true });
     expect(await startLearnFirst(learnerActor(child), trackId, true)).toBe(true);
     await runWriting(trackId);
-    expect((await learnInfoFor([trackId])).get(trackId)).toMatchObject({ weak: false, part: 2, goodExams: 1 });
+    expect((await learnInfoFor([trackId])).get(trackId)).toMatchObject({ weak: false, part: 2, goodExams: 0 });
+  });
+
+  it("answers from memory: the sort, a miss that comes back, and again the next day (owner, 2027-01-02)", async () => {
+    const { parent, child, trackId } = await newTrack();
+    const me = learnerActor(child);
+    const say = (mode: RecallMode, q: { lessonId: string; index: number }, text: string) => answerRecall(me, trackId, mode, q.lessonId, q.index, text);
+    const view = (await getLearnView(me, trackId))!;
+    // Before the lessons: the question without its answer, asked once.
+    expect(view.lessons[0]!.sort).toEqual({ question: "Recall 1 on Covalent bonds?", result: null });
+    expect(JSON.stringify(view)).not.toContain("answer 1");
+    const first = { lessonId: view.lessons[0]!.id, index: 0 };
+    expect(await say("sort", first, "answer 1")).toMatchObject({ ok: true, correct: true });
+    expect(await say("sort", first, "answer 1")).toMatchObject({ ok: false, stale: true });
+    expect(await say("sort", { lessonId: view.lessons[1]!.id, index: 0 }, "")).toMatchObject({ ok: true, correct: false });
+    expect((await getLearnView(me, trackId))!.lessons.map((l) => l.sort!.result)).toEqual(["right", "missed"]);
+    // The round waits for the lessons.
+    expect((await say("round", first, "answer 1")).ok).toBe(false);
+    for (const l of view.lessons) for (const slot of [0, 1]) await answerLessonCheck(me, l.id, slot, 0);
+
+    let now = (await getLearnView(me, trackId))!.recall!;
+    expect(now).toMatchObject({ left: 4, total: 4 });
+    const other = await makeSelfLearner();
+    expect(await answerRecall(learnerActor(other), trackId, "round", now.next!.lessonId, now.next!.index, "answer 1")).toEqual({ ok: false, stale: false });
+    const missed = now.next!;
+    expect(await say("round", missed, "")).toMatchObject({ ok: true, correct: false, answer: "answer 1" });
+    await recall(child, trackId);
+    now = (await getLearnView(me, trackId))!.recall!;
+    expect(now).toMatchObject({ left: 0, next: null });
+    expect(await learnGate(child.id, (await readyExam(trackId))!.id)).toBeNull();
+
+    // Nothing more today; tomorrow the one missed comes back, on Today and at the start of the lessons.
+    expect((await getStudentTracks(child.id))[0]!.recallDue).toBe(0);
+    const [row] = await db.select().from(topicLessons).where(eq(topicLessons.id, missed.lessonId));
+    await db.update(topicLessons).set({ recallState: row!.recallState!.map((s) => (s.due ? { ...s, due: todayIn("UTC") } : s)) }).where(eq(topicLessons.id, row!.id));
+    expect((await getStudentTracks(child.id))[0]!.recallDue).toBe(1);
+    const due = (await getLearnView(me, trackId))!.due;
+    expect(due).toMatchObject({ left: 1, next: { lessonId: missed.lessonId, index: missed.index } });
+    expect(await answerRecall(parentActor(parent.id), trackId, "due", missed.lessonId, missed.index, "answer 1")).toEqual({ ok: false, stale: false });
+    expect(await say("due", missed, "answer 1")).toMatchObject({ ok: true, correct: true, view: { left: 0 } });
+    expect((await getStudentTracks(child.id))[0]!.recallDue).toBe(0);
+  });
+
+  it("writes the questions for lessons from before them when they are opened, and never once they are read", async () => {
+    const { child, trackId } = await newTrack();
+    const me = learnerActor(child);
+    await db.update(topicLessons).set({ recall: null, recallState: null }).where(eq(topicLessons.trackId, trackId));
+    await getLearnView(me, trackId);
+    const view = (await getLearnView(me, trackId))!;
+    expect(view).toMatchObject({ recall: null, recallWriting: true });
+    const [job, ...more] = await jobsOf("write_recall", trackId);
+    expect(more).toEqual([]);
+    await db.delete(jobs).where(eq(jobs.id, job!.id));
+    await writeRecallJob(job!.payload, ctx);
+    expect((await getLearnView(me, trackId))!).toMatchObject({ recallWriting: false, recall: { left: 4 } });
+
+    await db.update(topicLessons).set({ recall: null }).where(eq(topicLessons.trackId, trackId));
+    for (const l of view.lessons) for (const slot of [0, 1]) await answerLessonCheck(me, l.id, slot, 0);
+    expect(await learnGate(child.id, (await readyExam(trackId))!.id)).toBeNull();
+    await getLearnView(me, trackId);
+    expect(await jobsOf("write_recall", trackId)).toEqual([]);
   });
 
   it("lets an exam already started finish first, then teaches", async () => {

@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { answerLessonCheck } from "@/app/_actions/learnFirst";
 import { rules } from "@/config/rules";
 import { ExamLink } from "@/components/exam/ExamLink";
 import { MathText } from "@/components/MathText";
 import { Preparing } from "@/components/Preparing";
+import { Recall } from "./Recall";
 import { useLearnTime } from "./useLearnTime";
 import { SceneStepper } from "@/components/visuals/SceneStepper";
 import type { AskedQuestion } from "@/domain/learnFirst";
@@ -21,9 +23,21 @@ const langOf = (text: string, code?: string) => (code && usesOwnScript(code) && 
 /**
  * Learn first (owner, 2026-12-30): a part's lessons one after another. Each topic is a page to read, then two quick
  * checks. A miss brings the idea again in simpler words and one more question, then the learner moves on. The part's
- * exam opens at the end. Answers are marked on the server; the right option is only sent after a choice.
+ * exam opens at the end.
+ *
+ * Around them, answers from memory (owner, 2027-01-02): first what was missed on earlier days, then one question per topic
+ * to see what is known already, and after the lessons a round where a miss comes back. Answers are marked on the server; the right option is only sent after a choice.
  */
-export function LearnPart({ view, back, from }: { view: LearnView; back: string; from?: string }) {
+export function LearnPart({ view, back, from, dueOnly = false }: { view: LearnView; back: string; from?: string; /** Only what comes back today. */ dueOnly?: boolean }) {
+  const router = useRouter();
+  const live = view.live;
+  const [dueDone, setDueDone] = useState(!(dueOnly || live) || !view.due.left);
+  const unsorted = live && !view.weak ? view.lessons.filter((l) => l.sort && !l.sort.result && !l.done && l.checks.every((c) => c.asked.length < 2 && !c.asked[0]?.result)) : [];
+  const [toSort] = useState(unsorted);
+  const [sortDone, setSortDone] = useState(!toSort.length);
+  const [sorted, setSorted] = useState<Record<string, boolean>>({});
+  const [full, setFull] = useState<Record<string, boolean>>({});
+  const [roundDone, setRoundDone] = useState(false);
   // Answers given here win over the page's copy, which refreshes while the exam or a picture is on its way.
   const [answered, setAnswered] = useState<Record<string, LessonView>>({});
   const lessons = view.lessons.map((l) => (answered[l.id] ? { ...answered[l.id]!, scene: l.scene, drawing: l.drawing } : l));
@@ -41,7 +55,15 @@ export function LearnPart({ view, back, from }: { view: LearnView; back: string;
   };
   const shelfHref = (s: LearnView["shelf"][number]) => `/learn/${view.trackId}?${s.round ? `round=${s.round}` : `part=${s.part}`}${from ? `&from=${from}` : ""}`;
   const title = view.weak ? "Your weak topics" : `Part ${view.part} of ${view.parts}`;
+  const leaveDue = () => {
+    if (!dueOnly) return setDueDone(true);
+    // The cards there were drawn with the questions still to answer.
+    router.push(back);
+    router.refresh();
+  };
   const allDone = lessons.every((l) => l.done);
+  const phase = !dueDone ? "due" : !sortDone && !end ? "sort" : end && allDone && live && !roundDone && view.recall && view.recall.left > 0 ? "round" : end ? "end" : "lesson";
+  const known = (l: LessonView) => sorted[l.id] ?? l.sort?.result === "right";
 
   return (
     <div>
@@ -54,8 +76,8 @@ export function LearnPart({ view, back, from }: { view: LearnView; back: string;
             {view.trackName} · {title}
           </span>
         </div>
-        <div className="flex items-center gap-2 text-sm font-semibold text-ink-muted" aria-label={end ? "All topics" : `Topic ${Math.floor(step / 2) + 1} of ${lessons.length}`}>
-          <span className="hidden sm:inline">{end ? "Done" : `Topic ${Math.floor(step / 2) + 1} of ${lessons.length}`}</span>
+        <div className="flex items-center gap-2 text-sm font-semibold text-ink-muted" aria-label={phase === "due" || phase === "sort" || phase === "round" ? "Answers from memory" : end ? "All topics" : `Topic ${Math.floor(step / 2) + 1} of ${lessons.length}`}>
+          <span className="hidden sm:inline">{phase === "due" || phase === "sort" || phase === "round" ? "From memory" : end ? "Done" : `Topic ${Math.floor(step / 2) + 1} of ${lessons.length}`}</span>
           {lessons.map((l, i) => (
             <i key={l.id} className={`block h-1.5 w-7 rounded-full ${i * 2 <= step ? "bg-brand" : "bg-pale-2"}`} />
           ))}
@@ -63,19 +85,73 @@ export function LearnPart({ view, back, from }: { view: LearnView; back: string;
       </header>
 
       <main className="mx-auto max-w-[860px] px-4 pb-16 pt-9 md:px-6">
-        {!end && lesson && !checking && (
+        {phase === "due" && (
+          <section aria-labelledby="due-h">
+            <Kicker>From earlier days</Kicker>
+            <h1 id="due-h" className="mb-2 mt-1.5 text-[23px] leading-tight md:text-[28px]">
+              First, what you missed before
+            </h1>
+            <p className="text-lg leading-relaxed">Answer from memory. What you get right comes back later, after a longer gap.</p>
+            <Recall trackId={view.trackId} mode="due" start={{ view: view.due }} moved={moved} lang={view.language?.code} onDone={leaveDue} />
+            {!dueOnly && (
+              <button type="button" className="link mt-4 min-h-touch font-semibold" onClick={() => setDueDone(true)}>
+                Skip to the lessons
+              </button>
+            )}
+          </section>
+        )}
+
+        {phase === "sort" && (
+          <section aria-labelledby="sort-h">
+            <Kicker>{title}</Kicker>
+            <h1 id="sort-h" className="mb-2 mt-1.5 text-[23px] leading-tight md:text-[28px]">
+              What do you know already?
+            </h1>
+            <p className="text-lg leading-relaxed">One question on each topic before its lesson. It&apos;s fine not to know. These don&apos;t count towards any score.</p>
+            <Recall
+              trackId={view.trackId}
+              mode="sort"
+              start={{ list: toSort.map((l) => ({ lessonId: l.id, index: 0, topicName: l.topicName, question: l.sort!.question, back: false })) }}
+              moved={moved}
+              lang={view.language?.code}
+              onAnswered={(q, correct) => setSorted((all) => ({ ...all, [q.lessonId]: correct }))}
+              onDone={() => setSortDone(true)}
+            />
+          </section>
+        )}
+
+        {phase === "round" && (
+          <section aria-labelledby="round-h">
+            <Kicker>{title}</Kicker>
+            <h1 id="round-h" className="mb-2 mt-1.5 text-[23px] leading-tight md:text-[28px]">
+              Now from memory
+            </h1>
+            <p className="text-lg leading-relaxed">Type each answer without looking back. A miss comes back until you get it right twice. Then the exam opens.</p>
+            <Recall trackId={view.trackId} mode="round" start={{ view: view.recall! }} moved={moved} lang={view.language?.code} onDone={() => { setRoundDone(true); router.refresh(); }} />
+          </section>
+        )}
+
+        {phase === "lesson" && lesson && !checking && (
           <section aria-labelledby="lesson-h">
             <Kicker lang={langOf(lesson.topicName, view.language?.code)}>{lesson.topicName}</Kicker>
             <h1 id="lesson-h" className="mb-4 mt-1.5 text-[23px] leading-tight md:text-[28px]">
               <MathText text={lesson.lesson.idea} />
             </h1>
-            <div className="space-y-3.5 text-lg leading-relaxed">
+            {known(lesson) && !full[lesson.id] && (
+              <p className="text-lg leading-relaxed">
+                You knew this one, so here is the short version.{" "}
+                <button type="button" className="link min-h-touch font-semibold" onClick={() => setFull((all) => ({ ...all, [lesson.id]: true }))}>
+                  Show the full lesson
+                </button>
+              </p>
+            )}
+            {(!known(lesson) || full[lesson.id]) && <div className="space-y-3.5 text-lg leading-relaxed">
               {lesson.lesson.explain.map((p, i) => (
                 <p key={i}>
                   <MathText text={p} />
                 </p>
               ))}
-            </div>
+            </div>}
             {lesson.scene ? (
               <div className="card mt-5">
                 <SceneStepper scene={lesson.scene} />
@@ -103,7 +179,7 @@ export function LearnPart({ view, back, from }: { view: LearnView; back: string;
           </section>
         )}
 
-        {!end && lesson && checking && (
+        {phase === "lesson" && lesson && checking && (
           <section aria-labelledby="check-h">
             <Kicker lang={langOf(lesson.topicName, view.language?.code)}>{lesson.topicName}</Kicker>
             <h1 id="check-h" className="mb-2 mt-1.5 text-[23px] leading-tight md:text-[28px]">
@@ -146,7 +222,7 @@ export function LearnPart({ view, back, from }: { view: LearnView; back: string;
           </section>
         )}
 
-        {end && (
+        {phase === "end" && (
           <section aria-labelledby="end-h">
             <Kicker>{title}</Kicker>
             <h1 id="end-h" className="mb-3 mt-1.5 text-[23px] leading-tight md:text-[28px]">
@@ -167,11 +243,12 @@ export function LearnPart({ view, back, from }: { view: LearnView; back: string;
                 ))}
               </ul>
             </div>
-            {view.live && allDone && (
+            {live && allDone && view.recallWriting && !view.recall && <Preparing className="mt-6 max-w-[420px]" label="Questions from memory are being prepared" note="Usually ready within a minute. They appear here by themselves." />}
+            {live && allDone && !(view.recallWriting && !view.recall) && (
               <div className="mt-6">
                 {view.exam ? (
                   <>
-                    <p className="mb-3 text-lg">Now an easier exam on what you&apos;ve learned. It doesn&apos;t need to be perfect: {rules.learnFirst.goal.threshold} out of 10 is a good start.</p>
+                    <p className="mb-3 text-lg">{view.weak ? "Now an exam on these topics, mostly typed answers." : "Now an easier exam on what you've learned."} It doesn&apos;t need to be perfect: {rules.learnFirst.goal.threshold} out of 10 is a good start.</p>
                     <ExamLink href={`/exam/${view.exam.id}`} className="btn-primary h-[52px] px-6">
                       Start exam {view.exam.number}
                     </ExamLink>

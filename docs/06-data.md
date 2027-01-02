@@ -43,4 +43,4 @@ The things owlrnd stores and how they relate. Names are descriptive; choose your
 ## Learn first (owner, 2026-12-30)
 
 - `tracks.learn_state`, `learn_part`, `learn_unlocked_part`; `topics.learn_part`; `exams.learn_part`: where a track is in Learn first (rules §9g).
-- `topic_lessons`: one per topic: the lesson, its picture, the learner's answers to its two checks, and when it was done. Deleted with the track or topic.
+- `topic_lessons`: one per topic: the lesson, its picture, the learner's answers to its two checks, its recall questions with how each stands, and when it was done. Deleted with the track or topic.

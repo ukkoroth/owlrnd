@@ -7,7 +7,8 @@ import type { Strength } from "./topicStrength";
  * Learn first (owner, 2026-12-30; docs/plan-learn-first.md): for a chapter not taught in class yet. The track's topics
  * are taught a part at a time (short lessons, each with two quick checks), and an easier exam on what has been taught
  * follows each part. It aims for a basic to average understanding, not full marks: it ends at the "Basics done" goal,
- * and normal exams start once the chapter has been taught in class.
+ * and normal exams start once the chapter has been taught in class. After the last part come "bridge" exams (owner,
+ * 2027-01-02), mostly answers from memory and a level below normal exams; the goal counts only those.
  */
 
 /** `null`: an ordinary track. "learning": lessons and easier exams. "basics_done": waits for class. "taught": normal again. */
@@ -153,16 +154,19 @@ export type TaughtTopic = { key: string; right: boolean; answered: number };
 /**
  * The exam after a part: most questions on the part's own topics, the rest on earlier ones, those not answered right
  * yet first. After the last part's exam `fresh` is empty: practice over everything, topics still to get right first.
- * Mostly multiple choice, all a step easier than usual.
+ * About half multiple choice, all a step easier than usual; a bridge exam is mostly short answers, a level below normal.
  */
-export function learnExamPlan(fresh: string[], earlier: TaughtTopic[], opts: { total: number; mcqShare: number; newShare: number } = { total: rules.learnFirst.questions, mcqShare: rules.learnFirst.multipleChoiceShare, newShare: rules.learnFirst.newPartShare }): PlanSlot[] {
+export function learnExamPlan(fresh: string[], earlier: TaughtTopic[], bridge = false): PlanSlot[] {
+  const r = rules.learnFirst;
+  const opts = { total: r.questions, mcqShare: bridge ? r.bridge.multipleChoiceShare : r.multipleChoiceShare, newShare: r.newPartShare };
+  const level = bridge ? { minDifficulty: r.bridge.minDifficulty, maxDifficulty: r.bridge.maxDifficulty } : { easier: true };
   if (!fresh.length && !earlier.length) return [];
   const old = [...earlier].sort((a, b) => Number(a.right) - Number(b.right) || a.answered - b.answered).map((t) => t.key);
   const onNew = !fresh.length ? 0 : !old.length ? opts.total : Math.max(fresh.length, Math.round(opts.total * opts.newShare));
   const order = Array.from({ length: opts.total }, (_, i) => (i < onNew ? fresh[i % fresh.length]! : old[(i - onNew) % old.length]!));
   const types = assignTypes(order.length, opts.mcqShare);
   return order
-    .map((topicKey, i): PlanSlot => ({ topicKey, type: types[i]!, easier: true, angle: types[i] === "multiple_choice" ? "recognise" : "recall" }))
+    .map((topicKey, i): PlanSlot => ({ topicKey, type: types[i]!, ...level, angle: types[i] === "multiple_choice" ? "recognise" : "recall" }))
     .sort((a, b) => Number(a.type !== "multiple_choice") - Number(b.type !== "multiple_choice"));
 }
 
@@ -170,9 +174,18 @@ export function learnExamPlan(fresh: string[], earlier: TaughtTopic[], opts: { t
 
 export type LearnGoal = { goodExams: number; topicsRight: number; topicsTotal: number };
 
-/** Two exams at 5 or more (not in a row), and every topic answered right at least once in them. */
+/**
+ * The learner's days with a good bridge exam (owner, 2027-01-02): the score, and enough of the answers from memory. Two
+ * good exams on one day count once: what is still there on another day has been learned.
+ */
+export function goodDays(list: { day: string; score: number; shorts: number; shortsRight: number }[]): string[] {
+  const { threshold, shortShare } = rules.learnFirst.goal;
+  return [...new Set(list.filter((e) => e.score >= threshold && e.shortsRight >= e.shorts * shortShare).map((e) => e.day))].sort();
+}
+
+/** Good exams on two days (`goodExams` counts the days), and every topic answered right at least once. */
 export const basicsDone = (g: LearnGoal, goal: { exams: number } = rules.learnFirst.goal) => g.topicsTotal > 0 && g.goodExams >= goal.exams && g.topicsRight >= g.topicsTotal;
 
-export const learnGoalLabel = () => `score ${rules.learnFirst.goal.threshold} / 10 or more in ${rules.learnFirst.goal.exams} exams, and answer every topic right at least once`;
+export const learnGoalLabel = () => `score ${rules.learnFirst.goal.threshold} / 10 or more on ${rules.learnFirst.goal.exams} different days with at least half the typed answers right, and answer every topic right at least once`;
 export const learnGoalStatus = (g: LearnGoal) =>
-  `${Math.min(g.goodExams, rules.learnFirst.goal.exams)} of ${rules.learnFirst.goal.exams} exams · ${g.topicsRight} of ${g.topicsTotal} ${g.topicsTotal === 1 ? "topic" : "topics"} right`;
+  `${Math.min(g.goodExams, rules.learnFirst.goal.exams)} of ${rules.learnFirst.goal.exams} good days · ${g.topicsRight} of ${g.topicsTotal} ${g.topicsTotal === 1 ? "topic" : "topics"} right`;

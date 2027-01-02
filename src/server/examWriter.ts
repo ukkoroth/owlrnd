@@ -24,7 +24,7 @@ import { assignAngles, assignAnglesFast, isAngle, wantsHarder, type Angle } from
 import { coverageOf } from "@/domain/goals";
 import { checkpointDue, shortenPlan, writtenSlots, type LongQuestion, type WrittenSlot } from "@/domain/checkpoint";
 import { learnExamPlan } from "@/domain/learnFirst";
-import { askForLessons, learnExamContext } from "./learnFirst";
+import { askForLessons, gentleExamContext, learnExamContext } from "./learnFirst";
 import { shortMarking, subjectStyleOf } from "@/domain/subjectStyle";
 
 const RETRIES_PER_EXAM = 2;
@@ -78,7 +78,7 @@ export async function planNextExam(trackId: string, studentId: string, keyed: { 
   // A picture question adds nothing to a language paper (owner, 2026-12-26).
   const pictures = !track || subjectStyleOf(track) !== "language";
   const marked = recentExams.filter((e) => e.status === "marked");
-  if (!marked.length) return { plan: withAngles(firstExamPlan(keyed.map((t) => t.key)), new Map(), 1, fast, pictures), avoid, avoidByExam, endGame: false, checkpoint: null };
+  if (!marked.length) return { plan: withAngles(firstExamPlan(keyed.map((t) => t.key)), new Map(), 1, fast, pictures), avoid, avoidByExam, endGame: false, checkpoint: null, standing: new Map(keyed.map((t) => [t.id, { right: false, answered: 0 }])) };
 
   const strengths = (await topicStrengths(studentId, [trackId])).get(trackId) ?? [];
   // On a mastery track (owner, 2026-12-11), a strong topic not yet mastered is still being worked on: it is planned
@@ -128,7 +128,9 @@ export async function planNextExam(trackId: string, studentId: string, keyed: { 
   });
   const slots = checkpointDue(nextNumber, cpTopics, !endGame) ? writtenSlots(cpTopics) : [];
   const checkpoint: { plan: PlanSlot[]; slots: WrittenSlot[] } | null = slots.length ? { plan: shortenPlan(angled), slots } : null;
-  return { plan: angled, avoid, avoidByExam, endGame: !!endGame, checkpoint };
+  /** Per topic: whether it stands well, and how often it was asked. */
+  const standing = new Map(mixTopics.map((t, i) => [keyed[i]!.id, { right: t.strength === "strong", answered: t.answered }]));
+  return { plan: angled, avoid, avoidByExam, endGame: !!endGame, checkpoint, standing };
 }
 
 /**
@@ -189,9 +191,16 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
     const topicKeys = keyed.map((t) => t.key);
     const next = await planNextExam(trackId, track.studentId, keyed);
     const { avoid, avoidByExam } = next;
-    const endGame = !learn && next.endGame;
+    // The first normal exams after lessons are gentler (owner, 2027-01-02).
+    const gentle = learn ? null : await gentleExamContext(track);
+    const endGame = !learn && !gentle && next.endGame;
     const keyOf = (id: string) => keyed.find((t) => t.id === id)!.key;
-    let plan = learn ? learnExamPlan(learn.fresh.map(keyOf), learn.earlier.map((e, i) => ({ ...e, key: keyOf(learn.earlierIds[i]!) }))) : next.plan;
+    const active = keyed.filter((t) => !t.revisionOnly);
+    let plan = learn
+      ? learnExamPlan(learn.fresh.map(keyOf), learn.earlier.map((e, i) => ({ ...e, key: keyOf(learn.earlierIds[i]!) })), learn.bridge)
+      : gentle
+        ? learnExamPlan(active.filter((t) => gentle.fresh.includes(t.id)).map((t) => t.key), active.filter((t) => !gentle.fresh.includes(t.id)).map((t) => ({ key: t.key, ...next.standing.get(t.id)! })), true)
+        : next.plan;
 
     /** AI cost controls before any AI call: over the holder's daily limit or allowance, or the monthly budget, try again later. */
     const holdIfBlocked = async () => {
@@ -214,7 +223,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
     // A checkpoint (owner, 2026-12-12): its written answers are written first. If the AI can't be used now or fails,
     // the paper is an ordinary one instead, so the learner is never kept waiting for it.
     let long: LongQuestion[] = [];
-    if (next.checkpoint && !learn && !sample && !(await examWriteBlocked(holder))) {
+    if (next.checkpoint && !learn && !gentle && !sample && !(await examWriteBlocked(holder))) {
       try {
         const slots = next.checkpoint.slots;
         long = await withAiContext({ purpose: "write_exam", holder: holderRef(holder), studentId: student.id }, async () =>
@@ -230,7 +239,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
     // pool. Picking needs no AI, so it goes ahead even with the allowance used up; only writing more waits. The first
     // pool write waits until exam 1 has been taken and marked (here, when exam 2 is asked for), so a learner who never
     // comes back costs no more than before (measured 2026-11-18: a pool costs the same per question as a paper).
-    // Learn first exams are written for the lessons just read, so they skip the pool too.
+    // Learn first exams are written for the lessons just read, so they skip the pool too; so do the gentler ones after them.
     // A track set to "fresh" (owner, 2026-11-18) skips the pool: each exam is written by the AI as before.
     let fromPool: WrittenQuestion[] | null = null;
     let topUp = false;
@@ -238,7 +247,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
     const writtenOnly = long.length > 0 && !plan.length;
     if (writtenOnly) {
       fromPool = [];
-    } else if (!sample && (learn || track.questionMode === "fresh")) {
+    } else if (!sample && (learn || gentle || track.questionMode === "fresh")) {
       if (await holdIfBlocked()) return;
     } else if (!sample) {
       let { pool, recentGroups } = await loadPool(trackId);
@@ -351,7 +360,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
             )
             .returning({ id: questions.id })
         : [];
-      const [exam] = await tx.insert(exams).values({ studentId: track.studentId, trackId, number: n + 1, status: "ready", endGame, checkpoint: longRows.length > 0, learnPart: learn ? (track.learnFocus ? 1 : track.learnPart) : null, learnRound: learn && track.learnFocus ? track.learnRound : 0 }).returning();
+      const [exam] = await tx.insert(exams).values({ studentId: track.studentId, trackId, number: n + 1, status: "ready", endGame, checkpoint: longRows.length > 0, learnPart: learn ? (track.learnFocus ? 1 : track.learnPart) : null, learnRound: learn && track.learnFocus ? track.learnRound : 0, learnBridge: !!learn?.bridge }).returning();
       await tx.insert(examQuestions).values([...inserted, ...longRows].map((q, i) => ({ examId: exam!.id, questionId: q.id, position: i + 1 })));
       // Pictures for the paper's questions (shown under wrong answers once marked); old pool questions are drawn now.
       if (!sample) {

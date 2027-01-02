@@ -7,7 +7,7 @@ The rules are in `05-rules.md` §9g, the AI call in `07-ai.md` §13.
 ## Decisions (owner, 2026-12-30)
 
 - A part's exam waits until its lessons are done; the parent can open it anyway.
-- Basics done: 5 or more out of 10 in two exams, easy to change (`rules.learnFirst.goal`).
+- Basics done (changed 2027-01-02, below): 5 or more out of 10 in two exams, easy to change (`rules.learnFirst.goal`).
 
 ## Build
 
@@ -26,6 +26,14 @@ The first lessons were written with science in mind. Tried on a Hindi grammar ch
 - A Hindi label could be cut off, or hidden under a box. Lesson pictures are now checked for both.
 - Tracks named "Social: …" or "SST: …" with no stored style were treated as science (`rules.subjects.humanities`).
 - Screen readers read Hindi options as English: they are now marked with the language.
+
+## Recall and bridge exams (owner, 2027-01-02)
+
+A learner who finished a chapter's lessons did well on multiple choice in the easier exams, then got none of the short answers right in the first normal exams. The lessons had asked them to recognise answers, never to recall them, and the step from the easier exams to normal ones was too big. Now the lessons are followed by answers from memory, what was missed returns on later days, and bridge exams stand between the two levels (rules §9g).
+
+- Data (migration 0037): `topic_lessons.recall` and `recall_state`; `exams.learn_bridge`.
+- Code: `domain/recall.ts`, `server/learnRecall.ts`, `server/ai/writeRecall.ts`, `components/learn/Recall.tsx`; the `write_recall` job for lessons without questions.
+- Measure: at least half the short answers right in the first normal exam after the lessons.
 
 ## Left out
 

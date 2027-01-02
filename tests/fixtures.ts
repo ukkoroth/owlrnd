@@ -315,6 +315,12 @@ export async function giveLessons(trackId: string, lessons: { lesson: { checks: 
   }
 }
 
+/** One recall question on the track's first lesson, missed on an earlier day and due now. */
+export async function giveDueRecall(trackId: string, fact: { question: string; answer: string }) {
+  const state = [{ at: 1, right: 2, misses: 1, box: 0, due: "2026-01-01" }];
+  await pool.query(`update topic_lessons set recall = $2, recall_state = $3 where id = (select id from topic_lessons where track_id = $1 limit 1)`, [trackId, JSON.stringify([fact]), JSON.stringify(state)]);
+}
+
 /** The time kept on a track's lessons. */
 export const lessonVisits = async (trackId: string): Promise<{ ms: number }[]> => (await pool.query(`select ms from learn_visits where track_id = $1`, [trackId])).rows;
 

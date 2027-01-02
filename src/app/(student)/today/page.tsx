@@ -95,6 +95,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </>
         ) : tab === "today" ? (
           <>
+            <ComesBack tracks={dash.tracks} />
             <Today studentId={student.id} learningToday={dailyLearningTime(await learnVisitsOf(student.id), tz).get(todayIn(tz)) ?? 0} suggestions={dash.suggestions} completed={dash.completed} tracks={dash.tracks} done={completedToday(dash.recent.map((r) => r.submittedAt), tz)} writingToday={dailyWritingTime(await examSpans(student.id), tz).get(todayIn(tz)) ?? 0} selfManaged={selfManaged} w={w} decks={decks} />
             {/* A track with test prep under way is a card above, until marked completed (owner, 2026-12-11). */}
             <Completed tracks={dash.tracks.filter((t) => !testPrepOnToday(t.testPrepState))} decks={decks} />
@@ -120,7 +121,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 const examLine = (t: StudentTrack) =>
   t.exam?.checkpoint
     ? `${t.exam.questionCount > t.exam.written ? `${t.exam.questionCount} questions · ` : ""}${t.exam.written} written ${t.exam.written === 1 ? "answer" : "answers"} · about ${rules.checkpoint.minutes} minutes`
-    : `${t.exam?.questionCount ?? 10} ${t.learn ? "easier questions on what you've learned" : "questions"}${t.testDate ? ` · ${t.testLabel ?? "test"} on ${formatTestDate(t.testDate)}` : ""}`;
+    : `${t.exam?.questionCount ?? 10} ${t.learn ? (t.learn.practising || t.learn.weak ? "questions on what you've learned, mostly typed" : "easier questions on what you've learned") : "questions"}${t.testDate ? ` · ${t.testLabel ?? "test"} on ${formatTestDate(t.testDate)}` : ""}`;
 
 /** "Exam 8 in this track", or "Exam 8 · checkpoint" (owner, 2026-12-12). */
 const examHeading = (t: StudentTrack) => (t.exam?.checkpoint ? `Exam ${t.exam.number} · checkpoint` : `Exam ${t.exam!.number} in this track`);
@@ -158,6 +159,29 @@ function StartLink({ t, primary }: { t: StudentTrack; primary: boolean }) {
 }
 
 type Words = ReturnType<typeof learnerWords>;
+
+/** What was missed in a track's lessons and comes back today (owner, 2027-01-02). Tracks with lessons waiting start with it there. */
+function ComesBack({ tracks }: { tracks: StudentTrack[] }) {
+  const due = tracks.filter((t) => t.recallDue > 0 && t.status !== "paused" && t.learn?.step !== "lessons");
+  if (!due.length) return null;
+  return (
+    <section aria-label="From earlier lessons" className="card mb-6">
+      <h2 className="text-lg">A few minutes from memory first</h2>
+      <ul className="mt-1">
+        {due.map((t) => (
+          <li key={t.id} className="flex flex-wrap items-center justify-between gap-x-4">
+            <span>
+              {t.recallDue} {t.recallDue === 1 ? "question" : "questions"} you missed before, in {t.name}
+            </span>
+            <Link href={`/learn/${t.id}?recall=1`} className="link flex min-h-touch items-center font-semibold" aria-label={`Answer them: ${t.name}`}>
+              Answer them
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 function FirstDay({ suggestion: t, w, deck }: { suggestion: StudentTrack; w: Words; deck: DeckCount | undefined }) {
   return (

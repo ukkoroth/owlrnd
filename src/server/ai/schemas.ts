@@ -184,6 +184,16 @@ export const topicLessonsSchema = z.object({
   ),
 });
 
+/** Learn first (owner, 2027-01-02): questions answered from memory after a part's lessons. */
+export const recallSchema = z.object({
+  topics: z.array(
+    z.object({
+      topicKey: z.string().describe("The lesson's key exactly as given."),
+      facts: z.array(z.object({ question: z.string(), answer: z.string().describe("One word, a number with its unit, or a short phrase.") })).describe("Exactly 2 questions; the first is on the most important fact."),
+    }),
+  ),
+});
+
 export const testSheetSchema = z.object({
   intro: z.string().describe("One or two sentences to the student: what this sheet is and how to use it the day before the test."),
   points: z

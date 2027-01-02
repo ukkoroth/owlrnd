@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireActor, requirePractice } from "@/server/auth/current";
 import * as learn from "@/server/learnFirst";
+import { answerRecall, type RecallMode, type RecallReply } from "@/server/learnRecall";
 import { moveLearnVisit, startLearnVisit } from "@/server/learnTime";
 
 // Learn first (owner, 2026-12-30). Each call goes through the permission policy in the server functions.
@@ -10,6 +11,12 @@ import { moveLearnVisit, startLearnVisit } from "@/server/learnTime";
 export async function answerLessonCheck(lessonId: string, slot: number, choice: number) {
   const { actor } = await requirePractice();
   return learn.answerLessonCheck(actor, lessonId, slot, choice);
+}
+
+/** An answer from memory (owner, 2027-01-02): before the lessons, after them, or on a later day. */
+export async function answerRecallQuestion(trackId: string, mode: RecallMode, lessonId: string, index: number, typed: string): Promise<RecallReply> {
+  const { actor } = await requirePractice();
+  return answerRecall(actor, trackId, mode, lessonId, index, typed);
 }
 
 /** Time on the lessons (owner, 2027-01-01): a visit starts when they come on screen, and grows at each move. */

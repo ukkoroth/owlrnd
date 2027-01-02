@@ -18,6 +18,8 @@ export type PlanSlot = {
   angle?: Angle;
   /** The question must be at least this difficult (a required angle on a topic already tried: rules.mastery). */
   minDifficulty?: number;
+  /** And at most this difficult (Learn first bridge exams, owner 2027-01-02). */
+  maxDifficulty?: number;
   /** A retry's original angle, kept for the new wording. */
   retryAngle?: Angle | null;
 };

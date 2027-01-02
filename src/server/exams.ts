@@ -3,6 +3,7 @@ import { canLearnFirst } from "@/domain/learnFirst";
 import { languageOf } from "@/domain/subjectStyle";
 import type { Scene } from "@/domain/visualScene";
 import { examGate, pieceGatesFor } from "./missingPieces";
+import { dueRecallFor } from "./learnRecall";
 import { learnGate, learnInfoFor, type LearnInfo } from "./learnFirst";
 import { and, asc, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { rules } from "@/config/rules";
@@ -42,6 +43,8 @@ export type StudentTrack = {
   weakTopics: number;
   /** Learn first (owner, 2026-12-30), while it is on. While its lessons wait to be read, `exam` is null. */
   learn: LearnInfo | null;
+  /** Facts missed in its lessons' recall that come back today (owner, 2027-01-02). */
+  recallDue: number;
   /** The track's colour (domain/trackColors.ts). */
   colorIndex: number;
   /** The next exam is being written in the background (a running track with no exam waiting, not failed). */
@@ -97,6 +100,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
   const gates = await pieceGatesFor(studentId, ids);
   const prepStates = await testPrepStates(ids);
   const learning = await learnInfoFor(ids);
+  const recallDue = await dueRecallFor(ids);
   const exs = await db
     .select({
       id: exams.id,
@@ -150,6 +154,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
       weakTopics: ts.filter((x) => x.strength === "needs_work").length,
       colorIndex: t.colorIndex,
       learn,
+      recallDue: recallDue.get(t.id) ?? 0,
       canLearnFirst: canLearnFirst(t),
       preparing: t.status === "active" && !open && !lessonsFirst && t.nextExam !== "failed",
       hold: t.nextExamHold,

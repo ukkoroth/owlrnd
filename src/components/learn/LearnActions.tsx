@@ -119,7 +119,7 @@ function panelText(c: LearnChoiceView, childName?: string): { intro: string; aft
     case "weak":
       return {
         intro: `${whose} weakest ${c.topics.length === 1 ? "topic" : "topics"} now, from the exams so far:`,
-        after: `${who} ${gets} a short lesson on each, then easier exams on ${c.topics.length === 1 ? "it" : "them"}. Normal exams then come back by themselves.${c.more ? ` ${c.more} more weak ${c.more === 1 ? "topic" : "topics"} can follow after that.` : ""} ${KEPT}`,
+        after: `${who} ${gets} a short lesson on each, then exams, mostly typed, on ${c.topics.length === 1 ? "it" : "them"}. Normal exams then come back by themselves.${c.more ? ` ${c.more} more weak ${c.more === 1 ? "topic" : "topics"} can follow after that.` : ""} ${KEPT}`,
         confirm: c.topics.length === 1 ? "Teach this topic" : `Teach these ${c.topics.length} topics`,
       };
     case "resume":

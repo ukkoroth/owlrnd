@@ -1,4 +1,5 @@
 import type { RecheckSituation } from "@/domain/recheck";
+import type { FactState, RecallFact } from "@/domain/recall";
 import type { LearnFocus, LearnState, LessonState, TopicLesson } from "@/domain/learnFirst";
 import { sql } from "drizzle-orm";
 import { boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
@@ -538,6 +539,8 @@ export const exams = pgTable(
     learnPart: integer("learn_part"),
     /** The round on weak topics it belongs to; 0 for the chapter's parts and every other exam. */
     learnRound: integer("learn_round").notNull().default(0),
+    /** Learn first, owner 2027-01-02: between the easier exams and normal ones, mostly answers from memory. Only these count towards "Basics done". */
+    learnBridge: boolean("learn_bridge").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     startedAt: timestamp("started_at", { withTimezone: true }),
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
@@ -940,6 +943,10 @@ export const topicLessons = pgTable(
     /** When the picture was drawn, or found not to help; null while still to do. */
     pictureDoneAt: timestamp("picture_done_at", { withTimezone: true }),
     state: jsonb("state").$type<LessonState>().notNull(),
+    /** Its recall questions (owner, 2027-01-02; domain/recall.ts); null until written, empty when they couldn't be. */
+    recall: jsonb("recall").$type<RecallFact[]>(),
+    /** One per recall question. */
+    recallState: jsonb("recall_state").$type<FactState[]>(),
     /** Both checks over: the topic is learned. */
     doneAt: timestamp("done_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

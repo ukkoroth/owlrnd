@@ -18,6 +18,7 @@ import type { WriteTestSheetInput } from "./writeTestSheet";
 import type { RecheckVerdict } from "@/domain/recheck";
 import type { RecheckMarkInput } from "./recheckMark";
 import type { WriteLessonsInput, WrittenLesson } from "./writeLessons";
+import type { WriteRecallInput, WrittenRecall } from "./writeRecall";
 import type { Fact, WriteFactsInput } from "./writeFacts";
 import type { LongQuestion } from "@/domain/checkpoint";
 import type { LongAnswerToMark, MarkedLongAnswer, WriteLongQuestionsInput } from "./checkpoint";
@@ -357,4 +358,9 @@ export async function fakeWriteLessons(input: WriteLessonsInput): Promise<Writte
       },
     };
   });
+}
+
+/** "Recall N on <topic>?", answered by "answer N". */
+export async function fakeWriteRecall(input: WriteRecallInput): Promise<WrittenRecall[]> {
+  return input.lessons.map((l) => ({ topicKey: l.key, facts: [1, 2].map((n) => ({ question: `Recall ${n} on ${l.topic}?`, answer: `answer ${n}` })) }));
 }

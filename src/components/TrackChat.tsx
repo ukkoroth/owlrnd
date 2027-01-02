@@ -154,7 +154,7 @@ function PreviewPanel(props: {
     { label: "Material", value: props.files ? `${props.files} ${props.files === 1 ? "file" : "files"}` : null },
     { label: "Each exam", value: `Up to ${rules.exam.maxQuestions} questions` },
     // With lessons first, both stages (owner, 2026-12-30).
-    { label: "Goal", value: goal && props.learnFirst ? `First the basics: ${threshold} / 10 in ${exams} exams. Then ${goal}` : goal, missing: missing.includes("Goal") },
+    { label: "Goal", value: goal && props.learnFirst ? `First the basics: ${threshold} / 10 on ${exams} days. Then ${goal}` : goal, missing: missing.includes("Goal") },
   ];
   return (
     <aside aria-label="New track preview" className={SIDE_CARD}>

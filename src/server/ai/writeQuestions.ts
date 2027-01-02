@@ -52,7 +52,7 @@ Rules:
 - A plan line marked "easier" needs a question a step easier than usual (one step, familiar context), still within the topic: the student keeps getting this topic wrong.
 - A plan line marked "explain" also needs "howItWorks": a short note shown on the paper just above the question, teaching the idea the question tests in 2-3 short lines plus a tiny worked example, written to the student. It must not give away the answer to this question. For every other line, howItWorks is null.
 - A plan line marked "retry" gives a question the student got wrong recently: ask the same idea again in new words and with different numbers, so it is not the identical question.
-- A plan line marked "difficulty N+" needs a question of difficulty N or more.
+- A plan line marked "difficulty N+" needs a question of difficulty N or more; "difficulty N-M" one from N to M.
 
 Angles. Each plan line names the angle the question takes on a fact from its topic. School papers test the same fact from all of these angles, so follow the angle exactly:
 - recognise (multiple choice): pick the right fact, name or example. Wrong options are near-misses: a similar colour, a related term, the reverse direction, a real but wrong reagent.
@@ -128,7 +128,7 @@ function prompt(input: WriteQuestionsInput, previousErrors: string[] = []) {
     `<plan>`,
     ...input.plan.map(
       (s, i) =>
-        `${i + 1}. ${s.topicKey} ${s.type}${s.angle ? ` angle ${s.angle}` : ""}${s.minDifficulty ? ` difficulty ${s.minDifficulty}+` : ""}${s.harder ? " harder" : ""}${s.easier ? " easier" : ""}${s.explain ? " explain" : ""}${s.retryOf ? ` retry of: "${s.retryOf}"` : ""}`,
+        `${i + 1}. ${s.topicKey} ${s.type}${s.angle ? ` angle ${s.angle}` : ""}${s.minDifficulty ? ` difficulty ${s.minDifficulty}${s.maxDifficulty ? `-${s.maxDifficulty}` : "+"}` : ""}${s.harder ? " harder" : ""}${s.easier ? " easier" : ""}${s.explain ? " explain" : ""}${s.retryOf ? ` retry of: "${s.retryOf}"` : ""}`,
     ),
     `</plan>`,
     input.plan.some((s) => s.angle === "picture")

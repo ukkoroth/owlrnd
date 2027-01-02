@@ -11,6 +11,7 @@ import { deleteFilesJob } from "./files";
 import { dailyEmailTickJob, sendDailyEmailJob } from "../dailyEmail";
 import { factPicturesJob, writeFactsJob } from "../facts";
 import { writeLessonsJob } from "../learnFirst";
+import { writeRecallJob } from "../learnRecall";
 import { recheckMarkJob } from "../recheck";
 import { registerHandler } from "./worker";
 
@@ -31,6 +32,7 @@ export function registerAllHandlers() {
   registerHandler("write_facts", writeFactsJob);
   registerHandler("fact_pictures", factPicturesJob);
   registerHandler("write_lessons", writeLessonsJob);
+  registerHandler("write_recall", writeRecallJob);
   registerHandler("daily_email_tick", dailyEmailTickJob);
   registerHandler("send_daily_email", sendDailyEmailJob);
 }

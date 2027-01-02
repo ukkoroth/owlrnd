@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { learnChoice, type ChoiceTopic, answerLesson, assignParts, basicsDone, checkView, initialLessonState, learnExamPlan, learnGoalStatus, lessonOver, partSizes, topicLessonProblems, type TopicLesson } from "./learnFirst";
+import { learnChoice, type ChoiceTopic, answerLesson, assignParts, basicsDone, checkView, goodDays, initialLessonState, learnExamPlan, learnGoalStatus, lessonOver, partSizes, topicLessonProblems, type TopicLesson } from "./learnFirst";
 
 const q = (question: string, answer: number) => ({ question, options: ["a", "b", "c", "d"], answer, why: ["w0", "w1", "w2", "w3"] });
 const lesson = (over: Partial<TopicLesson> = {}): TopicLesson => ({
@@ -65,12 +65,12 @@ describe("Learn first: a lesson's checks", () => {
 
 describe("Learn first: the easier exam", () => {
   const count = (plan: { topicKey: string }[], keys: string[]) => plan.filter((s) => keys.includes(s.topicKey)).length;
-  it("is mostly multiple choice, all easier, multiple choice first", () => {
+  it("is half multiple choice, all easier, multiple choice first", () => {
     const plan = learnExamPlan(["a", "b", "c"], []);
     expect(plan).toHaveLength(10);
     expect(plan.every((s) => s.easier)).toBe(true);
     const mcq = plan.filter((s) => s.type === "multiple_choice").length;
-    expect(mcq).toBeGreaterThanOrEqual(6);
+    expect(mcq).toBe(5);
     expect(plan.slice(0, mcq).every((s) => s.type === "multiple_choice")).toBe(true);
     for (const k of ["a", "b", "c"]) expect(count(plan, [k])).toBeGreaterThanOrEqual(3);
   });
@@ -86,6 +86,15 @@ describe("Learn first: the easier exam", () => {
     const plan = learnExamPlan([], earlier);
     expect(plan).toHaveLength(10);
     for (const k of ["t0", "t1", "t2"]) expect(count(plan, [k])).toBe(1);
+  });
+});
+
+describe("Learn first: the bridge exam (owner, 2027-01-02)", () => {
+  it("is mostly short answers, at a level between easier and normal", () => {
+    const plan = learnExamPlan(["a", "b", "c"], [], true);
+    expect(plan).toHaveLength(10);
+    expect(plan.filter((s) => s.type === "short")).toHaveLength(7);
+    expect(plan.every((s) => !s.easier && s.minDifficulty === 2 && s.maxDifficulty === 3)).toBe(true);
   });
 });
 
@@ -115,13 +124,19 @@ describe("Teach me this first: what it picks (owner, 2026-12-31)", () => {
 });
 
 describe("Learn first: basics done", () => {
-  it("needs two exams at 5 or more and every topic right once", () => {
+  it("counts a day once, and only with the score and half the typed answers", () => {
+    const e = (day: string, score: number, shortsRight: number, shorts = 7) => ({ day, score, shorts, shortsRight });
+    expect(goodDays([e("2027-01-01", 6, 4), e("2027-01-01", 9, 7)])).toEqual(["2027-01-01"]);
+    expect(goodDays([e("2027-01-01", 5, 3), e("2027-01-02", 4, 4), e("2027-01-03", 5, 4)])).toEqual(["2027-01-03"]);
+    expect(goodDays([e("2027-01-01", 5, 2, 4)])).toEqual(["2027-01-01"]); // exactly half
+  });
+  it("needs two good days and every topic right once", () => {
     expect(basicsDone({ goodExams: 2, topicsRight: 12, topicsTotal: 12 })).toBe(true);
     expect(basicsDone({ goodExams: 1, topicsRight: 12, topicsTotal: 12 })).toBe(false);
     expect(basicsDone({ goodExams: 4, topicsRight: 11, topicsTotal: 12 })).toBe(false);
     expect(basicsDone({ goodExams: 2, topicsRight: 0, topicsTotal: 0 })).toBe(false);
   });
   it("says how far it is", () => {
-    expect(learnGoalStatus({ goodExams: 3, topicsRight: 7, topicsTotal: 12 })).toBe("2 of 2 exams · 7 of 12 topics right");
+    expect(learnGoalStatus({ goodExams: 3, topicsRight: 7, topicsTotal: 12 })).toBe("2 of 2 good days · 7 of 12 topics right");
   });
 });

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { closeDb, createFamily, createTrackWithExam, deleteParentByEmail, finishBasics, giveLessons, giveWrongExams, lessonVisits } from "../fixtures";
+import { closeDb, createFamily, createTrackWithExam, deleteParentByEmail, finishBasics, giveDueRecall, giveLessons, giveWrongExams, lessonVisits } from "../fixtures";
 import { signInFully, signOut } from "./helpers";
 
 test.afterAll(closeDb);
@@ -38,7 +38,7 @@ test("a track not taught in class yet starts with lessons; the exam opens after 
     await say(page, "Looks good.");
     await expect(page.getByRole("radio", { name: "Yes" })).toBeChecked();
     await page.getByRole("radio", { name: /Not yet/ }).check();
-    await expect(page.getByText(/First the basics: 5 \/ 10 in 2 exams/)).toBeVisible();
+    await expect(page.getByText(/First the basics: 5 \/ 10 on 2 days/)).toBeVisible();
     await info.hover();
     if (shots) await page.screenshot({ path: "tmp/screenshots/new-track-panel/built-info.png" });
     await page.mouse.move(0, 0);
@@ -59,8 +59,22 @@ test("a track not taught in class yet starts with lessons; the exam opens after 
     await expect(page.getByRole("link", { name: /Start exam/ })).toHaveCount(0);
     await shot(page, "3-today", false);
     await page.getByRole("link", { name: "Learn part 1: Chemistry: Covalent bonds" }).first().click();
+    // One question per topic first (owner, 2027-01-02): a topic known already gets the short lesson.
+    await expect(page.getByRole("heading", { level: 1, name: "What do you know already?" })).toBeVisible();
+    const answer = page.getByRole("textbox", { name: /Recall/ });
+    await expect(answer).toBeFocused();
+    await shot(page, "4a-sort");
+    await answer.fill("answer 1");
+    await page.getByRole("button", { name: "Check", exact: true }).click();
+    await expect(page.getByText("You know this already")).toBeVisible();
+    await page.getByRole("button", { name: "Next question" }).click();
+    await page.getByRole("button", { name: "I don't know" }).click();
+    await expect(page.getByText("Not yet. The lesson teaches it.")).toBeVisible();
+    await page.getByRole("button", { name: "Go on" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "The main idea of Covalent bonds." })).toBeVisible();
     await shot(page, "4-lesson");
+    await page.getByRole("button", { name: "Show the full lesson" }).click();
+    await expect(page.getByText("here is the short version")).toHaveCount(0);
     await page.getByRole("button", { name: "Next: two quick checks" }).click();
     const next = page.getByRole("button", { name: "Next: Carbon chains" });
     await expect(next).toBeDisabled();
@@ -80,6 +94,22 @@ test("a track not taught in class yet starts with lessons; the exam opens after 
     await page.getByRole("button", { name: "A Right 1" }).click();
     await page.getByRole("button", { name: "A Right 2" }).click();
     await page.getByRole("button", { name: "Finish this part" }).click();
+    // From memory: a miss shows the answer and comes back until it is right twice; then the exam opens.
+    await expect(page.getByRole("heading", { level: 1, name: "Now from memory" })).toBeVisible();
+    await expect(page.getByText("4 to go")).toBeVisible();
+    await page.getByRole("button", { name: "I don't know" }).click();
+    await expect(page.getByText("It comes back in a little while.")).toBeVisible();
+    await shot(page, "5a-recall-miss");
+    await page.getByRole("button", { name: "Next question" }).click();
+    for (let i = 0, last = false; !last; i++) {
+      expect(i).toBeLessThan(12);
+      const n = /Recall (\d)/.exec((await page.locator("label[for=recall]").innerText()))![1];
+      await answer.fill(`answer ${n}`);
+      await answer.press("Enter");
+      const go = page.getByRole("button", { name: /^(Next question|Go on)$/ });
+      last = (await go.innerText()) === "Go on";
+      await go.click();
+    }
     await expect(page.getByRole("heading", { name: "You've learned this part." })).toBeVisible();
     await shot(page, "6-done");
     await page.getByRole("link", { name: "Start exam 1" }).click();
@@ -213,6 +243,33 @@ test("a Hindi lesson: the picture's words are drawn, and Hindi options are marke
     await page.getByRole("button", { name: "C रोटी" }).click();
     await shot(page, "11-hindi-checks");
     await expect(page.getByRole("button", { name: "Finish this part" })).toBeEnabled();
+  } finally {
+    await deleteParentByEmail(parent.email);
+  }
+});
+
+// What was missed in the lessons comes back on a later day (owner, 2027-01-02).
+test("a miss from an earlier day is offered on Today and goes once it is right", async ({ page }) => {
+  const { parent, student, studentId } = await createFamily({ studentName: "Scout" });
+  try {
+    const { trackId } = await createTrackWithExam(studentId, { name: "Chemistry: Carbon", topicNames: ["Diamond", "Graphite"] });
+    const q = (question: string) => ({ question, options: ["Yes", "No", "Maybe", "Never"], answer: 0, why: ["a", "b", "c", "d"] });
+    const check = (n: number) => ({ about: "Idea", first: q(`Q${n}?`), retry: q(`R${n}?`) });
+    const lesson = { idea: "Carbon has forms.", explain: ["One.", "Two."], example: "A pencil.", remember: ["a", "b", "c"], simpler: "Same atoms.", checks: [check(1), check(2)] };
+    await giveLessons(trackId, [{ lesson }, { lesson }]);
+    await finishBasics(trackId, 5);
+    await giveDueRecall(trackId, { question: "Which form of carbon is hardest?", answer: "diamond" });
+    await signInFully(page, student.username, student.password, parent.email, /\/today$/);
+    await expect(page.getByText("1 question you missed before, in Chemistry: Carbon")).toBeVisible();
+    await shot(page, "40-comes-back", false);
+    await page.getByRole("link", { name: "Answer them: Chemistry: Carbon" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "First, what you missed before" })).toBeVisible();
+    await page.getByRole("textbox", { name: "Which form of carbon is hardest?" }).fill("Diamond");
+    await page.getByRole("button", { name: "Check", exact: true }).click();
+    await shot(page, "41-comes-back-right");
+    await page.getByRole("button", { name: "Go on" }).click();
+    await expect(page).toHaveURL(/\/today$/);
+    await expect(page.getByText("you missed before")).toHaveCount(0);
   } finally {
     await deleteParentByEmail(parent.email);
   }

@@ -89,12 +89,12 @@ export async function getResult(studentId: string, examId: string) {
     nextFocus =
       learn.weak
         ? learn.practising
-          ? `One more easier exam comes next, starting with the topics you haven't got right yet. Normal exams come back after ${threshold} / 10 or more in ${need} exams and every topic right once (${learnGoalStatus(learn)}).`
-          : `Short lessons come next, on ${learn.topics.map((t) => t.name).join(", ")}, then an easier exam.`
+          ? `${learn.goodToday ? "Today's good exam is done. Take the next one tomorrow, to see what has stayed. " : "One more exam on these topics comes next, mostly typed answers. "}Normal exams come back after ${threshold} / 10 or more on ${need} different days, with half the typed answers right, and every topic right once (${learnGoalStatus(learn)}).`
+          : `Short lessons come next, on ${learn.topics.map((t) => t.name).join(", ")}, then an exam on them.`
         : learn.step === "basics_done"
         ? "You've got the basics of this chapter. Normal exams come next: start them now, or wait until class has covered it. The button is on Today too."
         : learn.practising
-          ? `You've been through every part. One more easier exam comes next, starting with the topics you haven't got right yet. Basics are done with ${threshold} / 10 or more in ${need} exams and every topic right once (${learnGoalStatus(learn)}).`
+          ? `You've been through every part. ${learn.goodToday ? "Today's good exam is done. Take the next one tomorrow, to see what has stayed. " : "An exam on the whole chapter comes next, mostly typed answers. "}Basics are done with ${threshold} / 10 or more on ${need} different days, with half the typed answers right, and every topic right once (${learnGoalStatus(learn)}).`
           : `Part ${learn.part} of ${learn.parts} comes next: ${learn.topics.map((t) => t.name).join(", ")}. Short lessons first, then an easier exam.`;
   }
   // The exam that ended a round on weak topics (owner, 2026-12-31): normal exams return, or the next topics can be taught.

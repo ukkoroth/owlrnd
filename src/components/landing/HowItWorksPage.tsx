@@ -85,8 +85,8 @@ const EVIDENCE: { title: string; found: string; does: string; source: string; hr
 ];
 
 const LESSON_POINTS = [
-  ["About 10 minutes a part", `Up to ${rules.learnFirst.topicsPerPart} topics at a time: the main idea, an everyday example and three things to remember.`],
-  ["Two quick checks", "A wrong answer brings a simpler explanation and another question. Checks never affect a score."],
+  [`About ${rules.learnFirst.minutesPerPart} minutes a part`, `Up to ${rules.learnFirst.topicsPerPart} topics at a time: the main idea, an everyday example and three things to remember.`],
+  ["Checks, then from memory", "A miss in the quick checks brings a simpler explanation. Then short answers from memory: a miss comes back until it is right twice, and again on later days."],
   ["Then an easier exam", "Only on what has been taught so far. The aim is a basic understanding, ready for when class gets there."],
 ];
 

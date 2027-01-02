@@ -37,6 +37,8 @@ export function LearnBox({ learn }: { learn: LearnInfo }) {
           <p className="mt-1.5 text-ink-muted">
             {partLine(learn)}
             {learn.step === "lessons" && ` · ${learn.topics.filter((t) => t.done).length} of ${learn.topics.length} learned`}
+            {learn.recallLeft > 0 && ` · ${learn.recallLeft} ${learn.recallLeft === 1 ? "question" : "questions"} from memory to go`}
+            {learn.goodToday && " · today's good exam is done, the next one counts from tomorrow"}
           </p>
           {!learn.weak && <ul className="mt-2 flex gap-1" aria-hidden="true">
             {Array.from({ length: learn.parts }, (_, i) => (
@@ -50,4 +52,4 @@ export function LearnBox({ learn }: { learn: LearnInfo }) {
 }
 
 /** The line under a card's title while its lessons wait. */
-export const lessonsLine = (l: LearnInfo) => `${l.topics.length} short ${l.topics.length === 1 ? "lesson" : "lessons"} · about ${rules.learnFirst.minutesPerPart} minutes, then an easier exam`;
+export const lessonsLine = (l: LearnInfo) => `${l.topics.length} short ${l.topics.length === 1 ? "lesson" : "lessons"} · about ${rules.learnFirst.minutesPerPart} minutes with questions from memory, then ${l.weak ? "an exam on them" : "an easier exam"}`;

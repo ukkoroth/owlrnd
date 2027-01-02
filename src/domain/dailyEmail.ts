@@ -130,7 +130,7 @@ export function nextStage(input: StageInput, stage: Stage, learnerName: string, 
       const parts: string[] = [];
       const more = Math.max(0, exams - g.goodExams);
       const toLearn = Math.max(0, g.topicsTotal - g.topicsRight);
-      if (more) parts.push(`${plural(more, "more exam")} ${more === 1 ? "scores" : "score"} ${threshold} or more`);
+      if (more) parts.push(`${more === 1 ? "an exam on one more day scores" : `exams on ${more} different days score`} ${threshold} or more, with half the typed answers right`);
       if (toLearn) parts.push(`${plural(toLearn, "more topic")} ${toLearn === 1 ? "is" : "are"} answered right once`);
       return { name: stage === "weak_topics" ? "Normal exams" : STAGE_NAMES.basics_done, needs: parts.length ? `when ${parts.join(" and ")}.` : "with the next exam." };
     }
