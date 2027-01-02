@@ -53,25 +53,30 @@ export function nextInRound(all: FactState[]): number | null {
 }
 
 /** An answer in the round. A fact missed in it comes back from the next day. */
-export function answerInRound(all: FactState[], i: number, correct: boolean, today: string): FactState[] {
+export function answerInRound(all: FactState[], i: number, correct: boolean, today: string, /** Fast + Learner Track: back at the start of the next part. */ sameDay = false): FactState[] {
   const now = Math.max(0, ...all.map((s) => s.at));
   return all.map((s, k) => {
     if (k !== i) return s;
     const misses = s.misses + (correct ? 0 : 1);
     const next: FactState = { ...s, at: now + 1, misses, right: correct ? s.right + 1 : 0, ...(misses >= rules.learnFirst.recall.maxMisses ? { parked: true } : {}) };
-    return misses && factOver(next) ? { ...next, due: addDays(today, rules.learnFirst.recall.days[0]!) } : next;
+    return misses && factOver(next) ? { ...next, due: sameDay ? today : addDays(today, rules.learnFirst.recall.days[0]!) } : next;
   });
 }
 
 export const isDue = (s: FactState, today: string) => s.due !== null && s.due <= today;
 
-/** Facts to bring back today, the longest waiting first; at most `perDay` in a day, those already settled today included. */
-export function dueNow(all: FactState[], today: string): number[] {
+/**
+ * Facts to bring back today, the longest waiting first; at most `perDay` in a day, those already settled today included.
+ * On a Fast + Learner Track (owner, 2027-01-02) there is no such limit (`quick`), and on the exam's day or once the track
+ * is finished everything still missed comes back, whatever its day (`everything`).
+ */
+export type DueMode = { quick?: boolean; everything?: boolean };
+export function dueNow(all: FactState[], today: string, mode: DueMode = {}): number[] {
   const settled = all.filter((s) => s.settledOn === today).length;
-  const due = all.map((s, i) => ({ s, i })).filter(({ s }) => isDue(s, today));
+  const due = all.map((s, i) => ({ s, i })).filter(({ s }) => (mode.everything ? s.due !== null && s.settledOn !== today : isDue(s, today)));
   const tries = (s: FactState) => (s.again?.day === today ? s.again.n : 0);
   // Those already begun today keep their place, so a missed one is never pushed out by the limit.
-  const today_ = due.sort((a, b) => Number(!tries(a.s)) - Number(!tries(b.s)) || a.s.due!.localeCompare(b.s.due!) || a.i - b.i).slice(0, Math.max(0, rules.learnFirst.recall.perDay - settled));
+  const today_ = due.sort((a, b) => Number(!tries(a.s)) - Number(!tries(b.s)) || a.s.due!.localeCompare(b.s.due!) || a.i - b.i).slice(0, mode.quick || mode.everything ? undefined : Math.max(0, rules.learnFirst.recall.perDay - settled));
   return today_.sort((a, b) => tries(a.s) - tries(b.s)).map(({ i }) => i);
 }
 

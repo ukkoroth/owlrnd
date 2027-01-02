@@ -15,9 +15,11 @@ import type { Strength } from "./topicStrength";
 export type LearnState = "learning" | "basics_done" | "taught";
 export const learningNow = (s: LearnState | null | undefined) => s === "learning" || s === "basics_done";
 
-/** Whether "Teach me this first" is offered: on any running track not learning now, also after "Taught in class now" (owner, 2026-12-31). */
+/** Whether lessons can start: on any running track not learning now, also after they were stopped (owner, 2026-12-31). */
 export const canLearnFirst = (t: { status: string; learnState: LearnState | null; sampleKey: string | null }) =>
-  rules.learnFirst.enabled && t.status === "active" && !t.sampleKey && !learningNow(t.learnState);
+  canHaveLessons(t) && !learningNow(t.learnState);
+/** A running track of the learner's own: a sample track's questions are written in advance, so it has no lessons. */
+export const canHaveLessons = (t: { status: string; sampleKey: string | null }) => rules.learnFirst.enabled && t.status === "active" && !t.sampleKey;
 
 /** A round on the weakest topics (owner, 2026-12-31), while it is on: which topics. `unlocked`: a parent opened its exam without the lessons. */
 export type LearnFocus = { topicIds: string[]; unlocked?: boolean };
@@ -33,7 +35,7 @@ export type ChoiceTopic = {
   justTaught: boolean;
 };
 /**
- * What "Teach me this first" does. "resume": on where the lessons were stopped. "weak": lessons on the weakest topics.
+ * What switching to a track with lessons teaches. "resume": on where the lessons were stopped. "weak": lessons on the weakest topics.
  * "whole": the whole chapter, from the start or where it stopped. "none": nothing left to teach.
  */
 export type LearnChoice =
@@ -156,9 +158,9 @@ export type TaughtTopic = { key: string; right: boolean; answered: number };
  * yet first. After the last part's exam `fresh` is empty: practice over everything, topics still to get right first.
  * About half multiple choice, all a step easier than usual; a bridge exam is mostly short answers, a level below normal.
  */
-export function learnExamPlan(fresh: string[], earlier: TaughtTopic[], bridge = false): PlanSlot[] {
+export function learnExamPlan(fresh: string[], earlier: TaughtTopic[], bridge = false, total: number = rules.learnFirst.questions): PlanSlot[] {
   const r = rules.learnFirst;
-  const opts = { total: r.questions, mcqShare: bridge ? r.bridge.multipleChoiceShare : r.multipleChoiceShare, newShare: r.newPartShare };
+  const opts = { total, mcqShare: bridge ? r.bridge.multipleChoiceShare : r.multipleChoiceShare, newShare: r.newPartShare };
   const level = bridge ? { minDifficulty: r.bridge.minDifficulty, maxDifficulty: r.bridge.maxDifficulty } : { easier: true };
   if (!fresh.length && !earlier.length) return [];
   const old = [...earlier].sort((a, b) => Number(a.right) - Number(b.right) || a.answered - b.answered).map((t) => t.key);

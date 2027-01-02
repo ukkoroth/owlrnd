@@ -96,3 +96,21 @@ describe("the questions written", () => {
     expect(recallProblems([ok, { question: "Is diamond the hardest?", answer: "diamond" }])).toHaveLength(1);
   });
 });
+
+describe("in one sitting (Fast + Learner Track, owner 2027-01-02)", () => {
+  const missed = (sameDay: boolean) => {
+    let all = fresh(1);
+    for (const ok of [false, true, true]) all = answerInRound(all, 0, ok, DAY, sameDay);
+    return all;
+  };
+  it("brings a miss back the same day instead of the next", () => {
+    expect(dueNow(missed(true), DAY)).toEqual([0]);
+    expect(dueNow(missed(false), DAY)).toEqual([]);
+    expect(dueNow(missed(false), DAY, { everything: true })).toEqual([0]);
+  });
+  it("has no daily limit", () => {
+    const many = Array.from({ length: 12 }, () => missed(true)[0]!);
+    expect(dueNow(many, DAY)).toHaveLength(6);
+    expect(dueNow(many, DAY, { quick: true })).toHaveLength(12);
+  });
+});

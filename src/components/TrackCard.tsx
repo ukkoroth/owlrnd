@@ -1,17 +1,21 @@
-import { LearnFirstButton, StartNormalButton, TaughtButton, UnlockExamButton } from "./learn/LearnActions";
-import { LearnBox, LearnLink } from "./learn/LearnBox";
+import { UnlockExamButton } from "./learn/LearnActions";
+import { LearnLink } from "./learn/LearnBox";
+import { ExpectedScore } from "./tracks/ExpectedScore";
+import { MissedLink } from "./tracks/MissedLink";
+import { StartExam } from "./tracks/StartExam";
+import { linesOf, TrackProgress } from "./tracks/TrackProgress";
+import { SwitchToFastButton, TypePicker } from "./tracks/TypePicker";
+import { StateTag, TypeTag } from "./tracks/TypeTag";
 import { PieceButton } from "@/components/missingPiece/PieceButton";
 import { trackDays, trackDaysLabel, trackStatusLine } from "@/domain/tracks";
 import { examButtonLabel } from "@/domain/endGame";
-import { GoalProgress, NeedsWork, ScoreBars, TopicStrength } from "./TrackBars";
+import { NeedsWork, ScoreBars, TopicStrength } from "./TrackBars";
 import type { TrackSummary } from "@/server/tracks";
 import Link from "next/link";
-import { ExamLink } from "@/components/exam/ExamLink";
 import { pauseTrack, resumeTrack, retryExam } from "@/app/_actions/tracks";
 import { ArchiveButton } from "./ArchiveButton";
 import { TrackEdge, TrackTag } from "./TrackTag";
 import { coverageOf, trackCompletion } from "@/domain/goals";
-import { canLearnFirst } from "@/domain/learnFirst";
 import { newTrackHref, trackHref, trackWords, updateHref, type TrackAudience } from "@/domain/trackView";
 import type { DeckCount } from "@/server/flashcards";
 import { DeckLine, PractiseButton } from "./flashcards/Practise";
@@ -43,6 +47,7 @@ export function TrackCard({
   cardsActivity?: { sessionsWeek: number; known: number; total: number };
 }) {
   const runLength = t.goalRunLength ?? 3;
+  const reached = t.status === "goal_reached";
   const flashcards = audience.kind === "learner" && deck && (t.status === "active" || t.status === "goal_reached");
   const start = audience.kind === "learner" && t.readyExam && t.status === "active";
   const practise = flashcards && deck.practise;
@@ -50,20 +55,22 @@ export function TrackCard({
   const lessons = audience.kind === "learner" && t.status === "active" && t.learn?.step === "lessons";
   const basicsDone = audience.kind === "learner" && t.status === "active" && t.learn?.step === "basics_done";
   const noExamYet = t.learn?.step === "lessons" || t.learn?.step === "basics_done";
+  const missed = audience.kind === "learner" && (t.status === "active" || t.status === "goal_reached") && t.learn?.step !== "lessons" ? t.extras.recallDue : 0;
+  const stands = t.status === "active" && t.extras.type === "fast_learner" ? linesOf(t, t.readyExam)?.line : null;
   const childName = audience.kind === "parent" ? audience.studentName : undefined;
   // Test prep (owner, 2026-12-10): a learner's finished track, started only by pressing it.
   const testPrep = audience.kind === "learner" && t.status === "goal_reached";
+  const actions = start || practise || testPrep || lessons || basicsDone || missed > 0;
   const ready = t.status === "goal_reached" ? t.testPrepReady : null;
   // The next exam is being written in the background (owner, 2026-11-16: show it's on its way).
   const preparing = t.status === "active" && !t.readyExam && !noExamYet && t.nextExam !== "failed";
-  const reached = t.status === "goal_reached";
   // From the first exam to the goal (or today, while going); the clock stops when the goal is reached.
   const days = trackDaysLabel(trackDays({ firstExamAt: t.firstExamAt, goalReachedAt: reached ? t.goalReachedAt : null }, timeZone), reached);
   const next = t.examsTaken === 0 ? "first exam" : "next exam";
   const examBox = noExamYet
     ? t.learn!.step === "lessons"
       ? "Lessons are ready · the exam follows"
-      : "Basics done · waiting for class"
+      : "Basics done · Fast Track exams next"
     : t.nextExam === "failed"
       ? `The ${t.learn?.step === "writing" ? "lessons" : next} couldn't be written`
       : t.examReady
@@ -82,6 +89,9 @@ export function TrackCard({
       <div className={`mb-2 flex flex-wrap items-center gap-2 ${ready ? "pr-16" : ""}`}>
         <TrackTag name={t.name ?? ""} colorIndex={t.colorIndex} />
         {t.sampleKey && <span className="rounded border border-line-input px-2 py-0.5 text-[13px] font-semibold leading-5 text-ink-muted">Sample</span>}
+        {t.extras.doneToday && <StateTag tone="good">Done for today</StateTag>}
+        {t.extras.examToday && <StateTag tone="note">Exam today</StateTag>}
+        {reached && t.extras.type === "fast_learner" && <StateTag tone="good">Ready</StateTag>}
       </div>
       <p className={`text-sm ${t.status === "goal_reached" ? "font-semibold text-brand" : "text-ink-muted"} ${ready ? "pr-16" : ""}`}>
         {t.status === "goal_reached" && t.goalReachedAt
@@ -92,6 +102,7 @@ export function TrackCard({
       <h2 id={`track-${t.id}`} className={`text-[22px] leading-snug ${ready ? "pr-16" : ""}`}>
         {t.name}
       </h2>
+      <ExpectedScore score={t.extras.expected} trackName={t.name ?? ""} className="mt-3" />
 
       {t.scores.length > 0 && (
         <div className="mt-4 flex items-end justify-between gap-4">
@@ -130,11 +141,8 @@ export function TrackCard({
 
       {t.goalThreshold && (
         <div className="mt-4">
-          {t.learn ? (
-            <LearnBox learn={t.learn} />
-          ) : (
-            <GoalProgress threshold={t.goalThreshold} runLength={runLength} progress={t.goalProgress} reached={t.status === "goal_reached"} topics={t.topics} coverage={coverageOf(t)} />
-          )}
+          <TrackProgress track={t} nextExam={t.readyExam} />
+          {stands && !t.learn?.weak && <p className="mt-3 text-sm text-ink-muted">{stands}</p>}
         </div>
       )}
 
@@ -149,22 +157,28 @@ export function TrackCard({
         </p>
       )}
 
-      {(start || practise || testPrep || lessons || basicsDone) && (
+      {actions && (
         <div className="mt-5 flex flex-col gap-2.5 border-t border-line pt-4">
           {testPrep && <TestPrepButton trackId={t.id} trackName={t.name ?? ""} label={testPrepButtonLabel(t.testPrepState)} className="h-12 px-5" />}
-          {lessons && <LearnLink trackId={t.id} trackName={t.name ?? ""} learn={t.learn!} from="tracks" className="h-12 px-5" />}
-          {basicsDone && <StartNormalButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} />}
+          {lessons && <LearnLink trackId={t.id} trackName={t.name ?? ""} learn={t.learn!} from="tracks" planFirst={t.extras.planFirst} className="h-12 px-5" />}
+          {basicsDone && <SwitchToFastButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} />}
           {start && t.readyExam?.pieceId && <PieceButton pieceId={t.readyExam.pieceId} from="tracks" className="h-12 px-5" ariaLabel={`The missing piece: ${t.name}`} />}
           {start && t.readyExam && !t.readyExam.pieceId && (
-            <ExamLink href={`/exam/${t.readyExam.id}`} className="btn-primary h-12 px-5" aria-label={`${examButtonLabel(t.readyExam)} in ${t.name}`}>
+            <StartExam trackId={t.id} examId={t.readyExam.id} planFirst={t.extras.planFirst} from="tracks" className={t.extras.doneToday ? "link flex min-h-touch items-center justify-center font-semibold" : "btn-primary h-12 px-5"} label={`${examButtonLabel(t.readyExam)}${t.extras.doneToday ? " now" : ""} in ${t.name}`}>
               {examButtonLabel(t.readyExam)}
-            </ExamLink>
+              {t.extras.doneToday && " now"}
+            </StartExam>
           )}
+          <MissedLink trackId={t.id} trackName={t.name ?? ""} count={missed} button={reached} className={reached ? "h-12 px-5" : ""} />
           <PractiseButton trackId={t.id} trackName={t.name ?? ""} deck={deck} from="tracks" className="h-12 px-5" />
         </div>
       )}
 
-      <div className={`flex flex-wrap items-center gap-x-4 gap-y-0 ${start || practise || testPrep || lessons || basicsDone ? "mt-3" : "mt-5 border-t border-line pt-4"}`}>
+      <div className={actions ? "mt-3" : "mt-5 border-t border-line pt-4"}>
+        {t.extras.switchable ? <TypePicker trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} type={t.extras.type} topics={t.topics.filter((x) => !x.revisionOnly).length} childName={childName} /> : <TypeTag type={t.extras.type} />}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-0">
         {t.status === "goal_reached" ? (
           <>
             {t.sampleKey ? (
@@ -194,8 +208,6 @@ export function TrackCard({
               </Link>
             )}
             {t.status === "active" && childName && t.learn?.step === "lessons" && <UnlockExamButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} childName={childName} />}
-            {t.status === "active" && t.learn && !basicsDone && <TaughtButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} basicsDone={t.learn.step === "basics_done"} weak={t.learn.weak} />}
-            {canLearnFirst(t) && <LearnFirstButton trackId={t.id} studentId={t.studentId} trackName={t.name ?? ""} childName={childName} />}
             {t.status === "active" && (
               <form action={pauseTrack.bind(null, t.id, t.studentId)}>
                 <button className="link min-h-touch font-semibold no-underline hover:underline" aria-label={`Pause ${t.name}`}>
@@ -223,8 +235,8 @@ export function TrackCard({
 /** To the deck (fc-6). */
 function FlashcardsLink({ id, name }: { id: string; name: string | null }) {
   return (
-    <Link href={`/tracks/${id}/flashcards`} className="link flex min-h-touch items-center font-semibold" aria-label={`Flashcards in ${name}`}>
-      Flashcards
+    <Link href={`/tracks/${id}/flashcards`} className="link flex min-h-touch items-center font-semibold" aria-label={`See all flashcards in ${name}`}>
+      See all flashcards
     </Link>
   );
 }

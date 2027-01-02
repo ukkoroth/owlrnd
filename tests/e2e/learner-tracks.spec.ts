@@ -90,6 +90,7 @@ test("M9 done-when (1): sign up For me → choose your exam → build a track fr
       await expect(page.getByRole("link", { name: /Start exam 1/ })).toBeVisible({ timeout: 1000 });
     }).toPass({ timeout: 20_000 });
     await page.getByRole("link", { name: /Start exam 1/ }).click();
+    await page.getByRole("button", { name: "Start", exact: true }).click(); // "Your plan", before a track's first exam
     await expect(page.locator('[data-question="0"]')).toBeVisible();
   } finally {
     await deleteLearnerByEmail(email);

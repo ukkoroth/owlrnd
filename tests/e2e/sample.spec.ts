@@ -32,6 +32,7 @@ test("a new self-managed learner tries the sample track, sits its first exam at 
     await expect(page.getByRole("heading", { name: "Welcome, Farhan" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "The Solar System" })).toBeVisible();
     await page.getByRole("link", { name: /Start exam 1: The Solar System/ }).click();
+    await page.getByRole("button", { name: "Start", exact: true }).click(); // "Your plan", before a track's first exam
     await expect(page.getByRole("heading", { name: /The Solar System/ })).toBeVisible();
     await answerAll(page);
 

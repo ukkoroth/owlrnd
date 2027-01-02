@@ -1,9 +1,8 @@
 import "server-only";
-import { canLearnFirst } from "@/domain/learnFirst";
 import { languageOf } from "@/domain/subjectStyle";
 import type { Scene } from "@/domain/visualScene";
 import { examGate, pieceGatesFor } from "./missingPieces";
-import { dueRecallFor } from "./learnRecall";
+import { trackExtras, type TrackExtras } from "./trackExtras";
 import { learnGate, learnInfoFor, type LearnInfo } from "./learnFirst";
 import { and, asc, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { rules } from "@/config/rules";
@@ -43,16 +42,16 @@ export type StudentTrack = {
   weakTopics: number;
   /** Learn first (owner, 2026-12-30), while it is on. While its lessons wait to be read, `exam` is null. */
   learn: LearnInfo | null;
-  /** Facts missed in its lessons' recall that come back today (owner, 2027-01-02). */
-  recallDue: number;
+  /** Track type, expected score and what the card offers (owner, 2027-01-02). */
+  extras: TrackExtras;
+  /** When the goal was reached. */
+  goalReachedAt: Date | null;
   /** The track's colour (domain/trackColors.ts). */
   colorIndex: number;
   /** The next exam is being written in the background (a running track with no exam waiting, not failed). */
   preparing: boolean;
   /** While preparing: why the writing is postponed (e.g. the AI allowance is used up), or null. */
   hold: ExamHold | null;
-  /** "Teach me this first" can be asked for: a running track that hasn't been through it. */
-  canLearnFirst: boolean;
   /** The next exam to take (ready) or to continue (in progress). overallNumber is set once it has started. */
   exam: {
     id: string;
@@ -100,7 +99,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
   const gates = await pieceGatesFor(studentId, ids);
   const prepStates = await testPrepStates(ids);
   const learning = await learnInfoFor(ids);
-  const recallDue = await dueRecallFor(ids);
+  const extras = await trackExtras(studentId, rows, learning, strengths);
   const exs = await db
     .select({
       id: exams.id,
@@ -154,8 +153,8 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
       weakTopics: ts.filter((x) => x.strength === "needs_work").length,
       colorIndex: t.colorIndex,
       learn,
-      recallDue: recallDue.get(t.id) ?? 0,
-      canLearnFirst: canLearnFirst(t),
+      extras: extras.get(t.id)!,
+      goalReachedAt: t.goalReachedAt,
       preparing: t.status === "active" && !open && !lessonsFirst && t.nextExam !== "failed",
       hold: t.nextExamHold,
       exam: open
@@ -234,7 +233,8 @@ export async function getStudentDashboard(studentId: string) {
   const list = await getStudentTracks(studentId);
   const recent = await recentExams(studentId);
   const today = todayIn(student!.timeZone);
-  const suggestions = suggestExams(list, today);
+  // A Learner Track done for today has its own card, and takes no suggestion's place (owner, 2027-01-02).
+  const suggestions = suggestExams(list.filter((t) => !t.extras.doneToday), today);
   const [{ completed } = { completed: 0 }] = await db
     .select({ completed: sql<number>`count(*)::int` })
     .from(exams)

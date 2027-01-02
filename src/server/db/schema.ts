@@ -1,5 +1,6 @@
 import type { RecheckSituation } from "@/domain/recheck";
 import type { FactState, RecallFact } from "@/domain/recall";
+import type { TrackType } from "@/domain/trackType";
 import type { LearnFocus, LearnState, LessonState, TopicLesson } from "@/domain/learnFirst";
 import { sql } from "drizzle-orm";
 import { boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
@@ -338,6 +339,10 @@ export const tracks = pgTable(
     learnRound: integer("learn_round").notNull().default(0),
     /** The track's last exam number when the lessons were ended by hand; null when they weren't. */
     learnStoppedAt: integer("learn_stopped_at"),
+    /** Fast Track, Learner Track or Fast + Learner Track (owner, 2027-01-02; domain/trackType.ts). */
+    trackType: text("track_type").$type<TrackType>().notNull().default("fast"),
+    /** When "Your plan" was seen and Start pressed; the screen shows once per track, before anything is started. */
+    planSeenAt: timestamp("plan_seen_at", { withTimezone: true }),
   },
   (t) => [index("tracks_student_idx").on(t.studentId, t.status)],
 );

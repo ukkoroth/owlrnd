@@ -197,7 +197,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
     const keyOf = (id: string) => keyed.find((t) => t.id === id)!.key;
     const active = keyed.filter((t) => !t.revisionOnly);
     let plan = learn
-      ? learnExamPlan(learn.fresh.map(keyOf), learn.earlier.map((e, i) => ({ ...e, key: keyOf(learn.earlierIds[i]!) })), learn.bridge)
+      ? learnExamPlan(learn.fresh.map(keyOf), learn.earlier.map((e, i) => ({ ...e, key: keyOf(learn.earlierIds[i]!) })), learn.bridge, learn.total)
       : gentle
         ? learnExamPlan(active.filter((t) => gentle.fresh.includes(t.id)).map((t) => t.key), active.filter((t) => !gentle.fresh.includes(t.id)).map((t) => ({ key: t.key, ...next.standing.get(t.id)! })), true)
         : next.plan;
@@ -305,11 +305,11 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
     await db.transaction(async (tx) => {
       // Learn first may have been switched on or off meanwhile: this paper is then the wrong kind, so write another. And
       // never a second open exam, when two jobs wrote one at the same time.
-      const [still] = await tx.select({ state: tracks.learnState, part: tracks.learnPart, round: tracks.learnRound, focus: tracks.learnFocus }).from(tracks).where(eq(tracks.id, trackId)).for("update");
+      const [still] = await tx.select({ state: tracks.learnState, part: tracks.learnPart, round: tracks.learnRound, focus: tracks.learnFocus, type: tracks.trackType }).from(tracks).where(eq(tracks.id, trackId)).for("update");
       if (!still) return;
       const [already] = await tx.select({ id: exams.id }).from(exams).where(and(eq(exams.trackId, trackId), isNull(exams.testPrepId), inArray(exams.status, ["ready", "in_progress"]))).limit(1);
       if (already) return;
-      if (still.state !== track.learnState || still.part !== track.learnPart || still.round !== track.learnRound || !still.focus !== !track.learnFocus) {
+      if (still.state !== track.learnState || still.part !== track.learnPart || still.round !== track.learnRound || !still.focus !== !track.learnFocus || (learn && still.type !== track.trackType)) {
         await enqueue("write_exam", { trackId }, { tx });
         return;
       }

@@ -5,6 +5,7 @@ import { Breadcrumb } from "@/components/Breadcrumb";
 import { TrackHistory } from "@/components/tracks/TrackHistory";
 import { requireShell } from "@/server/auth/current";
 import { topicStrengths } from "@/server/progress";
+import { trackExtras } from "@/server/trackExtras";
 import { examHistory } from "@/server/trackUpdates";
 
 export const metadata: Metadata = { title: "Exam history · owlrnd" };
@@ -17,12 +18,14 @@ export default async function LearnerExamHistoryPage({ params }: { params: Promi
   const { trackId } = await params;
   const h = await examHistory(actor, trackId);
   if (!h) notFound();
-  const strengths = (await topicStrengths(student.id, [trackId])).get(trackId) ?? [];
+  const byTrack = await topicStrengths(student.id, [trackId]);
+  const strengths = byTrack.get(trackId) ?? [];
+  const learning = await learnInfoFor([trackId]);
 
   return (
     <>
       <Breadcrumb items={[{ label: "Tracks", href: "/tracks" }, { label: h.track.name ?? "" }]} />
-      <TrackHistory audience={{ kind: "learner" }} studentId={student.id} track={h.track} exams={h.exams} strengths={strengths} timeZone={student.timeZone} learn={(await learnInfoFor([trackId])).get(trackId)} />
+      <TrackHistory audience={{ kind: "learner" }} studentId={student.id} track={h.track} exams={h.exams} strengths={strengths} timeZone={student.timeZone} learn={learning.get(trackId) ?? null} extras={(await trackExtras(student.id, [h.track], learning, byTrack)).get(trackId)!} />
     </>
   );
 }

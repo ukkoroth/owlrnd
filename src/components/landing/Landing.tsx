@@ -43,7 +43,7 @@ const FLASHCARD_POINTS = [
 
 /** Features since 0.3, in one line each. */
 const MORE = [
-  ["Learn first", "Not been taught the chapter yet? Short lessons teach the key ideas, with an easier exam after each part."],
+  ["Three ways to start", "Taught already? Only exams. Not taught yet? Short lessons and exams, a little each day, or in one sitting when the test is tomorrow."],
   ["Written answers", `Every ${rules.checkpoint.every}th exam can be a checkpoint: ${rules.checkpoint.written} longer answers, typed or photographed from paper, marked point by point.`],
   ["Test prep", "The day before the real test: short rounds on what you missed most, a mock test, and one page of things to remember."],
   ["The missing piece", "When the same mistake keeps coming back, owlrnd finds the idea behind it and teaches that before the next exam."],

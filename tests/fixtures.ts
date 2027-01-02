@@ -180,8 +180,8 @@ export async function createTrackWithExam(
         : { type: "short", prompt: `Question ${i + 1}: name the law that links V, I and R.`, expected: "Ohm's law" },
     );
   const { rows: tr } = await pool.query(
-    `insert into tracks (student_id, name, status, test_date, test_label, goal_threshold, goal_run_length, next_exam, activated_at, color_index)
-     values ($1, $2, $3, $4, 'unit test', $5, $6, 'ready', now(), (select count(*) % 8 from tracks where student_id = $1)) returning id`,
+    `insert into tracks (student_id, name, status, test_date, test_label, goal_threshold, goal_run_length, next_exam, activated_at, plan_seen_at, color_index)
+     values ($1, $2, $3, $4, 'unit test', $5, $6, 'ready', now(), now(), (select count(*) % 8 from tracks where student_id = $1)) returning id`,
     [studentId, opts.name ?? "Physics: Current electricity", opts.status ?? "active", opts.testDate ?? null, opts.goal?.threshold ?? 8, opts.goal?.runLength ?? 3],
   );
   const trackId = tr[0].id as string;
@@ -305,7 +305,7 @@ export async function createMissingPiece(studentId: string, trackId: string, opt
 
 /** Turns a track into one that is learning (Learn first), with part 1's lessons written: one per topic, in order. */
 export async function giveLessons(trackId: string, lessons: { lesson: { checks: unknown[] }; scene?: unknown }[]) {
-  await pool.query(`update tracks set learn_state = 'learning', learn_part = 1 where id = $1`, [trackId]);
+  await pool.query(`update tracks set learn_state = 'learning', track_type = 'learner', learn_part = 1 where id = $1`, [trackId]);
   const { rows } = await pool.query(`update topics set learn_part = 1 where track_id = $1 returning id, position`, [trackId]);
   for (const t of rows as { id: string; position: number }[]) {
     const l = lessons[t.position]!;
@@ -352,4 +352,14 @@ export async function giveWrongExams(trackId: string, n: number) {
       await pool.query(`insert into topic_results (student_id, topic_id, exam_id, question_id, correct, answered_at) values ($1, $2, $3, $4, false, now() - interval '1 day')`, [tps[0].student_id, t.id, ex[0].id, q[0].id]);
     }
   }
+}
+
+/** Puts a track at the start of its plan, or on another type, on the learner's today. */
+export async function setTrack(trackId: string, set: { planSeen?: boolean; type?: "fast" | "learner" | "fast_learner"; testToday?: boolean; state?: "taught"; status?: "goal_reached"; progress?: number }) {
+  if (set.planSeen !== undefined) await pool.query(`update tracks set plan_seen_at = $2 where id = $1`, [trackId, set.planSeen ? new Date() : null]);
+  if (set.type) await pool.query(`update tracks set track_type = $2 where id = $1`, [trackId, set.type]);
+  if (set.state) await pool.query(`update tracks set learn_state = $2 where id = $1`, [trackId, set.state]);
+  if (set.progress !== undefined) await pool.query(`update tracks set goal_progress = $2 where id = $1`, [trackId, set.progress]);
+  if (set.status) await pool.query(`update tracks set status = $2, goal_reached_at = now() where id = $1`, [trackId, set.status]);
+  if (set.testToday) await pool.query(`update tracks k set test_date = (now() at time zone s.time_zone)::date from students s where s.id = k.student_id and k.id = $1`, [trackId]);
 }

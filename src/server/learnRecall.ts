@@ -4,7 +4,7 @@ import { rules } from "@/config/rules";
 import { holderRef } from "@/domain/accounts";
 import { formatClass } from "@/domain/identity";
 import type { Actor } from "@/domain/permissions";
-import { answerDue, answerInRound, dueNow, factsLeft, newFactState, nextInRound, type FactState, type RecallFact } from "@/domain/recall";
+import { answerDue, answerInRound, dueNow, factsLeft, newFactState, type DueMode, nextInRound, type FactState, type RecallFact } from "@/domain/recall";
 import { exactLanguageMatch, exactMatch } from "@/domain/scoring";
 import { subjectStyleOf, type SubjectStyle } from "@/domain/subjectStyle";
 import { todayIn } from "@/domain/tracks";
@@ -51,9 +51,9 @@ export function roundView(rows: Named[]): RecallView | null {
 }
 
 /** What was missed on earlier days and comes back today. */
-export function dueView(rows: Named[], today: string): RecallView {
+export function dueView(rows: Named[], today: string, mode: DueMode = {}): RecallView {
   const all = refs(rows);
-  const due = dueNow(flat(rows), today);
+  const due = dueNow(flat(rows), today, mode);
   return { left: due.length, total: due.length, next: due.length ? ask(all[due[0]!]!, true) : null };
 }
 
@@ -65,26 +65,42 @@ const lessonRows = (trackId: string, tx: Pick<typeof db, "select"> = db): Promis
     .where(eq(topicLessons.trackId, trackId))
     .orderBy(asc(topicLessons.round), asc(topics.position));
 
+/**
+ * What comes back on a track, and how much of it. On a Fast + Learner Track (owner, 2027-01-02) a miss comes back at the
+ * start of the next part, so those of the part being taught are left out; on the day of the test, and once the track is
+ * finished, everything missed so far is offered.
+ */
+type DueTrack = Pick<Track, "trackType" | "status" | "testDate" | "learnState" | "learnFocus" | "learnPart" | "learnRound">;
+const dueMode = (t: DueTrack, today: string): DueMode => (t.trackType === "fast_learner" ? { quick: true, everything: t.testDate === today || t.status === "goal_reached" } : {});
+function comesBack<T extends { round: number; part: number | null }>(t: DueTrack, rows: T[]): T[] {
+  if (t.trackType !== "fast_learner" || t.learnState !== "learning") return rows;
+  return rows.filter((r) => (t.learnFocus ? r.round !== t.learnRound : r.round > 0 || r.part !== t.learnPart));
+}
+
 /** Per track: how many facts come back today. Tracks with none are left out. */
 export async function dueRecallFor(trackIds: string[]): Promise<Map<string, number>> {
   if (!trackIds.length) return new Map();
   const rows = await db
-    .select({ trackId: topicLessons.trackId, recall: topicLessons.recall, recallState: topicLessons.recallState, timeZone: students.timeZone })
+    .select({ trackId: topicLessons.trackId, recall: topicLessons.recall, recallState: topicLessons.recallState, timeZone: students.timeZone, round: topicLessons.round, part: topics.learnPart, track: tracks })
     .from(topicLessons)
+    .innerJoin(topics, eq(topics.id, topicLessons.topicId))
     .innerJoin(tracks, eq(tracks.id, topicLessons.trackId))
     .innerJoin(students, eq(students.id, tracks.studentId))
     .where(and(inArray(topicLessons.trackId, trackIds), isNotNull(topicLessons.recallState)));
   const out = new Map<string, number>();
   for (const id of new Set(rows.map((r) => r.trackId))) {
     const mine = rows.filter((r) => r.trackId === id);
-    const n = dueNow(mine.flatMap(statesOf), todayIn(mine[0]!.timeZone)).length;
+    const { track, timeZone } = mine[0]!;
+    const today = todayIn(timeZone);
+    const n = dueNow(comesBack(track, mine).flatMap(statesOf), today, dueMode(track, today)).length;
     if (n) out.set(id, n);
   }
   return out;
 }
 
-export async function dueViewOf(trackId: string, timeZone: string): Promise<RecallView> {
-  return dueView(await lessonRows(trackId), todayIn(timeZone));
+export async function dueViewOf(track: Track, timeZone: string): Promise<RecallView> {
+  const today = todayIn(timeZone);
+  return dueView(comesBack(track, await lessonRows(track.id)), today, dueMode(track, today));
 }
 
 // ── Answering ──────────────────────────────────────────────────────────────
@@ -109,12 +125,12 @@ async function markFact(track: Track, fact: RecallFact, given: string, style: Su
 }
 
 /** The question asked now in a mode, from the rows as they stand; null when `lessonId`/`index` isn't it. */
-function askedNow(mode: RecallMode, rows: Awaited<ReturnType<typeof lessonRows>>, lessonId: string, index: number, today: string) {
+function askedNow(track: Track, mode: RecallMode, rows: Awaited<ReturnType<typeof lessonRows>>, lessonId: string, index: number, today: string) {
   const row = rows.find((r) => r.id === lessonId);
   if (!row) return { row: null, group: [], view: null, current: false };
-  const group = mode === "due" ? rows : rows.filter((r) => r.round === row.round && (row.round > 0 || r.part === row.part));
+  const group = mode === "due" ? comesBack(track, rows) : rows.filter((r) => r.round === row.round && (row.round > 0 || r.part === row.part));
   if (mode === "sort") return { row, group, view: null, current: index === 0 && !!row.recall?.length && !row.doneAt && !statesOf(row)[0]!.sort };
-  const view = mode === "due" ? dueView(group, today) : group.every((r) => r.doneAt) ? roundView(group) : null;
+  const view = mode === "due" ? dueView(group, today, dueMode(track, today)) : group.every((r) => r.doneAt) ? roundView(group) : null;
   return { row, group, view, current: view?.next?.lessonId === lessonId && view.next.index === index };
 }
 
@@ -125,7 +141,7 @@ export async function answerRecall(actor: Actor, trackId: string, mode: RecallMo
   const { track } = own;
   const [s] = await db.select({ timeZone: students.timeZone }).from(students).where(eq(students.id, track.studentId));
   const today = todayIn(s!.timeZone);
-  const before = askedNow(mode, await lessonRows(trackId), lessonId, index, today);
+  const before = askedNow(track, mode, await lessonRows(trackId), lessonId, index, today);
   if (!before.row) return { ok: false, stale: false };
   if (!before.current) return { ok: false, stale: true, view: before.view };
   const fact = before.row.recall![index]!;
@@ -139,19 +155,19 @@ export async function answerRecall(actor: Actor, trackId: string, mode: RecallMo
   return db.transaction(async (tx) => {
     // One answer at a time per track, so two tabs can't both answer the same question.
     await tx.select({ id: tracks.id }).from(tracks).where(eq(tracks.id, trackId)).for("update");
-    const now = askedNow(mode, await lessonRows(trackId, tx), lessonId, index, today);
+    const now = askedNow(track, mode, await lessonRows(trackId, tx), lessonId, index, today);
     if (!now.row || !now.current) return { ok: false as const, stale: true as const, view: now.view };
     const states = flat(now.group);
     const at = refs(now.group).findIndex((r) => r.row.id === lessonId && r.index === index);
     const next =
       mode === "round"
-        ? answerInRound(states, at, marked.correct, today)
+        ? answerInRound(states, at, marked.correct, today, track.trackType === "fast_learner")
         : states.map((x, i) => (i !== at ? x : mode === "due" ? answerDue(x, marked.correct, today) : { ...x, sort: marked.correct ? ("right" as const) : ("missed" as const) }));
     const offset = refs(now.group).findIndex((r) => r.row.id === lessonId);
     const mine = next.slice(offset, offset + now.row.recall!.length);
     await tx.update(topicLessons).set({ recallState: mine }).where(eq(topicLessons.id, lessonId));
     const after = now.group.map((r) => (r.id === lessonId ? { ...r, recallState: mine } : r));
-    return { ok: true as const, ...marked, answer: fact.answer, view: mode === "due" ? dueView(after, today) : mode === "round" ? roundView(after) : null };
+    return { ok: true as const, ...marked, answer: fact.answer, view: mode === "due" ? dueView(after, today, dueMode(track, today)) : mode === "round" ? roundView(after) : null };
   });
 }
 

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { PageHeader } from "@/components/PageHeader";
 import { TrackChat } from "@/components/TrackChat";
+import { todayIn } from "@/domain/tracks";
 import { requireShell } from "@/server/auth/current";
 import { getDraftChat, listTracks } from "@/server/tracks";
 
@@ -30,6 +31,7 @@ export default async function LearnerNewTrackPage() {
         isFirst={isFirst}
         initialMessages={chat.messages}
         initialPreview={chat.preview}
+        today={todayIn(student.timeZone)}
       />
     </div>
   );

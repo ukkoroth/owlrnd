@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { requireActor, requirePractice } from "@/server/auth/current";
+import { isTrackType, type TrackType } from "@/domain/trackType";
+import { switchMessage, type SwitchMessage } from "@/domain/trackSwitch";
 import * as learn from "@/server/learnFirst";
 import { answerRecall, type RecallMode, type RecallReply } from "@/server/learnRecall";
 import { moveLearnVisit, startLearnVisit } from "@/server/learnTime";
@@ -37,24 +39,25 @@ function refresh(studentId: string, trackId: string) {
   revalidatePath(`/students/${studentId}/tracks/${trackId}`);
 }
 
-/** What "Teach me this first" would do now, for its panel. */
-export async function getLearnChoice(trackId: string): Promise<learn.LearnChoiceView | null> {
+/** What switching the track's type would do, before anything changes (owner, 2027-01-02). `childName`: a parent is asking. */
+export async function askSwitch(trackId: string, to: TrackType, childName?: string): Promise<SwitchMessage | null> {
   const { actor } = await requireActor();
-  return learn.getLearnChoice(actor, trackId);
+  if (!isTrackType(to)) return null;
+  const view = await learn.getSwitchView(actor, trackId, to);
+  return view && switchMessage(view, childName);
 }
 
-export async function startLearnFirst(trackId: string, studentId: string, whole = false): Promise<boolean> {
+export async function switchTrack(trackId: string, studentId: string, to: TrackType, whole = false): Promise<boolean> {
   const { actor } = await requireActor();
-  const ok = await learn.startLearnFirst(actor, trackId, whole === true);
+  const ok = isTrackType(to) && (await learn.switchTrackType(actor, trackId, to, whole === true));
   refresh(studentId, trackId);
   return ok;
 }
 
-export async function taughtInClass(trackId: string, studentId: string): Promise<boolean> {
-  const { actor } = await requireActor();
-  const ok = await learn.taughtInClass(actor, trackId);
-  refresh(studentId, trackId);
-  return ok;
+/** Start on "Your plan". */
+export async function startPlan(trackId: string): Promise<void> {
+  const { actor } = await requirePractice();
+  await learn.planSeen(actor, trackId);
 }
 
 export async function unlockLearnExam(trackId: string, studentId: string): Promise<boolean> {

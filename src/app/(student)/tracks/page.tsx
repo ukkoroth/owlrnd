@@ -1,13 +1,17 @@
-import { LearnFirstButton, StartNormalButton, TaughtButton } from "@/components/learn/LearnActions";
-import { LearnBox, LearnLink } from "@/components/learn/LearnBox";
+import { ExpectedScore } from "@/components/tracks/ExpectedScore";
+import { MissedLink } from "@/components/tracks/MissedLink";
+import { StartExam } from "@/components/tracks/StartExam";
+import { linesOf, TrackProgress } from "@/components/tracks/TrackProgress";
+import { SwitchToFastButton, TypePicker } from "@/components/tracks/TypePicker";
+import { StateTag, TypeTag } from "@/components/tracks/TypeTag";
+import { LearnLink } from "@/components/learn/LearnBox";
 import { PieceButton, PieceNote } from "@/components/missingPiece/PieceButton";
 import type { Metadata } from "next";
 import { examButtonLabel } from "@/domain/endGame";
 import Link from "next/link";
-import { ExamLink } from "@/components/exam/ExamLink";
 import { PageHeader } from "@/components/PageHeader";
 import { coverageOf } from "@/domain/goals";
-import { GoalProgress, NeedsWork, ScoreBars, StrengthLegend, TopicStrength } from "@/components/TrackBars";
+import { NeedsWork, ScoreBars, StrengthLegend, TopicStrength } from "@/components/TrackBars";
 import { formatTestDate } from "@/domain/tracks";
 import { TracksOverview } from "@/components/tracks/TracksOverview";
 import { requireShell } from "@/server/auth/current";
@@ -34,6 +38,8 @@ const statusLine = (t: StudentTrack) => {
   const test = t.testDate ? ` · ${t.testLabel ?? "test"} on ${formatTestDate(t.testDate)}` : "";
   return (t.exam ? (t.exam.status === "in_progress" ? "Exam in progress" : "Next exam ready") : "Next exam being prepared") + test;
 };
+
+const openExam = (t: StudentTrack) => t.exam && { ...t.exam, started: t.exam.status === "in_progress" };
 
 // 4.1a. A self-managed learner practises and manages here (sm-4.1a); a child whose parent manages their tracks
 // sees them read-only.
@@ -88,7 +94,13 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                       </>
                     )}
                     <p className={`text-sm ${t.status === "goal_reached" ? "font-semibold text-brand" : "text-ink-muted"} ${t.testPrepReady ? "pr-16" : ""}`}>{statusLine(t)}</p>
+                    {(t.extras.doneToday || t.extras.examToday || (t.status === "goal_reached" && t.extras.type === "fast_learner")) && (
+                      <p className="my-1">
+                        {t.extras.doneToday ? <StateTag tone="good">Done for today</StateTag> : t.extras.examToday ? <StateTag tone="note">Exam today</StateTag> : <StateTag tone="good">Ready</StateTag>}
+                      </p>
+                    )}
                     <h2 className={`text-[21px] leading-snug ${t.testPrepReady ? "pr-16" : ""}`}>{t.name}</h2>
+                    <ExpectedScore score={t.extras.expected} trackName={t.name} className="mt-3" />
                     <div className="mb-4 mt-3 flex items-end justify-between gap-3">
                       <ScoreBars scores={t.scores} />
                       {t.examsTaken > 0 ? (
@@ -105,11 +117,8 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                       <NeedsWork topics={t.topics} />
                     </div>
                     <div className="mt-4">
-                      {t.learn ? (
-                        <LearnBox learn={t.learn} />
-                      ) : (
-                        <GoalProgress threshold={t.goalThreshold} runLength={t.goalRunLength} progress={t.goalProgress} reached={t.status === "goal_reached"} topics={t.topics} coverage={coverageOf(t)} />
-                      )}
+                      <TrackProgress track={t} nextExam={openExam(t)} />
+                      {t.status === "active" && t.extras.type === "fast_learner" && !t.learn?.weak && linesOf(t, openExam(t)) && <p className="mt-3 text-sm text-ink-muted">{linesOf(t, openExam(t))!.line}</p>}
                     </div>
                     {t.testPrepReady && <ReadyLine ready={t.testPrepReady} timeZone={student.timeZone} className="mt-4" />}
                     <DeckLine deck={decks.get(t.id)} timeZone={student.timeZone} reached={t.status === "goal_reached"} />
@@ -122,29 +131,30 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                           <TestPrepButton trackId={t.id} trackName={t.name} className="h-12 px-5" />
                         </>
                       ) : t.learn?.step === "lessons" ? (
-                        <LearnLink trackId={t.id} trackName={t.name} learn={t.learn} from="tracks" className="h-12 px-5" />
+                        <LearnLink trackId={t.id} trackName={t.name} learn={t.learn} from="tracks" planFirst={t.extras.planFirst} className="h-12 px-5" />
                       ) : t.learn?.step === "basics_done" ? (
-                        <StartNormalButton trackId={t.id} studentId={student.id} trackName={t.name} />
+                        <SwitchToFastButton trackId={t.id} studentId={student.id} trackName={t.name} />
                       ) : t.piece ? (
                         <>
                           <PieceNote note={t.piece.note} />
                           <PieceButton pieceId={t.piece.pieceId} from="tracks" ariaLabel={`The missing piece: ${t.name}`} />
                         </>
                       ) : t.exam ? (
-                        <ExamLink href={`/exam/${t.exam.id}`} className="btn-primary">
-                          {examButtonLabel({ number: t.exam.number, started: t.exam.status === "in_progress", endGame: t.exam.endGame, checkpoint: t.exam.checkpoint })}
-                        </ExamLink>
+                        <StartExam trackId={t.id} examId={t.exam.id} planFirst={t.extras.planFirst} from="tracks" className={t.extras.doneToday ? "link flex min-h-touch items-center justify-center font-semibold" : "btn-primary h-12 px-5"}>
+                          {examButtonLabel(openExam(t)!)}
+                          {t.extras.doneToday && " now"}
+                        </StartExam>
                       ) : (
                         <Preparing label={t.learn?.step === "writing" ? "Your lessons are being prepared…" : `${t.examsTaken === 0 ? "Your first exam" : `Exam ${t.examsTaken + 1}`} is being prepared…`} note="Usually ready within a minute. This page updates by itself." hold={t.hold} viewer="child" />
                       )}
+                      {t.status !== "paused" && t.learn?.step !== "lessons" && <MissedLink trackId={t.id} trackName={t.name} count={t.extras.recallDue} button={t.status === "goal_reached"} className={t.status === "goal_reached" ? "h-12 px-5" : ""} />}
                       <PractiseButton trackId={t.id} trackName={t.name} deck={decks.get(t.id)} from="tracks" className="h-12 px-5" />
+                      {t.extras.switchable ? <TypePicker trackId={t.id} studentId={student.id} trackName={t.name} type={t.extras.type} topics={t.topics.filter((x) => !x.revisionOnly).length} /> : <span className="flex"><TypeTag type={t.extras.type} /></span>}
                       {(decks.get(t.id)?.total ?? 0) > 0 && (
-                        <Link href={`/tracks/${t.id}/flashcards`} className="link flex min-h-touch items-center self-start font-semibold" aria-label={`Flashcards in ${t.name}`}>
-                          Flashcards
+                        <Link href={`/tracks/${t.id}/flashcards`} className="link flex min-h-touch items-center self-start font-semibold" aria-label={`See all flashcards in ${t.name}`}>
+                          See all flashcards
                         </Link>
                       )}
-                      {t.status === "active" && t.learn && t.learn.step !== "basics_done" && <TaughtButton trackId={t.id} studentId={student.id} trackName={t.name} basicsDone={false} weak={t.learn.weak} />}
-                      {t.canLearnFirst && <LearnFirstButton trackId={t.id} studentId={student.id} trackName={t.name} />}
                     </div>
                   </li>
                 ))}

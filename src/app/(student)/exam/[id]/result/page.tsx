@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { LearnFirstButton, StartNormalButton } from "@/components/learn/LearnActions";
+import { ExpectedScore } from "@/components/tracks/ExpectedScore";
+import { SwitchToFastButton } from "@/components/tracks/TypePicker";
 import { learnerWords } from "@/domain/trackView";
 import { requireShell } from "@/server/auth/current";
 import { getPaper } from "@/server/exams";
@@ -78,6 +79,8 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         </div>
         <p className="max-w-[640px] pt-3 text-[18px] leading-relaxed">{summary(r.strengths, r.needsWork)}</p>
       </div>
+
+      <ExpectedScore score={r.expected} trackName={r.track.name} className="card mt-6 max-w-[520px]" />
 
       {r.points.length > 0 && (
         <section className="card mt-6 grid gap-6 md:grid-cols-[160px_1fr]" aria-label="Points earned">
@@ -173,10 +176,9 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
             </p>
             {r.learn?.step === "basics_done" && r.track.status === "active" && (
               <div className="mt-4 flex flex-col items-start gap-2">
-                <StartNormalButton trackId={r.track.id} studentId={student.id} trackName={r.track.name} toToday />
+                <SwitchToFastButton trackId={r.track.id} studentId={student.id} trackName={r.track.name} toToday />
               </div>
             )}
-            {r.nextWeak && <LearnFirstButton trackId={r.track.id} studentId={student.id} trackName={r.track.name} label="Teach me the next topics" />}
           </>
         )}
         <div className="mt-6 flex flex-wrap items-center gap-4">

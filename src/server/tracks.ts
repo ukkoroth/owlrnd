@@ -1,6 +1,8 @@
 import "server-only";
 import { pieceGatesFor } from "./missingPieces";
 import { beginLearning, learnInfoFor, type LearnInfo } from "./learnFirst";
+import { trackExtras, type TrackExtras } from "./trackExtras";
+import type { TrackType } from "@/domain/trackType";
 import { and, asc, count, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import { rules } from "@/config/rules";
 import { formatClass } from "@/domain/identity";
@@ -206,10 +208,10 @@ export async function discardDraft(actor: Actor, studentId: string) {
  * Writes the agreed fields and topics, activates the track and starts writing its first exam.
  */
 /** `studentName` null: a self-managed learner's own track, so the confirmation speaks to them ("your"). */
-export async function createTrack(input: { trackId: string; studentName: string | null; isFirst: boolean; preview: StoredPreview; learnFirst?: boolean }) {
+export async function createTrack(input: { trackId: string; studentName: string | null; isFirst: boolean; preview: StoredPreview; trackType?: TrackType }) {
   const p = input.preview;
   if (!canCreateTrack(p)) throw new Error("createTrack: preview is incomplete");
-  const learnFirst = !!input.learnFirst && rules.learnFirst.enabled;
+  const type: TrackType = rules.learnFirst.enabled ? (input.trackType ?? "fast") : "fast";
   await db.transaction(async (tx) => {
     await tx
       .update(tracks)
@@ -243,11 +245,11 @@ export async function createTrack(input: { trackId: string; studentName: string 
       text: (() => {
         const n = input.studentName;
         const which = input.isFirst ? (n ? `${n}'s first track` : "your first track") : n ? `a new track for ${n}` : "a new track";
-        return `Done. "${p.name}" is ${which}, with the goal ${goalLabel(p.goal!, rules.goal.newTrackCoverage)}. ${learnFirst ? `It starts with the basics: I'm writing the first short lessons now; they` : "I'm writing the first exam now; it"} will be on ${n ? `${n}'s` : "your"} dashboard in a minute or two.`;
+        return `Done. "${p.name}" is ${which}, with the goal ${goalLabel(p.goal!, rules.goal.newTrackCoverage)}. ${type !== "fast" ? `It starts with lessons: I'm writing the first short ones now; they` : "I'm writing the first exam now; it"} will be on ${n ? `${n}'s` : "your"} dashboard in a minute or two.`;
       })(),
     });
     // Learn first (owner, 2026-12-30): not taught in class yet, so lessons come before the first exam.
-    if (learnFirst) await beginLearning(input.trackId, tx);
+    if (type !== "fast") await beginLearning(input.trackId, tx, type);
     else await enqueue("write_exam", { trackId: input.trackId }, { tx });
   });
   // 0.3: the starter flashcard deck, written in the background too.
@@ -302,7 +304,7 @@ export async function createSampleTrack(actor: Actor, studentId: string, key: st
 }
 
 /** "Create track" (2f). Any complete preview can go live: a name, topics and a goal (rules §2, owner 2026-11-16). */
-export async function createTrackFromDraft(actor: Actor, studentId: string, opts: { learnFirst?: boolean } = {}) {
+export async function createTrackFromDraft(actor: Actor, studentId: string, opts: { trackType?: TrackType } = {}) {
   const own = await authorizeLearner(actor, "manageTracks", studentId);
   if (!own) return { ok: false as const, error: "Student not found." };
   const { student } = own;
@@ -314,7 +316,7 @@ export async function createTrackFromDraft(actor: Actor, studentId: string, opts
     .select({ n: count() })
     .from(tracks)
     .where(and(eq(tracks.studentId, studentId), ne(tracks.status, "draft")));
-  await createTrack({ trackId: draft.id, studentName: student.type === "self_managed" ? null : student.name, isFirst: n === 0, preview, learnFirst: opts.learnFirst });
+  await createTrack({ trackId: draft.id, studentName: student.type === "self_managed" ? null : student.name, isFirst: n === 0, preview, trackType: opts.trackType });
   return { ok: true as const, trackId: draft.id };
 }
 
@@ -338,7 +340,7 @@ export type TrackSummary = Track & {
   examsTaken: number;
   examReady: boolean;
   /** The exam waiting to be taken (ready, or started and left), for the learner's "Start exam N" (sm-4.1a). */
-  readyExam: { id: string; number: number; started: boolean; endGame: boolean; pieceId: string | null } | null;
+  readyExam: { id: string; number: number; started: boolean; endGame: boolean; checkpoint: boolean; pieceId: string | null } | null;
   /** When the learner started the track's first exam, for the card's day count; null before any exam is started. */
   firstExamAt: Date | null;
   /** A mock test reached the goal (owner, 2026-12-10): the card shows "Ready for your test" with the mark. */
@@ -347,6 +349,8 @@ export type TrackSummary = Track & {
   testPrepState: TestPrepState | null;
   /** Learn first (owner, 2026-12-30), while it is on. */
   learn: LearnInfo | null;
+  /** Track type, expected score and what the card offers (owner, 2027-01-02). */
+  extras: TrackExtras;
 };
 
 const lessonsWait = (l: LearnInfo | undefined) => l?.step === "lessons" || l?.step === "basics_done";
@@ -361,14 +365,16 @@ export async function listTracks(actor: Actor, studentId: string): Promise<Track
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
   const tps = await db.select().from(topics).where(inArray(topics.trackId, ids)).orderBy(asc(topics.position));
-  const ex = await db.select({ id: exams.id, number: exams.number, trackId: exams.trackId, status: exams.status, startedAt: exams.startedAt, endGame: exams.endGame }).from(exams).where(and(inArray(exams.trackId, ids), isNull(exams.testPrepId)));
+  const ex = await db.select({ id: exams.id, number: exams.number, trackId: exams.trackId, status: exams.status, startedAt: exams.startedAt, endGame: exams.endGame, checkpoint: exams.checkpoint }).from(exams).where(and(inArray(exams.trackId, ids), isNull(exams.testPrepId)));
   const strengths = await topicStrengths(studentId, ids);
   const scores = await recentScores(ids);
   const gates = await pieceGatesFor(studentId, ids);
   const prepStates = await testPrepStates(ids);
   const learning = await learnInfoFor(ids);
+  const extras = await trackExtras(studentId, rows, learning, strengths);
   return rows.map((t) => ({
     ...t,
+    extras: extras.get(t.id)!,
     testPrepState: prepStates.get(t.id) ?? null,
     testPrepReady: prepStates.get(t.id)?.ready ?? null,
     topicNames: tps.filter((x) => x.trackId === t.id).map((x) => x.name),
@@ -381,7 +387,7 @@ export async function listTracks(actor: Actor, studentId: string): Promise<Track
     readyExam: (() => {
       if (lessonsWait(learning.get(t.id))) return null;
       const open = ex.find((e) => e.trackId === t.id && (e.status === "ready" || e.status === "in_progress"));
-      return open ? { id: open.id, number: open.number, started: open.status === "in_progress", endGame: open.endGame, pieceId: open.status === "ready" ? (gates.get(t.id)?.pieceId ?? null) : null } : null;
+      return open ? { id: open.id, number: open.number, started: open.status === "in_progress", endGame: open.endGame, checkpoint: open.checkpoint, pieceId: open.status === "ready" ? (gates.get(t.id)?.pieceId ?? null) : null } : null;
     })(),
     firstExamAt: ex
       .filter((e) => e.trackId === t.id && e.startedAt)

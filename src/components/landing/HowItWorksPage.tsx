@@ -251,8 +251,9 @@ function LearnFirst() {
     <section id="learn-first" className="scroll-mt-4 px-6 py-20">
       <div className="mx-auto flex max-w-[1180px] flex-col gap-9">
         <SectionIntro eyebrow="Learn first" title="Not taught in class yet? Start here.">
-          An exam on a chapter nobody has explained only shows that nobody has explained it. Learn first teaches the key ideas
-          quickly, from the student&apos;s own textbook, before the first question is asked.
+          An exam on a chapter nobody has explained only shows that nobody has explained it. Learner Track teaches the
+          key ideas from the student&apos;s own textbook before the first question is asked, a little each day. Test tomorrow?
+          Fast + Learner Track does it in one sitting. Both end with the same exams as Fast Track, for chapters already taught.
         </SectionIntro>
         <Shot shot={SHOTS.lesson} />
         <Points items={LESSON_POINTS} />

@@ -2,6 +2,7 @@ import "server-only";
 import { rules } from "@/config/rules";
 import { learnGoalStatus } from "@/domain/learnFirst";
 import { learnInfoFor } from "./learnFirst";
+import { expectedScores } from "./trackExtras";
 import { languageOf } from "@/domain/subjectStyle";
 import type { Scene } from "@/domain/visualScene";
 import { coverageMet, coverageOf } from "@/domain/goals";
@@ -89,18 +90,23 @@ export async function getResult(studentId: string, examId: string) {
     nextFocus =
       learn.weak
         ? learn.practising
-          ? `${learn.goodToday ? "Today's good exam is done. Take the next one tomorrow, to see what has stayed. " : "One more exam on these topics comes next, mostly typed answers. "}Normal exams come back after ${threshold} / 10 or more on ${need} different days, with half the typed answers right, and every topic right once (${learnGoalStatus(learn)}).`
+          ? `${learn.goodToday ? "Today's good exam is done. Take the next one tomorrow, to see what has stayed. " : "One more exam on these topics comes next, mostly typed answers. "}Fast Track exams come back after ${threshold} / 10 or more on ${need} different days, with half the typed answers right, and every topic right once (${learnGoalStatus(learn)}).`
           : `Short lessons come next, on ${learn.topics.map((t) => t.name).join(", ")}, then an exam on them.`
         : learn.step === "basics_done"
-        ? "You've got the basics of this chapter. Normal exams come next: start them now, or wait until class has covered it. The button is on Today too."
+        ? "You've got the basics of this chapter. Fast Track exams come next: switch now, or wait until class has covered it. The button is on Today too."
         : learn.practising
           ? `You've been through every part. ${learn.goodToday ? "Today's good exam is done. Take the next one tomorrow, to see what has stayed. " : "An exam on the whole chapter comes next, mostly typed answers. "}Basics are done with ${threshold} / 10 or more on ${need} different days, with half the typed answers right, and every topic right once (${learnGoalStatus(learn)}).`
-          : `Part ${learn.part} of ${learn.parts} comes next: ${learn.topics.map((t) => t.name).join(", ")}. Short lessons first, then an easier exam.`;
+          : `Part ${learn.part} of ${learn.parts} comes next: ${learn.topics.map((t) => t.name).join(", ")}. Short lessons first, then ${learn.quick ? "a short" : "an easier"} exam.`;
   }
   // The exam that ended a round on weak topics (owner, 2026-12-31): normal exams return, or the next topics can be taught.
   const roundDone = !learn && exam.learnRound > 0 && exam.learnRound === track.learnRound && !track.learnFocus && track.status === "active" && !(await db.select({ id: exams.id }).from(exams).where(and(eq(exams.trackId, track.id), eq(exams.status, "marked"), gt(exams.number, exam.number))).limit(1)).length;
   const nextWeak = roundDone && strengths.some((t) => !t.revisionOnly && t.strength === "needs_work");
-  if (roundDone) nextFocus = `You've got these topics right. Normal exams are back by themselves.${nextWeak ? " Or carry on with lessons on your next weakest topics." : ""}`;
+  if (roundDone) nextFocus = `${track.trackType === "fast_learner" ? "You've had lessons on these topics." : "You've got these topics right."} Fast Track exams go on by themselves.${nextWeak ? " For lessons on your next weakest topics, pick Learner Track on Tracks." : ""}`;
+  // The last part of a Fast + Learner Track: its exams go on as Fast Track's (owner, 2027-01-02).
+  const allTaught = track.trackType === "fast_learner" && !learn && !roundDone && exam.learnPart !== null && !exam.learnRound && track.status === "active";
+  if (allTaught) nextFocus = "You've been through every part. Only exams from here, mostly on your weak topics.";
+  const expected = exam.testPrepId ? null : ((await expectedScores(studentId, [track.id])).get(track.id) ?? null);
+  const latest = !(await db.select({ id: exams.id }).from(exams).where(and(eq(exams.trackId, track.id), eq(exams.status, "marked"), gt(exams.number, exam.number))).limit(1)).length;
   const strongCount = strengths.filter((t) => t.strength === "strong").length;
 
   return {
@@ -116,7 +122,8 @@ export async function getResult(studentId: string, examId: string) {
     nextFocus,
     learn,
     roundDone,
-    nextWeak,
+    /** How the track stands after this exam; only on the latest one, since it is today's estimate. */
+    expected: latest ? expected : null,
     goalReached: goalReachedNow,
     strongCount,
     topicCount: strengths.length,

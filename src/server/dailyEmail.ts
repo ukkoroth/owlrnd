@@ -124,8 +124,8 @@ function stageChange(from: Stage, to: Stage, e: ExamRow): string {
   if (to === "mock_test") return `Moved to the mock test at ${at}`;
   if (to === "learning") return `Started learning the basics at ${at}`;
   if (to === "weak_topics") return `Started lessons on weak topics at ${at}`;
-  if (from === "weak_topics") return `Weak topics taught: normal exams from ${at}`;
-  if (from === "learning") return `Basics taught: normal exams from ${at}`;
+  if (from === "weak_topics") return `Weak topics taught: Fast Track exams from ${at}`;
+  if (from === "learning") return `Basics taught: Fast Track exams from ${at}`;
   if (to === "end_game") return `Moved to the end-game at ${at}`;
   return `Back to ${STAGE_NAMES[to].toLowerCase()} at ${at}`;
 }

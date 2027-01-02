@@ -87,11 +87,11 @@ export function LearnPart({ view, back, from, dueOnly = false }: { view: LearnVi
       <main className="mx-auto max-w-[860px] px-4 pb-16 pt-9 md:px-6">
         {phase === "due" && (
           <section aria-labelledby="due-h">
-            <Kicker>From earlier days</Kicker>
+            <Kicker>{view.quick ? "From memory" : "From earlier days"}</Kicker>
             <h1 id="due-h" className="mb-2 mt-1.5 text-[23px] leading-tight md:text-[28px]">
               First, what you missed before
             </h1>
-            <p className="text-lg leading-relaxed">Answer from memory. What you get right comes back later, after a longer gap.</p>
+            <p className="text-lg leading-relaxed">{view.quick ? "Answer from memory. A miss comes back until you get it right." : "Answer from memory. What you get right comes back later, after a longer gap."}</p>
             <Recall trackId={view.trackId} mode="due" start={{ view: view.due }} moved={moved} lang={view.language?.code} onDone={leaveDue} />
             {!dueOnly && (
               <button type="button" className="link mt-4 min-h-touch font-semibold" onClick={() => setDueDone(true)}>
@@ -248,7 +248,7 @@ export function LearnPart({ view, back, from, dueOnly = false }: { view: LearnVi
               <div className="mt-6">
                 {view.exam ? (
                   <>
-                    <p className="mb-3 text-lg">{view.weak ? "Now an exam on these topics, mostly typed answers." : "Now an easier exam on what you've learned."} It doesn&apos;t need to be perfect: {rules.learnFirst.goal.threshold} out of 10 is a good start.</p>
+                    <p className="mb-3 text-lg">{view.weak ? "Now an exam on these topics, mostly typed answers." : view.quick ? "Now a short exam on what you've learned." : "Now an easier exam on what you've learned."} It doesn&apos;t need to be perfect: {rules.learnFirst.goal.threshold} out of 10 is a good start.</p>
                     <ExamLink href={`/exam/${view.exam.id}`} className="btn-primary h-[52px] px-6">
                       Start exam {view.exam.number}
                     </ExamLink>

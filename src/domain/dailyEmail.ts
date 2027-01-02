@@ -80,7 +80,7 @@ export type StageInput = {
   /** The latest test prep of a track that reached its goal, if any (server/testPrep.testPrepStates). */
   testPrep: TestPrepState | null;
   /** Learn first (owner, 2026-12-30), while it is on. */
-  learn?: (LearnGoal & { state: "learning" | "basics_done"; /** A round on weak topics (owner, 2026-12-31). */ weak?: boolean }) | null;
+  learn?: (LearnGoal & { state: "learning" | "basics_done"; /** A round on weak topics (owner, 2026-12-31). */ weak?: boolean; /** A Fast + Learner Track (owner, 2027-01-02): exams follow the last part by themselves. */ quick?: boolean; part?: number; parts?: number }) | null;
 };
 
 /** A topic is done when strong, or mastered on a mastery track (rules §9e). */
@@ -126,16 +126,20 @@ export function nextStage(input: StageInput, stage: Stage, learnerName: string, 
     case "learning":
     case "weak_topics": {
       const g = input.learn!;
+      if (g.quick) {
+        const left = Math.max(1, (g.parts ?? 1) - (g.part ?? 1) + 1);
+        return { name: "Fast Track exams", needs: `after ${plural(left, "more part")} of lessons.` };
+      }
       const { exams, threshold } = rules.learnFirst.goal;
       const parts: string[] = [];
       const more = Math.max(0, exams - g.goodExams);
       const toLearn = Math.max(0, g.topicsTotal - g.topicsRight);
       if (more) parts.push(`${more === 1 ? "an exam on one more day scores" : `exams on ${more} different days score`} ${threshold} or more, with half the typed answers right`);
       if (toLearn) parts.push(`${plural(toLearn, "more topic")} ${toLearn === 1 ? "is" : "are"} answered right once`);
-      return { name: stage === "weak_topics" ? "Normal exams" : STAGE_NAMES.basics_done, needs: parts.length ? `when ${parts.join(" and ")}.` : "with the next exam." };
+      return { name: stage === "weak_topics" ? "Fast Track exams" : STAGE_NAMES.basics_done, needs: parts.length ? `when ${parts.join(" and ")}.` : "with the next exam." };
     }
     case "basics_done":
-      return { name: STAGE_NAMES.building_up, needs: 'when you are ready, or once class has covered it: press "Start normal exams" on the track.' };
+      return { name: STAGE_NAMES.building_up, needs: 'when you are ready, or once class has covered it: press "Switch to Fast Track" on the track.' };
     case "building_up": {
       const endGameOn = rules.exam.endGame.enabled && input.coverage !== "off";
       if (!endGameOn || left === 0) return toGoal();

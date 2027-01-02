@@ -37,10 +37,11 @@ test("M4 done-when: a student starts a suggested exam, answers, gets the blank w
     // The student's first day (3f) suggests Exam 1.
     await signInFully(page, student.username, student.password, parent.email, /\/today$/);
     await expect(page.getByRole("heading", { name: `Welcome, ${student.name}` })).toBeVisible();
-    await expect(page.getByText("Exam 1")).toBeVisible();
+    await expect(page.getByText("Exam 1 in this track")).toBeVisible();
     // The activity charts show from the first day (owner, 2026-11-18), empty until the first exam.
     await expect(page.getByText("0 exams in the last 26 weeks")).toBeVisible();
     await page.getByRole("link", { name: /Start exam 1/ }).click();
+    await page.getByRole("button", { name: "Start", exact: true }).click(); // "Your plan", before a track's first exam
     await expect(page).toHaveURL(/\/exam\//);
     await expect(page.getByRole("heading", { name: /Physics: Ohm's law/ })).toBeVisible();
 

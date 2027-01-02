@@ -5,9 +5,9 @@ import { Fragment, useEffect, useState, useTransition } from "react";
 import { createTrack, sendTurn, startOver } from "@/app/_actions/tracks";
 import { rules } from "@/config/rules";
 import { canCreateTrack, formatTestDate, goalLabel, missingForTrack, type StoredPreview } from "@/domain/tracks";
+import { isTrackType, suggestedType, timeOf, TRACK_TYPE, TRACK_TYPES, typeIsFor, type TrackType } from "@/domain/trackType";
 import { tracksHref, trackWords, type TrackAudience } from "@/domain/trackView";
 import type { ChatMessage } from "@/server/tracks";
-import { InfoTip } from "./InfoTip";
 import { ChatThread, MobileActionBar, SIDE_CARD, SIDE_CARD_BODY, SIDE_CARD_FOOT } from "./chat/ChatThread";
 
 type Props = {
@@ -19,9 +19,11 @@ type Props = {
   isFirst: boolean;
   initialMessages: ChatMessage[];
   initialPreview: StoredPreview;
+  /** Today where the learner is, for "test today or tomorrow". */
+  today: string;
 };
 
-/** The starters that also choose "Not yet" (owner, 2026-12-30). */
+/** The starters that also choose a track with lessons (owner, 2026-12-30). */
 const NOT_TAUGHT = ["A chapter not taught in class yet", "A chapter I haven't learned yet"];
 
 const PARENT_STARTERS = [
@@ -40,7 +42,7 @@ const LEARNER_STARTERS = [
 ] as const;
 
 /** The track chat (2e start, 2f agreed): messages on the left, the track preview on the right. */
-export function TrackChat({ studentId, audience, firstName, isFirst: isFirstProp, initialMessages, initialPreview }: Props) {
+export function TrackChat({ studentId, audience, firstName, isFirst: isFirstProp, initialMessages, initialPreview, today }: Props) {
   const words = trackWords(audience);
   // Fixed at first render: once this track is created the student has a track, but this chat was still the first.
   const [isFirst] = useState(isFirstProp);
@@ -48,23 +50,25 @@ export function TrackChat({ studentId, audience, firstName, isFirst: isFirstProp
   const [preview, setPreview] = useState(initialPreview);
   const [createdTrackId, setCreatedTrackId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Learn first (owner, 2026-12-30): not taught in class yet, so short lessons come before the exams.
-  const [learnFirst, setLearnFirstState] = useState(false);
-  // Kept for this tab, as the chat is kept through a reload: the choice must not go back to "Yes" unnoticed.
-  const choiceKey = `owlrnd-learn-first-${studentId}`;
+  // The track type (owner, 2027-01-02): the one picked, or, until one is, what the test date and a "not learned yet" starter suggest.
+  const [choice, setChoiceState] = useState<TrackType | "untaught" | null>(null);
+  // Kept for this tab, as the chat is kept through a reload: the choice must not change unnoticed.
+  const choiceKey = `owlrnd-track-type-${studentId}`;
   useEffect(() => {
-    if (sessionStorage.getItem(choiceKey) === "1") setLearnFirstState(true);
+    const kept = sessionStorage.getItem(choiceKey);
+    if (kept === "untaught" || isTrackType(kept)) setChoiceState(kept);
   }, [choiceKey]);
-  const setLearnFirst = (v: boolean) => {
-    setLearnFirstState(v);
-    if (v) sessionStorage.setItem(choiceKey, "1");
+  const setChoice = (v: TrackType | "untaught" | null) => {
+    setChoiceState(v);
+    if (v) sessionStorage.setItem(choiceKey, v);
     else sessionStorage.removeItem(choiceKey);
   };
+  const type = isTrackType(choice) ? choice : suggestedType(preview.testDate, today, choice === "untaught");
   const [creating, startCreating] = useTransition();
 
   const create = () =>
     startCreating(async () => {
-      const res = await createTrack(studentId, learnFirst);
+      const res = await createTrack(studentId, type);
       if (res.ok) {
         setMessages(res.messages);
         setPreview(res.preview);
@@ -98,7 +102,7 @@ export function TrackChat({ studentId, audience, firstName, isFirst: isFirstProp
           </>
         }
         starters={audience.kind === "parent" ? PARENT_STARTERS : LEARNER_STARTERS}
-        onStarter={(label) => setLearnFirst(NOT_TAUGHT.includes(label))}
+        onStarter={(label) => setChoice(NOT_TAUGHT.includes(label) ? "untaught" : null)}
         placeholder="Describe the track: a subject, a chapter, a test date"
         messages={messages}
         closed={!!createdTrackId}
@@ -122,8 +126,8 @@ export function TrackChat({ studentId, audience, firstName, isFirst: isFirstProp
         hasDraft={messages.length > 0}
         files={messages.reduce((n, m) => n + m.attachments.length, 0)}
         onCreate={create}
-        learnFirst={learnFirst}
-        onLearnFirst={setLearnFirst}
+        type={type}
+        onType={setChoice}
       />
     </div>
   );
@@ -140,21 +144,22 @@ function PreviewPanel(props: {
   /** Files attached in the chat so far. */
   files: number;
   onCreate: () => void;
-  learnFirst: boolean;
-  onLearnFirst: (v: boolean) => void;
+  type: TrackType;
+  onType: (v: TrackType | null) => void;
 }) {
   const { preview: p, ready, created } = props;
   const [discarding, startDiscard] = useTransition();
   const parent = props.audience.kind === "parent";
+  const childName = props.audience.kind === "parent" ? props.audience.studentName : undefined;
   const missing: string[] = props.hasDraft && !created ? missingForTrack(p) : [];
   const { threshold, exams } = rules.learnFirst.goal;
   const goal = p.goal ? goalLabel(p.goal, rules.goal.newTrackCoverage) : null;
   const facts: { label: string; value: string | null; missing?: boolean }[] = [
     { label: parent ? "Test date" : "Exam date", value: p.testDate ? formatTestDate(p.testDate) : null },
+    // On a Learner Track, both stages (owner, 2026-12-30).
+    { label: "Goal", value: goal && props.type === "learner" ? `First the basics: ${threshold} / 10 on ${exams} days. Then ${goal}` : goal, missing: missing.includes("Goal") },
     { label: "Material", value: props.files ? `${props.files} ${props.files === 1 ? "file" : "files"}` : null },
     { label: "Each exam", value: `Up to ${rules.exam.maxQuestions} questions` },
-    // With lessons first, both stages (owner, 2026-12-30).
-    { label: "Goal", value: goal && props.learnFirst ? `First the basics: ${threshold} / 10 on ${exams} days. Then ${goal}` : goal, missing: missing.includes("Goal") },
   ];
   return (
     <aside aria-label="New track preview" className={SIDE_CARD}>
@@ -166,6 +171,33 @@ function PreviewPanel(props: {
       </div>
       {!props.hasDraft && <p className="mb-2 shrink-0 text-sm text-ink-muted">Fills in as you chat.</p>}
       <div className={SIDE_CARD_BODY}>
+        {/* First, so it shows without scrolling even in a short window; Create track stays below (owner, 2026-11-16). */}
+        {rules.learnFirst.enabled && !created && (
+          <div className="mb-4 border-b border-line pb-4" role="radiogroup" aria-labelledby="type-q">
+            <h3 id="type-q" className="text-sm">
+              {childName ? `How should ${childName} start?` : "How do you want to start?"}
+            </h3>
+            {TRACK_TYPES.map((t) => {
+              const on = props.type === t;
+              const time = timeOf(t, p.topics.length);
+              return (
+                <label key={t} className={`mt-2 flex min-h-touch cursor-pointer items-center gap-2 rounded border-2 px-2.5 py-2 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand ${on ? "border-brand bg-page" : "border-line-input"}`}>
+                  <span aria-hidden="true" className="w-9 shrink-0 whitespace-nowrap text-center text-[15px] tracking-[-2px]">
+                    {TRACK_TYPE[t].icon}
+                  </span>
+                  <span className="min-w-0 flex-1 text-[13px] leading-snug">
+                    <strong className="text-[15px]">{TRACK_TYPE[t].name}</strong> <span className="whitespace-nowrap text-ink-muted">· {TRACK_TYPE[t].kind}</span>
+                    <span className="block">
+                      {typeIsFor(t, childName)}
+                      {time && ` (${time})`}
+                    </span>
+                  </span>
+                  <input type="radio" name="trackType" checked={on} onChange={() => props.onType(t)} className="h-[18px] w-[18px] shrink-0 accent-brand" />
+                </label>
+              );
+            })}
+          </div>
+        )}
         {/* Owner, 2026-12-11: questions come only from the uploaded pages, so say when some seem to be missing. */}
         {p.materialWarning && !created && (
           <div role="note" className="mb-3 border-l-[3px] border-note-line bg-note-fill px-3 py-2 text-[13px] leading-snug text-note-text">
@@ -207,31 +239,6 @@ function PreviewPanel(props: {
         </Link>
       ) : (
         <>
-          {rules.learnFirst.enabled && (
-            <div className="relative mt-3 border-t border-line pt-3" role="radiogroup" aria-labelledby="taught-q">
-              <div className="mb-1.5 flex items-center">
-                <h3 id="taught-q" className="text-sm">
-                  {parent ? "Has this been taught in class?" : "Have you been taught this already?"}
-                </h3>
-                <InfoTip label="What Yes and Not yet mean">
-                  <span className="block">
-                    <strong>Yes:</strong> exams from the start.
-                  </span>
-                  <span className="mt-1 block">
-                    <strong>Not yet:</strong> short lessons, then easier exams.
-                  </span>
-                </InfoTip>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {([[false, "Yes"], [true, "Not yet"]] as const).map(([value, label]) => (
-                  <label key={label} className={`flex min-h-touch cursor-pointer items-center gap-2.5 rounded border-2 px-3 text-[15px] font-semibold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand ${props.learnFirst === value ? "border-brand bg-page" : "border-line-input"}`}>
-                    <input type="radio" name="learnFirst" checked={props.learnFirst === value} onChange={() => props.onLearnFirst(value)} className="h-[18px] w-[18px] shrink-0 accent-brand" />
-                    {label}
-                  </label>
-                ))}
-              </div>
-            </div>
-          )}
           <button type="button" className="btn-primary mt-4 w-full" disabled={!ready || props.creating} onClick={props.onCreate}>
             {props.creating ? "Creating…" : "Create track"}
           </button>
@@ -250,7 +257,7 @@ function PreviewPanel(props: {
                 onClick={() =>
                   startDiscard(async () => {
                     await startOver(props.studentId);
-                    props.onLearnFirst(false);
+                    props.onType(null);
                     window.location.reload();
                   })
                 }

@@ -68,8 +68,8 @@ describe("end-game papers (rules §4, owner 2026-12-02)", () => {
   it("labels the button", () => {
     expect(examButtonLabel({ number: 7, started: false, endGame: false })).toBe("Start exam 7");
     expect(examButtonLabel({ number: 7, started: true, endGame: false })).toBe("Continue exam 7");
-    expect(examButtonLabel({ number: 7, started: false, endGame: false }, false)).toBe("Start");
+    expect(examButtonLabel({ number: 7, started: false, endGame: false, checkpoint: true })).toBe("Start checkpoint");
     expect(examButtonLabel({ number: 7, started: false, endGame: true })).toBe("Start end-game");
-    expect(examButtonLabel({ number: 7, started: true, endGame: true }, false)).toBe("Continue end-game");
+    expect(examButtonLabel({ number: 7, started: true, endGame: true })).toBe("Continue end-game");
   });
 });

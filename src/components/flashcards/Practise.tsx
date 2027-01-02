@@ -4,15 +4,15 @@ import type { DeckCount } from "@/server/flashcards";
 const plural = (n: number, fresh = false) => `${n} ${fresh ? "new " : ""}${n === 1 ? "flashcard" : "flashcards"}`;
 
 /**
- * "Practise · N flashcards" (fc-1, fc-5): opens a session on the track. With none due it says "N new flashcards" (a
+ * "Review N flashcards" (fc-1, fc-5): opens a session on the track. With none due it says "N new flashcards" (a
  * top-up is written first). Nothing when there is nothing to practise.
  */
 export function PractiseButton({ trackId, trackName, deck, from, className = "" }: { trackId: string; trackName: string; deck: DeckCount | undefined; from?: "tracks"; className?: string }) {
   if (!deck?.practise) return null;
   const label = plural(deck.practise, deck.due === 0);
   return (
-    <Link href={`/practise/${trackId}${from ? `?from=${from}` : ""}`} className={`btn-practise text-center leading-tight ${className}`} aria-label={`Practise ${label}: ${trackName}`}>
-      Practise · {label}
+    <Link href={`/practise/${trackId}${from ? `?from=${from}` : ""}`} className={`btn-practise text-center leading-tight ${className}`} aria-label={`Review ${label}: ${trackName}`}>
+      Review {label}
     </Link>
   );
 }

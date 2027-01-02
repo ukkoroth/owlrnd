@@ -115,7 +115,7 @@ export function tooManyRepeats(texts: string[], others: string[], label: string)
 export const PRACTISE_STATUSES: readonly string[] = ["active", "goal_reached"];
 
 /**
- * The number on "Practise · N flashcards" (fc-1, fc-5): the cards due now, up to a session; with none due, the
+ * The number on "Review N flashcards" (fc-1, fc-5): the cards due now, up to a session; with none due, the
  * top-up that will be written; null when there is nothing to practise and the deck is full, or while the starter
  * deck is still being written (owner, 2026-11-16: the first exam comes first, and a top-up then would duplicate it).
  */

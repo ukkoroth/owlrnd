@@ -1,4 +1,10 @@
-import { LearnLink, lessonsLine, partLine } from "@/components/learn/LearnBox";
+import { LearnLink, partLine } from "@/components/learn/LearnBox";
+import { ExpectedScore } from "@/components/tracks/ExpectedScore";
+import { MissedLink } from "@/components/tracks/MissedLink";
+import { StartExam } from "@/components/tracks/StartExam";
+import { linesOf } from "@/components/tracks/TrackProgress";
+import { SwitchToFastButton } from "@/components/tracks/TypePicker";
+import { StateTag, TypeTag } from "@/components/tracks/TypeTag";
 import { PieceButton, PieceNote } from "@/components/missingPiece/PieceButton";
 import { rules } from "@/config/rules";
 import type { Metadata } from "next";
@@ -15,7 +21,6 @@ import { coverageOf, trackCompletion } from "@/domain/goals";
 import { requireShell } from "@/server/auth/current";
 import { getStudentDashboard, recentExams, type RecentExam, type StudentTrack } from "@/server/exams";
 import { examScores, examSpans, examTopicLines, practiceTimes } from "@/server/results";
-import { StartNormalButton } from "@/components/learn/LearnActions";
 import { learnVisitsOf } from "@/server/learnTime";
 import { dailyLearningTime, dailyWritingTime, examWritingTime, formatDuration } from "@/domain/activity";
 import { todayIn } from "@/domain/tracks";
@@ -96,9 +101,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         ) : tab === "today" ? (
           <>
             <ComesBack tracks={dash.tracks} />
-            <Today studentId={student.id} learningToday={dailyLearningTime(await learnVisitsOf(student.id), tz).get(todayIn(tz)) ?? 0} suggestions={dash.suggestions} completed={dash.completed} tracks={dash.tracks} done={completedToday(dash.recent.map((r) => r.submittedAt), tz)} writingToday={dailyWritingTime(await examSpans(student.id), tz).get(todayIn(tz)) ?? 0} selfManaged={selfManaged} w={w} decks={decks} />
+            <Today today={todayIn(tz)} ready={dash.tracks.filter((t) => readyToday(t, tz))} studentId={student.id} learningToday={dailyLearningTime(await learnVisitsOf(student.id), tz).get(todayIn(tz)) ?? 0} suggestions={dash.suggestions} completed={dash.completed} tracks={dash.tracks} done={completedToday(dash.recent.map((r) => r.submittedAt), tz)} writingToday={dailyWritingTime(await examSpans(student.id), tz).get(todayIn(tz)) ?? 0} selfManaged={selfManaged} w={w} decks={decks} />
             {/* A track with test prep under way is a card above, until marked completed (owner, 2026-12-11). */}
-            <Completed tracks={dash.tracks.filter((t) => !testPrepOnToday(t.testPrepState))} decks={decks} />
+            <Completed tracks={dash.tracks.filter((t) => !testPrepOnToday(t.testPrepState) && !readyToday(t, tz))} decks={decks} />
             {dash.tracks.length > 0 && (
               <div className="mt-6">
                 <ActivityCharts times={await practiceTimes(student.id)} timeZone={tz} size="lg" flashcards={cardTimes} />
@@ -126,10 +131,26 @@ const examLine = (t: StudentTrack) =>
 /** "Exam 8 in this track", or "Exam 8 · checkpoint" (owner, 2026-12-12). */
 const examHeading = (t: StudentTrack) => (t.exam?.checkpoint ? `Exam ${t.exam.number} · checkpoint` : `Exam ${t.exam!.number} in this track`);
 
-/** The tag beside the track's on a checkpoint's card. */
-function CheckpointTag({ t }: { t: StudentTrack }) {
-  if (!t.exam?.checkpoint) return null;
-  return <span className="ml-2 inline-flex items-center rounded-full bg-brand/10 px-2.5 py-0.5 text-[13px] font-semibold text-brand">Checkpoint</span>;
+/** The next exam, as the card's words and steps take it. */
+const openExam = (t: StudentTrack) => t.exam && { ...t.exam, started: t.exam.status === "in_progress" };
+
+/** A Fast + Learner Track that is finished stays a card until its test is over, or for the day (owner, 2027-01-02). */
+const readyToday = (t: StudentTrack, tz: string) =>
+  t.extras.type === "fast_learner" && t.status === "goal_reached" && !testPrepOnToday(t.testPrepState) && ((!!t.testDate && t.testDate >= todayIn(tz)) || (!!t.goalReachedAt && todayIn(tz, t.goalReachedAt) === todayIn(tz)));
+
+/** The card's tags: the track, its type, and what stands out today. */
+function Tags({ t }: { t: StudentTrack }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <TrackTag name={t.name} colorIndex={t.colorIndex} />
+      <TypeTag type={t.extras.type} />
+      {t.exam?.checkpoint && <StateTag tone="note">Checkpoint</StateTag>}
+      {t.extras.doneToday && <StateTag tone="good">Done for today</StateTag>}
+      {t.status === "goal_reached" && <StateTag tone="good">Ready</StateTag>}
+      {t.extras.examToday && <StateTag tone="note">Exam today</StateTag>}
+      {t.learn?.step === "basics_done" && <StateTag tone="good">Basics done</StateTag>}
+    </div>
+  );
 }
 
 /** A pen: the checkpoint's button says the paper has written answers. */
@@ -149,12 +170,11 @@ function StartLink({ t, primary }: { t: StudentTrack; primary: boolean }) {
       </>
     );
   const exam = { number: t.exam!.number, started: t.exam!.status === "in_progress", endGame: t.exam!.endGame, checkpoint: t.exam!.checkpoint };
-  const label = examButtonLabel(exam, false);
   return (
-    <ExamLink href={`/exam/${t.exam!.id}`} className={`${primary ? "btn-primary" : "btn-outline border-brand text-brand"} h-[52px] w-full text-base`} aria-label={`${examButtonLabel(exam)}: ${t.name}`}>
+    <StartExam trackId={t.id} examId={t.exam!.id} planFirst={t.extras.planFirst} className={`${primary ? "btn-primary" : "btn-outline border-brand text-brand"} h-[52px] w-full text-base`} label={`${examButtonLabel(exam)}: ${t.name}`}>
       {exam.checkpoint && <PenIcon />}
-      {label}
-    </ExamLink>
+      {examButtonLabel(exam)}
+    </StartExam>
   );
 }
 
@@ -162,7 +182,7 @@ type Words = ReturnType<typeof learnerWords>;
 
 /** What was missed in a track's lessons and comes back today (owner, 2027-01-02). Tracks with lessons waiting start with it there. */
 function ComesBack({ tracks }: { tracks: StudentTrack[] }) {
-  const due = tracks.filter((t) => t.recallDue > 0 && t.status !== "paused" && t.learn?.step !== "lessons");
+  const due = tracks.filter((t) => t.extras.recallDue > 0 && t.status !== "paused" && t.learn?.step !== "lessons" && !t.extras.examToday && !(t.extras.type === "fast_learner" && t.status === "goal_reached"));
   if (!due.length) return null;
   return (
     <section aria-label="From earlier lessons" className="card mb-6">
@@ -170,12 +190,8 @@ function ComesBack({ tracks }: { tracks: StudentTrack[] }) {
       <ul className="mt-1">
         {due.map((t) => (
           <li key={t.id} className="flex flex-wrap items-center justify-between gap-x-4">
-            <span>
-              {t.recallDue} {t.recallDue === 1 ? "question" : "questions"} you missed before, in {t.name}
-            </span>
-            <Link href={`/learn/${t.id}?recall=1`} className="link flex min-h-touch items-center font-semibold" aria-label={`Answer them: ${t.name}`}>
-              Answer them
-            </Link>
+            <span>{t.name}</span>
+            <MissedLink trackId={t.id} trackName={t.name} count={t.extras.recallDue} />
           </li>
         ))}
       </ul>
@@ -192,12 +208,11 @@ function FirstDay({ suggestion: t, w, deck }: { suggestion: StudentTrack; w: Wor
           {w.firstTrackReady} Your first exam is ready: {t.exam?.questionCount ?? 10} questions, about 10 minutes.
         </p>
         <div className="mt-5">
-          <TrackTag name={t.name} colorIndex={t.colorIndex} />
-          <CheckpointTag t={t} />
+          <Tags t={t} />
         </div>
-        <p className="mt-3 text-sm text-ink-muted">{examHeading(t)}</p>
+        <p className="mt-3 text-sm text-ink-muted">{linesOf(t, openExam(t))?.line ?? examHeading(t)}</p>
         <h2 className="text-2xl">{t.name}</h2>
-        <p className="mt-1 text-ink-muted">{examLine(t)}</p>
+        <p className="mt-1 text-ink-muted">{linesOf(t, openExam(t))?.text ?? examLine(t)}</p>
         <div className="mt-5 flex max-w-[260px] flex-col gap-2.5">
           <StartLink t={t} primary />
           <PractiseButton trackId={t.id} trackName={t.name} deck={deck} className="h-[52px] w-full px-3 text-base" />
@@ -225,7 +240,12 @@ function Today({
   selfManaged,
   w,
   decks,
+  ready,
+  today,
 }: {
+  /** Finished Fast + Learner Tracks with a card still. */
+  ready: StudentTrack[];
+  today: string;
   decks: Map<string, DeckCount>;
   suggestions: StudentTrack[];
   /** Exams the learner has finished on owlrnd, all tracks. */
@@ -258,16 +278,20 @@ function Today({
   const preps = tracks.filter((t) => testPrepOnToday(t.testPrepState));
   // Learn first (owner, 2026-12-30): lessons to read before the next exam, always shown beside the suggestions.
   const lessons = tracks.filter((t) => t.status === "active" && t.learn?.step === "lessons");
-  // The basics done (owner, 2027-01-01): normal exams are one press away, not only on the tracks page.
+  // Learner Tracks with today's good exam behind them (owner, 2027-01-02): the next one is for tomorrow.
+  const doneToday = tracks.filter((t) => t.extras.doneToday);
+  // The basics done (owner, 2027-01-01): Fast Track exams are one press away, not only on the tracks page.
   const basics = tracks.filter((t) => t.status === "active" && t.learn?.step === "basics_done");
-  if (suggestions.length === 0 && preps.length === 0 && lessons.length === 0 && basics.length === 0) return <CaughtUp tracks={tracks} selfManaged={selfManaged} w={w} decks={decks} />;
+  if (suggestions.length === 0 && preps.length === 0 && lessons.length === 0 && basics.length === 0 && doneToday.length === 0 && ready.length === 0) return <CaughtUp tracks={tracks} selfManaged={selfManaged} w={w} decks={decks} />;
   // One list, the most recently active track first (owner, 2026-12-10); the first card gets the filled button.
   const cards = byLastActive([
     ...suggestions.map((t) => ({ kind: "exam" as const, t, lastActiveAt: t.lastActiveAt })),
     ...preps.map((t) => ({ kind: "prep" as const, t, lastActiveAt: t.lastActiveAt })),
     ...lessons.map((t) => ({ kind: "learn" as const, t, lastActiveAt: t.lastActiveAt })),
     ...basics.map((t) => ({ kind: "basics" as const, t, lastActiveAt: t.lastActiveAt })),
-    ...tracks.filter((t) => t.preparing).map((t) => ({ kind: "writing" as const, t, lastActiveAt: t.lastActiveAt })),
+    ...doneToday.map((t) => ({ kind: "done" as const, t, lastActiveAt: t.lastActiveAt })),
+    ...ready.map((t) => ({ kind: "ready" as const, t, lastActiveAt: t.lastActiveAt })),
+    ...tracks.filter((t) => t.preparing && !t.extras.doneToday).map((t) => ({ kind: "writing" as const, t, lastActiveAt: t.lastActiveAt })),
   ]);
   const first = cards.findIndex(
     (c) => c.kind === "exam" || c.kind === "learn" || c.kind === "basics" || (c.kind === "prep" && (c.t.testPrepPaper || (c.t.testPrepNext && !c.t.testPrepNext.failed) || c.t.testPrepState?.step === "full_marks")),
@@ -299,46 +323,76 @@ function Today({
           kind === "exam" ? (
             <li key={t.id} className="card relative flex flex-col overflow-hidden">
               <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
-              <div>
-                <TrackTag name={t.name} colorIndex={t.colorIndex} />
-                <CheckpointTag t={t} />
-              </div>
-              <p className="mt-4 text-sm text-ink-muted">{examHeading(t)}</p>
+              <Tags t={t} />
+              <p className="mt-4 text-sm text-ink-muted">{linesOf(t, openExam(t))?.line ?? examHeading(t)}</p>
               <h3 className="text-[21px] leading-snug">{t.name}</h3>
-              <p className="mb-5 mt-1 text-ink-muted">{examLine(t)}</p>
-              <div className="mt-auto flex flex-col gap-2.5">
+              <p className="mt-1 text-ink-muted">{linesOf(t, openExam(t))?.text ?? examLine(t)}</p>
+              <ExpectedScore score={t.extras.expected} trackName={t.name} className="mt-3.5" />
+              <div className="mt-auto flex flex-col gap-2.5 pt-5">
                 <StartLink t={t} primary={i === first} />
+                {t.extras.examToday && <MissedLink trackId={t.id} trackName={t.name} count={t.extras.recallDue} className="-my-1" />}
                 <PractiseButton trackId={t.id} trackName={t.name} deck={decks.get(t.id)} className="h-[52px] w-full px-3 text-base" />
               </div>
             </li>
           ) : kind === "learn" ? (
             <li key={`learn-${t.id}`} className="card relative flex flex-col overflow-hidden">
               <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
-              <div>
-                <TrackTag name={t.name} colorIndex={t.colorIndex} />
-                <span className="ml-2 inline-flex items-center rounded-full bg-brand/10 px-2.5 py-0.5 text-[13px] font-semibold text-brand">{t.learn!.weak ? "Weak topics" : "Learn first"}</span>
-              </div>
-              <p className="mt-4 text-sm text-ink-muted">{partLine(t.learn!)}</p>
+              <Tags t={t} />
+              <p className="mt-4 text-sm text-ink-muted">{linesOf(t, null)!.line}</p>
               <h3 className="text-[21px] leading-snug">{t.name}</h3>
-              <p className="mb-5 mt-1 text-ink-muted">{lessonsLine(t.learn!)}</p>
-              <div className="mt-auto flex flex-col gap-2.5">
-                <LearnLink trackId={t.id} trackName={t.name} learn={t.learn!} primary={i === first} className="h-[52px] w-full text-base" />
+              <p className="mt-1 text-ink-muted">{linesOf(t, null)!.text}</p>
+              <ExpectedScore score={t.extras.expected} trackName={t.name} className="mt-3.5" />
+              <div className="mt-auto flex flex-col gap-2.5 pt-5">
+                <LearnLink trackId={t.id} trackName={t.name} learn={t.learn!} planFirst={t.extras.planFirst} primary={i === first} className="h-[52px] w-full text-base" />
                 <PractiseButton trackId={t.id} trackName={t.name} deck={decks.get(t.id)} className="h-[52px] w-full px-3 text-base" />
               </div>
             </li>
           ) : kind === "basics" ? (
             <li key={`basics-${t.id}`} className="card relative flex flex-col overflow-hidden">
               <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
-              <div>
-                <TrackTag name={t.name} colorIndex={t.colorIndex} />
-                <span className="ml-2 inline-flex items-center rounded-full bg-brand/10 px-2.5 py-0.5 text-[13px] font-semibold text-brand">Basics done</span>
-              </div>
+              <Tags t={t} />
               <p className="mt-4 text-sm text-ink-muted">Every part learned</p>
               <h3 className="text-[21px] leading-snug">{t.name}</h3>
-              <p className="mb-5 mt-1 text-ink-muted">Normal exams come next. Start now, or wait until class has covered it.</p>
-              <div className="mt-auto flex flex-col gap-2.5">
-                <StartNormalButton trackId={t.id} studentId={studentId} trackName={t.name} primary={i === first} className="h-[52px] w-full text-base" />
+              <p className="mt-1 text-ink-muted">Fast Track exams come next. Switch now, or wait until class has covered it.</p>
+              <ExpectedScore score={t.extras.expected} trackName={t.name} className="mt-3.5" />
+              <div className="mt-auto flex flex-col gap-2.5 pt-5">
+                <SwitchToFastButton trackId={t.id} studentId={studentId} trackName={t.name} primary={i === first} className="h-[52px] w-full text-base" />
                 <PractiseButton trackId={t.id} trackName={t.name} deck={decks.get(t.id)} className="h-[52px] w-full px-3 text-base" />
+              </div>
+            </li>
+          ) : kind === "done" ? (
+            <li key={`done-${t.id}`} className="card relative flex flex-col overflow-hidden">
+              <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
+              <Tags t={t} />
+              <p className="mt-4 text-sm text-ink-muted">{linesOf(t, openExam(t))!.line}</p>
+              <h3 className="text-[21px] leading-snug">{t.name}</h3>
+              <p className="mt-1 text-ink-muted">Next exam tomorrow, to see what has stayed.</p>
+              <ExpectedScore score={t.extras.expected} trackName={t.name} className="mt-3.5" />
+              <div className="mt-auto flex flex-col gap-2.5 pt-5">
+                {t.exam && (
+                  <StartExam trackId={t.id} examId={t.exam.id} planFirst={false} className="link flex min-h-touch items-center justify-center font-semibold" label={`${examButtonLabel(openExam(t)!)} now: ${t.name}`}>
+                    {examButtonLabel(openExam(t)!)} now
+                  </StartExam>
+                )}
+                <PractiseButton trackId={t.id} trackName={t.name} deck={decks.get(t.id)} className="h-[52px] w-full px-3 text-base" />
+              </div>
+            </li>
+          ) : kind === "ready" ? (
+            <li key={`ready-${t.id}`} className="card relative flex flex-col overflow-hidden">
+              <TrackEdge colorIndex={t.colorIndex} completion={1} />
+              <Tags t={t} />
+              <p className="mt-4 text-sm text-ink-muted">
+                {t.goalRunLength} good {t.goalRunLength === 1 ? "exam" : "exams in a row"}
+              </p>
+              <h3 className="text-[21px] leading-snug">{t.name}</h3>
+              <p className="mt-1 text-ink-muted">{coverageOf(t) === "all_mastered" ? "Every topic mastered. " : ""}{t.testDate && t.testDate >= today ? "Take a break before your exam." : "Well done!"}</p>
+              <ExpectedScore score={t.extras.expected} trackName={t.name} className="mt-3.5" />
+              <div className="mt-auto flex flex-col gap-2.5 pt-5">
+                <MissedLink trackId={t.id} trackName={t.name} count={t.extras.recallDue} button className="h-[52px] w-full text-base" />
+                <PractiseButton trackId={t.id} trackName={t.name} deck={decks.get(t.id)} className="h-[52px] w-full px-3 text-base" />
+                <Link href={`/tracks/${t.id}/test-prep`} className="link flex min-h-touch items-center justify-center font-semibold" aria-label={`Test prep: ${t.name}`}>
+                  Test prep
+                </Link>
               </div>
             </li>
           ) : kind === "prep" ? (
@@ -346,11 +400,10 @@ function Today({
           ) : (
             <li key={t.id} className="card relative flex flex-col overflow-hidden border-dashed">
               <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
-              <div>
-                <TrackTag name={t.name} colorIndex={t.colorIndex} />
-              </div>
+              <Tags t={t} />
               <p className="mt-4 text-sm text-ink-muted">{t.learn?.step === "writing" ? partLine(t.learn) : `Exam ${t.examsTaken + 1} in this track`}</p>
               <h3 className="text-[21px] leading-snug">{t.name}</h3>
+              <ExpectedScore score={t.extras.expected} trackName={t.name} className="mt-3.5" />
               <Preparing className="mt-auto pt-5" label={t.learn?.step === "writing" ? "Lessons being prepared" : "Exam being prepared"} note={t.learn?.step === "writing" ? "Usually ready within two minutes. They appear here by themselves." : "Usually ready within a minute. It appears here by itself."} hold={t.hold} viewer={selfManaged ? "holder" : "child"} />
             </li>
           ),
@@ -475,7 +528,7 @@ function TestPrepCard({ t, primary, selfManaged }: { t: StudentTrack; primary: b
 }
 
 const statusOf = (t: StudentTrack, w: Words) =>
-  t.status === "paused" ? w.paused : t.status === "goal_reached" ? "Goal reached" : t.learn?.step === "basics_done" ? "Basics done · normal exams next" : t.exam ? "Exam ready" : t.hold ? "Your next exam is on hold" : "Your next exam is being prepared";
+  t.status === "paused" ? w.paused : t.status === "goal_reached" ? "Goal reached" : t.learn?.step === "basics_done" ? "Basics done · Fast Track exams next" : t.exam ? "Exam ready" : t.hold ? "Your next exam is on hold" : "Your next exam is being prepared";
 
 function CaughtUp({ tracks, selfManaged, w, decks }: { tracks: StudentTrack[]; selfManaged: boolean; w: Words; decks: Map<string, DeckCount> }) {
   // A new track whose first exam isn't written yet: say so, rather than "all caught up".
@@ -681,9 +734,9 @@ function AllTracks({ tracks, w, decks }: { tracks: StudentTrack[]; w: Words; dec
                 {t.piece ? (
                   <PieceButton pieceId={t.piece.pieceId} className="px-6" ariaLabel={`The missing piece: ${t.name}`} />
                 ) : (
-                <ExamLink href={`/exam/${t.exam!.id}`} className="btn-outline border-brand px-6 text-brand" aria-label={`${examButtonLabel({ number: t.exam!.number, started: t.exam!.status === "in_progress", endGame: t.exam!.endGame, checkpoint: t.exam!.checkpoint }, false)} ${t.name}`}>
-                  {examButtonLabel({ number: t.exam!.number, started: t.exam!.status === "in_progress", endGame: t.exam!.endGame, checkpoint: t.exam!.checkpoint }, false)}
-                </ExamLink>
+                <StartExam trackId={t.id} examId={t.exam!.id} planFirst={t.extras.planFirst} className="btn-outline border-brand px-6 text-brand" label={`${examButtonLabel(openExam(t)!)}: ${t.name}`}>
+                  {examButtonLabel(openExam(t)!)}
+                </StartExam>
                 )}
               </li>
             ))}

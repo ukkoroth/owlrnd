@@ -56,9 +56,9 @@ export function endGamePlan(active: MixTopic[], rotation = 0, opts: EndGameOptio
  * The words on the button that opens a ready exam: "Start exam 7", "Start end-game" for an end-game paper, or
  * "Start checkpoint" for a checkpoint (owner, 2026-12-12).
  */
-export function examButtonLabel(exam: { number: number; started: boolean; endGame: boolean; checkpoint?: boolean }, withNumber = true): string {
+export function examButtonLabel(exam: { number: number; started: boolean; endGame: boolean; checkpoint?: boolean }): string {
   const verb = exam.started ? "Continue" : "Start";
   if (exam.endGame) return `${verb} end-game`;
   if (exam.checkpoint) return `${verb} checkpoint`;
-  return withNumber ? `${verb} exam ${exam.number}` : verb;
+  return `${verb} exam ${exam.number}`;
 }

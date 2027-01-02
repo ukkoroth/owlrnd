@@ -5,6 +5,7 @@ import { Breadcrumb } from "@/components/Breadcrumb";
 import { TrackHistory } from "@/components/tracks/TrackHistory";
 import { requireShell } from "@/server/auth/current";
 import { topicStrengths } from "@/server/progress";
+import { trackExtras } from "@/server/trackExtras";
 import { examHistory } from "@/server/trackUpdates";
 import { trackPiece } from "@/server/missingPieces";
 import { ParentPieceNote } from "@/components/missingPiece/ParentPieceNote";
@@ -19,7 +20,9 @@ export default async function ExamHistoryPage({ params }: { params: Promise<{ id
   const h = await examHistory(actor, trackId);
   if (!h || h.student.id !== id) notFound();
   const { track, student, exams } = h;
-  const strengths = (await topicStrengths(student.id, [trackId])).get(trackId) ?? [];
+  const byTrack = await topicStrengths(student.id, [trackId]);
+  const strengths = byTrack.get(trackId) ?? [];
+  const learning = await learnInfoFor([trackId]);
   const piece = await trackPiece(trackId);
 
   return (
@@ -32,7 +35,7 @@ export default async function ExamHistoryPage({ params }: { params: Promise<{ id
         track={track}
         exams={exams}
         strengths={strengths}
-        timeZone={student.timeZone} learn={(await learnInfoFor([trackId])).get(trackId)}
+        timeZone={student.timeZone} learn={learning.get(trackId) ?? null} extras={(await trackExtras(student.id, [h.track], learning, byTrack)).get(trackId)!}
       />
     </>
   );

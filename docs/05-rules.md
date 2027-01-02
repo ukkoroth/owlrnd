@@ -97,6 +97,15 @@ Adaptivity happens **between** exams. The whole paper is shown at once and does 
 - Questions stay within the track's topics and material and at the student's class level (see AI §6).
 - The result screen states what the next exam will focus on, using these rules.
 
+## §4a Expected score *(owner, 2027-01-02)*
+
+An estimate, in percent, of what the learner would get if the exam on the chapter were now, so that they can stop at a score they are happy with. It is on every track card and on the result page, with the change since the last exam, from the first marked exam on. It changes no exam, goal or point.
+
+- Per topic: the share right of its last 8 answers. A multiple choice answer weighs 0.7 of a typed one, as it may be a guess. One and a half answers' worth of 60% is added, so that a single answer doesn't decide. A topic never asked counts as 30%.
+- The score is the average over the chapter's topics, never above 95%.
+- **How well it predicts** (2027-01-02): replaying 266 marked exams on 20 tracks, the average next score in each ten-point band was within about 10 points of it, usually a little above. A single exam can differ by about 20 points.
+- Settings: `rules.expectedScore`; logic: `domain/expectedScore.ts`.
+
 ## §5 Exam paper layout
 
 - An exam page is never taller than the browser window; **the page never scrolls**.
@@ -281,15 +290,17 @@ Every few exams, a short true story from history behind one of the paper's topic
 
 ## §9g Learn first *(owner, 2026-12-30; docs/plan-learn-first.md)*
 
+This is how **Learner Track** works. §9h says what differs on Fast + Learner Track.
+
 For a chapter not taught in class yet: the track teaches its key ideas before it examines them. The aim is a basic to average understanding, not full marks. Settings in `rules.learnFirst`.
 
-- **Turning it on.** Creating a track asks "Has this been taught in class?" (a self-managed learner: "Have you been taught this already?"). "Not yet" starts it with lessons. A running track has "Teach me this first" (parent: "Teach this first"); an exam waiting unstarted is replaced, one already started is finished first, and scores so far stay. The learner may use it too (permission `learnFirst`). It is offered again after "Taught in class now", and picks what to teach *(2026-12-31, owner)*:
+- **Turning it on** *(2027-01-02, owner: by track type, §9h)*. Creating a track asks "How do you want to start?" (a parent: "How should Scout start?"). Learner Track and Fast + Learner Track start with lessons. A running track gets them by switching its type on Tracks; an exam waiting unstarted is replaced, one already started is finished first, and scores so far stay. The learner may switch too (permission `learnFirst`). What is taught *(2026-12-31, owner)*:
   1. **Stopped by hand, with no normal exam marked since** (it may have been a slip): learning goes on where it stopped (part, lessons done, exams so far). If the basics were done, the track waits for class again.
   2. **Enough progress** (at least 3 normal exams marked and half the topics asked, or the basics done before) **and a topic that needs work**: a round on weak topics.
   3. **Otherwise** the whole chapter, from the start or where its lessons stopped. If it has been taught and nothing is weak, there is nothing to start.
 
-  The panel says what was picked and names the topics before anything changes, and offers "Teach the whole chapter instead" beside weak topics.
-- **A round on weak topics** *(2026-12-31, owner)*. Up to 3 topics that need work, the lowest share right in their last answers first (ties in track order; topics of a round just finished last). A new lesson on each, written from the learner's own recent wrong answers, then bridge exams (below) on those topics only. It ends at the same goal as "Basics done", counted within the round, and **normal exams return by themselves**; the result page then offers the next topics. "Back to normal exams" stops it early. Scores, points, strengths and the normal goal stay; earlier lessons stay readable. Settings: `rules.learnFirst.weak`.
+  The message before switching says what was picked and names the topics before anything changes, and offers "Teach the whole chapter instead" beside weak topics.
+- **A round on weak topics** *(2026-12-31, owner)*. Up to 3 topics that need work, the lowest share right in their last answers first (ties in track order; topics of a round just finished last). A new lesson on each, written from the learner's own recent wrong answers, then bridge exams (below) on those topics only. It ends at the same goal as "Basics done", counted within the round, and **normal exams return by themselves**; the result page then offers the next topics. Switching to Fast Track stops it early. Scores, points, strengths and the normal goal stay; earlier lessons stay readable. Settings: `rules.learnFirst.weak`.
 - **Parts.** The topics are split in track order into parts of at most 3, as even as possible. Topics added later become further parts; if the basics were done, learning starts again with them.
 - **A lesson per topic** (AI §13): the main idea, a short explanation, a picture where one helps, an everyday example and three things to remember. Then two quick checks, marked on the server. A miss shows why, the idea again in simpler words and one more question; after a second miss the learner moves on. Checks never affect scores, points or topic strength. History, geography, civics and second-language chapters are taught their own way *(2026-12-30, owner)*: causes and results before dates; Hindi in simple English with the Hindi beside it (AI §13).
 - **An easier exam after each part.** 10 questions, half multiple choice *(2027-01-02, owner; was 70%)*, a step easier than usual, only on topics taught so far: about 6 on the new part, the rest on earlier topics, those not answered right yet first. No checkpoints (§9f), end-game or missing piece (§9b). It waits until every lesson of its part is done and its recall round is over; a parent can open it without them (`unlockMissingPiece`), the learner can't.
@@ -301,11 +312,29 @@ For a chapter not taught in class yet: the track teaches its key ideas before it
 
   Lessons written earlier get their questions when they are next opened, unless all were already read. When the questions can't be written, the lessons go on without them.
 - **Bridge exams** *(2027-01-02, owner)*: between the easier exams and normal ones. 10 questions, about 70% typed, difficulty 2 to 3. They follow the last part's easier exam, and are the only exams in a round on weak topics. Settings: `rules.learnFirst.bridge`.
-- **"Basics done"** *(2027-01-02, owner; before: 5 / 10 in any two of the exams)*: a bridge exam at 5 / 10 or more with at least half its typed answers right, on two different days of the learner, and every topic answered right at least once. A second good exam on the same day is practice. So the basics are never done on the day the last lesson is read. The track then waits, with no new exams, until "Start normal exams" is pressed: a button on the result that got there, on a card on Today and on the track *(2027-01-01, owner)*.
-- **"Taught in class now"** (parent or learner, at any time; "Start normal exams" once the basics are done) starts normal exams and the track's normal goal. Learn first exams never count towards the normal goal; their answers do count for topic strength (§4) and points (§8). The lessons stay readable.
+- **"Basics done"** *(2027-01-02, owner; before: 5 / 10 in any two of the exams)*: a bridge exam at 5 / 10 or more with at least half its typed answers right, on two different days of the learner, and every topic answered right at least once. A second good exam on the same day is practice. So the basics are never done on the day the last lesson is read. The track then waits, with no new exams, until "Switch to Fast Track" is pressed: a button on the result that got there, on a card on Today and on the track *(2027-01-01, owner)*.
+- **Switching to Fast Track** (parent or learner, at any time) starts normal exams, called Fast Track exams on screen, and the track's normal goal. Learn first exams never count towards the normal goal; their answers do count for topic strength (§4) and points (§8). The lessons stay readable.
 - **A gentler start** *(2027-01-02, owner)*: the first two normal exams after the chapter, and the first after a round on weak topics (mostly on that round's topics), keep the bridge level and are never a checkpoint or end-game. They count towards the normal goal as usual. Settings: `rules.learnFirst.gentleExams`.
 - **Time learning** *(2027-01-01, owner)*: Today shows the day's time on lessons beside the time writing exams. It runs while the lessons are on screen; a gap between two moves (a page turned, a check answered) counts up to 15 minutes, as on an exam (`rules.activity.writingGapMinutes`). Lessons before this was added have no time.
+- **Done for today** *(2027-01-02, owner)*: after the day's good exam the card says "✓ Done for today" and "1 of 2 good days", and its main button goes to the next track. The next exam can still be started from a link.
 - **Daily email:** the stages "Learning the basics" and "Basics done", and the topics learned that day. A day with lessons only counts as practice.
+
+## §9h Track types *(owner, 2027-01-02)*
+
+Every track has one of three types, chosen when it is created. All three finish the same way: the track's goal (§3), by default 8 / 10 or more in 3 exams in a row with every topic strong enough.
+
+| Type | What it is | For |
+| --- | --- | --- |
+| ⚡ **Fast Track** | Only exams (§4) | Taught already, or the basics are known |
+| 📖 **Learner Track** | Lessons & exams, a little each day (§9g), then Fast Track exams | Not taught yet, with time before the test |
+| ⚡📖 **Fast + Learner Track** | Lessons & exams in one sitting, then Fast Track exams | Not taught yet, test today or tomorrow |
+
+- **Creating a track.** Fast Track is picked at first; Fast + Learner Track when the test date is today or tomorrow. Each choice says about how long it takes for the track's topics (`rules.trackTypes`, estimates).
+- **Fast + Learner Track.** Parts of up to 3 lessons and answers from memory as in §9g, but the exam after a part has 6 questions, and questions missed earlier open the next part the same day. After the last part's exam, Fast Track exams start by themselves: no "Basics done", bridge exams or gentler start. Setting: `rules.learnFirst.quick`.
+- **The day of the test.** The card says "Exam today" and offers the questions missed so far. The learner can stop when happy with the expected score (§4a).
+- **Switching.** A list on the track's card on Tracks, for the parent and the learner. Choosing a type says what will happen; nothing changes until it is confirmed. Scores, points and lessons done stay. It can't be switched while an exam is started, while lessons or an exam are being prepared, or once the track has reached its goal. Today only shows the type.
+- **"Your plan"** is shown once per track, before its first exam or lesson: the steps to the finish. Start opens the exam or lesson; going back leaves the plan to be shown again.
+- **Tracks from before 2027-01-02:** Learner Track if they were in lessons or had the basics done, else Fast Track. Those with an exam or lesson already done don't show the plan.
 
 ## §10 Permissions
 

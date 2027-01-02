@@ -7,6 +7,7 @@ import {
   answerLesson,
   assignParts,
   basicsDone,
+  canHaveLessons,
   canLearnFirst,
   learnChoice,
   checkView,
@@ -35,6 +36,7 @@ import type { JobContext } from "./jobs/worker";
 import { authorizeTrack, loadLearner, type Track } from "./learners";
 import { askForRecall, dueViewOf, recallBeingWritten, recallFor, recallLeft, roundView, statesOf, type RecallView } from "./learnRecall";
 import { topicStrengths } from "./progress";
+import { quickMinutesLeft, type TrackType } from "@/domain/trackType";
 import { todayIn } from "@/domain/tracks";
 
 /**
@@ -75,33 +77,48 @@ export async function assignLearnParts(trackId: string, tx: Executor): Promise<n
 /** Exams of the track that are ready but not started. Test prep papers are left alone. */
 const waitingExam = (trackId: string) => and(eq(exams.trackId, trackId), eq(exams.status, "ready"), isNull(exams.testPrepId));
 
-/** Switches a track to Learn first. A waiting exam not started yet is dropped (its questions stay for later). */
-export async function beginLearning(trackId: string, tx: Tx) {
+/** The two track types with lessons (owner, 2027-01-02): a little each day, or in one sitting. */
+type LessonType = Exclude<TrackType, "fast">;
+
+/** Starts a track's lessons. A waiting exam not started yet is dropped (its questions stay for later). */
+export async function beginLearning(trackId: string, tx: Tx, type: LessonType = "learner") {
   await assignLearnParts(trackId, tx);
   await tx.delete(exams).where(waitingExam(trackId));
-  await tx.update(tracks).set({ learnState: "learning", learnPart: 1, learnUnlockedPart: 0, learnFocus: null, learnStoppedAt: null, nextExam: "writing", nextExamHold: null }).where(eq(tracks.id, trackId));
+  await tx.update(tracks).set({ trackType: type, learnState: "learning", learnPart: 1, learnUnlockedPart: 0, learnFocus: null, learnStoppedAt: null, nextExam: "writing", nextExamHold: null }).where(eq(tracks.id, trackId));
   await enqueue("write_exam", { trackId }, { tx });
 }
 
 /** Starts a round on weak topics (owner, 2026-12-31). A waiting exam not started yet is dropped. */
-async function beginWeakRound(track: Track, topicIds: string[], tx: Tx) {
+async function beginWeakRound(track: Track, topicIds: string[], tx: Tx, type: LessonType) {
   await tx.delete(exams).where(waitingExam(track.id));
   await tx
     .update(tracks)
-    .set({ learnState: "learning", learnFocus: { topicIds }, learnRound: track.learnRound + 1, learnStoppedAt: null, nextExam: "writing", nextExamHold: null })
+    .set({ trackType: type, learnState: "learning", learnFocus: { topicIds }, learnRound: track.learnRound + 1, learnStoppedAt: null, nextExam: "writing", nextExamHold: null })
     .where(eq(tracks.id, track.id));
   await enqueue("write_exam", { trackId: track.id }, { tx });
 }
 
 /**
- * Back to Learn first after "Taught in class now" (owner, 2026-12-31: that may have been a slip or a try-out). It goes on
+ * The lessons are over and Fast Track exams go on by themselves, towards the track's goal: after the last part of a Fast +
+ * Learner Track (owner, 2027-01-02), and after a round on weak topics.
+ */
+async function onToExams(track: Pick<Track, "id" | "status">, type: TrackType, tx: Tx) {
+  const active = track.status === "active";
+  await tx.update(tracks).set({ trackType: type, learnState: "taught", learnFocus: null, learnStoppedAt: null, nextExam: active ? "writing" : "none", nextExamHold: null }).where(eq(tracks.id, track.id));
+  if (active) await enqueue("write_exam", { trackId: track.id }, { tx });
+}
+
+/**
+ * Back to the lessons after they were stopped (owner, 2026-12-31: that may have been a slip or a try-out). It goes on
  * where it stopped: the part, the lessons done and the exams so far all count. Topics added meanwhile become further parts.
  */
-async function resumeLearning(track: Track, tx: Tx) {
+async function resumeLearning(track: Track, tx: Tx, type: LessonType) {
   if (!track.learnFocus) await assignLearnParts(track.id, tx);
   await tx.delete(exams).where(waitingExam(track.id));
-  await tx.update(tracks).set({ learnState: "learning", learnFocus: track.learnFocus, learnStoppedAt: null }).where(eq(tracks.id, track.id));
+  await tx.update(tracks).set({ trackType: type, learnState: "learning", learnFocus: track.learnFocus, learnStoppedAt: null }).where(eq(tracks.id, track.id));
   const info = (await learnInfoFor([track.id], tx)).get(track.id)!;
+  // In one sitting there is nothing left to learn once every part has had its exam.
+  if (type === "fast_learner" && info.practising) return onToExams(track, type, tx);
   // The basics were done already: it waits for class again, with no new exam.
   if (basicsDone(info)) {
     await tx.update(tracks).set({ learnState: "basics_done", nextExam: "none", nextExamHold: null }).where(eq(tracks.id, track.id));
@@ -118,7 +135,7 @@ async function resumeLearning(track: Track, tx: Tx) {
   await enqueue("write_exam", { trackId: track.id }, { tx });
 }
 
-/** What "Teach me this first" would do now (domain/learnFirst.ts learnChoice). */
+/** What the lessons would be on now (domain/learnFirst.ts learnChoice). */
 async function chooseLearning(track: Track, tx: Pick<typeof db, "select">): Promise<{ choice: LearnChoice; names: Map<string, string> }> {
   const marked = await tx
     .select({ number: exams.number, learnPart: exams.learnPart, learnRound: exams.learnRound })
@@ -143,59 +160,159 @@ async function chooseLearning(track: Track, tx: Pick<typeof db, "select">): Prom
   return { choice, names: new Map(strengths.map((t) => [t.id, t.name])) };
 }
 
-/** What the button's panel says before anything changes. */
-export type LearnChoiceView = { kind: LearnChoice["kind"]; topics: string[]; more: number; whole: boolean; noneWeak: boolean; /** The chapter's lessons were begun before. */ begun: boolean };
+/** The choice in words, for the message before a switch. */
+type LearnChoiceView = { kind: LearnChoice["kind"]; topics: string[]; more: number; whole: boolean; noneWeak: boolean; /** The chapter's lessons were begun before. */ begun: boolean };
 
 export async function getLearnChoice(actor: Actor, trackId: string): Promise<LearnChoiceView | null> {
   const own = await authorizeTrack(actor, "learnFirst", trackId);
   if (!own || !canLearnFirst(own.track)) return null;
-  const { choice, names } = await chooseLearning(own.track, db);
-  const ids = choice.kind === "weak" ? choice.topicIds : choice.kind === "resume" ? (own.track.learnFocus?.topicIds ?? []) : [];
+  return choiceView(own.track);
+}
+async function choiceView(track: Track): Promise<LearnChoiceView> {
+  const { choice, names } = await chooseLearning(track, db);
+  const ids = choice.kind === "weak" ? choice.topicIds : choice.kind === "resume" ? (track.learnFocus?.topicIds ?? []) : [];
   return {
     kind: choice.kind,
     topics: ids.flatMap((id) => names.get(id) ?? []),
     more: choice.kind === "weak" ? choice.more : 0,
     whole: choice.kind === "weak" && choice.whole,
     noneWeak: choice.kind === "whole" && choice.noneWeak,
-    begun: own.track.learnPart > 0,
+    begun: track.learnPart > 0,
   };
 }
 
 /**
- * "Teach me this first": on a running track that isn't learning now, as often as wanted. The learner may ask too. It
+ * Starts the lessons of a running track that isn't learning now, as often as wanted. The learner may ask too. It
  * picks by progress (learnChoice); `whole` asks for the whole chapter where weak topics were picked.
  */
-export async function startLearnFirst(actor: Actor, trackId: string, whole = false): Promise<boolean> {
+export async function startLearnFirst(actor: Actor, trackId: string, whole = false, type: LessonType = "learner"): Promise<boolean> {
   const own = await authorizeTrack(actor, "learnFirst", trackId);
   if (!own) return false;
   return db.transaction(async (tx) => {
     const [t] = await tx.select().from(tracks).where(eq(tracks.id, trackId)).for("update");
-    if (!t || !canLearnFirst(t)) return false;
-    const { choice } = await chooseLearning(t, tx);
-    if (choice.kind === "none") return false;
-    if (choice.kind === "resume") await resumeLearning(t, tx);
-    else if (choice.kind === "weak" && !(whole && choice.whole)) await beginWeakRound(t, choice.topicIds, tx);
-    else if (t.learnPart > 0) await resumeLearning({ ...t, learnFocus: null }, tx);
-    else await beginLearning(trackId, tx);
-    return true;
+    return !!t && canLearnFirst(t) && startLessons(t, tx, whole, type);
   });
 }
+async function startLessons(t: Track, tx: Tx, whole: boolean, type: LessonType): Promise<boolean> {
+  const { choice } = await chooseLearning(t, tx);
+  if (choice.kind === "none") return false;
+  if (choice.kind === "resume") await resumeLearning(t, tx, type);
+  else if (choice.kind === "weak" && !(whole && choice.whole)) await beginWeakRound(t, choice.topicIds, tx, type);
+  else if (t.learnPart > 0) await resumeLearning({ ...t, learnFocus: null }, tx, type);
+  else await beginLearning(t.id, tx, type);
+  return true;
+}
 
-/** "Taught in class now" ("Back to normal exams" in a round on weak topics): normal exams and the normal goal from here. An exam already started is finished first. */
+/** The lessons stop: Fast Track exams and the track's goal from here. They can be gone on with later. */
 export async function taughtInClass(actor: Actor, trackId: string): Promise<boolean> {
   const own = await authorizeTrack(actor, "learnFirst", trackId);
   if (!own) return false;
   return db.transaction(async (tx) => {
     const [t] = await tx.select().from(tracks).where(eq(tracks.id, trackId)).for("update");
     if (!t || !learningNow(t.learnState) || (t.status !== "active" && t.status !== "paused")) return false;
-    await tx.delete(exams).where(waitingExam(trackId));
-    const active = t.status === "active";
-    const [{ last } = { last: 0 }] = await tx.select({ last: sql<number>`coalesce(max(${exams.number}), 0)::int` }).from(exams).where(eq(exams.trackId, trackId));
-    // A paused track gets its exam when it is resumed.
-    await tx.update(tracks).set({ learnState: "taught", learnStoppedAt: last, nextExam: active ? "writing" : "none", nextExamHold: null }).where(eq(tracks.id, trackId));
-    if (active) await enqueue("write_exam", { trackId }, { tx });
+    await stopLessons(t, tx);
     return true;
   });
+}
+async function stopLessons(t: Track, tx: Tx) {
+  await tx.delete(exams).where(waitingExam(t.id));
+  const active = t.status === "active";
+  const [{ last } = { last: 0 }] = await tx.select({ last: sql<number>`coalesce(max(${exams.number}), 0)::int` }).from(exams).where(eq(exams.trackId, t.id));
+  // A paused track gets its exam when it is resumed.
+  await tx.update(tracks).set({ trackType: "fast", learnState: "taught", learnStoppedAt: last, nextExam: active ? "writing" : "none", nextExamHold: null }).where(eq(tracks.id, t.id));
+  if (active) await enqueue("write_exam", { trackId: t.id }, { tx });
+}
+
+// ── Switching the track type (owner, 2027-01-02; rules §9h) ─────────────────
+
+/** What the dropdown says before a switch: the words are put together in domain/trackSwitch.ts. */
+export type SwitchView = {
+  to: TrackType;
+  /** An exam is started: it is finished first. */
+  finishFirst: number | null;
+  /** The lessons are on now. */
+  learning: boolean;
+  /** Every part has been taught, so switching between types with lessons only changes the exams. */
+  allTaught: boolean;
+  /** What the lessons would be on; null when switching to Fast Track or while they are on. */
+  choice: LearnChoiceView | null;
+  minutesLeft: number;
+};
+
+/** The started exam's number, or "preparing" while nothing can be opened yet: no switching then. */
+async function switchBlock(t: Track, tx: Pick<typeof db, "select">): Promise<number | "preparing" | null> {
+  const open = await tx.select({ number: exams.number, status: exams.status }).from(exams).where(and(eq(exams.trackId, t.id), isNull(exams.testPrepId), inArray(exams.status, ["ready", "in_progress", "submitted", "marking"])));
+  const started = open.find((e) => e.status === "in_progress");
+  if (started) return started.number;
+  if (open.some((e) => e.status !== "ready")) return "preparing"; // being marked: what comes next isn't known yet
+  const step = (await learnInfoFor([t.id], tx)).get(t.id)?.step;
+  if (step === "lessons" || step === "basics_done" || t.nextExam === "failed") return null;
+  return step !== "writing" && open.length ? null : "preparing";
+}
+
+export async function getSwitchView(actor: Actor, trackId: string, to: TrackType): Promise<SwitchView | null> {
+  const own = await authorizeTrack(actor, "learnFirst", trackId);
+  if (!own || !canHaveLessons(own.track) || own.track.trackType === to) return null;
+  const t = own.track;
+  const block = await switchBlock(t, db);
+  if (block === "preparing") return null;
+  const info = (await learnInfoFor([t.id])).get(t.id) ?? null;
+  const strengths = ((await topicStrengths(t.studentId, [t.id])).get(t.id) ?? []).filter((x) => !x.revisionOnly);
+  const choice = to !== "fast" && !info ? await choiceView(t) : null;
+  const parts = new Set((await db.select({ part: topics.learnPart }).from(topics).where(and(eq(topics.trackId, t.id), eq(topics.revisionOnly, false)))).map((x) => x.part));
+  parts.delete(null);
+  const allTaught = info ? info.state === "basics_done" || info.practising : t.trackType === "fast_learner" && t.learnPart > 0;
+  return {
+    to,
+    finishFirst: block,
+    learning: !!info,
+    allTaught,
+    choice,
+    minutesLeft: quickMinutesLeft({
+      partsLeft: allTaught ? 0 : info ? info.parts - info.part + 1 : choice?.kind === "weak" ? 1 : parts.size ? Math.max(0, parts.size - t.learnPart + 1) : Math.ceil(strengths.length / rules.learnFirst.topicsPerPart),
+      topicsLeft: strengths.filter((x) => !x.mastered).length,
+      goodExamsLeft: Math.max(0, (t.goalRunLength ?? rules.goal.defaultRunLength) - t.goalProgress),
+    }),
+  };
+}
+
+/** Switches to another track type. Lessons, scores and points stay; a waiting exam that no longer fits is replaced. */
+export async function switchTrackType(actor: Actor, trackId: string, to: TrackType, whole = false): Promise<boolean> {
+  const own = await authorizeTrack(actor, "learnFirst", trackId);
+  if (!own) return false;
+  return db.transaction(async (tx) => {
+    const [t] = await tx.select().from(tracks).where(eq(tracks.id, trackId)).for("update");
+    if (!t || !canHaveLessons(t) || t.trackType === to || (await switchBlock(t, tx)) !== null) return false;
+    const rename = () => tx.update(tracks).set({ trackType: to }).where(eq(tracks.id, trackId));
+    if (to === "fast") {
+      if (learningNow(t.learnState)) await stopLessons(t, tx);
+      else await rename(); // a Fast + Learner Track past its lessons: its exams are Fast Track's already
+      return true;
+    }
+    if (!learningNow(t.learnState)) {
+      if (await startLessons(t, tx, whole, to)) return true;
+      // Nothing is left to teach: Fast + Learner Track's exams are the same ones, Learner Track has nothing to offer.
+      if (to === "fast_learner") await rename();
+      return to === "fast_learner";
+    }
+    // Lessons are on: the same ones at the other pace, with the exam that waits behind them written again.
+    await tx.delete(exams).where(waitingExam(trackId));
+    const info = (await learnInfoFor([trackId], tx)).get(trackId)!;
+    if (to === "fast_learner" && (info.state === "basics_done" || info.practising)) await onToExams(t, to, tx);
+    else {
+      await tx.update(tracks).set({ trackType: to, nextExam: "writing", nextExamHold: null }).where(eq(tracks.id, trackId));
+      await enqueue("write_exam", { trackId }, { tx });
+    }
+    return true;
+  });
+}
+
+/** Start was pressed on "Your plan": it isn't shown again. */
+export async function planSeen(actor: Actor, trackId: string): Promise<boolean> {
+  const own = await authorizeTrack(actor, "practise", trackId);
+  if (!own) return false;
+  await db.update(tracks).set({ planSeenAt: new Date() }).where(and(eq(tracks.id, trackId), isNull(tracks.planSeenAt)));
+  return true;
 }
 
 /** A parent opens the part's exam without its lessons. */
@@ -213,6 +330,8 @@ export type LearnInfo = LearnGoal & {
   state: "learning" | "basics_done";
   /** A round on the weakest topics, not the whole chapter. */
   weak: boolean;
+  /** In one sitting: a Fast + Learner Track (owner, 2027-01-02). */
+  quick: boolean;
   part: number;
   parts: number;
   /** The part's topics, each learned or not. */
@@ -277,6 +396,7 @@ async function infoOf(rows: Track[], tx: Pick<typeof db, "select">): Promise<Map
     out.set(t.id, {
       state: t.learnState as "learning" | "basics_done",
       weak: !!t.learnFocus,
+      quick: t.trackType === "fast_learner",
       part,
       parts: Math.max(part, ...mine.map((x) => x.part)),
       topics: now.map((x) => ({ name: x.name, done: !!lesson(x.id)?.doneAt })),
@@ -314,7 +434,7 @@ export async function learnGate(studentId: string, examId: string): Promise<stri
 // ── Exams of a track that is learning ──────────────────────────────────────
 
 /** What the exam writer needs for the part's exam: null while its lessons aren't written yet. */
-export async function learnExamContext(track: Track): Promise<{ topicIds: string[]; fresh: string[]; earlier: Omit<TaughtTopic, "key">[]; earlierIds: string[]; taught: string; /** An exam between the easier ones and normal ones (owner, 2027-01-02). */ bridge: boolean } | null> {
+export async function learnExamContext(track: Track): Promise<{ topicIds: string[]; fresh: string[]; earlier: Omit<TaughtTopic, "key">[]; earlierIds: string[]; taught: string; /** An exam between the easier ones and normal ones (owner, 2027-01-02). */ bridge: boolean; /** Questions on the paper. */ total: number } | null> {
   const round = roundOf(track);
   const part = partOf(track);
   const tps = runTopics(track, await db.select().from(topics).where(eq(topics.trackId, track.id)).orderBy(asc(topics.position)));
@@ -339,6 +459,7 @@ export async function learnExamContext(track: Track): Promise<{ topicIds: string
   return {
     // A learner in a round on weak topics has met the chapter before, so it has no easier exam first.
     bridge: !!had || round > 0,
+    total: track.trackType === "fast_learner" ? rules.learnFirst.quick.questions : rules.learnFirst.questions,
     topicIds: taught.map((t) => t.id),
     fresh: fresh.map((t) => t.id),
     earlierIds: earlier.map((t) => t.id),
@@ -376,12 +497,12 @@ export async function advanceLearning(tx: Tx, track: Track, exam: { learnPart: n
   const info = (await learnInfoFor([track.id], tx)).get(track.id);
   if (!info || info.state !== "learning") return;
   const active = track.status === "active";
-  if (basicsDone(info)) {
-    // A round on weak topics ends by itself: normal exams again. Nothing was stopped by hand, so there is nothing to go on with.
-    if (info.weak) {
-      await tx.update(tracks).set({ learnState: "taught", learnFocus: null, learnStoppedAt: null, nextExam: active ? "writing" : "none", nextExamHold: null }).where(eq(tracks.id, track.id));
-      if (active) await enqueue("write_exam", { trackId: track.id }, { tx });
-    } else await tx.update(tracks).set({ learnState: "basics_done", nextExam: "none", nextExamHold: null }).where(eq(tracks.id, track.id));
+  // In one sitting: once the last part has had its exam, Fast Track exams start by themselves (owner, 2027-01-02).
+  if (info.quick && info.practising) return onToExams(track, "fast_learner", tx);
+  if (!info.quick && basicsDone(info)) {
+    // A round on weak topics ends by itself: Fast Track exams again. Nothing was stopped by hand, so there is nothing to go on with.
+    if (info.weak) return onToExams(track, "fast", tx);
+    await tx.update(tracks).set({ learnState: "basics_done", nextExam: "none", nextExamHold: null }).where(eq(tracks.id, track.id));
     return;
   }
   const next = !info.weak && exam.learnPart === track.learnPart && track.learnPart < info.parts;
@@ -556,6 +677,8 @@ export type LearnView = {
   parts: number;
   /** A round on weak topics, not a part of the chapter. */
   weak: boolean;
+  /** In one sitting: a Fast + Learner Track. */
+  quick: boolean;
   /** The lessons being taught now: their exam comes next. */
   live: boolean;
   /** Everything taught so far, to read again: the chapter's parts, then the rounds on weak topics. */
@@ -627,10 +750,11 @@ export async function getLearnView(actor: Actor, trackId: string, part?: number,
     part: wanted,
     parts: wantedRound ? 1 : Math.max(track.learnPart, ...all.map((t) => t.learnPart!)),
     weak: wantedRound > 0,
+    quick: track.trackType === "fast_learner",
     live,
     recall: live ? roundView(rows.map((r) => ({ ...r.l, topicName: r.name }))) : null,
     recallWriting: live && rows.some((r) => r.l.recall === null) && (await recallBeingWritten(trackId)),
-    due: await dueViewOf(trackId, student!.timeZone),
+    due: await dueViewOf(track, student!.timeZone),
     shelf: [
       ...Array.from({ length: track.learnPart }, (_, i) => ({ label: `Part ${i + 1}`, part: i + 1, round: 0, here: !wantedRound && wanted === i + 1 })),
       ...rounds.map((r, i) => ({ label: `Weak topics ${i + 1}`, part: 1, round: r, here: r === wantedRound })),

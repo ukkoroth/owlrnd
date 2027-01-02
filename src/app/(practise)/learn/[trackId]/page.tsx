@@ -5,7 +5,7 @@ import { RefreshWhileWaiting } from "@/components/RefreshWhileWaiting";
 import { requirePractice } from "@/server/auth/current";
 import { getLearnView } from "@/server/learnFirst";
 
-export const metadata: Metadata = { title: "Learn first · owlrnd" };
+export const metadata: Metadata = { title: "Lessons · owlrnd" };
 export const dynamic = "force-dynamic";
 
 // Learn first (owner, 2026-12-30): a part's short lessons before its exam, full screen like the exam paper.

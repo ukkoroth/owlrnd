@@ -4,7 +4,7 @@ Short, paper-style practice exams that adapt between exams, with flashcards in b
 
 ## The method: exam-ready, in fewer exams
 
-1. **Learn it first, if it's new.** Chapters not taught in class yet start with short lessons and easier exams.
+1. **Learn it first, if it's new.** Chapters not taught in class yet start with short lessons and easier exams: a little each day (Learner Track), or in one sitting when the test is tomorrow (Fast + Learner Track). Chapters already taught go straight to exams (Fast Track).
 2. **One paper to find the gaps.** The first exam is spread across the chapter.
 3. **Every paper is built from the last.** Most questions go to weak or untested topics; a missed question comes back in new words, a right one doesn't come back.
 4. **Prove it.** A topic is mastered once the student has recalled it, applied it and explained it.

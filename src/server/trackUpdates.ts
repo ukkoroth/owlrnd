@@ -204,6 +204,9 @@ export async function updateTrack(input: { trackId: string; mode: UpdateMode; up
       if (firstNew && t!.learnState === "basics_done") await tx.update(tracks).set({ learnState: "learning", learnPart: firstNew }).where(eq(tracks.id, trackId));
     }
 
+    // Starting again is exams on the new topics: a Fast Track, until lessons are chosen on Tracks (owner, 2027-01-02).
+    if (mode === "restart") await tx.update(tracks).set({ trackType: "fast" }).where(eq(tracks.id, trackId));
+
     // A test prep paper not yet handed in ends with the restart: the track runs again (owner, 2026-12-10).
     if (mode === "restart") await tx.delete(exams).where(and(eq(exams.trackId, trackId), isNotNull(exams.testPrepId), inArray(exams.status, ["ready", "in_progress"])));
     const [open] = await tx

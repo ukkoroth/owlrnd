@@ -315,7 +315,35 @@ export const rules = {
      * 2026-12-31): after this many normal exams, with this share of the topics asked, `topics` of them at a time.
      */
     weak: { afterExams: 3, askedShare: 0.5, topics: 3, mistakesPerTopic: 4 },
+    /**
+     * Fast + Learner Track (owner, 2027-01-02): the same lessons at speed, with a shorter exam after each part, then Fast
+     * Track exams by themselves: no "Basics done" and no second day.
+     */
+    quick: { questions: 6 },
   },
+
+  /**
+   * How long each track type takes (owner, 2027-01-02), shown when choosing one and on "Your plan". Estimates: two
+   * finished 12-topic tracks took 8 and 10 exams of 5 to 7 minutes.
+   */
+  trackTypes: {
+    /** Fast Track in one go, hours per topic (from, to), and a week for this many topics. */
+    fastHoursPerTopic: [1 / 6, 1 / 4] as const,
+    fastTopicsPerWeek: 12,
+    /** A part on Fast + Learner Track, and the exams after the parts, per topic. */
+    quickMinutesPerPart: 30,
+    quickExamMinutesPerTopic: 10,
+    /** A part on Learner Track, its exam included. */
+    learnerMinutesPerPart: 35,
+  },
+
+  /**
+   * Expected score (owner, 2027-01-02; domain/expectedScore.ts): what the learner would get if the exam on the chapter were
+   * now. Each topic's last `window` answers, multiple choice weighing less than typed ones, pulled towards `prior` by
+   * `priorWeight` answers' worth; a topic never asked counts as `unasked`. Set on 2027-01-02 by replaying 266 marked
+   * exams: in each ten-point band the average score that followed was within about 10 points.
+   */
+  expectedScore: { enabled: true, window: 8, multipleChoiceWeight: 0.7, prior: 0.6, priorWeight: 1.5, unasked: 0.3, max: 0.95 },
 
   /** §2 Tracks */
   track: {
