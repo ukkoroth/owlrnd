@@ -109,6 +109,7 @@ An estimate, in percent, of what the learner would get if the exam on the chapte
 ## §5 Exam paper layout
 
 - An exam page is never taller than the browser window; **the page never scrolls**.
+- **The newest answer is kept** *(owner, 2027-01-02)*: answers are saved as the learner works, each with the time it was typed. A save that arrives late never replaces a newer one from the same browser tab; between two tabs or devices, the last to arrive counts.
 - Questions are laid out at normal size, measured, and placed page by page until the next one would overflow. Do not use a fixed number per page.
 - A question never splits across pages; it stays with all its options or its answer box.
 - Text is never shrunk below 16px to make questions fit; move them to the next page instead.

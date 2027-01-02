@@ -6,6 +6,7 @@ import { MathText } from "@/components/MathText";
 import { hasMath } from "@/domain/mathText";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { saveAnswer, submitExam } from "@/app/(paper)/exam/[id]/actions";
+import { localIsNewer, nextEditAt, type AnswerEdit } from "@/domain/answerSaves";
 import { blankQuestions, blankSentence, type AnswerValue } from "@/domain/exam";
 import { blockMessage, isRealAnswer, submitBlock, type RushGuard, type SubmitBlock } from "@/domain/rushGuard";
 import type { Paper, PaperQuestion } from "@/server/exams";
@@ -35,10 +36,23 @@ function readLocal(examId: string): LocalCopy {
   }
 }
 
-function writeLocal(examId: string, questionId: string, v: AnswerValue) {
+/** This browser tab's name, sent with each save (rules §5: a late save never replaces a newer one). */
+function newTabId(): string {
+  const fresh = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  try {
+    const kept = window.sessionStorage.getItem("owlrnd:tab");
+    if (kept) return kept;
+    window.sessionStorage.setItem("owlrnd:tab", fresh);
+  } catch {}
+  return fresh;
+}
+let tab = "";
+const tabId = () => (tab ||= newTabId());
+
+function writeLocal(examId: string, questionId: string, v: AnswerValue, at: number) {
   try {
     const copy = readLocal(examId);
-    copy[questionId] = { v, at: Date.now() };
+    copy[questionId] = { v, at };
     window.sessionStorage.setItem(storageKey(examId), JSON.stringify(copy));
   } catch {}
 }
@@ -79,6 +93,8 @@ export function ExamPaper({ paper, rushGuard }: { paper: Paper; rushGuard: RushG
   const blockRef = useRef<HTMLDialogElement>(null);
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const inflight = useRef(new Set<Promise<unknown>>());
+  /** When each answer was last changed here. */
+  const editedAt = useRef<Record<string, number>>({});
 
   // Full screen: the Start link asks for it; the top bar lets the learner leave it (or Esc) and go back in. Entering
   // or leaving resizes the window, so the questions are paged again, keeping answers and the current question.
@@ -106,15 +122,15 @@ export function ExamPaper({ paper, rushGuard }: { paper: Paper; rushGuard: RushG
 
   // ── Saving ───────────────────────────────────────────────────────────────
   const persist = useCallback(
-    (questionId: string, value: AnswerValue, attempt = 1) => {
+    (questionId: string, value: AnswerValue, at = editedAt.current[questionId] ?? Date.now(), attempt = 1) => {
       setSaveState("saving");
-      const p = saveAnswer(paper.id, questionId, value)
+      const p = saveAnswer(paper.id, questionId, value, { at, tab: tabId() })
         .then((ok) => {
           if (!ok) throw new Error("not saved");
           setSaveState("saved");
         })
         .catch(() => {
-          if (attempt < 3) setTimeout(() => persist(questionId, value, attempt + 1), 1500 * attempt);
+          if (attempt < 3) setTimeout(() => persist(questionId, value, at, attempt + 1), 1500 * attempt);
           else setSaveState("error");
         })
         .finally(() => inflight.current.delete(p));
@@ -139,7 +155,8 @@ export function ExamPaper({ paper, rushGuard }: { paper: Paper; rushGuard: RushG
   // wins, and is saved now.
   useEffect(() => {
     const local = readLocal(paper.id);
-    const newer = Object.entries(local).filter(([id, { at }]) => qs.some((q) => q.id === id) && at > (paper.answerSavedAt[id] ?? 0));
+    const newer = Object.entries(local).filter(([id, { at }]) => qs.some((q) => q.id === id) && localIsNewer({ at, tab: tabId() }, paper.answerCopies[id]));
+    for (const [id, { at }] of Object.entries(local)) editedAt.current[id] = at;
     if (!newer.length) return;
     setAnswers((a) => ({ ...a, ...Object.fromEntries(newer.map(([id, { v }]) => [id, v])) }));
     for (const [id, { v }] of newer) persist(id, v);
@@ -151,15 +168,15 @@ export function ExamPaper({ paper, rushGuard }: { paper: Paper; rushGuard: RushG
   // sendBeacon is delivered even as the page goes away.
   const sendPending = useCallback(() => {
     if (!timers.current.size) return;
-    const pending: Answers = {};
+    const pending: Record<string, AnswerValue & { edit: AnswerEdit }> = {};
     for (const [id, t] of timers.current) {
       clearTimeout(t);
-      pending[id] = answersRef.current[id]!;
+      pending[id] = { ...answersRef.current[id]!, edit: { at: editedAt.current[id] ?? Date.now(), tab: tabId() } };
     }
     timers.current.clear();
     const body = new Blob([JSON.stringify({ answers: pending })], { type: "application/json" });
     if (!navigator.sendBeacon?.(`/api/exam/${paper.id}/answers`, body)) {
-      for (const [id, v] of Object.entries(pending)) persist(id, v);
+      for (const [id, { chosenOption, text }] of Object.entries(pending)) persist(id, { chosenOption, text });
     }
   }, [paper.id, persist]);
 
@@ -182,17 +199,24 @@ export function ExamPaper({ paper, rushGuard }: { paper: Paper; rushGuard: RushG
     };
   }, [sendPending]);
 
+  /** Keeps a change in this tab with its time, before it is sent. */
+  const keep = (questionId: string, value: AnswerValue) => {
+    const at = nextEditAt(Date.now(), editedAt.current[questionId]);
+    editedAt.current[questionId] = at;
+    writeLocal(paper.id, questionId, value, at);
+  };
+
   const choose = (q: PaperQuestion, option: number) => {
     const value = { chosenOption: option, text: null };
     setAnswers((a) => ({ ...a, [q.id]: value }));
-    writeLocal(paper.id, q.id, value);
+    keep(q.id, value);
     persist(q.id, value);
   };
 
   const type = (q: PaperQuestion, text: string) => {
     const value = { chosenOption: null, text };
     setAnswers((a) => ({ ...a, [q.id]: value }));
-    writeLocal(paper.id, q.id, value);
+    keep(q.id, value);
     clearTimeout(timers.current.get(q.id));
     timers.current.set(
       q.id,

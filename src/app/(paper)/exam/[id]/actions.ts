@@ -4,11 +4,12 @@ import { redirect } from "next/navigation";
 import { requirePractice } from "@/server/auth/current";
 import * as exams from "@/server/exams";
 import { markingStatus } from "@/server/marking";
+import { readEdit, type AnswerEdit } from "@/domain/answerSaves";
 import type { SubmitBlock } from "@/domain/rushGuard";
 
-export async function saveAnswer(examId: string, questionId: string, value: { chosenOption: number | null; text: string | null }): Promise<boolean> {
+export async function saveAnswer(examId: string, questionId: string, value: { chosenOption: number | null; text: string | null }, edit?: AnswerEdit): Promise<boolean> {
   const { user: { student } } = await requirePractice();
-  return exams.saveAnswer(student.id, examId, questionId, value);
+  return exams.saveAnswer(student.id, examId, questionId, value, readEdit(edit));
 }
 
 /** Hands the paper in, or says why it can't be yet (rules §5a: rushed papers). */

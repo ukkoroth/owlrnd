@@ -9,6 +9,7 @@ import { rules } from "@/config/rules";
 import type { Cover } from "@/domain/trackCover";
 import { submitBlock, type RushGuard, type SubmitBlock } from "@/domain/rushGuard";
 import { suggestExams } from "@/domain/suggestions";
+import type { AnswerEdit, ServerCopy } from "@/domain/answerSaves";
 import type { ExamHold } from "@/domain/examHold";
 import { todayIn } from "@/domain/tracks";
 import type { Actor } from "@/domain/permissions";
@@ -310,7 +311,7 @@ export type Paper = {
   questions: PaperQuestion[];
   answers: Record<string, { chosenOption: number | null; text: string | null }>;
   /** When each answer was last saved (ms), so the paper can keep a newer copy from the browser (0.2). */
-  answerSavedAt: Record<string, number>;
+  answerCopies: Record<string, ServerCopy>;
   /** When the paper was started (ms), for the rushed-paper check before submitting (rules §5a). */
   startedAt: number | null;
   /** A checkpoint (owner, 2026-12-12): the paper ends with written answers. */
@@ -346,7 +347,7 @@ export async function getPaper(studentId: string, examId: string): Promise<Paper
     language: languageOf(exam.trackName),
     questions: qs.map((q) => ({ ...q, photos: photos.get(q.id) ?? [] })),
     answers: Object.fromEntries(ans.map((a) => [a.questionId, { chosenOption: a.chosenOption, text: a.text }])),
-    answerSavedAt: Object.fromEntries(ans.map((a) => [a.questionId, a.savedAt.getTime()])),
+    answerCopies: Object.fromEntries(ans.map((a) => [a.questionId, { savedAt: a.savedAt.getTime(), editedAt: a.editedAt, editedIn: a.editedIn }])),
   };
 }
 
@@ -454,8 +455,11 @@ export async function answerPhoto(studentId: string, examId: string, photoId: st
   return { data: await fileStore().get(row.key), contentType: row.type };
 }
 
-/** Saved as the student works (rules §5). Only while the exam is in progress, only for its own questions. */
-export async function saveAnswer(studentId: string, examId: string, questionId: string, value: { chosenOption: number | null; text: string | null }) {
+/**
+ * Saved as the student works (rules §5). Only while the exam is in progress, only for its own questions. With `edit`,
+ * a save that arrives after a newer one from the same tab changes nothing (and still counts as saved).
+ */
+export async function saveAnswer(studentId: string, examId: string, questionId: string, value: { chosenOption: number | null; text: string | null }, edit: AnswerEdit | null = null) {
   const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
   if (!isUuid(examId) || !isUuid(questionId)) return false;
   const [ok] = await db
@@ -468,11 +472,13 @@ export async function saveAnswer(studentId: string, examId: string, questionId: 
   const chosen = ok.type === "multiple_choice" && value.chosenOption !== null && value.chosenOption >= 0 && value.chosenOption < ok.options.length ? value.chosenOption : null;
   const text = ok.type === "multiple_choice" ? null : (value.text ?? "").slice(0, ok.type === "long" ? rules.checkpoint.maxTextLength : MAX_ANSWER_LENGTH);
   const now = new Date();
+  const edited = { editedAt: edit?.at ?? null, editedIn: edit?.tab ?? null };
+  const newest = edit ? sql`${answers.editedIn} is distinct from ${edit.tab} or ${answers.editedAt} is null or ${answers.editedAt} <= ${edit.at}` : undefined;
   try {
     await db
       .insert(answers)
-      .values({ examId, questionId, chosenOption: chosen, text, savedAt: now })
-      .onConflictDoUpdate({ target: [answers.examId, answers.questionId], set: { chosenOption: chosen, text, savedAt: now } });
+      .values({ examId, questionId, chosenOption: chosen, text, savedAt: now, ...edited })
+      .onConflictDoUpdate({ target: [answers.examId, answers.questionId], set: { chosenOption: chosen, text, savedAt: now, ...edited }, setWhere: newest });
   } catch (err) {
     // The exam was deleted meanwhile (e.g. the parent removed the student): nothing to save into.
     const code = (err as { code?: string; cause?: { code?: string } }).cause?.code ?? (err as { code?: string }).code;

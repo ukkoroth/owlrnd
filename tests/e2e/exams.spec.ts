@@ -317,6 +317,21 @@ test("0.2: answers survive Back, Forward and reload, on every page; Back after s
     while (await page.getByRole("button", { name: "Next page" }).isVisible()) await page.getByRole("button", { name: "Next page" }).click();
     await expect(page.locator('[data-question="9"]').getByRole("textbox")).toHaveValue("Ohm's law again");
 
+    // An older save of the same answer that arrives late changes nothing, also once only the server's copy is left.
+    const late = await page.evaluate(async (id) => {
+      const key = `owlrnd:exam:${id}`;
+      const copy = JSON.parse(sessionStorage.getItem(key)!) as Record<string, { v: { text: string | null } }>;
+      const questionId = Object.entries(copy).find(([, c]) => c.v.text === "Ohm's law again")![0];
+      const body = JSON.stringify({ answers: { [questionId]: { text: "Ohm's law", edit: { at: 1, tab: sessionStorage.getItem("owlrnd:tab") } } } });
+      const res = await fetch(`/api/exam/${id}/answers`, { method: "POST", headers: { "content-type": "application/json" }, body });
+      sessionStorage.removeItem(key);
+      return res.status;
+    }, examId);
+    expect(late).toBe(200);
+    await page.reload();
+    while (await page.getByRole("button", { name: "Next page" }).isVisible()) await page.getByRole("button", { name: "Next page" }).click();
+    await expect(page.locator('[data-question="9"]').getByRole("textbox")).toHaveValue("Ohm's law again");
+
     // Another learner's exam can't be written through the leaving route.
     const other = await createFamily();
     const { examId: otherExam } = await createTrackWithExam(other.studentId);

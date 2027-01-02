@@ -4,7 +4,7 @@ import type { FactState, RecallFact } from "@/domain/recall";
 import type { TrackType } from "@/domain/trackType";
 import type { LearnFocus, LearnState, LessonState, TopicLesson } from "@/domain/learnFirst";
 import { sql } from "drizzle-orm";
-import { bigserial, boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
+import { bigint, bigserial, boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 import type { StoredPreview, StoredUpdate } from "@/domain/tracks";
 import type { SubjectStyle } from "@/domain/subjectStyle";
 import type { Cover } from "@/domain/trackCover";
@@ -602,6 +602,9 @@ export const answers = pgTable(
     /** Short answer: what the student typed. */
     text: text("text"),
     savedAt: timestamp("saved_at", { withTimezone: true }).notNull().defaultNow(),
+    /** When it was typed (browser clock, ms) and in which tab, so a late save can't replace a newer one (rules §5). */
+    editedAt: bigint("edited_at", { mode: "number" }),
+    editedIn: text("edited_in"),
   },
   (t) => [primaryKey({ columns: [t.examId, t.questionId] })],
 );

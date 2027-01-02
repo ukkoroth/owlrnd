@@ -70,6 +70,17 @@ describe("taking an exam", () => {
     expect(saved[mcq.id]).toEqual({ chosenOption: 1, text: null });
     expect(saved[short.id]).toEqual({ chosenOption: null, text: "x".repeat(300) });
 
+    // A save that arrives after a newer one from the same tab changes nothing; another tab's later save counts.
+    const typed = (text: string, at: number, tab: string) => saveAnswer(student.id, examId, short.id, { chosenOption: null, text }, { at, tab });
+    const now = async () => (await getPaper(student.id, examId))!.answers[short.id]!.text;
+    expect(await typed("newer", 2000, "tab-1")).toBe(true);
+    expect(await typed("older, late", 1000, "tab-1")).toBe(true);
+    expect(await now()).toBe("newer");
+    expect(await typed("other tab", 500, "tab-2")).toBe(true);
+    expect(await now()).toBe("other tab");
+    expect(await typed("newest", 3000, "tab-1")).toBe(true);
+    expect(await now()).toBe("newest");
+
     expect(await submitExam(student.id, examId)).toBe(true);
     expect(await submitExam(student.id, examId)).toBe(true); // idempotent
     const [row] = await db.select().from(exams).where(eq(exams.id, examId));

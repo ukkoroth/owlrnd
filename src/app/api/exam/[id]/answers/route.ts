@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { readEdit } from "@/domain/answerSaves";
 import { can } from "@/domain/permissions";
 import { actorOf, getCurrentUser, getLearnerConsent } from "@/server/auth/current";
 import { saveAnswer } from "@/server/exams";
 import { fromOtherSite } from "@/server/http";
 
-type Body = { answers?: Record<string, { chosenOption?: number | null; text?: string | null }> };
+type Body = { answers?: Record<string, { chosenOption?: number | null; text?: string | null; edit?: unknown }> };
 
 /**
  * Answers sent as the paper is left (0.2: the answer sheet survives the Back button). The browser sends them with
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   let saved = 0;
   for (const [questionId, v] of entries) {
     const value = { chosenOption: typeof v?.chosenOption === "number" ? v.chosenOption : null, text: typeof v?.text === "string" ? v.text : null };
-    if (await saveAnswer(user.student.id, id, questionId, value)) saved++;
+    if (await saveAnswer(user.student.id, id, questionId, value, readEdit(v?.edit))) saved++;
   }
   return NextResponse.json({ saved }, { status: saved === entries.length ? 200 : 207 });
 }
