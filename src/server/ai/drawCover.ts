@@ -9,7 +9,11 @@ import { generateStructured } from "./client";
 export type DrawCoverInput = { trackName: string; topics: string[] };
 
 export const drawCoverSchema = z.object({
-  idea: z.string().describe("One sentence: what the drawing shows and why a student would recognise the chapter from it."),
+  candidates: z
+    .array(z.object({ object: z.string().describe("One thing, e.g. \"a steam engine from the side\"."), named: z.string().describe("What a child who sees only its outline would call it.") }))
+    .describe("Three different single objects or scenes this chapter could be known by."),
+  subject: z.string().describe("The candidate that is named right most surely and still belongs to the chapter."),
+  parts: z.string().describe("The 3 to 6 parts that make it unmistakable, with their proportions, and what it could be mistaken for."),
   drawing: z.string().describe("The drawing as JSON text."),
 });
 
@@ -18,14 +22,25 @@ const [W, H] = COVER_SIZE;
 
 const SYSTEM = `You are an illustrator. You draw one small picture for a school student's practice track, so that they can find the chapter among others at a glance. It is shown about 120 pixels high on a card, and 36 pixels high beside the chapter's name.
 
-What to draw:
-- ONE clear subject that belongs to this chapter and not to its neighbours: its most recognisable object, set-up or diagram. A lens with rays for refraction, a beaker for acids, a pyramid of blocks for Egypt. Not a collection of small things.
-- Bold and flat: a few large shapes, thick lines, clear outlines, empty space around them. It must still be readable when tiny. Fill most of the canvas, centred, with a margin of about 8.
-- Correct: a diagram that a teacher would accept. Lines that should meet do meet, a balance is upright, an atom has its nucleus in the middle, bonds join the centres of atoms (draw the lines before the circles).
-- If the chapter is abstract, choose the object or diagram its textbook would print on the first page.
-- For a literature or language chapter: an object from the story, or an open book with a letter of that language.
+Choose the subject first. This matters more than the drawing:
+- The test: a 10-year-old who sees only the picture, without the chapter's name, can say what the thing is in one second. Then, with the name beside it, they see at once why it is there: a plate of food for "Equality" is easy to name, but nobody would see why, so it fails too.
+- ONE thing, or one scene with a single main thing. Never two objects side by side that only mean something together: a bundle of grain next to coins for "land tax" has to be explained, so it fails.
+- Draw a thing, not an idea. Policies, causes, reforms, rights and effects can't be drawn. Ask what you would SEE in that time or place, and take the thing with the most familiar outline.
+- Specific enough to tell the chapter from its neighbours in the same subject. Avoid what fits every chapter: a plain book, scroll, pencil, light bulb or globe.
+- Science and maths: the set-up or diagram the textbook prints on the first page, in its simplest form.
+- History: a thing from that time: a ship, a steam engine, a spinning wheel, a fort gate, a temple tower, a crown, a printing press, a clay pot, a coin with a mark.
+- Geography: the landform or place as a side view or cut-away: a volcano, a river bending to the sea, terraced hills, a dam, a cactus and dunes, a rain cloud over a hill.
+- Civics and economics: the building, tool or place where it happens: a domed parliament, a ballot box, a market stall, a bank front. A judge's hammer is for courts; a balance is for equality and justice. For other chapters find something of their own.
+- Stories and poems: the one object or place the story turns on, from its title or topics. Grammar: a picture of what the rule does, such as two word blocks changing places, a clock for tenses, two speech bubbles for reported speech.
 - Sensitive chapters (illness, war, disasters, religion, death, the body): a calm, neutral object. Never people suffering, weapons or ammunition, blood, religious figures, flags, maps or borders. No faces.
-- Suitable for school-age children. Use no letters unless they are part of the subject; at most ${C.maxTexts} texts of 1 to ${C.maxText} characters. Never the chapter's name.
+
+Then draw it:
+- From the side that shows its outline best, usually exactly from the side or the front. True proportions: a ship's sails are taller than its hull, a wheel is round and touches the ground.
+- Every part that makes it unmistakable is there and a little too large; leave out the rest. If it could be taken for something else, change the part that misleads.
+- Bold and flat: a few large shapes, thick lines, clear outlines, filled shapes rather than thin strokes. It must still be readable when tiny. Fill most of the canvas, centred, with a margin of about 8.
+- Parts join: nothing floats, lines that should meet do meet, bonds join the centres of atoms (draw the lines before the circles).
+- Correct: a teacher would accept it.
+- Use no letters unless they are part of the subject; at most ${C.maxTexts} texts of 1 to ${C.maxText} characters. Never a date or the chapter's name.
 
 The format is JSON: {"shapes":[…]}, 4 to 25 shapes as a rule (at most ${C.maxShapes}), painted in order, so later ones lie on top. The canvas is ${W} wide and ${H} high; x goes right, y goes DOWN; everything stays inside it.
 - {"t":"circle","x","y","r"} · {"t":"ellipse","x","y","rx","ry","turn"?: degrees clockwise} · {"t":"rect","x","y","w","h","round"?} (x, y is the top left corner)
@@ -37,7 +52,7 @@ The format is JSON: {"shapes":[…]}, 4 to 25 shapes as a rule (at most ${C.maxS
 Examples:
 ${sampleCovers.map((s) => `${s.track}\n${JSON.stringify(s.cover)}`).join("\n\n")}
 
-Before you write the JSON, work out the main coordinates so that the parts line up.`;
+The examples show the format and the style, not what to choose. Before you write the JSON, work out the main coordinates so that the parts line up.`;
 
 /** AI §8a. A drawing that fails the checks is asked for once more with the problems listed; then null. */
 export async function drawCover(input: DrawCoverInput): Promise<Cover | null> {

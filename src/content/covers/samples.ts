@@ -45,6 +45,39 @@ export const sampleCovers: { track: string; cover: Cover }[] = [
       ],
     },
   },
+  {
+    track: "History: The Industrial Revolution",
+    cover: {
+      shapes: [
+        { t: "circle", x: 50, y: 20, r: 9, fill: "soft" },
+        { t: "circle", x: 68, y: 15, r: 7, fill: "soft" },
+        { t: "path", d: "M30 32H48L45 52H33Z", fill: "dark" },
+        { t: "rect", x: 22, y: 50, w: 76, h: 30, round: 8, fill: "main", stroke: "dark", sw: 4 },
+        { t: "rect", x: 92, y: 28, w: 46, h: 58, fill: "main", stroke: "dark", sw: 4 },
+        { t: "rect", x: 102, y: 38, w: 26, h: 18, round: 2, fill: "white", stroke: "dark", sw: 3 },
+        { t: "line", x1: 86, y1: 27, x2: 144, y2: 27, stroke: "dark", sw: 6 },
+        { t: "path", d: "M22 82L8 98H30Z", fill: "dark" },
+        { t: "line", x1: 24, y1: 84, x2: 138, y2: 84, stroke: "dark", sw: 5 },
+        { t: "circle", x: 44, y: 94, r: 12, fill: "soft", stroke: "dark", sw: 4 },
+        { t: "circle", x: 74, y: 94, r: 12, fill: "soft", stroke: "dark", sw: 4 },
+        { t: "circle", x: 116, y: 89, r: 17, fill: "soft", stroke: "dark", sw: 4 },
+        { t: "line", x1: 44, y1: 94, x2: 116, y2: 94, stroke: "dark", sw: 4 },
+        { t: "line", x1: 6, y1: 109, x2: 152, y2: 109, stroke: "dark", sw: 4 },
+      ],
+    },
+  },
+  {
+    track: "Civics: How we vote",
+    cover: {
+      shapes: [
+        { t: "path", d: "M58 10H102V58H58Z", fill: "white", stroke: "dark", sw: 4 },
+        { t: "path", d: "M69 32L77 41L92 21", stroke: "main", sw: 6 },
+        { t: "path", d: "M34 52H126L138 66H22Z", fill: "soft", stroke: "dark", sw: 4 },
+        { t: "rect", x: 52, y: 55, w: 56, h: 6, round: 3, fill: "dark" },
+        { t: "rect", x: 22, y: 66, w: 116, h: 46, fill: "main", stroke: "dark", sw: 4 },
+      ],
+    },
+  },
 ];
 
 /** The sample track: the sun, three orbits, and planets, one with a ring. */
