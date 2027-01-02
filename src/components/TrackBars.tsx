@@ -1,10 +1,10 @@
 import { rules } from "@/config/rules";
 import { coverageMet, topicCoverage, type CoverageMode, type CoverageTopic } from "@/domain/goals";
 import { goalLabel } from "@/domain/tracks";
-import { maxRightAnswersToStrong, type Strength } from "@/domain/topicStrength";
+import type { Strength } from "@/domain/topicStrength";
 import { ANGLE_NAMES, missingAngles, type Angle } from "@/domain/angles";
 
-type T = { name: string; strength: Strength; mastered?: boolean; done?: Set<Angle>; toStrong?: number };
+type T = { name: string; strength: Strength; mastered?: boolean; done?: Set<Angle>; toStrong?: number; recent?: { right: number; of: number } };
 const label: Record<Strength, string> = { strong: "strong", needs_work: "needs work", not_tested: "not tested yet" };
 
 /** A topic's state in words; on a mastery track a strong topic also says what it still lacks (owner, 2026-12-11). */
@@ -16,19 +16,15 @@ export function stateWords(t: T, mastery: boolean): string {
   return `strong, not mastered yet${left.length ? ` (still to do: ${left.join(", ")})` : ""}`;
 }
 
-/** How far a topic that needs work has come towards strong, 0 to 1 (right answers it no longer needs). */
-function progressToStrong(t: T): number {
-  if (t.toStrong === undefined) return 0;
-  const max = maxRightAnswersToStrong();
-  return Math.max(0, Math.min(1, (max - t.toStrong) / max));
-}
+/** How much of a bar is filled: the share of the topic's last 5 answers that were right (owner, 2027-01-02), 0 to 1. */
+const shareRight = (t: T) => (t.recent?.of ? t.recent.right / t.recent.of : 0);
 
 /**
  * "3 of 5 topics strong" with one segment per topic: strong filled, needs work outlined red, not tested pale (4.1a, 2g).
  * On a mastery track (`mastery`): "2 of 5 topics mastered"; mastered green, strong but not mastered blue
  * (owner, 2026-12-18; was: outlined blue).
- * A topic that needs work also fills blue part way, by how few right answers in a row it still needs to turn strong,
- * so the strip shows progress before the first topic turns strong (owner, 2026-12-18; was: empty red outlines).
+ * A topic that needs work also fills blue part way, by how many of its last 5 answers were right, so the strip agrees
+ * with the expected score's ring (owner, 2027-01-02; was: how few right answers in a row it still needs).
  */
 export function TopicStrength({ topics, compact = false, mastery = false }: { topics: T[]; compact?: boolean; mastery?: boolean }) {
   const counted = topics.filter((t) => (mastery ? t.mastered : t.strength === "strong")).length;
@@ -41,9 +37,7 @@ export function TopicStrength({ topics, compact = false, mastery = false }: { to
       : t.strength === "strong"
         ? "bg-brand"
         : t.strength === "needs_work"
-          ? t.toStrong === undefined
-            ? "border-2 border-danger bg-danger-fill"
-            : "border border-danger bg-danger-fill"
+          ? "border border-danger bg-danger-fill"
           : "bg-pale-2";
   return (
     <div>
@@ -56,8 +50,8 @@ export function TopicStrength({ topics, compact = false, mastery = false }: { to
       <ul className="mt-2 flex gap-1" aria-label={topics.map((t) => `${t.name}: ${stateWords(t, mastery)}`).join("; ")}>
         {topics.map((t) => (
           <li key={t.name} title={`${t.name}: ${stateWords(t, mastery)}`} className={`relative h-2.5 flex-1 overflow-hidden rounded ${fill(t)}`}>
-            {t.strength === "needs_work" && progressToStrong(t) > 0 && (
-              <span className="absolute inset-y-0 left-0 bg-brand" style={{ width: `${progressToStrong(t) * 100}%` }} />
+            {t.strength === "needs_work" && shareRight(t) > 0 && (
+              <span className="absolute inset-y-0 left-0 bg-brand" style={{ width: `${shareRight(t) * 100}%` }} />
             )}
           </li>
         ))}
@@ -96,7 +90,7 @@ export function StrengthLegend({ mastery = false }: { mastery?: boolean }) {
         <span className="relative h-2.5 w-4 overflow-hidden rounded border border-danger bg-danger-fill">
           <span className="absolute inset-y-0 left-0 w-1/2 bg-brand" />
         </span>{" "}
-        Needs work (the blue part: how close it is to strong)
+        Needs work (the blue part: right answers in the last {rules.topicStrength.window})
       </li>
       <li className="flex items-center gap-1.5">
         <span className="h-2.5 w-4 rounded bg-pale-2" /> Not tested yet

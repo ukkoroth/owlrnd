@@ -10,7 +10,7 @@ import { examQuestions, questions, topicResults, topics } from "./db/schema";
  * `done`: the angles answered right (domain/angles.ts); `mastered`: strong with every required angle done (owner,
  * 2026-12-11). Only tracks whose goal coverage is "all_mastered" need it, but it is worked out for every track.
  * `answered`: how many answers the topic has had so far (the planner asks the least-asked topics first).
- * `toStrong`: right answers in a row it still needs to turn strong (0 when strong), drawn as progress in the strip.
+ * `toStrong`: right answers in a row it still needs to turn strong (0 when strong). `recent` is drawn as the filled part of its bar.
  */
 export type TopicWithStrength = { id: string; name: string; position: number; strength: Strength; revisionOnly: boolean; done: Set<Angle>; mastered: boolean; answered: number; toStrong: number; /** Its last answers (rules.topicStrength.window). */ recent: { right: number; of: number } };
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { examTopicSummary, keepStrongWords, maxRightAnswersToStrong, rightAnswersToStrong, strengthOf, strengthOverTime } from "./topicStrength";
+import { examTopicSummary, keepStrongWords, rightAnswersToStrong, strengthOf, strengthOverTime } from "./topicStrength";
 
 describe("rightAnswersToStrong (progress in the topic strip)", () => {
   const seq = (s: string) => s.split("").map((c) => c === "1");
@@ -12,8 +12,8 @@ describe("rightAnswersToStrong (progress in the topic strip)", () => {
     expect(rightAnswersToStrong([], false)).toBe(3);
     expect(rightAnswersToStrong(seq("1"), false)).toBe(2);
   });
-  it("never needs more than the maximum", () => {
-    for (const s of ["", "0", "00000", "1010101", "0000011", "11100000"]) expect(rightAnswersToStrong(seq(s), false)).toBeLessThanOrEqual(maxRightAnswersToStrong());
+  it("never needs more than 4", () => {
+    for (const s of ["", "0", "00000", "1010101", "0000011", "11100000"]) expect(rightAnswersToStrong(seq(s), false)).toBeLessThanOrEqual(4);
   });
 });
 

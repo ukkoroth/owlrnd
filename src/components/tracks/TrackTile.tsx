@@ -7,8 +7,7 @@ import { MathText } from "@/components/MathText";
 import { PieceButton } from "@/components/missingPiece/PieceButton";
 import { TestPrepButton } from "@/components/testPrep/TestPrepButton";
 import { StrengthLegend, TopicStrength } from "@/components/TrackBars";
-import { TrackEdge } from "@/components/TrackTag";
-import { coverageOf, trackCompletion } from "@/domain/goals";
+import { coverageOf } from "@/domain/goals";
 import { trackTile, type Tile, type TilePlace } from "@/domain/trackTile";
 import type { StudentTrack } from "@/server/exams";
 import type { DeckCount } from "@/server/flashcards";
@@ -108,12 +107,10 @@ export function TrackTile({ t, place, selfManaged, studentId, studentName, timeZ
 }) {
   const tile = trackTile(t, { place, selfManaged, studentName, timeZone });
   const coverage = coverageOf(t);
-  const completion = trackCompletion({ progress: t.goalProgress, runLength: t.goalRunLength, topics: t.topics, reached: t.status === "goal_reached" }, coverage);
   const cards = place !== "parent" && t.status !== "paused" && deck && (deck.practise ? `/practise/${t.id}${place === "tracks" ? "?from=tracks" : ""}` : deck.total ? `/tracks/${t.id}/flashcards` : null);
   return (
     <article aria-labelledby={`track-${t.id}`} className={`relative flex h-full flex-col overflow-hidden rounded border bg-card hover:border-brand ${tile.waiting ? "border-dashed border-line-input" : "border-line"} ${tile.stamp !== null ? "card-ready" : ""}`}>
       <TrackTop name={t.name} colorIndex={t.colorIndex} cover={t.cover} score={t.extras.expected?.percent ?? null} stamp={tile.stamp} />
-      <TrackEdge colorIndex={t.colorIndex} completion={completion} />
       <div className="tile-rows">
         <div className="flex items-center justify-between gap-1.5 whitespace-nowrap text-[13px] text-ink-muted">
           {place === "exams" ? <TypeTag type={t.extras.type} /> : <span>{tile.status}</span>}

@@ -52,12 +52,6 @@ export function rightAnswersToStrong(resultsOldestFirst: boolean[], isStrongNow:
   return n;
 }
 
-/** The most right answers in a row any topic can need: from nothing, or from a window of misses. */
-export function maxRightAnswersToStrong(): number {
-  const { window, minAnswered, strongShare } = rules.topicStrength;
-  return Math.max(minAnswered, Math.ceil(window * strongShare - 1e-9));
-}
-
 /** "4 of its last 5 questions right." in words, from the rule's settings (for learners). */
 export function strongRuleWords(): string {
   const { window, strongShare } = rules.topicStrength;
