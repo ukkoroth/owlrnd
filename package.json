@@ -1,6 +1,6 @@
 {
   "name": "owlrnd",
-  "version": "0.3.45",
+  "version": "0.3.46",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
@@ -27,6 +27,7 @@
     "ai:usage": "tsx --conditions=react-server scripts/ai-usage.ts",
     "ai:measure-pool": "tsx --conditions=react-server scripts/measure-pool.ts",
     "ai:visuals": "tsx --conditions=react-server scripts/visuals-smoke.ts",
+    "ai:covers": "tsx --conditions=react-server scripts/cover-smoke.ts",
     "ai:piece": "tsx --conditions=react-server scripts/missing-piece-smoke.ts",
     "ai:learn": "tsx --conditions=react-server scripts/learn-first-smoke.ts",
     "ai:recheck": "tsx --conditions=react-server scripts/recheck-smoke.ts",

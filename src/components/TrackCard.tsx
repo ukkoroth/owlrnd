@@ -14,7 +14,8 @@ import type { TrackSummary } from "@/server/tracks";
 import Link from "next/link";
 import { pauseTrack, resumeTrack, retryExam } from "@/app/_actions/tracks";
 import { ArchiveButton } from "./ArchiveButton";
-import { TrackEdge, TrackTag } from "./TrackTag";
+import { TrackEdge } from "./TrackTag";
+import { TrackBanner } from "./tracks/TrackPicture";
 import { coverageOf, trackCompletion } from "@/domain/goals";
 import { newTrackHref, trackHref, trackWords, updateHref, type TrackAudience } from "@/domain/trackView";
 import type { DeckCount } from "@/server/flashcards";
@@ -85,21 +86,21 @@ export function TrackCard({
       aria-labelledby={`track-${t.id}`}
     >
       <TrackEdge colorIndex={t.colorIndex} completion={trackCompletion({ progress: t.goalProgress, runLength, topics: t.topics, reached: t.status === "goal_reached" }, coverageOf(t))} />
+      <TrackBanner name={t.name ?? ""} colorIndex={t.colorIndex} cover={t.cover} />
       {ready && <ReadyStamp score={ready.score} />}
-      <div className={`mb-2 flex flex-wrap items-center gap-2 ${ready ? "pr-16" : ""}`}>
-        <TrackTag name={t.name ?? ""} colorIndex={t.colorIndex} />
+      <div className="mb-2 flex flex-wrap items-center gap-2 empty:hidden">
         {t.sampleKey && <span className="rounded border border-line-input px-2 py-0.5 text-[13px] font-semibold leading-5 text-ink-muted">Sample</span>}
         {t.extras.doneToday && <StateTag tone="good">Done for today</StateTag>}
         {t.extras.examToday && <StateTag tone="note">Exam today</StateTag>}
         {reached && t.extras.type === "fast_learner" && <StateTag tone="good">Ready</StateTag>}
       </div>
-      <p className={`text-sm ${t.status === "goal_reached" ? "font-semibold text-brand" : "text-ink-muted"} ${ready ? "pr-16" : ""}`}>
+      <p className={`text-sm ${t.status === "goal_reached" ? "font-semibold text-brand" : "text-ink-muted"}`}>
         {t.status === "goal_reached" && t.goalReachedAt
           ? `Goal reached on ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone }).format(t.goalReachedAt)} · stopped`
           : trackStatusLine({ status: t.status, examsTaken: t.examsTaken, testDate: t.testDate, testLabel: t.testLabel })}
         {days && ` · ${days}`}
       </p>
-      <h2 id={`track-${t.id}`} className={`text-[22px] leading-snug ${ready ? "pr-16" : ""}`}>
+      <h2 id={`track-${t.id}`} className="text-[22px] leading-snug">
         {t.name}
       </h2>
       <ExpectedScore score={t.extras.expected} trackName={t.name ?? ""} className="mt-3" />

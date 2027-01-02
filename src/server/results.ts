@@ -174,7 +174,7 @@ export type MarkedQuestion = {
 export async function getMarkedPaper(studentId: string, examId: string) {
   if (!/^[0-9a-f-]{36}$/i.test(examId)) return null;
   const [row] = await db
-    .select({ exam: exams, trackName: tracks.name })
+    .select({ exam: exams, trackName: tracks.name, colorIndex: tracks.colorIndex, cover: tracks.cover })
     .from(exams)
     .innerJoin(tracks, eq(tracks.id, exams.trackId))
     .where(and(eq(exams.id, examId), eq(exams.studentId, studentId)));
@@ -198,6 +198,8 @@ export async function getMarkedPaper(studentId: string, examId: string) {
     testPrepKind: row.exam.testPrepKind,
     score: row.exam.score ?? 0,
     trackName: row.trackName ?? "",
+    colorIndex: row.colorIndex,
+    cover: row.cover,
     language: languageOf(row.trackName),
     questions: qs.map(
       ({ q, m, a, r }): MarkedQuestion => ({

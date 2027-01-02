@@ -1,3 +1,4 @@
+import { sampleCovers } from "../../src/content/covers/samples";
 import { expect, test, type Page } from "@playwright/test";
 import { closeDb, createFamily, createTrackWithExam, deleteParentByEmail, finishBasics, giveDueRecall, giveLessons, giveWrongExams, lessonVisits, setTrack } from "../fixtures";
 import { signInFully, signOut } from "./helpers";
@@ -146,7 +147,16 @@ test("switching: nothing changes until it is confirmed, a round on the weakest t
     await expect(page.getByText("Fast Track", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Track type/ })).toHaveCount(0);
     await expect(page.getByRole("group", { name: "Expected score in Maths: Linear equations" })).toContainText("%");
+    // The track's picture (owner, 2027-01-02): a symbol until it is drawn, then the drawing, and small in past exams.
+    const picture = page.locator("[data-track-picture]");
+    await expect(picture).toHaveAttribute("data-track-picture", "symbol");
+    await setTrack(trackId, { cover: sampleCovers[0]!.cover });
+    await page.reload();
+    await expect(picture).toHaveAttribute("data-track-picture", "drawing");
     await shot(page, "19-today-fast", false);
+    await page.goto("/today?tab=recent");
+    await expect(page.locator('[data-track-picture="drawing"]')).toHaveCount(3);
+    await shot(page, "19b-past");
     await page.goto("/tracks");
     const picker = page.getByRole("button", { name: /^Track type/ });
     // By keyboard: the menu opens on the track's own type; Escape closes it.

@@ -1,5 +1,6 @@
 "use client";
 
+import { TrackMark } from "@/components/tracks/TrackPicture";
 import { MathText } from "@/components/MathText";
 import { useMemo, useRef, useState } from "react";
 import type { MarkedQuestion } from "@/server/results";
@@ -7,11 +8,12 @@ import { SceneView } from "@/components/visuals/SceneView";
 import { FigureView } from "@/components/visuals/FigureView";
 import { COLUMN_GAP, QUESTION_GAP, sectionHeadings, usePaging } from "./usePaging";
 import { longLabel } from "@/domain/checkpoint";
+import type { Cover } from "@/domain/trackCover";
 import { noteParts } from "@/domain/subjectStyle";
 import { RecheckDialog, RecheckLine, useRecheckPolling } from "./Recheck";
 
 type Props = {
-  paper: { id: string; number: number; score: number; trackName: string; language?: { code: string } | null; questions: MarkedQuestion[] };
+  paper: { id: string; number: number; score: number; trackName: string; colorIndex: number; cover: Cover | null; language?: { code: string } | null; questions: MarkedQuestion[] };
   /** Defaults are for the student; the parent's view (from exam history) links back there. */
   backHref?: string;
   backLabel?: string;
@@ -55,10 +57,13 @@ export function MarkedPaper({ paper, backHref, backLabel = "Back to result", don
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <header className="flex h-[60px] shrink-0 items-center justify-between gap-3 border-b border-paper-rule px-4 font-sans md:px-10">
-        <h1 className="truncate text-[17px] font-semibold">
-          {paper.trackName}
-          <span className="ml-3 font-normal text-paper-muted">Marked paper · {paper.score} / 10</span>
-        </h1>
+        <div className="flex min-w-0 items-center gap-3">
+          <TrackMark name={paper.trackName} colorIndex={paper.colorIndex} cover={paper.cover} />
+          <h1 className="truncate text-[17px] font-semibold">
+            {paper.trackName}
+            <span className="ml-3 font-normal text-paper-muted">Marked paper · {paper.score} / 10</span>
+          </h1>
+        </div>
         <a href={backHref ?? `/exam/${paper.id}/result`} className="flex min-h-touch shrink-0 items-center gap-2 whitespace-nowrap text-[15px] hover:underline">
           <span aria-hidden="true">←</span> {backLabel}
         </a>

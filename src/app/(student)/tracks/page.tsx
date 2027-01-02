@@ -25,6 +25,7 @@ import { RefreshWhileWaiting } from "@/components/RefreshWhileWaiting";
 import { TestPrepButton } from "@/components/testPrep/TestPrepButton";
 import { ReadyLine, ReadyStamp } from "@/components/testPrep/Ready";
 import { TrackEdge } from "@/components/TrackTag";
+import { TrackBanner } from "@/components/tracks/TrackPicture";
 
 export const metadata: Metadata = { title: "Your tracks · owlrnd" };
 export const dynamic = "force-dynamic";
@@ -93,13 +94,14 @@ export default async function YourTracksPage({ searchParams }: { searchParams: P
                         <ReadyStamp score={t.testPrepReady.score} />
                       </>
                     )}
-                    <p className={`text-sm ${t.status === "goal_reached" ? "font-semibold text-brand" : "text-ink-muted"} ${t.testPrepReady ? "pr-16" : ""}`}>{statusLine(t)}</p>
+                    <TrackBanner name={t.name} colorIndex={t.colorIndex} cover={t.cover} />
+                    <p className={`text-sm ${t.status === "goal_reached" ? "font-semibold text-brand" : "text-ink-muted"}`}>{statusLine(t)}</p>
                     {(t.extras.doneToday || t.extras.examToday || (t.status === "goal_reached" && t.extras.type === "fast_learner")) && (
                       <p className="my-1">
                         {t.extras.doneToday ? <StateTag tone="good">Done for today</StateTag> : t.extras.examToday ? <StateTag tone="note">Exam today</StateTag> : <StateTag tone="good">Ready</StateTag>}
                       </p>
                     )}
-                    <h2 className={`text-[21px] leading-snug ${t.testPrepReady ? "pr-16" : ""}`}>{t.name}</h2>
+                    <h2 className="text-[21px] leading-snug">{t.name}</h2>
                     <ExpectedScore score={t.extras.expected} trackName={t.name} className="mt-3" />
                     <div className="mb-4 mt-3 flex items-end justify-between gap-3">
                       <ScoreBars scores={t.scores} />

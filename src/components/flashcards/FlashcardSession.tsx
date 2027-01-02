@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ExamLink } from "@/components/exam/ExamLink";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { answerCard, finishPractice } from "@/app/_actions/flashcards";
+import { TrackMark } from "@/components/tracks/TrackPicture";
 import { TrackTag } from "@/components/TrackTag";
 import { SceneView } from "@/components/visuals/SceneView";
 import type { SessionSummary, StartedSession } from "@/server/flashcards";
@@ -76,6 +77,7 @@ export function FlashcardSession({ session, back }: { session: Session; back: st
     <div className="flex h-dvh flex-col overflow-hidden">
       <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line bg-card px-4 md:px-10">
         <div className="flex min-w-0 items-center gap-3">
+          <TrackMark name={session.trackName} colorIndex={session.colorIndex} cover={session.cover} />
           <TrackTag name={session.trackName} colorIndex={session.colorIndex} />
           <span className="hidden font-semibold sm:inline">Flashcards</span>
         </div>

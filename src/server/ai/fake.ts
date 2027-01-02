@@ -11,6 +11,9 @@ import type { TrackUpdateInput } from "./trackUpdate";
 import type { TrackUpdateOutput } from "./schemas";
 import type { DrawVisualsInput, DrawnVisuals } from "./drawVisuals";
 import type { FindMissingPieceInput, FoundMissingPiece, WritePieceLessonInput, WrittenPieceLesson } from "./findMissingPiece";
+import { sampleCovers } from "@/content/covers/samples";
+import type { DrawCoverInput } from "./drawCover";
+import type { Cover } from "@/domain/trackCover";
 import { sampleVisuals } from "@/content/visuals/samples";
 import { rules } from "@/config/rules";
 import type { TestSheet } from "@/domain/testPrep";
@@ -363,4 +366,10 @@ export async function fakeWriteLessons(input: WriteLessonsInput): Promise<Writte
 /** "Recall N on <topic>?", answered by "answer N". */
 export async function fakeWriteRecall(input: WriteRecallInput): Promise<WrittenRecall[]> {
   return input.lessons.map((l) => ({ topicKey: l.key, facts: [1, 2].map((n) => ({ question: `Recall ${n} on ${l.topic}?`, answer: `answer ${n}` })) }));
+}
+
+/** The hand-made drawings in turn, by the length of the name; "no drawing" in the name gets none. */
+export async function fakeDrawCover(input: DrawCoverInput): Promise<Cover | null> {
+  if (/no drawing/i.test(input.trackName)) return null;
+  return sampleCovers[input.trackName.length % sampleCovers.length]!.cover;
 }

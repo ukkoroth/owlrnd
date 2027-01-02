@@ -355,11 +355,12 @@ export async function giveWrongExams(trackId: string, n: number) {
 }
 
 /** Puts a track at the start of its plan, or on another type, on the learner's today. */
-export async function setTrack(trackId: string, set: { planSeen?: boolean; type?: "fast" | "learner" | "fast_learner"; testToday?: boolean; state?: "taught"; status?: "goal_reached"; progress?: number }) {
+export async function setTrack(trackId: string, set: { planSeen?: boolean; type?: "fast" | "learner" | "fast_learner"; testToday?: boolean; state?: "taught"; status?: "goal_reached"; progress?: number; cover?: unknown }) {
   if (set.planSeen !== undefined) await pool.query(`update tracks set plan_seen_at = $2 where id = $1`, [trackId, set.planSeen ? new Date() : null]);
   if (set.type) await pool.query(`update tracks set track_type = $2 where id = $1`, [trackId, set.type]);
   if (set.state) await pool.query(`update tracks set learn_state = $2 where id = $1`, [trackId, set.state]);
   if (set.progress !== undefined) await pool.query(`update tracks set goal_progress = $2 where id = $1`, [trackId, set.progress]);
   if (set.status) await pool.query(`update tracks set status = $2, goal_reached_at = now() where id = $1`, [trackId, set.status]);
+  if (set.cover) await pool.query(`update tracks set cover = $2, cover_drawn_at = now() where id = $1`, [trackId, JSON.stringify(set.cover)]);
   if (set.testToday) await pool.query(`update tracks k set test_date = (now() at time zone s.time_zone)::date from students s where s.id = k.student_id and k.id = $1`, [trackId]);
 }

@@ -6,6 +6,7 @@ import { sql } from "drizzle-orm";
 import { boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 import type { StoredPreview, StoredUpdate } from "@/domain/tracks";
 import type { SubjectStyle } from "@/domain/subjectStyle";
+import type { Cover } from "@/domain/trackCover";
 import type { Scene } from "@/domain/visualScene";
 import type { Angle } from "@/domain/angles";
 import type { CheckState, PieceLesson } from "@/domain/missingPiece";
@@ -343,6 +344,10 @@ export const tracks = pgTable(
     trackType: text("track_type").$type<TrackType>().notNull().default("fast"),
     /** When "Your plan" was seen and Start pressed; the screen shows once per track, before anything is started. */
     planSeenAt: timestamp("plan_seen_at", { withTimezone: true }),
+    /** The track's drawing (owner, 2027-01-02; domain/trackCover.ts); null: cards show a symbol. */
+    cover: jsonb("cover").$type<Cover>(),
+    /** When the drawing was made, or given up on; null = not yet. */
+    coverDrawnAt: timestamp("cover_drawn_at", { withTimezone: true }),
   },
   (t) => [index("tracks_student_idx").on(t.studentId, t.status)],
 );

@@ -193,6 +193,9 @@ export const rules = {
     maxLabel: 24,
   },
 
+  /** A drawing per track, on its cards and beside its name (owner, 2027-01-02; domain/trackCover.ts). */
+  covers: { enabled: true, effort: "medium" as "low" | "medium" | "high", maxShapes: 40, maxTexts: 3, maxText: 4 },
+
   /** §3 Goals: "score X / 10 or better in N exams in a row" */
   goal: {
     defaultThreshold: 8, // X

@@ -16,7 +16,8 @@ import { formatTestDate } from "@/domain/tracks";
 import { byLastActive, completedToday } from "@/domain/suggestions";
 import { inSentence } from "@/domain/examMix";
 import { learnerWords } from "@/domain/trackView";
-import { TrackEdge, TrackTag } from "@/components/TrackTag";
+import { TrackEdge } from "@/components/TrackTag";
+import { TrackBanner, TrackMark } from "@/components/tracks/TrackPicture";
 import { coverageOf, trackCompletion } from "@/domain/goals";
 import { requireShell } from "@/server/auth/current";
 import { getStudentDashboard, recentExams, type RecentExam, type StudentTrack } from "@/server/exams";
@@ -142,7 +143,6 @@ const readyToday = (t: StudentTrack, tz: string) =>
 function Tags({ t }: { t: StudentTrack }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <TrackTag name={t.name} colorIndex={t.colorIndex} />
       <TypeTag type={t.extras.type} />
       {t.exam?.checkpoint && <StateTag tone="note">Checkpoint</StateTag>}
       {t.extras.doneToday && <StateTag tone="good">Done for today</StateTag>}
@@ -204,6 +204,7 @@ function FirstDay({ suggestion: t, w, deck }: { suggestion: StudentTrack; w: Wor
     <div className="grid max-w-[900px] gap-5 md:grid-cols-[1.2fr_1fr]">
       <section className="card relative overflow-hidden">
         <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
+        <TrackBanner name={t.name} colorIndex={t.colorIndex} cover={t.cover} />
         <p className="text-ink-muted">
           {w.firstTrackReady} Your first exam is ready: {t.exam?.questionCount ?? 10} questions, about 10 minutes.
         </p>
@@ -323,6 +324,7 @@ function Today({
           kind === "exam" ? (
             <li key={t.id} className="card relative flex flex-col overflow-hidden">
               <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
+              <TrackBanner name={t.name} colorIndex={t.colorIndex} cover={t.cover} />
               <Tags t={t} />
               <p className="mt-4 text-sm text-ink-muted">{linesOf(t, openExam(t))?.line ?? examHeading(t)}</p>
               <h3 className="text-[21px] leading-snug">{t.name}</h3>
@@ -337,6 +339,7 @@ function Today({
           ) : kind === "learn" ? (
             <li key={`learn-${t.id}`} className="card relative flex flex-col overflow-hidden">
               <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
+              <TrackBanner name={t.name} colorIndex={t.colorIndex} cover={t.cover} />
               <Tags t={t} />
               <p className="mt-4 text-sm text-ink-muted">{linesOf(t, null)!.line}</p>
               <h3 className="text-[21px] leading-snug">{t.name}</h3>
@@ -350,6 +353,7 @@ function Today({
           ) : kind === "basics" ? (
             <li key={`basics-${t.id}`} className="card relative flex flex-col overflow-hidden">
               <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
+              <TrackBanner name={t.name} colorIndex={t.colorIndex} cover={t.cover} />
               <Tags t={t} />
               <p className="mt-4 text-sm text-ink-muted">Every part learned</p>
               <h3 className="text-[21px] leading-snug">{t.name}</h3>
@@ -363,6 +367,7 @@ function Today({
           ) : kind === "done" ? (
             <li key={`done-${t.id}`} className="card relative flex flex-col overflow-hidden">
               <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
+              <TrackBanner name={t.name} colorIndex={t.colorIndex} cover={t.cover} />
               <Tags t={t} />
               <p className="mt-4 text-sm text-ink-muted">{linesOf(t, openExam(t))!.line}</p>
               <h3 className="text-[21px] leading-snug">{t.name}</h3>
@@ -380,6 +385,7 @@ function Today({
           ) : kind === "ready" ? (
             <li key={`ready-${t.id}`} className="card relative flex flex-col overflow-hidden">
               <TrackEdge colorIndex={t.colorIndex} completion={1} />
+              <TrackBanner name={t.name} colorIndex={t.colorIndex} cover={t.cover} />
               <Tags t={t} />
               <p className="mt-4 text-sm text-ink-muted">
                 {t.goalRunLength} good {t.goalRunLength === 1 ? "exam" : "exams in a row"}
@@ -400,6 +406,7 @@ function Today({
           ) : (
             <li key={t.id} className="card relative flex flex-col overflow-hidden border-dashed">
               <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
+              <TrackBanner name={t.name} colorIndex={t.colorIndex} cover={t.cover} />
               <Tags t={t} />
               <p className="mt-4 text-sm text-ink-muted">{t.learn?.step === "writing" ? partLine(t.learn) : `Exam ${t.examsTaken + 1} in this track`}</p>
               <h3 className="text-[21px] leading-snug">{t.name}</h3>
@@ -465,12 +472,9 @@ function TestPrepCard({ t, primary, selfManaged }: { t: StudentTrack; primary: b
       style={{ backgroundColor: trackTint(t.colorIndex) }}
     >
       <TrackEdge colorIndex={t.colorIndex} completion={completionOf(t)} />
+      <TrackBanner name={t.name} colorIndex={t.colorIndex} cover={t.cover} />
       {t.testPrepReady && <ReadyStamp score={t.testPrepReady.score} />}
-      <div>
-        <TrackTag name={t.name} colorIndex={t.colorIndex} />
-      </div>
-      {/* Clear of the stamp in the top right corner. */}
-      <p className={`mt-4 text-sm text-ink-muted ${t.testPrepReady ? "pr-14" : ""}`}>{testPrepLabel(round, mock ? "mock" : "practice")}</p>
+      <p className="text-sm text-ink-muted">{testPrepLabel(round, mock ? "mock" : "practice")}</p>
       <h3 className="text-[21px] leading-snug">{t.name}</h3>
       {paper ? (
         <>
@@ -537,12 +541,10 @@ function CaughtUp({ tracks, selfManaged, w, decks }: { tracks: StudentTrack[]; s
   const running = tracks.filter((t) => t.status !== "goal_reached");
   return (
     <section className="grid max-w-[900px] gap-5 md:grid-cols-[1.2fr_1fr]">
-      <div className="card">
+      <div className="card overflow-hidden">
         {firstWriting ? (
           <>
-            <div className="mb-3">
-              <TrackTag name={firstWriting.name} colorIndex={firstWriting.colorIndex} />
-            </div>
+            <TrackBanner name={firstWriting.name} colorIndex={firstWriting.colorIndex} cover={firstWriting.cover} />
             <h2 className="text-2xl">Your first exam is {firstWriting.hold ? "on hold" : "being prepared"}</h2>
             <Preparing
               className="mt-3"
@@ -656,10 +658,10 @@ function Recent({ recent, tz, lines, writingTimes }: { recent: RecentExam[]; tz:
             <ul className="divide-y divide-line rounded border border-line bg-card">
               {rows.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-center gap-x-5 gap-y-1 px-5 py-4">
+                  <TrackMark name={r.trackName} colorIndex={r.colorIndex} cover={r.cover} />
                   <span className={`w-[70px] shrink-0 text-xl font-semibold ${r.score === null ? "text-ink-muted" : ""}`}>{r.score === null ? "—" : `${r.score} / 10`}</span>
                   <span className="min-w-0 flex-1">
                     <span className="mb-1 flex flex-wrap items-center gap-2">
-                      <TrackTag name={r.trackName} colorIndex={r.colorIndex} />
                       {r.overallNumber && <span className="text-sm font-semibold text-ink-muted">Your exam {r.overallNumber}</span>}
                     </span>
                     <span className="font-semibold">{r.trackName}</span> <span className="text-ink-muted">· {examLabel(r)}</span>

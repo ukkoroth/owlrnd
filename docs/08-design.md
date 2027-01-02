@@ -37,6 +37,8 @@ Never shrink exam text below 16px to fit (rules §5).
 
 Activity grid shades, fewest to most: `#E3ECFB`, `#BBD2FB`, `#7FA9F5`, `#3F7CEB`, `#1E40AF`.
 
+**Track drawings** *(owner, 2027-01-02)*: flat shapes on the track's pale fill, 120px high across the top of a card, 48 × 36px beside a name. Dark = the track's text colour, main = its border colour, soft = a mix of border and fill, plus white and `#FFC94D` for a small accent.
+
 ## Colour: exam paper
 
 | Use | Colour |

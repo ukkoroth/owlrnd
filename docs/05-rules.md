@@ -336,6 +336,15 @@ Every track has one of three types, chosen when it is created. All three finish 
 - **"Your plan"** is shown once per track, before its first exam or lesson: the steps to the finish. Start opens the exam or lesson; going back leaves the plan to be shown again.
 - **Tracks from before 2027-01-02:** Learner Track if they were in lessons or had the basics done, else Fast Track. Those with an exam or lesson already done don't show the plan.
 
+## §9i A drawing per track *(owner, 2027-01-02)*
+
+Every track has one simple drawing of its chapter, so that it is found at a glance. It lies across the top of the track's cards (Today and Tracks, the parent's too) in the track's colour, and small beside the track's name in past exams and at the top of exams, lessons and flashcards.
+
+- The AI draws it in the background once the track is created (AI §8a); nothing waits for it. Once per track.
+- Until it is there, or when it can't be drawn, a symbol is shown: π for maths, λ for physics, H₂O for chemistry, अ for Hindi, Aa for English, else the chapter's first letter.
+- It is decoration: hidden from screen readers, and it replaces the coloured chapter tag on these cards. The card's left edge still shows progress.
+- An archived track without one gets it when restored. The sample track's was made by hand. Settings: `rules.covers`; logic: `domain/trackCover.ts`, `domain/coverCheck.ts`.
+
 ## §10 Permissions
 
 From 0.2 the full table, with self-managed learners, is editions §2.3, enforced by one policy (`src/domain/permissions.ts`). For a parent and a parent-managed student it matches the table below.

@@ -44,4 +44,5 @@ The things owlrnd stores and how they relate. Names are descriptive; choose your
 
 - `tracks.learn_state`, `learn_part`, `learn_unlocked_part`; `topics.learn_part`; `exams.learn_part`: where a track is in Learn first (rules §9g).
 - `tracks.track_type` (`fast`, `learner`, `fast_learner`) and `tracks.plan_seen_at`, when Start was pressed on "Your plan" *(2027-01-02, rules §9h)*. The expected score (§4a) is worked out from answers and not stored.
+- `tracks.cover`, `cover_drawn_at`: the track's drawing as shapes with colour roles, and when it was made or given up on *(2027-01-02, rules §9i)*.
 - `topic_lessons`: one per topic: the lesson, its picture, the learner's answers to its two checks, its recall questions with how each stands, and when it was done. Deleted with the track or topic.

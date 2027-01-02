@@ -1,5 +1,6 @@
 "use client";
 
+import { TrackMark } from "@/components/tracks/TrackPicture";
 import { FigureView } from "@/components/visuals/FigureView";
 import { MathText } from "@/components/MathText";
 import { hasMath } from "@/domain/mathText";
@@ -341,10 +342,13 @@ export function ExamPaper({ paper, rushGuard }: { paper: Paper; rushGuard: RushG
       style={fullscreen ? { paddingTop: "max(28px, env(safe-area-inset-top))", paddingBottom: "max(24px, env(safe-area-inset-bottom))" } : undefined}
     >
       <header className="flex h-[60px] shrink-0 items-center justify-between border-b border-paper-rule px-4 font-sans md:px-10">
-        <h1 className="truncate text-[17px] font-semibold">
-          {paper.trackName}
-          <span className="sr-only">, exam {paper.number}</span>
-        </h1>
+        <div className="flex min-w-0 items-center gap-3">
+          <TrackMark name={paper.trackName} colorIndex={paper.colorIndex} cover={paper.cover} />
+          <h1 className="truncate text-[17px] font-semibold">
+            {paper.trackName}
+            <span className="sr-only">, exam {paper.number}</span>
+          </h1>
+        </div>
         <div className="flex shrink-0 items-center gap-5 pl-3">
           <span className="hidden text-sm text-paper-muted sm:block" role="status" aria-live="polite">
             {saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved" : saveState === "error" ? "Couldn't save. Check your connection." : ""}

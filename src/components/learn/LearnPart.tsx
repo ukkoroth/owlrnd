@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TrackMark } from "@/components/tracks/TrackPicture";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { answerLessonCheck } from "@/app/_actions/learnFirst";
@@ -72,6 +73,7 @@ export function LearnPart({ view, back, from, dueOnly = false }: { view: LearnVi
           <Link href={back} className="flex min-h-touch shrink-0 items-center text-brand">
             ← {from === "tracks" ? "Tracks" : "Today"}
           </Link>
+          <TrackMark name={view.trackName} colorIndex={view.colorIndex} cover={view.cover} />
           <span className="truncate">
             {view.trackName} · {title}
           </span>

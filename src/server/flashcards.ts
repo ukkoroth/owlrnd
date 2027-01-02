@@ -4,6 +4,7 @@ import { pieceGatesFor } from "./missingPieces";
 import type { Scene } from "@/domain/visualScene";
 import { and, asc, count, desc, eq, gt, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { rules } from "@/config/rules";
+import type { Cover } from "@/domain/trackCover";
 import { holderRef } from "@/domain/accounts";
 import { cardState, dueAfter, nextBox, planStarter, planTopUp, practiseCount, PRACTISE_STATUSES, sessionPoints, type CardSlot, type CardState, type DeckTopic } from "@/domain/flashcards";
 import { todayIn } from "@/domain/tracks";
@@ -196,6 +197,7 @@ export type DeckPage = {
   trackId: string;
   trackName: string;
   colorIndex: number;
+  cover: Cover | null;
   status: string;
   counts: DeckCount;
   topics: { name: string; cards: { id: string; front: string; answer: string; state: CardState; dueAt: Date; fromMissed: boolean }[] }[];
@@ -213,6 +215,7 @@ export async function deckPage(actor: Actor, trackId: string, now = new Date()):
     trackId,
     trackName: own.track.name ?? "",
     colorIndex: own.track.colorIndex,
+    cover: own.track.cover,
     status: own.track.status,
     counts,
     topics: tps
@@ -239,7 +242,7 @@ export type SessionCard = {
   visual: Scene | null;
 };
 
-export type StartedSession = { sessionId: string; trackId: string; trackName: string; colorIndex: number; cards: SessionCard[] } | null;
+export type StartedSession = { sessionId: string; trackId: string; trackName: string; colorIndex: number; cover: Cover | null; cards: SessionCard[] } | null;
 
 const STRENGTH_ORDER: Record<string, number> = { needs_work: 0, not_tested: 1, strong: 2 };
 
@@ -281,7 +284,7 @@ export async function startSession(actor: Actor, trackId: string, opts: { again?
       .sort((a, b) => a.box - b.box || weakness(a.topicId) - weakness(b.topicId) || a.dueAt.getTime() - b.dueAt.getTime())
       .slice(0, F.sessionSize);
   }
-  if (!picked.length) return { sessionId: "", trackId, trackName: track.name ?? "", colorIndex: track.colorIndex, cards: [] };
+  if (!picked.length) return { sessionId: "", trackId, trackName: track.name ?? "", colorIndex: track.colorIndex, cover: track.cover, cards: [] };
   // Old cards written before pictures existed get theirs drawn now (they show from the next session).
   if (!track.sampleKey && (await unskipVisuals("flashcards", picked.map((c) => c.id)))) await queueVisuals(trackId);
 
@@ -292,6 +295,7 @@ export async function startSession(actor: Actor, trackId: string, opts: { again?
     trackId,
     trackName: track.name ?? "",
     colorIndex: track.colorIndex,
+    cover: track.cover,
     cards: picked.map((c) => ({ id: c.id, topicName: names.get(c.topicId) ?? "", front: c.front, answer: c.answer, explanation: c.explanation, fromMissed: c.source === "missed_question", visual: c.visual ?? null })),
   };
 }

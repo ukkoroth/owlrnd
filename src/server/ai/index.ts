@@ -1,6 +1,7 @@
 import "server-only";
-import { fakeDrawVisuals, fakeFindMissingPiece, fakeMarkAnswers, fakeWritePieceLesson, fakeTrackChat, fakeTrackUpdate, fakeWriteFlashcards, fakeWriteQuestions, fakeWriteTestSheet, fakeWriteFacts, fakePickFactPicture, fakeWriteLongQuestions, fakeMarkLongAnswers, fakeWriteLessons, fakeWriteRecall, fakeRecheckMark } from "./fake";
+import { fakeDrawCover, fakeDrawVisuals, fakeFindMissingPiece, fakeMarkAnswers, fakeWritePieceLesson, fakeTrackChat, fakeTrackUpdate, fakeWriteFlashcards, fakeWriteQuestions, fakeWriteTestSheet, fakeWriteFacts, fakePickFactPicture, fakeWriteLongQuestions, fakeMarkLongAnswers, fakeWriteLessons, fakeWriteRecall, fakeRecheckMark } from "./fake";
 import { markLongAnswers, writeLongQuestions } from "./checkpoint";
+import { drawCover } from "./drawCover";
 import { drawVisuals } from "./drawVisuals";
 import { findMissingPiece, writePieceLesson } from "./findMissingPiece";
 import { trackUpdateChat } from "./trackUpdate";
@@ -17,8 +18,8 @@ import { pickFactPicture, writeFacts } from "./writeFacts";
 /** The AI calls the app makes. OWLRND_FAKE_AI=1 swaps in the deterministic fake (automated tests). */
 export function ai() {
   return process.env.OWLRND_FAKE_AI === "1"
-    ? { trackChat: fakeTrackChat, writeQuestions: fakeWriteQuestions, markAnswers: fakeMarkAnswers, trackUpdate: fakeTrackUpdate, writeFlashcards: fakeWriteFlashcards, drawVisuals: fakeDrawVisuals, findMissingPiece: fakeFindMissingPiece, writePieceLesson: fakeWritePieceLesson, writeTestSheet: fakeWriteTestSheet, writeFacts: fakeWriteFacts, pickFactPicture: fakePickFactPicture, writeLongQuestions: fakeWriteLongQuestions, markLongAnswers: fakeMarkLongAnswers, writeLessons: fakeWriteLessons, writeRecall: fakeWriteRecall, recheckMark: fakeRecheckMark }
-    : { trackChat, writeQuestions, markAnswers, trackUpdate: trackUpdateChat, writeFlashcards, drawVisuals, findMissingPiece, writePieceLesson, writeTestSheet, writeFacts, pickFactPicture, writeLongQuestions, markLongAnswers, writeLessons, writeRecall, recheckMark };
+    ? { trackChat: fakeTrackChat, writeQuestions: fakeWriteQuestions, markAnswers: fakeMarkAnswers, trackUpdate: fakeTrackUpdate, writeFlashcards: fakeWriteFlashcards, drawVisuals: fakeDrawVisuals, drawCover: fakeDrawCover, findMissingPiece: fakeFindMissingPiece, writePieceLesson: fakeWritePieceLesson, writeTestSheet: fakeWriteTestSheet, writeFacts: fakeWriteFacts, pickFactPicture: fakePickFactPicture, writeLongQuestions: fakeWriteLongQuestions, markLongAnswers: fakeMarkLongAnswers, writeLessons: fakeWriteLessons, writeRecall: fakeWriteRecall, recheckMark: fakeRecheckMark }
+    : { trackChat, writeQuestions, markAnswers, trackUpdate: trackUpdateChat, writeFlashcards, drawVisuals, drawCover, findMissingPiece, writePieceLesson, writeTestSheet, writeFacts, pickFactPicture, writeLongQuestions, markLongAnswers, writeLessons, writeRecall, recheckMark };
 }
 
 export { AiError } from "./client";

@@ -7,6 +7,7 @@ import { formatClass } from "@/domain/identity";
 import { canApplyUpdate, emptyUpdate, goalLabel, sanitizeUpdate, todayIn, type StoredUpdate, type UpdateMode } from "@/domain/tracks";
 import { ai, type ChatAttachmentInput } from "./ai";
 import { chatBlocked, withAiContext } from "./ai/usage";
+import { queueCover } from "./covers";
 import { db } from "./db";
 import { discardFiles, fileKeysForTrack } from "./jobs/files";
 import { markRechecks, attachments, exams, topics, trackMessages, tracks } from "./db/schema";
@@ -307,6 +308,7 @@ export async function restoreTrack(actor: Actor, trackId: string) {
       .where(eq(tracks.id, trackId));
     if (status === "active") await enqueue("write_exam", { trackId }, { tx });
   });
+  await queueCover(trackId);
   return true;
 }
 

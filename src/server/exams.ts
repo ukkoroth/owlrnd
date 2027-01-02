@@ -6,6 +6,7 @@ import { trackExtras, type TrackExtras } from "./trackExtras";
 import { learnGate, learnInfoFor, type LearnInfo } from "./learnFirst";
 import { and, asc, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { rules } from "@/config/rules";
+import type { Cover } from "@/domain/trackCover";
 import { submitBlock, type RushGuard, type SubmitBlock } from "@/domain/rushGuard";
 import { suggestExams } from "@/domain/suggestions";
 import type { ExamHold } from "@/domain/examHold";
@@ -48,6 +49,8 @@ export type StudentTrack = {
   goalReachedAt: Date | null;
   /** The track's colour (domain/trackColors.ts). */
   colorIndex: number;
+  /** The track's drawing (domain/trackCover.ts); null: a symbol. */
+  cover: Cover | null;
   /** The next exam is being written in the background (a running track with no exam waiting, not failed). */
   preparing: boolean;
   /** While preparing: why the writing is postponed (e.g. the AI allowance is used up), or null. */
@@ -152,6 +155,7 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
       lastActiveAt: lastActive(exs.filter((e) => e.trackId === t.id)),
       weakTopics: ts.filter((x) => x.strength === "needs_work").length,
       colorIndex: t.colorIndex,
+      cover: t.cover,
       learn,
       extras: extras.get(t.id)!,
       goalReachedAt: t.goalReachedAt,
@@ -197,6 +201,8 @@ export type RecentExam = {
   trackId: string;
   trackName: string;
   colorIndex: number;
+  /** The track's drawing (domain/trackCover.ts); null: a symbol. */
+  cover: Cover | null;
   status: string;
   startedAt: Date | null;
   submittedAt: Date;
@@ -215,6 +221,7 @@ export async function recentExams(studentId: string, limit = 30, trackId?: strin
       trackId: exams.trackId,
       trackName: tracks.name,
       colorIndex: tracks.colorIndex,
+      cover: tracks.cover,
       status: exams.status,
       startedAt: exams.startedAt,
       submittedAt: exams.submittedAt,
@@ -270,6 +277,8 @@ export type Paper = {
   number: number;
   status: "ready" | "in_progress" | "submitted" | "marking" | "marked";
   trackName: string;
+  colorIndex: number;
+  cover: Cover | null;
   questions: PaperQuestion[];
   answers: Record<string, { chosenOption: number | null; text: string | null }>;
   /** When each answer was last saved (ms), so the paper can keep a newer copy from the browser (0.2). */
@@ -289,7 +298,7 @@ export type Paper = {
 export async function getPaper(studentId: string, examId: string): Promise<Paper | null> {
   if (!/^[0-9a-f-]{36}$/i.test(examId)) return null;
   const [exam] = await db
-    .select({ id: exams.id, number: exams.number, status: exams.status, trackName: tracks.name, startedAt: exams.startedAt, checkpoint: exams.checkpoint })
+    .select({ id: exams.id, number: exams.number, status: exams.status, trackName: tracks.name, colorIndex: tracks.colorIndex, cover: tracks.cover, startedAt: exams.startedAt, checkpoint: exams.checkpoint })
     .from(exams)
     .innerJoin(tracks, eq(tracks.id, exams.trackId))
     .where(and(eq(exams.id, examId), eq(exams.studentId, studentId)));

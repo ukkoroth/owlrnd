@@ -1,6 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { rules } from "@/config/rules";
+import type { Cover } from "@/domain/trackCover";
 import { holderRef } from "@/domain/accounts";
 import { formatClass } from "@/domain/identity";
 import {
@@ -671,6 +672,8 @@ export type LessonView = {
 export type LearnView = {
   trackId: string;
   trackName: string;
+  colorIndex: number;
+  cover: Cover | null;
   /** A second-language track's language, for the page's `lang`; null otherwise. */
   language: { name: string; code: string } | null;
   part: number;
@@ -746,6 +749,8 @@ export async function getLearnView(actor: Actor, trackId: string, part?: number,
   return {
     trackId,
     trackName: track.name ?? "",
+    colorIndex: track.colorIndex,
+    cover: track.cover,
     language: languageOf(track.name),
     part: wanted,
     parts: wantedRound ? 1 : Math.max(track.learnPart, ...all.map((t) => t.learnPart!)),

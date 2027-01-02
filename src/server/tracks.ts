@@ -10,6 +10,7 @@ import { pickTrackColor } from "@/domain/trackColors";
 import { canCreateTrack, defaultGoal, emptyPreview, goalLabel, sanitizePreview, todayIn, type StoredPreview } from "@/domain/tracks";
 import { ai, type ChatAttachmentInput } from "./ai";
 import { chatBlocked, withAiContext } from "./ai/usage";
+import { coverOfSample, queueCover } from "./covers";
 import { db } from "./db";
 import { discardFiles } from "./jobs/files";
 import { attachments, exams, flashcards, topics, trackMessages, tracks } from "./db/schema";
@@ -254,6 +255,7 @@ export async function createTrack(input: { trackId: string; studentName: string 
   });
   // 0.3: the starter flashcard deck, written in the background too.
   await enqueue("write_flashcards", { trackId: input.trackId, reason: "starter" });
+  await queueCover(input.trackId);
 }
 
 /**
@@ -277,6 +279,8 @@ export async function createSampleTrack(actor: Actor, studentId: string, key: st
       .values({
         studentId,
         sampleKey: sample.key,
+        cover: coverOfSample(sample.key),
+        coverDrawnAt: new Date(),
         name: sample.name,
         status: "active",
         goalThreshold: goal.threshold,
