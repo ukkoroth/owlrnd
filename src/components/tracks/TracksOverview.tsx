@@ -158,6 +158,7 @@ export function TracksOverview({ audience, studentId, list, archived, hasDraft, 
                   <span className="font-semibold">{t.name}</span>
                   <span className="block text-sm text-ink-muted">
                     {t.examsTaken} {t.examsTaken === 1 ? "exam" : "exams"}
+                    {t.archivedAt && ` · archived on ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone }).format(t.archivedAt)}`}
                     {audience.kind === "parent" ? ` · hidden from ${audience.studentName}` : ""}
                   </span>
                 </span>
@@ -177,7 +178,7 @@ export function TracksOverview({ audience, studentId, list, archived, hasDraft, 
   );
 }
 
-/** Tracks still running first; goal-reached tracks under Completed below them (owner, 2026-11-25). Also a parent's child's read-only Tracks. */
+/** Tracks still running first; goal-reached tracks under Completed below them (owner, 2026-11-25). Also All tracks on a parent's child's Exams page. */
 export function TileGroups({ tracks, audience, selfManaged, studentId, timeZone, decks }: { tracks: StudentTrack[]; audience: TrackAudience; selfManaged: boolean; studentId: string; timeZone: string; decks?: Map<string, DeckCount> }) {
   const parent = audience.kind === "parent";
   const running = tracks.filter((t) => t.status !== "goal_reached");

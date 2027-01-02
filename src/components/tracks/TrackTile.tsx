@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { retryExam } from "@/app/_actions/tracks";
 import { closeTestPrep, retryTestPrep, startNextRound } from "@/app/_actions/testPrep";
+import { ExamIcon } from "@/components/ExamIcon";
 import { ExamLink } from "@/components/exam/ExamLink";
 import { LearnLink } from "@/components/learn/LearnBox";
 import { MathText } from "@/components/MathText";
@@ -16,25 +17,17 @@ import { TrackTop } from "./TrackPicture";
 import { SwitchToFastButton } from "./TypePicker";
 import { StateTag, TypeTag } from "./TypeTag";
 
-/** A pen: the checkpoint's button says the paper has written answers. */
-const PenIcon = () => (
-  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 20h4L19 9l-4-4L4 16z" />
-    <path d="M13.5 6.5l4 4" />
-  </svg>
-);
-
 /** The button a track offers now, on its card and at the top of its page. */
 export function TrackAction({ t, tile, studentId, primary = true, from, className = "h-[46px] w-full" }: { t: StudentTrack; tile: Tile; studentId: string; primary?: boolean; from?: "tracks"; className?: string }) {
   const a = tile.action;
   if (!a) return null;
-  const look = `${primary && !a.quiet ? "btn-primary" : "btn-outline border-brand text-brand"} whitespace-nowrap px-3 ${className}`;
+  const look = `${a.do === "exam" && a.kind === "end_game" && !a.quiet ? "btn-end" : primary && !a.quiet ? "btn-primary" : "btn-outline border-brand text-brand"} whitespace-nowrap px-3 ${className}`;
   const prep = t.testPrepState?.prepId ?? "";
   switch (a.do) {
     case "exam":
       return (
         <StartExam trackId={t.id} examId={t.exam!.id} planFirst={t.extras.planFirst && !a.quiet} from={from} className={look} label={`${a.label}: ${t.name}`}>
-          {t.exam!.checkpoint && <PenIcon />}
+          <ExamIcon kind={a.kind} />
           {a.label}
         </StartExam>
       );
@@ -57,16 +50,18 @@ export function TrackAction({ t, tile, studentId, primary = true, from, classNam
     case "prep_paper":
       return (
         <ExamLink href={`/exam/${t.testPrepPaper!.id}`} className={look} aria-label={`${a.label.replace(a.name, `test prep ${a.name}`)}: ${t.name}`}>
+          <ExamIcon kind={a.kind} />
           {a.label}
         </ExamLink>
       );
     case "prep_done":
-      return <MarkPrepDone trackId={t.id} prepId={prep} trackName={t.name} className={look} />;
+      return <MarkPrepDone trackId={t.id} prepId={prep} trackName={t.name} className={look} icon />;
     case "prep_next":
     case "prep_retry":
       return (
         <form action={(a.do === "prep_retry" ? retryTestPrep : startNextRound).bind(null, t.id, prep)}>
           <button className={look} aria-label={`${a.do === "prep_retry" ? "Try again" : "Start"} test prep ${a.name}: ${t.name}`}>
+            {a.do === "prep_next" && <ExamIcon kind={a.kind} />}
             {a.label}
           </button>
         </form>
@@ -75,10 +70,11 @@ export function TrackAction({ t, tile, studentId, primary = true, from, classNam
 }
 
 /** "Mark as completed" (owner, 2026-12-11): after full marks it is the card's button; before that, a link on the track's page. */
-export function MarkPrepDone({ trackId, prepId, trackName, className }: { trackId: string; prepId: string; trackName: string; className: string }) {
+export function MarkPrepDone({ trackId, prepId, trackName, className, icon = false }: { trackId: string; prepId: string; trackName: string; className: string; icon?: boolean }) {
   return (
     <form action={closeTestPrep.bind(null, trackId, prepId)}>
       <button className={className} aria-label={`Mark test prep as completed: ${trackName}`}>
+        {icon && <ExamIcon kind="done" />}
         Mark as completed
       </button>
     </form>
@@ -119,7 +115,7 @@ export function TrackTile({ t, place, selfManaged, studentId, studentName, timeZ
         <H id={`track-${t.id}`} className="line-clamp-2 self-start text-[20px] leading-[26px]" title={t.name}>
           {t.name}
         </H>
-        {tile.cleared ? <ClearedStrip {...tile.cleared} /> : <TopicStrength topics={t.topics} compact mastery={coverage === "all_mastered"} />}
+        {tile.cleared ? <ClearedStrip {...tile.cleared} /> : tile.run ? <RunStrip {...tile.run} /> : <TopicStrength topics={t.topics} compact mastery={coverage === "all_mastered"} />}
         <div className={`flex items-center rounded px-3 text-sm leading-5 ${tile.note ? "border-l-[3px] border-note-line bg-note-fill" : "bg-page"}`} role={tile.waiting ? "status" : undefined}>
           <p className="line-clamp-2">
             {tile.note ? (
@@ -162,6 +158,25 @@ function ClearedStrip({ cleared, weak }: { cleared: number; weak: number }) {
       <div className="mt-2 flex gap-1" aria-hidden="true">
         {Array.from({ length: weak }, (_, i) => (
           <span key={i} className={`h-2.5 flex-1 rounded ${i < cleared ? "bg-brand" : "border border-danger bg-danger-fill"}`} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The end-game's strip (owner, 2027-01-02): one rectangle per good exam the goal needs; the one to win now has a blue edge. */
+function RunStrip({ good, needed }: { good: number; needed: number }) {
+  return (
+    <div>
+      <p className="flex justify-between gap-2 text-sm font-semibold">
+        <span>
+          Goal: {good} of {needed} good exams
+        </span>
+        <span className="text-brand">{needed - good === 1 ? "1 to go!" : `${needed - good} to go`}</span>
+      </p>
+      <div className="mt-2 flex gap-1" aria-hidden="true">
+        {Array.from({ length: needed }, (_, i) => (
+          <span key={i} className={`h-2.5 flex-1 rounded ${i < good ? "bg-brand" : i === good ? "border-2 border-brand bg-card" : "bg-pale"}`} />
         ))}
       </div>
     </div>

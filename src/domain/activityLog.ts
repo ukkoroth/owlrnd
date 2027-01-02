@@ -25,6 +25,7 @@ const KINDS = {
   track_resumed: "tracks",
   track_archived: "tracks",
   track_restored: "tracks",
+  track_restarted: "tracks",
   track_deleted: "tracks",
   student_added: "account",
   student_edited: "account",
@@ -58,6 +59,8 @@ export type ActivityData = {
   idea?: string;
   topics?: string[];
   restart?: boolean;
+  /** A track restarted from exam 1: how many exams it had, kept under Archived tracks. */
+  kept?: number;
   /** Lessons that couldn't be written, rather than an exam. */
   lessons?: boolean;
   from?: TrackType;
@@ -154,6 +157,11 @@ export function describe({ kind, doneBy, data: d }: ActivityEvent, viewer: Activ
       break;
     case "track_restored":
       title = "Track restored";
+      break;
+    case "track_restarted":
+      title = `Track restarted as ${TRACK_TYPE[d.to!].name}`;
+      add("What happened", "It starts again from exam 1. The topics, material, goal and points stay.");
+      if (d.kept) add("Exams before", `${d.kept}, kept under Archived tracks`);
       break;
     case "track_deleted":
       title = "Track deleted";

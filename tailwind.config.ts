@@ -1,3 +1,4 @@
+import plugin from "tailwindcss/plugin";
 import type { Config } from "tailwindcss";
 
 // Tokens from docs/08-design.md. Two looks: the app (blue, Inter) and the exam paper (white, STIX Two Text).
@@ -43,7 +44,8 @@ const config: Config = {
       maxWidth: { app: "1000px", paper: "1240px" },
     },
   },
-  plugins: [],
+  // `wide:` goes by the space a part has (its nearest [container-type:inline-size]), not the window: the track map.
+  plugins: [plugin(({ addVariant }) => addVariant("wide", "@container (min-width: 860px)"))],
 };
 
 export default config;

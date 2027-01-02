@@ -8,7 +8,7 @@ Short, paper-style practice exams that adapt between exams, with flashcards in b
 2. **One paper to find the gaps.** The first exam is spread across the chapter.
 3. **Every paper is built from the last.** Most questions go to weak or untested topics; a missed question comes back in new words, a right one doesn't come back.
 4. **Prove it.** A topic is mastered once the student has recalled it, applied it and explained it.
-5. **Short end-game, then stop.** Papers shrink to the last few topics, and the track stops at its goal.
+5. **Level up, then the end-game.** Papers shrink to the last few topics; once all are mastered, a few good exams in a row finish the track.
 
 It draws on research into [practice testing](https://source.washu.edu/2006/03/repeated-testtaking-better-for-retention-than-repeated-studying/), [mixed practice](https://ies.ed.gov/use-work/awards/efficacy-study-interleaved-mathematics-practice), [overlearning](https://digitalcommons.usf.edu/psy_facpub/1770/), [spacing](https://pubmed.ncbi.nlm.nih.gov/16719566/), [feedback](https://pubmed.ncbi.nlm.nih.gov/18491500/) and [mastery learning](https://doi.org/10.3102/00346543060002265). Those studies tested the methods, not owlrnd itself. The exact rules are in [`docs/05-rules.md`](docs/05-rules.md).
 

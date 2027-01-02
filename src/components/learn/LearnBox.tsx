@@ -1,12 +1,7 @@
 import Link from "next/link";
+import { ExamIcon } from "@/components/ExamIcon";
 import { learnGoalLabel, learnGoalStatus } from "@/domain/learnFirst";
 import type { LearnInfo } from "@/server/learnFirst";
-
-const Book = () => (
-  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 6.5C10 5 7 4.5 3.5 4.5v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14C17 4.5 14 5 12 6.5zM12 6.5v14" />
-  </svg>
-);
 
 /** "Part 2 of 4" and what it is about, for a card. */
 const partLine = (l: LearnInfo) => (l.weak ? `${l.practising ? "Taught, now practising" : "Weakest topics"}: ${l.topics.map((t) => t.name).join(" · ")}` : l.practising ? "Every part taught · practising the basics" : `Part ${l.part} of ${l.parts}: ${l.topics.map((t) => t.name).join(" · ")}`);
@@ -16,7 +11,7 @@ export function LearnLink({ trackId, trackName, learn, primary = true, from, pla
   const label = `${learn.started ? "Continue" : "Start"} ${learn.weak ? "weak-topic" : `part ${learn.part}`} lessons`;
   return (
     <Link href={`/${planFirst ? "plan" : "learn"}/${trackId}${from ? `?from=${from}` : ""}`} className={`${primary ? "btn-primary" : "btn-outline border-brand text-brand"} ${className}`} aria-label={`${label}: ${trackName}`}>
-      <Book />
+      <ExamIcon kind="lessons" />
       {label}
     </Link>
   );

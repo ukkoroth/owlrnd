@@ -83,6 +83,8 @@ Rules §9j and §10a; where the rows above describe cards with more on them, the
 | Screen | Where | What |
 | --- | --- | --- |
 | Activity | `/activity` | Everything that happened on the students' tracks: filters, a student picker, details on pressing a line, the count in the menu. |
+| How it works | `/guide`, `/my-guide` | In the menu of parents and students: the three tracks as lines with their stops, and what happens at each. The same as the last section of `/how-it-works`. |
+| All tracks | 3e, replaces 4.1a | Every track of the student as the same cards, paused and completed ones too. No Tracks in their menu. |
 | A track's page | 2h, and `/tracks/…` for the student | Replaces "exam history": scores, goal, topics, flashcards, history and the controls. Cards (2g, 2i, 3c, 4.1a) are short and lead to it. |
 
 ## Later versions (do not build in 0.1)

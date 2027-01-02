@@ -101,13 +101,14 @@ export async function trackCards(actor: Actor, studentId: string): Promise<Stude
   return (await authorizeLearner(actor, "viewProgress", studentId)) ? getStudentTracks(studentId) : null;
 }
 
-export type ArchivedTrack = { id: string; name: string; examsTaken: number; sample: boolean };
+export type ArchivedTrack = { id: string; name: string; examsTaken: number; sample: boolean; archivedAt: Date | null };
 /** The archived tracks, listed by name below the cards for whoever controls them. */
 export async function archivedTracks(actor: Actor, studentId: string): Promise<ArchivedTrack[]> {
   if (!(await authorizeLearner(actor, "manageTracks", studentId))) return [];
-  const taken = sql<number>`(select count(*)::int from ${exams} where ${exams.trackId} = ${tracks.id} and ${exams.status} = 'marked' and ${exams.testPrepId} is null)`;
-  const rows = await db.select({ id: tracks.id, name: tracks.name, sampleKey: tracks.sampleKey, examsTaken: taken }).from(tracks).where(and(eq(tracks.studentId, studentId), eq(tracks.status, "archived"))).orderBy(desc(tracks.activatedAt));
-  return rows.map((t) => ({ id: t.id, name: t.name ?? "", sample: !!t.sampleKey, examsTaken: t.examsTaken }));
+  // Names written out: on a one-table select Drizzle writes ${tracks.id} as a bare "id", which inside the count is the exam's own.
+  const taken = sql<number>`(select count(*)::int from exams e where e.track_id = "tracks"."id" and e.status = 'marked' and e.test_prep_id is null)`;
+  const rows = await db.select({ id: tracks.id, name: tracks.name, sampleKey: tracks.sampleKey, archivedAt: tracks.archivedAt, examsTaken: taken }).from(tracks).where(and(eq(tracks.studentId, studentId), eq(tracks.status, "archived"))).orderBy(desc(tracks.activatedAt));
+  return rows.map((t) => ({ id: t.id, name: t.name ?? "", sample: !!t.sampleKey, examsTaken: t.examsTaken, archivedAt: t.archivedAt }));
 }
 
 /**

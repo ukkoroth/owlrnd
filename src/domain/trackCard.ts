@@ -36,6 +36,7 @@ export function cardLines(i: CardInput): { line: string; text: string } | null {
       return { line, text: l.started || done ? `Topic ${done + 1} of ${l.topics.length}. You can stop here and come back.` : `${lessons(l.topics.length)}, then answers from memory and an exam.` };
     }
     if (i.exam?.started) return { line, text: "Your answers are saved." };
+    if (l.step === "writing" && !i.exam && !l.practising && !l.weak && !l.topics.some((t) => t.done)) return { line, text: "The lessons are being written." };
     const n = i.exam?.questionCount ?? rules.learnFirst.questions;
     return { line, text: l.practising || l.weak ? `${n} questions on what you've learned, mostly typed.` : `Lessons done. ${n} questions on ${l.part > 1 ? "what you've learned so far" : "this part"}, half of them typed.` };
   }

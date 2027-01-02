@@ -28,7 +28,7 @@ export default async function LearnerTrackPage({ params, searchParams }: { param
   return (
     <>
       {((t.preparing && !t.hold) || (t.testPrepWriting && !t.testPrepWriting.hold) || t.testPrepState?.step === "marking") && <RefreshWhileWaiting />}
-      <Breadcrumb items={[from === "exams" ? { label: "Exams", href: "/today" } : { label: "Tracks", href: "/tracks" }, { label: t.name }]} />
+      <Breadcrumb items={[from === "exams" ? { label: "Exams", href: "/today" } : { label: manages ? "Tracks" : "All tracks", href: manages ? "/tracks" : "/today?tab=tracks" }, { label: t.name }]} />
       <TrackDetail audience={{ kind: "learner" }} manages={manages} studentId={student.id} t={t} exams={h.exams} questionMode={h.track.questionMode} timeZone={student.timeZone} deck={deck} />
     </>
   );

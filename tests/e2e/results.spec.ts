@@ -47,8 +47,8 @@ test("M5 done-when: marking, result with points and needs work, marked paper, an
     await expect(pts).toContainText(`+${10 + 2 * (10 - wrong)}`);
     await expect(page.getByRole("region", { name: "Missed in this exam" })).toContainText("Resistors in parallel");
     await expect(page.getByRole("region", { name: "Missed in this exam" })).toContainText(`0 of ${wrong}`);
-    // 2 of the 3 topics are strong, so exam 2 is a short end-game paper (rules §4, owner 2026-12-02).
-    await expect(page.getByText("Exam 2 is a short end-game paper: 6 questions, 4 on resistors in parallel and 2 repeats from your strong topics.")).toBeVisible();
+    // 2 of the 3 topics are strong, so exam 2 is a short Level up paper (rules §4, owner 2026-12-02).
+    await expect(page.getByText("Exam 2 is a short Level up paper: 6 questions, 4 on resistors in parallel and 2 repeats from your strong topics.")).toBeVisible();
     // Sidebar total matches the points earned.
     await expect(page.getByRole("complementary")).toContainText(`${10 + 2 * (10 - wrong)}`);
 
@@ -64,9 +64,9 @@ test("M5 done-when: marking, result with points and needs work, marked paper, an
     // Exam 2 is written in the background: the end-game paper, with its own button.
     await expect(async () => {
       await page.goto("/today");
-      await expect(page.getByRole("link", { name: /Start end-game/ }).first()).toBeVisible({ timeout: 1000 });
+      await expect(page.getByRole("link", { name: /Start Level up/ }).first()).toBeVisible({ timeout: 1000 });
     }).toPass({ timeout: 20_000 });
-    await page.getByRole("link", { name: /Start end-game/ }).first().click();
+    await page.getByRole("link", { name: /Start Level up/ }).first().click();
     await expect(page.locator('[data-question="0"]')).toBeVisible();
     const prompts = await page.locator("[data-question]").allInnerTexts();
     // The fake writer puts the topic name into each prompt; count across all pages.

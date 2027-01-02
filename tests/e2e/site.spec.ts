@@ -83,4 +83,9 @@ test("How it works has its own page, with every study linked; the landing page k
   await expect(science.getByRole("listitem")).toHaveCount(6);
   for (const a of await science.getByRole("link").all()) expect(await a.getAttribute("href")).toMatch(/^https:\/\//);
   await expect(science).toContainText("not owlrnd itself");
+  // How each track works (owner, 2027-01-02): the last section, a line per track type.
+  const map = page.locator("#tracks");
+  await expect(map.getByRole("heading", { level: 2, name: "How each track works." })).toBeVisible();
+  for (const name of ["Fast Track", "Learner Track", "Fast + Learner Track"]) await expect(map.getByRole("heading", { level: 3, name, exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });

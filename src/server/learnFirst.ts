@@ -491,10 +491,11 @@ export async function learnExamContext(track: Track): Promise<{ topicIds: string
 /**
  * The first normal exams after the lessons stay at the bridge level (owner, 2027-01-02): `gentleExams.chapter` after the
  * chapter's, and `weakRound` after a round on weak topics, mostly on those. Null for an ordinary exam. Counted from the
- * last Learn first exam; lessons that never led to one change nothing.
+ * last Learn first exam; lessons that never led to one change nothing. A Fast + Learner Track has none (rules §9h): its
+ * test is today or tomorrow.
  */
 export async function gentleExamContext(track: Track): Promise<{ fresh: string[] } | null> {
-  if (track.learnState !== "taught") return null;
+  if (track.learnState !== "taught" || track.trackType === "fast_learner") return null;
   const done = await db.select({ part: exams.learnPart, round: exams.learnRound }).from(exams).where(and(eq(exams.trackId, track.id), eq(exams.status, "marked"), isNull(exams.testPrepId))).orderBy(desc(exams.number)).limit(rules.learnFirst.gentleExams.chapter + 1);
   const since = done.findIndex((e) => e.part !== null);
   if (since < 0) return null;

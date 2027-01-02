@@ -126,14 +126,14 @@ function stageChange(from: Stage, to: Stage, e: ExamRow): string {
   if (to === "weak_topics") return `Started lessons on weak topics at ${at}`;
   if (from === "weak_topics") return `Weak topics taught: Fast Track exams from ${at}`;
   if (from === "learning") return `Basics taught: Fast Track exams from ${at}`;
-  if (to === "end_game") return `Moved to the end-game at ${at}`;
+  if (to === "end_game") return `Moved to Level up at ${at}`;
   return `Back to ${STAGE_NAMES[to].toLowerCase()} at ${at}`;
 }
 
 /** "Fractions exam 11 is ready", "Plants checkpoint (exam 12) is being marked". */
 function paperName(trackName: string, e: ExamRow): string {
   if (e.testPrepRound) return e.testPrepKind === "mock" ? `${trackName} mock test (round ${e.testPrepRound})` : `${trackName} test prep round ${e.testPrepRound}`;
-  if (e.endGame) return `${trackName} end-game exam ${e.number}`;
+  if (e.endGame) return `${trackName} Level up exam ${e.number}`;
   if (e.checkpoint) return `${trackName} checkpoint (exam ${e.number})`;
   return `${trackName} exam ${e.number}`;
 }

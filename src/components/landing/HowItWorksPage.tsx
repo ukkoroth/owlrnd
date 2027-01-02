@@ -3,6 +3,7 @@ import { rules } from "@/config/rules";
 import { SparkleIcon, Swash } from "./icons";
 import { btnWhite, CTA, Points, SectionIntro, Shot, SHOTS } from "./parts";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
+import { TrackMap } from "./TrackMap";
 
 /**
  * How it works (/how-it-works; owner, 2026-12-30): the exam method, ready in as few exams as possible, and the research
@@ -15,7 +16,7 @@ const METHOD = [
   ["One paper to find the gaps", `The first exam is up to ${rules.exam.maxQuestions} questions spread across the chapter. It shows where to work, so nobody starts by revising everything.`],
   ["Every paper is built from the last", "Most questions go to topics that are weak or untested. A question answered right isn't asked again. One that was missed comes back in new words."],
   ["Prove it, don't guess it", "A topic counts as mastered only after the student has recalled it, applied it and explained it. One lucky tick isn't enough."],
-  ["Short end-game, then stop", "With only a few topics left, papers shrink to those. When the goal is reached the track stops, and the student moves on."],
+  ["Level up, then the end-game", "With only a few topics left, papers shrink to those. Once every topic is mastered, a few good exams in a row finish the track, and the student moves on."],
 ];
 
 const FEWER = [
@@ -29,7 +30,7 @@ const EXAMPLE_TRACK = [
   { exam: "Exam 1", mastered: 0, note: "finds the gaps" },
   { exam: "Exam 4", mastered: 4, note: "works on 8" },
   { exam: "Exam 8", mastered: 9, note: "works on 3" },
-  { exam: "End-game", mastered: 11, note: "1 left, 6 questions" },
+  { exam: "Level up", mastered: 11, note: "1 left, 6 questions" },
   { exam: "Goal", mastered: 12, note: "the track stops" },
 ];
 
@@ -117,6 +118,7 @@ export function HowItWorksPage() {
         <Method />
         <Science />
         <LearnFirst />
+        <TrackMap />
         <section className="bg-sidebar px-6 py-20 text-white">
           <div className="mx-auto flex max-w-[760px] flex-col items-center gap-[22px] text-center">
             <h2 className="m-0 text-balance text-[clamp(2rem,4.5vw,3rem)] font-bold leading-[1.1] tracking-[-0.02em]">Start with one chapter tonight.</h2>

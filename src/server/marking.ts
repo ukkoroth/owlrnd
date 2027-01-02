@@ -3,7 +3,7 @@ import { record } from "./activity";
 import { holderRef } from "@/domain/accounts";
 import { loadLearner } from "./learners";
 import { and, asc, desc, eq, gt, isNotNull, isNull, lt, ne, sql } from "drizzle-orm";
-import { coverageMet, coverageOf, goalProgress, goalReached } from "@/domain/goals";
+import { coverageMet, coverageOf, goalProgress, goalReached, runScores } from "@/domain/goals";
 import { addDays, examPoints, streakDays } from "@/domain/points";
 import { exactLanguageMatch, exactMatch, scoreOutOf10 } from "@/domain/scoring";
 import { todayIn } from "@/domain/tracks";
@@ -245,12 +245,13 @@ export async function markExamJob(payload: unknown) {
 
     // Goal (rules §3): consecutive qualifying scores in this track, newest backwards.
     // Only exams since the goal was last set count (a restarted track starts again at 0). A checkpoint is left out
-    // (owner, 2026-12-12): with 6 marks, one missed point would break the run. So are the easier Learn first exams.
-    const scores = await tx
-      .select({ score: exams.score })
+    // (owner, 2026-12-12): with 6 marks, one missed point would break the run. So are the easier Learn first exams, and a Level up exam below the goal's score (domain/goals.runScores).
+    const counting = await tx
+      .select({ score: exams.score, endGame: exams.endGame })
       .from(exams)
       .where(and(eq(exams.trackId, exam.trackId), eq(exams.status, "marked"), isNull(exams.testPrepId), eq(exams.checkpoint, false), isNull(exams.learnPart), gt(exams.number, track!.goalSinceExam)))
       .orderBy(asc(exams.number));
+    const scores = runScores(counting, track!.goalThreshold ?? 8);
     const progress = goalProgress(scores.map((s) => s.score ?? 0), track!.goalThreshold ?? 8);
     // 0.2: the goal also needs every active topic covered (rules §3); `after` already holds this exam's results.
     const reached = goalReached(progress, track!.goalRunLength ?? 3, coverageMet(after, coverageOf(track!)));

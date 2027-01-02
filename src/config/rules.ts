@@ -342,10 +342,10 @@ export const rules = {
   /**
    * Expected score (owner, 2027-01-02; domain/expectedScore.ts): what the learner would get if the exam on the chapter were
    * now. Each topic's last `window` answers, multiple choice weighing less than typed ones, pulled towards `prior` by
-   * `priorWeight` answers' worth; a topic never asked counts as `unasked`. Set on 2027-01-02 by replaying 266 marked
-   * exams: in each ten-point band the average score that followed was within about 10 points.
+   * `priorWeight` answers' worth; a topic never asked counts as `unasked`. Set by replaying marked exams; on
+   * 2027-01-02 `window` went from 8 to 5 and `priorWeight` from 1.5 to 1, as old mistakes held the score down (§4a).
    */
-  expectedScore: { enabled: true, window: 8, multipleChoiceWeight: 0.7, prior: 0.6, priorWeight: 1.5, unasked: 0.3, max: 0.95 },
+  expectedScore: { enabled: true, window: 5, multipleChoiceWeight: 0.7, prior: 0.6, priorWeight: 1, unasked: 0.3, max: 0.95 },
 
   /** §2 Tracks */
   track: {

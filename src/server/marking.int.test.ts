@@ -222,6 +222,29 @@ describe("marking (rules §6) and the next exam (rules §4)", () => {
     expect(t).toMatchObject({ status: "goal_reached", goalProgress: 1, nextExam: "none" });
   });
 
+  it("the result says so once the end-game starts: every topic strong and a good exam in the run (owner, 2027-01-02)", async () => {
+    const { student, trackId, examId } = await family();
+    await db.update(tracks).set({ goalThreshold: 8, goalRunLength: 3, goalCoverage: "all_strong" }).where(eq(tracks.id, trackId));
+    await takeExam(student.id, examId, () => true);
+    await markExamJob({ examId });
+    expect((await getResult(student.id, examId))?.nextFocus).toMatch(/^You're in the end-game: every topic is strong, and you have 1 of 3 good exams in a row\. 2 more at 8 or more and you reach the goal\. Exam 2 /);
+  });
+
+  it("a low Level up exam leaves the run as it is, a low normal one resets it (owner, 2027-01-02)", async () => {
+    for (const endGame of [true, false]) {
+      const { student, trackId, examId } = await family();
+      await db.update(tracks).set({ goalThreshold: 8, goalRunLength: 3 }).where(eq(tracks.id, trackId));
+      await takeExam(student.id, examId, () => true);
+      await markExamJob({ examId });
+      await writeExamJob({ trackId }, ctx);
+      const [exam2] = await db.select().from(exams).where(and(eq(exams.trackId, trackId), eq(exams.number, 2)));
+      await db.update(exams).set({ endGame }).where(eq(exams.id, exam2!.id));
+      await takeExam(student.id, exam2!.id, () => false);
+      await markExamJob({ examId: exam2!.id });
+      expect((await db.select().from(tracks).where(eq(tracks.id, trackId)))[0]!.goalProgress).toBe(endGame ? 1 : 0);
+    }
+  });
+
   it("topic mastery (owner, 2026-12-11): a new track needs every topic mastered; exam 1 counts (owner, 2026-12-12), but one paper is not enough", async () => {
     const { student, trackId, examId } = await family();
     expect((await db.select().from(tracks).where(eq(tracks.id, trackId)))[0]!.goalCoverage).toBe("all_mastered");

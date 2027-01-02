@@ -85,6 +85,8 @@ Rules §9j and §10a; where the rows above describe cards with more on them, the
 | Screen | Where | What |
 | --- | --- | --- |
 | Activity | `/my-activity` | As the parent's, for the learner's own tracks. |
+| How it works | `/my-guide` | In the menu: the three tracks as lines with their stops, and what happens at each. |
+| All tracks (3e) | none | Gone: every track is on Tracks (4.1a). |
 | A track's page | 2g | Replaces "exam history"; the cards on 3c and 4.1a are short and lead to it. |
 
 ## Later

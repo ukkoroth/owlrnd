@@ -5,7 +5,7 @@ import { learnInfoFor } from "./learnFirst";
 import { expectedScores } from "./trackExtras";
 import { languageOf } from "@/domain/subjectStyle";
 import type { Scene } from "@/domain/visualScene";
-import { coverageMet, coverageOf } from "@/domain/goals";
+import { coverageMet, coverageOf, inEndGame } from "@/domain/goals";
 import { ANGLE_NAMES, missingAngles } from "@/domain/angles";
 import { and, asc, count, desc, eq, gt, inArray, isNotNull, isNull, sum } from "drizzle-orm";
 import { nextExamFocus, nextExamPlan } from "@/domain/examMix";
@@ -73,6 +73,12 @@ export async function getResult(studentId: string, examId: string) {
     // The same choice the exam writer makes: an end-game paper on the active topics, else the usual mix.
     const endGame = endGamePlan(mix.filter((_, i) => !strengths[i]!.revisionOnly), exam.number + 1);
     nextFocus = endGame ? nextExamFocus(exam.number + 1, endGame, mix, true) : nextExamFocus(exam.number + 1, nextExamPlan(mix), mix);
+    // The end-game (owner, 2027-01-02): every topic covered, and the run has begun.
+    const runLength = track.goalRunLength ?? 3;
+    if (inEndGame({ progress: track.goalProgress, runLength, covered: coverageMet(strengths, coverageOf(track)) })) {
+      const more = runLength - track.goalProgress;
+      nextFocus = `You're in the end-game: every topic is ${mastery ? "mastered" : "strong"}, and you have ${track.goalProgress} of ${runLength} good exams in a row. ${more === 1 ? "One more" : `${more} more`} at ${track.goalThreshold ?? 8} or more and you reach the goal. ${nextFocus}`;
+    }
     // 0.2 (rules §3): the score run is done but some topics aren't strong yet, so the track keeps going for them.
     const toStrengthen = strengths.filter((t) => !t.revisionOnly && t.strength !== "strong").map((t) => t.name);
     if (track.goalProgress >= (track.goalRunLength ?? 3) && toStrengthen.length && !coverageMet(strengths, coverageOf(track))) {

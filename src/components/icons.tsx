@@ -38,6 +38,16 @@ export function ActivityIcon() {
   );
 }
 
+/** A question mark: "How it works" (owner, 2027-01-02). */
+export function GuideIcon() {
+  return (
+    <svg {...base}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.3 9.5a2.8 2.8 0 1 1 4.2 2.4c-1 .6-1.5 1-1.5 2.1M12 17.2v.1" />
+    </svg>
+  );
+}
+
 /** Stacked layers: "Tracks" in a self-managed learner's sidebar (sm-3c). */
 export function TracksIcon() {
   return (

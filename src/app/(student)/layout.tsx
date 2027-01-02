@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/AppShell";
-import { ActivityIcon, ExamsIcon, TracksIcon } from "@/components/icons";
+import { ActivityIcon, ExamsIcon, GuideIcon, TracksIcon } from "@/components/icons";
 import { levelFor } from "@/domain/levels";
 import { can } from "@/domain/permissions";
 import { activityCount } from "@/server/activity";
@@ -25,13 +25,14 @@ export default async function StudentLayout({ children }: { children: React.Reac
     <AppShell
       // A self-managed learner is a "Learner"; a child a parent manages is a "Student" (sm-5a, editions §2.7).
       user={{ name: student.name, role: "student", roleLabel: student.type === "self_managed" ? "Learner" : "Student" }}
-      // Exams and Tracks for every learner: a self-managed learner manages their tracks there (sm-3c); a child sees
-      // theirs read-only, with topic strength and goal progress, and no parent controls (4.1a; owner, 2026-11-22).
+      // A self-managed learner has Tracks, where they manage them (sm-3c). A parent's child has their tracks on Exams,
+      // under All tracks (owner, 2027-01-02; was: a read-only Tracks page beside it).
       nav={[
-        { href: "/today", label: "Exams", icon: <ExamsIcon />, match: ["/profile", "/exam", "/points"] },
-        { href: "/tracks", label: "Tracks", icon: <TracksIcon />, match: ["/tracks"] },
+        { href: "/today", label: "Exams", icon: <ExamsIcon />, match: ["/profile", "/exam", "/points", ...(selfManaged ? [] : ["/tracks"])] },
+        ...(selfManaged ? [{ href: "/tracks", label: "Tracks", icon: <TracksIcon />, match: ["/tracks"] }] : []),
         // A parent's child has no Activity page (rules §10a).
         ...(can(actor, "viewActivity") ? [{ href: "/my-activity", label: "Activity", icon: <ActivityIcon />, count: await activityCount(actor) }] : []),
+        { href: "/my-guide", label: "How it works", icon: <GuideIcon /> },
       ]}
       points={{ total, levelName: levelFor(total).current, href: "/points" }}
       allowance={allowance}

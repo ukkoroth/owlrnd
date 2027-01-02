@@ -5,7 +5,7 @@ import { and, asc, count, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, ne 
 import { rules } from "@/config/rules";
 import { holderRef } from "@/domain/accounts";
 import { topicCredit } from "@/domain/checkpoint";
-import { coverageMet, coverageOf, goalProgress, goalReached } from "@/domain/goals";
+import { coverageMet, coverageOf, goalProgress, goalReached, runScores } from "@/domain/goals";
 import { formatClass } from "@/domain/identity";
 import { learningNow } from "@/domain/learnFirst";
 import type { Actor } from "@/domain/permissions";
@@ -213,11 +213,12 @@ async function applyRecheck(examId: string, questionId: string, verdict: Recheck
 
     // The goal (rules §3), as marking works it out. Learn first keeps its own goal, worked out at its next exam.
     if (learningNow(track.learnState) || (track.status !== "active" && track.status !== "paused")) return;
-    const scores = await tx
-      .select({ score: exams.score })
+    const counting = await tx
+      .select({ score: exams.score, endGame: exams.endGame })
       .from(exams)
       .where(and(eq(exams.trackId, track.id), eq(exams.status, "marked"), isNull(exams.testPrepId), eq(exams.checkpoint, false), isNull(exams.learnPart), gt(exams.number, track.goalSinceExam)))
       .orderBy(asc(exams.number));
+    const scores = runScores(counting, track.goalThreshold ?? 8);
     const progress = goalProgress(scores.map((s) => s.score ?? 0), track.goalThreshold ?? 8);
     const met = goalReached(progress, track.goalRunLength ?? 3, coverageMet(strengths, coverageOf(track)));
     // An exam being taken, marked or written now settles it itself when it is marked.

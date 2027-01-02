@@ -8,6 +8,7 @@ import { requireActor } from "@/server/auth/current";
 import { normalizeUpload, type Upload } from "@/server/files/normalize";
 import * as tracks from "@/server/tracks";
 import type { ChatMessage, TurnResult } from "@/server/tracks";
+import { restartTrack } from "@/server/trackRestart";
 import * as updates from "@/server/trackUpdates";
 
 // Track actions for both shells (0.2 plan, M9): a parent managing a child's tracks and a self-managed learner
@@ -96,6 +97,14 @@ export async function archive(trackId: string, studentId: string): Promise<void>
   const { actor } = await requireActor();
   await updates.archiveTrack(actor, trackId);
   refreshTracks(studentId);
+}
+
+/** Restart (rules §2): then the new track's page. */
+export async function restart(trackId: string, studentId: string, type: TrackType, asParent: boolean): Promise<void> {
+  const { actor } = await requireActor();
+  const id = isTrackType(type) ? await restartTrack(actor, trackId, type) : null;
+  refreshTracks(studentId);
+  if (id) redirect(asParent ? `/students/${studentId}/tracks/${id}` : `/tracks/${id}`);
 }
 
 /** The track page's "How new exams are made" form. */

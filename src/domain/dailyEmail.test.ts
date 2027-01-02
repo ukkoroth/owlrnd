@@ -65,7 +65,17 @@ describe("track stages", () => {
     expect(examStage({ endGame: false, testPrepRound: 5, testPrepKind: "mock" })).toBe("mock_test");
   });
 
-  it("is building up until only a few topics are left, then the end-game", () => {
+  it("is in the end-game once every topic is done and the run has begun", () => {
+    expect(currentStage(input({ topics: strongs(8), goalProgress: 1 }))).toBe("last_exams");
+    expect(currentStage(input({ topics: strongs(8), goalProgress: 0 }))).toBe("building_up");
+    expect(currentStage(input({ topics: [...strongs(7), ...weaks(1)], goalProgress: 2 }))).toBe("end_game"); // a topic left: Level up
+    expect(currentStage(input({ coverage: "all_mastered", topics: strongs(8), goalProgress: 2 }))).toBe("building_up");
+    expect(nextStage(input({ topics: strongs(8) }), "building_up", "Scout", true)).toEqual({ name: "End-game", needs: "when an exam scores 8 or more." });
+    expect(nextStage(input({ topics: [...strongs(7), ...weaks(1)], goalProgress: 1 }), "end_game", "Scout", true)).toEqual({ name: "End-game", needs: "when the last topic is strong." });
+    expect(nextStage(input({ topics: strongs(8), goalProgress: 2 }), "last_exams", "Scout", true)?.name).toBe("Goal reached");
+  });
+
+  it("is building up until only a few topics are left, then Level up", () => {
     expect(currentStage(input())).toBe("building_up"); // 3 of 8 left; the end-game allows 2
     expect(currentStage(input({ topics: [...strongs(6), ...weaks(2)] }))).toBe("end_game");
   });
@@ -87,11 +97,9 @@ describe("track stages", () => {
   });
 
   it("says what the next stage needs", () => {
-    expect(nextStage(input(), "building_up", "Scout", true)).toEqual({ name: "End-game", needs: "when 1 more topic is strong (6 of 8)." });
+    expect(nextStage(input(), "building_up", "Scout", true)).toEqual({ name: "Level up", needs: "when 1 more topic is strong (6 of 8)." });
     expect(nextStage(input({ topics: [...strongs(4), ...weaks(5)] }), "building_up", "Jem", true)?.needs).toBe("when 3 more topics are strong (7 of 9).");
-    expect(nextStage(input({ topics: [...strongs(6), ...weaks(2)], goalProgress: 1 }), "end_game", "Scout", true)?.needs).toBe(
-      "when 2 more exams score 8 or more in a row and the last 2 topics are strong.",
-    );
+    expect(nextStage(input({ topics: [...strongs(6), ...weaks(2)], goalProgress: 1 }), "end_game", "Scout", true)?.needs).toBe("when the last 2 topics are strong.");
     expect(nextStage(input({ topics: strongs(8), goalProgress: 2 }), "building_up", "Scout", true)).toEqual({ name: "Goal reached", needs: "when 1 more exam scores 8 or more in a row." });
     expect(nextStage(input(), "goal_reached", "Scout", true)?.needs).toContain("you add topics");
     expect(nextStage(input(), "goal_reached", "Scout", false)?.needs).not.toContain("you add topics");
@@ -131,9 +139,9 @@ describe("the email", () => {
   it("wraps the score strip in rows of 10 with a stage bar under each run", () => {
     const html = scoreStrip(model.children[0]!.tracks[0]!.exams);
     expect(html.match(/<table/g)).toHaveLength(2);
-    expect(html.indexOf("Building up")).toBeLessThan(html.indexOf("End-game"));
+    expect(html.indexOf("Building up")).toBeLessThan(html.indexOf("Level up"));
     // The bar row comes after the score cells.
-    expect(html.lastIndexOf(">9<")).toBeLessThan(html.lastIndexOf("End-game"));
+    expect(html.lastIndexOf(">9<")).toBeLessThan(html.lastIndexOf("Level up"));
   });
 
   it("escapes names typed by people", () => {

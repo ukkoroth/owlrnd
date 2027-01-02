@@ -491,9 +491,12 @@ describe("track types (owner, 2027-01-02)", () => {
     expect(await trackRow(trackId)).toMatchObject({ trackType: "fast_learner", learnState: "taught", learnFocus: null });
     const first = (await readyExam(trackId))!;
     expect(first).toMatchObject({ number: 3, learnPart: null, checkpoint: false });
+    // At full level at once: the gentler exams are for a Learner Track (owner, 2027-01-02).
+    const levels = await db.select({ d: questions.difficulty }).from(examQuestions).innerJoin(questions, eq(questions.id, examQuestions.questionId)).where(eq(examQuestions.examId, first.id));
+    expect(levels.some((x) => x.d >= 3)).toBe(true);
     expect((await card(child)).learn).toBeNull();
     await takeExam(child, trackId, 10);
-    expect((await trackRow(trackId)).goalProgress).toBe(1); // the gentler ones count
+    expect((await trackRow(trackId)).goalProgress).toBe(1);
 
     // On the day of the test everything missed can be gone over.
     await db.update(tracks).set({ testDate: todayIn("UTC") }).where(eq(tracks.id, trackId));

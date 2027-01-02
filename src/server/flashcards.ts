@@ -8,6 +8,7 @@ import type { Cover } from "@/domain/trackCover";
 import { holderRef } from "@/domain/accounts";
 import { cardState, dueAfter, nextBox, planStarter, planTopUp, practiseCount, PRACTISE_STATUSES, sessionPoints, type CardSlot, type CardState, type DeckTopic } from "@/domain/flashcards";
 import { todayIn } from "@/domain/tracks";
+import { coverageMet, coverageOf, inEndGame } from "@/domain/goals";
 import type { Actor } from "@/domain/permissions";
 import { formatClass } from "@/domain/identity";
 import { ai } from "./ai";
@@ -343,7 +344,7 @@ export type SessionSummary = {
   /** When the next cards are due after the ones still being learnt, and how many. */
   next: { at: Date; count: number } | null;
   /** The track's exam waiting to be taken, for "Start exam N". */
-  readyExam: { id: string; number: number; started: boolean; endGame: boolean; pieceId: string | null } | null;
+  readyExam: { id: string; number: number; started: boolean; endGame: boolean; checkpoint: boolean; last: boolean; learn: "easier" | "memory" | null; pieceId: string | null } | null;
   /** Points this session earned (sessionPoints): 0 if it was short or the day's limit for the track was reached. */
   points: number;
 };
@@ -374,10 +375,15 @@ export async function finishSession(actor: Actor, sessionId: string, now = new D
     .orderBy(asc(flashcards.dueAt));
   const firstDay = later[0] ? later[0].dueAt.toISOString().slice(0, 10) : null;
   const [open] = await db
-    .select({ id: exams.id, number: exams.number, status: exams.status, endGame: exams.endGame })
+    .select({ id: exams.id, number: exams.number, status: exams.status, endGame: exams.endGame, checkpoint: exams.checkpoint, learnPart: exams.learnPart, learnBridge: exams.learnBridge, goalProgress: tracks.goalProgress, goalRunLength: tracks.goalRunLength, goalCoverage: tracks.goalCoverage })
     .from(exams)
+    .innerJoin(tracks, eq(tracks.id, exams.trackId))
     .where(and(eq(exams.trackId, s.trackId), isNull(exams.testPrepId), inArray(exams.status, ["ready", "in_progress"])));
   const gotIt = rows.filter((r) => r.result === "got_it").length;
+  // One of the last exams before the goal is called end-game, as on the card (domain/trackTile.ts).
+  const last =
+    !!open && open.learnPart === null && !open.endGame && !open.checkpoint &&
+    inEndGame({ progress: open.goalProgress, runLength: open.goalRunLength ?? 3, covered: coverageMet((await topicStrengths(s.studentId, [s.trackId])).get(s.trackId) ?? [], coverageOf(open)) });
   return {
     cardsSeen: rows.length,
     gotIt,
@@ -385,7 +391,7 @@ export async function finishSession(actor: Actor, sessionId: string, now = new D
     minutes: Math.max(1, Math.round((now.getTime() - s.startedAt.getTime()) / 60_000)),
     byTopic: [...byTopic.entries()].map(([topicName, v]) => ({ topicName, ...v })),
     next: firstDay ? { at: later[0]!.dueAt, count: later.filter((l) => l.dueAt.toISOString().slice(0, 10) === firstDay).length } : null,
-    readyExam: open ? { id: open.id, number: open.number, started: open.status === "in_progress", endGame: open.endGame, pieceId: open.status === "ready" ? (await pieceGatesFor(s.studentId, [s.trackId])).get(s.trackId)?.pieceId ?? null : null } : null,
+    readyExam: open ? { id: open.id, number: open.number, started: open.status === "in_progress", endGame: open.endGame, checkpoint: open.checkpoint, last, learn: open.learnPart === null ? null : open.learnBridge ? "memory" : "easier", pieceId: open.status === "ready" ? (await pieceGatesFor(s.studentId, [s.trackId])).get(s.trackId)?.pieceId ?? null : null } : null,
     points: award?.points ?? 0,
   };
 }

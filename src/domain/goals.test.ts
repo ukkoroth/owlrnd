@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coverageMet, goalProgress, goalReached, topicCoverage, type CoverageTopic } from "./goals";
+import { coverageMet, goalProgress, goalReached, runScores, topicCoverage, type CoverageTopic } from "./goals";
 
 describe("goal progress (rules §3)", () => {
   it("counts qualifying exams in a row, newest backwards, and resets on a lower score", () => {
@@ -7,6 +7,12 @@ describe("goal progress (rules §3)", () => {
     expect(goalProgress([9, 8], 8)).toBe(2);
     expect(goalProgress([9, 9, 7], 8)).toBe(0);
     expect(goalProgress([9, 7, 8, 10], 8)).toBe(2);
+  });
+  it("a Level up exam below the goal's score leaves the run as it is; a good one counts (owner, 2027-01-02)", () => {
+    const run = (list: [number, boolean][]) => goalProgress(runScores(list.map(([score, endGame]) => ({ score, endGame })), 8).map((e) => e.score), 8);
+    expect(run([[9, false], [10, false], [5, true]])).toBe(2);
+    expect(run([[9, false], [5, true], [9, true]])).toBe(2);
+    expect(run([[9, false], [5, true], [7, false]])).toBe(0);
   });
   it("is reached at N", () => {
     expect(goalReached(goalProgress([8, 9, 10], 8), 3)).toBe(true);

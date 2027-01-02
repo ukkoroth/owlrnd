@@ -1,5 +1,6 @@
 import { rules } from "@/config/rules";
-import { examButtonLabel } from "./endGame";
+import { examButtonLabel, examKind, type ExamKind } from "./endGame";
+import { coverageOf, coverageMet, inEndGame, topicCoverage, type CoverageMode, type CoverageTopic } from "./goals";
 import { examHoldNote, type ExamHold } from "./examHold";
 import type { TestPrepState } from "./testPrep";
 import { todayIn, trackDays, trackDaysLabel } from "./tracks";
@@ -18,10 +19,12 @@ export type TileTrack = {
   examsTaken: number;
   testDate: string | null;
   goalProgress: number;
+  goalThreshold: number;
+  goalCoverage?: CoverageMode | null;
   goalRunLength: number;
   goalReachedAt: Date | null;
   firstExamAt: Date | null;
-  topics: { strength: string; revisionOnly?: boolean }[];
+  topics: CoverageTopic[];
   exam: { number: number; status: string; questionCount: number; written: number; endGame: boolean; checkpoint: boolean } | null;
   piece: { note: string } | null;
   learn: { weak: boolean; part: number; step: string; practising: boolean; started: boolean; topics: { done: boolean }[] } | null;
@@ -38,8 +41,11 @@ export type TilePlace = "exams" | "tracks" | "parent";
 
 /** What the button does; the component knows how. `null`: no button (a parent's card, or nothing to press yet). */
 export type TileAction =
-  | { do: "exam" | "piece" | "lessons" | "fast" | "prep_page" | "retry_exam"; label: string; quiet?: boolean }
-  | { do: "prep_paper" | "prep_next" | "prep_retry" | "prep_done"; label: string; name: string; quiet?: boolean };
+  /** `kind`: the type of exam, for the button's icon. */
+  | { do: "exam"; kind: ExamKind; label: string; quiet?: boolean }
+  | { do: "piece" | "lessons" | "fast" | "prep_page" | "retry_exam"; label: string; quiet?: boolean }
+  | { do: "prep_paper" | "prep_next" | "prep_retry"; kind: "round" | "mock"; label: string; name: string; quiet?: boolean }
+  | { do: "prep_done"; label: string; name: string; quiet?: boolean };
 
 export type Tile = {
   /** The tag row's left side on Tracks; on Exams it is the track's type. */
@@ -52,6 +58,8 @@ export type Tile = {
   action: TileAction | null;
   /** In test prep the strip shows the weak topics cleared. */
   cleared: { cleared: number; weak: number } | null;
+  /** In the end-game the strip shows the good exams so far instead of the topics, which are all done. */
+  run: { good: number; needed: number } | null;
   /** The mock test's mark on the Ready stamp, with the certificate stripes. */
   stamp: number | null;
   /** Something is being written or marked: a dashed edge. */
@@ -65,7 +73,7 @@ export function trackTile(t: TileTrack, where: { place: TilePlace; /** The learn
   const { place, timeZone } = where;
   const parent = place === "parent";
   const viewer = parent || where.selfManaged ? "holder" : "child";
-  const tile: Tile = { status: statusLine(t, timeZone, now), tag: null, next: "", note: null, action: null, cleared: null, stamp: null, waiting: false };
+  const tile: Tile = { status: statusLine(t, timeZone, now), tag: null, next: "", note: null, action: null, cleared: null, run: endGameRun(t), stamp: null, waiting: false };
   const done = (x: Partial<Tile>): Tile => ({ ...tile, ...x, ...(parent ? { action: null } : {}) });
 
   if (t.status === "archived") return done({ tag: { text: "Archived", tone: "plain" }, next: parent || where.selfManaged ? "nothing while archived" : "" });
@@ -104,13 +112,17 @@ export function trackTile(t: TileTrack, where: { place: TilePlace; /** The learn
 
   const e = t.exam;
   const started = e.status === "in_progress";
-  const label = examButtonLabel({ ...e, started });
+  const coverage = coverageOf(t);
+  const last = !e.endGame && !e.checkpoint && !!tile.run;
+  const label = examButtonLabel({ ...e, started, last });
+  const kind = examKind({ ...e, last, learn: t.learn && (t.learn.practising ? "memory" : "easier") });
   if (t.piece) return done({ tag: today ?? { text: "Lesson first", tone: "note" }, next: `a short lesson, then exam ${number}`, note: parent ? null : t.piece.note, action: { do: "piece", label: "The missing piece" } });
-  if (t.extras.doneToday) return done({ tag: { text: "✓ Done for today", tone: "good" }, next: `exam ${number} tomorrow`, action: { do: "exam", label: `${label} now`, quiet: true } });
-  const left = t.topics.filter((x) => !x.revisionOnly && x.strength !== "strong").length;
+  if (t.extras.doneToday) return done({ tag: { text: "✓ Done for today", tone: "good" }, next: `exam ${number} tomorrow`, action: { do: "exam", kind, label: `${label} now`, quiet: true } });
+  const covered = topicCoverage(t.topics, coverage);
+  const left = covered.total - covered.strong;
   const onLeft = left ? ` on ${count(left, "topic")} left` : "";
   return done({
-    tag: today ?? (e.checkpoint ? { text: "Checkpoint", tone: "note" } : e.endGame ? { text: "End-game", tone: "note" } : null),
+    tag: today ?? (e.checkpoint ? { text: "Checkpoint", tone: "note" } : e.endGame ? { text: "Level up", tone: "note" } : last ? { text: "End-game", tone: "note" } : null),
     next: started
       ? `exam ${number}, ${parent ? "started" : "your answers are saved"}`
       : today && t.extras.expected && !parent
@@ -122,12 +134,20 @@ export function trackTile(t: TileTrack, where: { place: TilePlace; /** The learn
           : e.endGame
             ? place === "exams"
               ? `${count(e.questionCount, "question")}${onLeft}`
-              : `the end-game${left ? `, ${count(left, "topic")} left` : ""}`
+              : `Level up${left ? `, ${count(left, "topic")} left` : ""}`
+            : last
+              ? `${place === "exams" ? "" : `exam ${number}, `}${t.goalThreshold} or more ${t.goalProgress + 1 >= t.goalRunLength ? "reaches the goal" : `makes it ${t.goalProgress + 1} of ${t.goalRunLength}`}`
             : place === "exams"
               ? examWords(t)
               : `exam ${number} is ready`,
-    action: { do: "exam", label },
+    action: { do: "exam", kind, label },
   });
+}
+
+/** Every topic is done and the run of good exams has begun: how far it is. Also while the next exam is written or is a checkpoint. */
+function endGameRun(t: TileTrack): Tile["run"] {
+  const on = t.status === "active" && !t.learn && inEndGame({ progress: t.goalProgress, runLength: t.goalRunLength, covered: coverageMet(t.topics, coverageOf(t)) });
+  return on ? { good: t.goalProgress, needed: t.goalRunLength } : null;
 }
 
 function examWords(t: TileTrack): string {
@@ -172,6 +192,7 @@ function finished(t: TileTrack, where: Parameters<typeof trackTile>[1], now: Dat
   const next = !paper && !t.testPrepWriting ? t.testPrepNext : null;
   const round = paper?.round ?? t.testPrepWriting?.round ?? next?.round ?? s.round;
   const mock = (paper?.kind ?? t.testPrepWriting?.kind ?? next?.kind ?? s.kind) === "mock";
+  const kind = mock ? "mock" : "round";
   const name = mock ? "mock test" : `round ${round}`;
   const the = mock ? "the mock test" : `round ${round} of test prep`;
   const base: Partial<Tile> = { tag: stamp !== null ? ready : { text: "Test prep", tone: "note" }, stamp, cleared: stamp !== null || !s.weak ? null : { cleared: s.cleared, weak: s.weak } };
@@ -194,10 +215,10 @@ function finished(t: TileTrack, where: Parameters<typeof trackTile>[1], now: Dat
                 ? `${questions}on ${round === 1 ? "your hardest" : "weak"} topics`
                 : `${count(next!.notCleared, "topic")} not cleared yet`,
       action: paper
-        ? { do: "prep_paper", label: `${paper.status === "in_progress" ? "Continue" : "Start"} ${name}`, name }
+        ? { do: "prep_paper", kind, label: `${paper.status === "in_progress" ? "Continue" : "Start"} ${name}`, name }
         : next!.failed
-          ? { do: "prep_retry", label: "Try again", name }
-          : { do: "prep_next", label: `Start ${name}`, name },
+          ? { do: "prep_retry", kind, label: "Try again", name }
+          : { do: "prep_next", kind, label: `Start ${name}`, name },
     };
   }
   const hold = t.testPrepWriting?.hold;

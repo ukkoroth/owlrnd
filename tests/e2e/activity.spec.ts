@@ -4,6 +4,28 @@ import { openTrack, signInFully } from "./helpers";
 
 test.afterAll(closeDb);
 
+// "How it works" in the menu (owner, 2027-01-02): the three tracks as lines, for a parent and for their child.
+test("how each track works is in the menu of a parent and of their child", async ({ page, browser }) => {
+  const { parent, student } = await createFamily();
+  try {
+    await signInFully(page, parent.email, parent.password, parent.email, /\/students$/);
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } });
+    const kid = await ctx.newPage();
+    await signInFully(kid, student.username, student.password, parent.email, /\/today$/);
+    for (const [who, url, words] of [[page, /\/guide$/, "or you add new topics"], [kid, /\/my-guide$/, "You move on to your next chapter."]] as const) {
+      await who.getByRole("complementary").getByRole("link", { name: "How it works" }).click();
+      await expect(who).toHaveURL(url);
+      await expect(who.getByRole("heading", { level: 1, name: "How it works" })).toBeVisible();
+      await expect(who.getByRole("heading", { name: "Fast + Learner Track", exact: true })).toBeVisible();
+      await expect(who.getByRole("main")).toContainText(words);
+      expect(await who.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+    await ctx.close();
+  } finally {
+    await deleteParentByEmail(parent.email);
+  }
+});
+
 // The Activity page (owner, 2027-01-02; rules §10a).
 test("a parent sees what happened: in detail, filtered, and the menu's count clears", async ({ page, browser }) => {
   const { parent, student, studentId } = await createFamily();

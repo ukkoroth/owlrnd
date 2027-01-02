@@ -2,7 +2,7 @@ import type { LearnGoal } from "./learnFirst";
 import { rules } from "@/config/rules";
 import { formatDuration } from "./activity";
 import { isEndGame, maxTopicsLeft } from "./endGame";
-import type { CoverageMode } from "./goals";
+import { inEndGame, type CoverageMode } from "./goals";
 import type { PrepKind, TestPrepState } from "./testPrep";
 import type { Strength } from "./topicStrength";
 
@@ -44,14 +44,15 @@ export const longDay = (iso: string) => new Intl.DateTimeFormat("en-GB", { weekd
 // ── Track stages ────────────────────────────────────────────────────────────
 
 /** The stages a track goes through (rules §3, §4, §9c), as the email names them. */
-export type Stage = "learning" | "weak_topics" | "basics_done" | "building_up" | "end_game" | "goal_reached" | "test_prep" | "mock_test" | "ready" | "completed" | "paused";
+export type Stage = "learning" | "weak_topics" | "basics_done" | "building_up" | "end_game" | "last_exams" | "goal_reached" | "test_prep" | "mock_test" | "ready" | "completed" | "paused";
 
 export const STAGE_NAMES: Record<Stage, string> = {
   learning: "Learning the basics",
   weak_topics: "Working on weak topics",
   basics_done: "Basics done",
   building_up: "Building up",
-  end_game: "End-game",
+  end_game: "Level up",
+  last_exams: "End-game",
   goal_reached: "Goal reached",
   test_prep: "Test prep",
   mock_test: "Mock test",
@@ -87,7 +88,10 @@ export type StageInput = {
 const isDone = (t: StageTopic, coverage: CoverageMode) => (coverage === "all_mastered" ? t.mastered : t.strength === "strong");
 const activeOf = (topics: StageTopic[]) => topics.filter((t) => !t.revisionOnly);
 
-/** Where the track stands now. The end-game is decided as the exam writer decides it (server/examWriter.ts). */
+/**
+ * Where the track stands now. Level up (`end_game`) is decided as the exam writer decides it (server/examWriter.ts), the
+ * end-game (`last_exams`: every topic done, and a good exam in the run) as the card does.
+ */
 export function currentStage(input: StageInput): Stage {
   if (input.status === "paused") return "paused";
   if (input.status === "goal_reached") {
@@ -98,6 +102,7 @@ export function currentStage(input: StageInput): Stage {
     return tp.kind === "mock" || tp.step === "mock" ? "mock_test" : "test_prep";
   }
   if (input.learn) return input.learn.weak ? "weak_topics" : input.learn.state;
+  if (inEndGame({ progress: input.goalProgress, runLength: input.goalRunLength, covered: input.coverage === "off" || activeOf(input.topics).every((t) => isDone(t, input.coverage)) })) return "last_exams";
   const mix = activeOf(input.topics).map((t, i) => ({
     key: `T${i + 1}`,
     name: t.name,
@@ -109,7 +114,7 @@ export function currentStage(input: StageInput): Stage {
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-/** The next stage and what it takes, for "Now Building up → Next End-game when 1 more topic is strong (6 of 8)". */
+/** The next stage and what it takes, for "Now Building up → Next Level up when 1 more topic is strong (6 of 8)". */
 export function nextStage(input: StageInput, stage: Stage, learnerName: string, canAddTopics: boolean): { name: string; needs: string } | null {
   const active = activeOf(input.topics);
   const word = input.coverage === "all_mastered" ? "mastered" : "strong";
@@ -121,6 +126,15 @@ export function nextStage(input: StageInput, stage: Stage, learnerName: string, 
     if (runLeft > 0) parts.push(`${plural(runLeft, "more exam")} ${runLeft === 1 ? "scores" : "score"} ${input.goalThreshold} or more${input.goalRunLength > 1 ? " in a row" : ""}`);
     if (left > 0 && input.coverage !== "off") parts.push(left === 1 ? `the last topic is ${word}` : `the last ${left} topics are ${word}`);
     return { name: STAGE_NAMES.goal_reached, needs: parts.length ? `when ${parts.join(" and ")}.` : "with the next good exam." };
+  };
+  /** The end-game comes first, unless the next good exam already reaches the goal. */
+  const toLast = () => {
+    if (input.coverage === "off" || input.goalProgress + 1 >= input.goalRunLength) return toGoal();
+    const parts = [
+      ...(left > 0 ? [left === 1 ? `the last topic is ${word}` : `the last ${left} topics are ${word}`] : []),
+      ...(input.goalProgress === 0 ? [`an exam scores ${input.goalThreshold} or more`] : []),
+    ];
+    return parts.length ? { name: STAGE_NAMES.last_exams, needs: `when ${parts.join(" and ")}.` } : toGoal();
   };
   switch (stage) {
     case "learning":
@@ -142,11 +156,13 @@ export function nextStage(input: StageInput, stage: Stage, learnerName: string, 
       return { name: STAGE_NAMES.building_up, needs: 'when you are ready, or once class has covered it: press "Switch to Fast Track" on the track.' };
     case "building_up": {
       const endGameOn = rules.exam.endGame.enabled && input.coverage !== "off";
-      if (!endGameOn || left === 0) return toGoal();
+      if (!endGameOn || left === 0) return toLast();
       const k = Math.max(left - maxTopicsLeft(active.length), rules.exam.endGame.minStrongTopics - done, 1);
       return { name: STAGE_NAMES.end_game, needs: `when ${k === 1 ? `1 more topic is ${word}` : `${k} more topics are ${word}`} (${Math.min(done + k, active.length)} of ${active.length}).` };
     }
     case "end_game":
+      return toLast();
+    case "last_exams":
       return toGoal();
     case "goal_reached":
       return { name: "Test prep or new topics", needs: canAddTopics ? `${learnerName} can start test prep before a test, or you add topics to carry on.` : `${learnerName} can start test prep before a test, or carry on with new topics.` };
@@ -182,7 +198,7 @@ export type TrackDay = {
   exams: DayExam[];
   /** Time writing this track's exams, in ms (domain/activity.examWritingTime). */
   writingMs: number;
-  /** "Moved to the end-game at exam 12", "Reached the goal at exam 18". */
+  /** "Moved to Level up at exam 12", "Reached the goal at exam 18". */
   changes: string[];
   nowStrong: string[];
   nowMastered: string[];
@@ -352,6 +368,7 @@ const STAGE_COLOURS: Record<Stage, [string, string]> = {
   basics_done: ["#DCE9FF", INK],
   building_up: ["#DCE9FF", INK],
   end_game: ["#1E40AF", "#FFFFFF"],
+  last_exams: ["#1E40AF", "#FFFFFF"],
   goal_reached: [INK, "#FFFFFF"],
   test_prep: ["#DCE9FF", INK],
   mock_test: ["#1E40AF", "#FFFFFF"],

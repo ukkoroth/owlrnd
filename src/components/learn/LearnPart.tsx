@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { answerLessonCheck } from "@/app/_actions/learnFirst";
 import { rules } from "@/config/rules";
+import { ExamIcon } from "@/components/ExamIcon";
 import { ExamLink } from "@/components/exam/ExamLink";
 import { MathText } from "@/components/MathText";
 import { Preparing } from "@/components/Preparing";
@@ -252,6 +253,7 @@ export function LearnPart({ view, back, from, dueOnly = false }: { view: LearnVi
                   <>
                     <p className="mb-3 text-lg">{view.weak ? "Now an exam on these topics, mostly typed answers." : view.quick ? "Now a short exam on what you've learned." : "Now an easier exam on what you've learned."} It doesn&apos;t need to be perfect: {rules.learnFirst.goal.threshold} out of 10 is a good start.</p>
                     <ExamLink href={`/exam/${view.exam.id}`} className="btn-primary h-[52px] px-6">
+                      <ExamIcon kind="easier" />
                       Start exam {view.exam.number}
                     </ExamLink>
                   </>

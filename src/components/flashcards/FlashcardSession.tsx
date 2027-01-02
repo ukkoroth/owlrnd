@@ -2,7 +2,8 @@
 
 import { MathText } from "@/components/MathText";
 import { PieceButton } from "@/components/missingPiece/PieceButton";
-import { examButtonLabel } from "@/domain/endGame";
+import { ExamIcon } from "@/components/ExamIcon";
+import { examButtonLabel, examKind } from "@/domain/endGame";
 import Link from "next/link";
 import { ExamLink } from "@/components/exam/ExamLink";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -214,7 +215,8 @@ function Summary({ summary: s, session, back }: { summary: SessionSummary; sessi
         )}
         {s.readyExam?.pieceId && <PieceButton pieceId={s.readyExam.pieceId} className="h-12" />}
         {s.readyExam && !s.readyExam.pieceId && (
-          <ExamLink href={`/exam/${s.readyExam.id}`} className="btn-primary h-12">
+          <ExamLink href={`/exam/${s.readyExam.id}`} className={`${examKind(s.readyExam) === "end_game" ? "btn-end" : "btn-primary"} h-12`}>
+            <ExamIcon kind={examKind(s.readyExam)} />
             {examButtonLabel(s.readyExam)}
           </ExamLink>
         )}

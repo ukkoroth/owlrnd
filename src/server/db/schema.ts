@@ -541,7 +541,7 @@ export const exams = pgTable(
     overallNumber: integer("overall_number"),
     status: examStatus("status").notNull().default("ready"),
     score: integer("score"),
-    /** A short end-game paper (rules §4, owner 2026-12-02): the learner's button says "Start end-game". */
+    /** A short end-game paper (rules §4, owner 2026-12-02): the learner's button says "Start Level up". */
     endGame: boolean("end_game").notNull().default(false),
     /** A test prep paper (owner, 2026-12-10): never counts towards the goal or the track's exam list. */
     testPrepId: uuid("test_prep_id").references((): AnyPgColumn => testPreps.id, { onDelete: "cascade" }),

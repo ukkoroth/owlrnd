@@ -30,7 +30,7 @@ export function sampleDailyEmail(appUrl = "http://localhost:3000"): DailyEmailMo
             next: { name: "Test prep or new topics", needs: "Scout can start test prep before a test, or you add topics to carry on." },
             exams: run(5, [5, 6, 6, 7, 6, 8, 7, 8, 9, 7, 7, 9, 8, 9], (n) => (n < 12 ? "building_up" : "end_game")),
             writingMs: 170 * 60_000,
-            changes: ["Moved to the end-game at exam 12", "Reached the goal at exam 18"],
+            changes: ["Moved to Level up at exam 12", "Reached the goal at exam 18"],
             nowStrong: ["Adding unlike denominators", "Mixed numbers", "Dividing fractions", "Word problems"],
             nowMastered: [],
             slipped: [],
@@ -42,7 +42,7 @@ export function sampleDailyEmail(appUrl = "http://localhost:3000"): DailyEmailMo
           {
             name: "Plants and photosynthesis",
             stage: "building_up",
-            next: { name: "End-game", needs: "when 1 more topic is strong (6 of 8)." },
+            next: { name: "Level up", needs: "when 1 more topic is strong (6 of 8)." },
             exams: run(3, [7, 5, 6, 7, 5, 7, 7, 8, 6, 8, 8, 7], () => "building_up", [4, 8, 12]),
             writingMs: 140 * 60_000,
             changes: [],

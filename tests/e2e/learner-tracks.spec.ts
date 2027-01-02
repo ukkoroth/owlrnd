@@ -154,6 +154,31 @@ test("a learner pauses, resumes, sees the history and archives a track from Your
     await page.goto("/tracks");
     await openTrack(page, "JEE Physics: Ray optics");
     await expect(page.getByRole("link", { name: "Marked paper for exam 1" })).toHaveAttribute("href", /^\/exam\/[0-9a-f-]+\/marked$/);
+    // Every track is on Tracks, so Exams has no All tracks tab.
+    await page.goto("/today?tab=tracks");
+    await expect(page).toHaveURL(/\/tracks$/);
+    await page.goto("/today");
+    await expect(page.getByRole("main").getByRole("link", { name: "Past exams" })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: "All tracks" })).toHaveCount(0);
+
+    // Restart (rules §2): asks first and as which type; the new track's page opens and the old exams are under Archived tracks.
+    await page.goto("/tracks");
+    await openTrack(page, "JEE Physics: Ray optics");
+    const old = page.url();
+    await page.getByRole("button", { name: "Restart JEE Physics: Ray optics" }).click();
+    const ask = page.getByRole("group", { name: "Restart JEE Physics: Ray optics?" });
+    await expect(ask.getByRole("radio", { name: /^.*Fast Track/ }).first()).toBeChecked();
+    await ask.getByRole("button", { name: "Cancel" }).click();
+    await expect(ask).toHaveCount(0);
+    await page.getByRole("button", { name: "Restart JEE Physics: Ray optics" }).click();
+    await ask.getByRole("radio", { name: /^.*Learner Track Lessons/ }).first().check();
+    await ask.getByRole("button", { name: "Restart as Learner Track" }).click();
+    await expect(page).not.toHaveURL(old);
+    await expect(page.getByRole("link", { name: "Marked paper for exam 1" })).toHaveCount(0);
+    await expect(page.getByRole("main")).toContainText("Learner Track");
+    await page.goto("/tracks");
+    await page.getByText("Archived tracks (1)").click();
+    await expect(page.getByRole("group").filter({ hasText: "Archived tracks" })).toContainText("1 exam · archived on");
   } finally {
     await deleteSelfLearner(studentId);
   }
@@ -168,19 +193,19 @@ test("a parent-managed learner can't open the learner's set-up screens, and the 
       const res = await page.goto(path);
       expect(res?.status(), path).toBe(404);
     }
-    // Tracks in the sidebar opens their tracks read-only: topic strength and goal, no parent controls (owner, 2026-11-22).
-    await page.goto("/today");
-    await page.getByRole("complementary").getByRole("link", { name: "Tracks" }).click();
-    await expect(page).toHaveURL(/\/tracks$/);
-    await expect(page.getByRole("heading", { name: "Your tracks" })).toBeVisible();
-    await expect(page.getByRole("complementary").getByRole("link", { name: "Tracks" })).toHaveAttribute("aria-current", "page");
+    // Their tracks are on Exams, under All tracks, with no parent controls and no Tracks in the sidebar (owner, 2027-01-02).
+    await page.goto("/tracks");
+    await expect(page).toHaveURL(/\/today\?tab=tracks$/);
+    await expect(page.getByRole("link", { name: "All tracks" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("complementary").getByRole("link", { name: "Tracks" })).toHaveCount(0);
+    await expect(page.getByRole("complementary").getByRole("link", { name: "Exams" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("main")).toContainText("Physics: Ohm's law");
     await expect(page.getByRole("main").getByRole("link", { name: /Add material|Pause|New track|Edit|Archive|Delete/ })).toHaveCount(0);
     await expect(page.getByRole("main").getByRole("button", { name: /Pause|Archive|Delete|Edit/ })).toHaveCount(0);
     // The same on the track's page; and a parent's child has no Activity page (rules §10a).
     await openTrack(page, "Physics: Ohm's law");
     await expect(page.getByRole("main").getByRole("link", { name: /Add material/ })).toHaveCount(0);
-    await expect(page.getByRole("main").getByRole("button", { name: /Pause|Archive|Delete|Save/ })).toHaveCount(0);
+    await expect(page.getByRole("main").getByRole("button", { name: /Pause|Archive|Restart|Delete|Save/ })).toHaveCount(0);
     await expect(page.getByRole("complementary").getByRole("link", { name: /Activity/ })).toHaveCount(0);
     expect((await page.goto("/my-activity"))?.status()).toBe(404);
     await page.goto("/tracks");

@@ -1,5 +1,5 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { db } from "../db";
 import { answerFiles, attachments, exams, students, trackFacts, trackMessages, tracks } from "../db/schema";
 import { fileStore } from "../files";
@@ -18,9 +18,13 @@ export async function discardFiles(keys: string[], tx?: Tx) {
   if (unique.length) await enqueue("delete_files", { keys: unique }, { maxAttempts: 8, tx });
 }
 
+/** A restarted track shares its uploaded files with the old one (trackRestart.ts), so a file still referred to stays. */
 export async function deleteFilesJob(payload: unknown) {
   const { keys } = payload as { keys: string[] };
-  await fileStore().delete(keys);
+  if (!keys.length) return;
+  const used = new Set((await db.select({ key: attachments.fileKey }).from(attachments).where(inArray(attachments.fileKey, keys))).map((r) => r.key));
+  const gone = keys.filter((k) => !used.has(k));
+  if (gone.length) await fileStore().delete(gone);
 }
 
 async function keysWhere(tx: Tx, where: ReturnType<typeof eq>) {

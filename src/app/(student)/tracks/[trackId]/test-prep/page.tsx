@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { rules } from "@/config/rules";
 import { closeTestPrep, reopenTestPrep, retryTestPrep, startNewTestPrep, startNextRound, startTestPrep } from "@/app/_actions/testPrep";
 import { Breadcrumb } from "@/components/Breadcrumb";
+import { ExamIcon } from "@/components/ExamIcon";
 import { ExamLink } from "@/components/exam/ExamLink";
 import { MathText } from "@/components/MathText";
 import { Preparing } from "@/components/Preparing";
@@ -146,6 +147,7 @@ function Rounds({
                 </span>
               ) : r.status === "ready" || r.status === "in_progress" ? (
                 <ExamLink href={`/exam/${r.id}`} className="btn-primary h-12 px-6">
+                  <ExamIcon kind={r.kind === "mock" ? "mock" : "round"} />
                   {`${r.status === "in_progress" ? "Continue" : "Start"} ${r.kind === "mock" ? "mock test" : `round ${r.round}`}`}
                 </ExamLink>
               ) : (
@@ -181,7 +183,8 @@ function Rounds({
             </p>
             <form action={startNextRound.bind(null, trackId, prep.id)}>
               <button className="btn-primary min-h-[48px] px-6 py-2 text-left leading-snug">
-                Round {next}: topics not cleared yet · {plural(prep.nextRoundSize, "question")}
+                <ExamIcon kind="round" />
+                <span>Round {next}: topics not cleared yet · {plural(prep.nextRoundSize, "question")}</span>
               </button>
             </form>
           </div>
@@ -195,7 +198,8 @@ function Rounds({
             </p>
             <form action={startNextRound.bind(null, trackId, prep.id)}>
               <button className="btn-primary min-h-[48px] px-6 py-2 text-left leading-snug">
-                Round {next}: mock test · {plural(prep.nextRoundSize, "question")}
+                <ExamIcon kind="mock" />
+                <span>Round {next}: mock test · {plural(prep.nextRoundSize, "question")}</span>
               </button>
             </form>
           </div>

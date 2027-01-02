@@ -104,7 +104,7 @@ export function nextExamFocus(examNumber: number, plan: MixSlot[], topics: MixTo
     const left = topics.filter((t) => plan.some((s) => s.focus !== "strong" && s.topicKey === t.key)).map((t) => inSentence(t.name));
     const onLeft = plan.filter((s) => s.focus !== "strong").length;
     const repeats = plan.length - onLeft;
-    return `Exam ${examNumber} is a short end-game paper: ${plan.length} questions, ${onLeft} on ${list(left)}${repeats ? ` and ${repeats} ${repeats === 1 ? "repeat" : "repeats"} from your strong topics` : ""}.`;
+    return `Exam ${examNumber} is a short Level up paper: ${plan.length} questions, ${onLeft} on ${list(left)}${repeats ? ` and ${repeats} ${repeats === 1 ? "repeat" : "repeats"} from your strong topics` : ""}.`;
   }
   const weak = names("needs_work");
   const untested = names("not_tested");

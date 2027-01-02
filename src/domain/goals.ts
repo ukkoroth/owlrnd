@@ -12,6 +12,12 @@ export function goalProgress(scoresOldestFirst: number[], threshold: number): nu
 }
 
 export type CoverageMode = "all_strong" | "all_tested" | "off" | "all_mastered";
+/**
+ * The scores the run is counted from, oldest first. A Level up exam below the goal's score is left out (owner, 2027-01-02):
+ * it is mostly on the weakest topics, so it says nothing new about the rest. One at the score or above counts as usual.
+ */
+export const runScores = <T extends { score: number | null; endGame: boolean }>(examsOldestFirst: T[], threshold: number): T[] => examsOldestFirst.filter((e) => !e.endGame || (e.score ?? 0) >= threshold);
+
 /** `mastered`: strong and answered right at every required angle (domain/angles.ts, owner 2026-12-11). */
 export type CoverageTopic = { strength: Strength; revisionOnly: boolean; mastered?: boolean };
 
@@ -47,3 +53,11 @@ export function coverageMet(topics: CoverageTopic[], mode: CoverageMode = rules.
 export function goalReached(progress: number, runLength: number, covered = true): boolean {
   return progress >= runLength && covered;
 }
+
+/**
+ * The end-game (owner, 2027-01-02): the last exams before the goal. Every active topic is covered (mastered, or strong
+ * on older tracks) and the run has at least one good exam, but not all of them. A score below the goal's ends it: the run
+ * is back at 0. Only the name changes; the exams are written as usual. Not to be confused with the short papers on the
+ * last few topics (domain/endGame.ts), which were called end-game before and are "Level up" on screen.
+ */
+export const inEndGame = (goal: { progress: number; runLength: number; covered: boolean }) => goal.covered && goal.progress >= 1 && goal.progress < goal.runLength;

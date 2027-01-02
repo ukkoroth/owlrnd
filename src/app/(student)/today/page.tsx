@@ -1,18 +1,15 @@
 import { MissedLink } from "@/components/tracks/MissedLink";
-import { StartExam } from "@/components/tracks/StartExam";
+import { TileGroups } from "@/components/tracks/TracksOverview";
 import { TILE_GRID, TileKey, TrackTile } from "@/components/tracks/TrackTile";
-import { PieceButton } from "@/components/missingPiece/PieceButton";
 import type { Metadata } from "next";
-import { examButtonLabel } from "@/domain/endGame";
 import Link from "next/link";
-import { TopicStrength } from "@/components/TrackBars";
-import { formatTestDate, todayIn } from "@/domain/tracks";
+import { redirect } from "next/navigation";
+import { todayIn } from "@/domain/tracks";
 import { byLastActive, completedToday } from "@/domain/suggestions";
 import { inSentence } from "@/domain/examMix";
 import { learnerWords } from "@/domain/trackView";
 import { restsToday, trackTile } from "@/domain/trackTile";
 import { TrackBanner, TrackMark } from "@/components/tracks/TrackPicture";
-import { coverageOf } from "@/domain/goals";
 import { requireShell } from "@/server/auth/current";
 import { getStudentDashboard, recentExams, type RecentExam, type StudentTrack } from "@/server/exams";
 import { examScores, examSpans, examTopicLines, practiceTimes } from "@/server/results";
@@ -43,12 +40,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const { user: { student } } = await requireShell("learner");
   const { tab: raw, track: trackFilter } = await searchParams;
   const tab: Tab = raw === "recent" || raw === "tracks" ? raw : "today";
+  // A self-managed learner has every track on Tracks, where they manage them (owner, 2027-01-02).
+  const selfManaged = student.type === "self_managed";
+  if (selfManaged && tab === "tracks") redirect("/tracks");
   const dash = await getStudentDashboard(student.id);
   const tz = student.timeZone;
   const dateLine = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: tz }).format(new Date());
-  const firstDay = dash.firstDay && dash.suggestions.length > 0;
+  const firstDay = tab === "today" && dash.firstDay && dash.suggestions.length > 0;
   // Self-managed learners set up their own tracks; children are told their parent does (3c–3g, sm-3c–3g).
-  const selfManaged = student.type === "self_managed";
   const w = learnerWords(selfManaged);
   // 0.3 flashcards (fc-1): the Practise button's count per track that can be practised.
   const decks = await deckCounts(dash.tracks.filter((t) => PRACTISE_STATUSES.includes(t.status)).map((t) => t.id));
@@ -66,7 +65,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {!firstDay && (
         <nav aria-label="Dashboard" className="mt-7 flex gap-8 border-b border-line">
-          {TABS.map(([key, label]) => (
+          {TABS.filter(([key]) => key !== "tracks" || !selfManaged).map(([key, label]) => (
             <Link
               key={key}
               href={key === "today" ? "/today" : `/today?tab=${key}`}
@@ -84,7 +83,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <div className="mt-8">
         {firstDay ? (
           <>
-            <FirstDay suggestion={dash.suggestions[0]!} w={w} cards={cards} />
+            <FirstDay suggestion={dash.suggestions[0]!} more={dash.tracks.length > 1} w={w} cards={cards} />
             <div className="mt-6 max-w-[900px]">
               <ActivityCharts times={await practiceTimes(student.id)} timeZone={tz} size="lg" flashcards={cardTimes} />
             </div>
@@ -115,9 +114,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   );
 }
 
-/** The next exam, as the card's words and steps take it. */
-const openExam = (t: StudentTrack) => t.exam && { ...t.exam, started: t.exam.status === "in_progress" };
-
 /** What every card on this page needs besides its track. */
 type Cards = { selfManaged: boolean; studentId: string; timeZone: string; decks: Map<string, DeckCount> };
 
@@ -146,7 +142,7 @@ function ComesBack({ tracks }: { tracks: StudentTrack[] }) {
   );
 }
 
-function FirstDay({ suggestion: t, w, cards }: { suggestion: StudentTrack; w: Words; cards: Cards }) {
+function FirstDay({ suggestion: t, more, w, cards }: { suggestion: StudentTrack; /** There are other tracks too. */ more: boolean; w: Words; cards: Cards }) {
   return (
     <>
       <p className="mb-4 text-ink-muted">
@@ -163,6 +159,11 @@ function FirstDay({ suggestion: t, w, cards }: { suggestion: StudentTrack; w: Wo
         </section>
       </div>
       <TileKey tracks={[t]} />
+      {more && (
+        <Link href="/tracks" className="link mt-3 inline-flex min-h-touch items-center font-semibold">
+          See all tracks
+        </Link>
+      )}
     </>
   );
 }
@@ -427,103 +428,15 @@ function Recent({ recent, tz, lines, writingTimes }: { recent: RecentExam[]; tz:
   );
 }
 
-function AllTracks({ tracks, w, cards }: { tracks: StudentTrack[]; w: Words; cards: Cards }) {
-  const ready = tracks.filter((t) => t.status === "active" && t.exam);
-  // Goal-reached tracks move to Completed at the bottom (owner, 2026-11-25).
-  const running = tracks.filter((t) => t.status !== "goal_reached");
-  const { decks } = cards;
+/** 3e, 4.1a: every track of a parent's child as the same cards, paused ones too (owner, 2027-01-02; was: lists of exams and weak topics). */
+function AllTracks({ tracks, w, cards: { decks, ...rest } }: { tracks: StudentTrack[]; w: Words; cards: Cards }) {
+  if (!tracks.length) return <p className="text-ink-muted">{w.noTracksYet}</p>;
   return (
-    <div className="flex flex-col gap-8">
-      <section aria-labelledby="ready-h">
-        <div className="mb-3 flex items-baseline justify-between">
-          <h2 id="ready-h" className="text-xl">
-            Exams ready to take
-          </h2>
-          <span className="text-sm text-ink-muted">
-            in {ready.length} {ready.length === 1 ? "track" : "tracks"}
-          </span>
-        </div>
-        {ready.length ? (
-          <ul className="divide-y divide-line rounded border border-line bg-card">
-            {ready.map((t) => (
-              <li key={t.id} className="flex flex-wrap items-center gap-4 px-5 py-3">
-                <span className="flex-1">
-                  <span className="font-semibold">{t.name}</span>
-                  <span className="block text-sm text-ink-muted">
-                    Exam {t.exam!.number}
-                    {t.testDate ? ` · ${t.testLabel ?? "test"} on ${formatTestDate(t.testDate)}` : ""}
-                  </span>
-                </span>
-                {t.piece ? (
-                  <PieceButton pieceId={t.piece.pieceId} className="px-6" ariaLabel={`The missing piece: ${t.name}`} />
-                ) : (
-                <StartExam trackId={t.id} examId={t.exam!.id} planFirst={t.extras.planFirst} className="btn-outline border-brand px-6 text-brand" label={`${examButtonLabel(openExam(t)!)}: ${t.name}`}>
-                  {examButtonLabel(openExam(t)!)}
-                </StartExam>
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-ink-muted">No exams waiting right now.</p>
-        )}
-      </section>
-
-      <section aria-labelledby="work-h">
-        <h2 id="work-h" className="mb-3 text-xl">
-          Needs work
-        </h2>
-        {running.some((t) => t.topics.some((x) => x.strength === "needs_work")) ? (
-          <ul className="divide-y divide-line rounded border border-line bg-card">
-            {running.flatMap((t) =>
-              t.topics
-                .filter((x) => x.strength === "needs_work")
-                .map((x) => (
-                  <li key={`${t.id}-${x.id}`} className="flex flex-wrap justify-between gap-2 px-5 py-3">
-                    <span className="font-semibold">{x.name}</span>
-                    <span className="text-sm text-ink-muted">{t.name}</span>
-                  </li>
-                )),
-            )}
-          </ul>
-        ) : (
-          <p className="text-ink-muted">Topics that need more practice show here after your first marked exam.</p>
-        )}
-      </section>
-
-      <section aria-labelledby="tracks-h">
-        <div className="mb-3 flex items-baseline justify-between">
-          <h2 id="tracks-h" className="text-xl">
-            Your tracks
-          </h2>
-          <Link href="/tracks" className="link text-sm font-semibold">
-            See all {tracks.length} {tracks.length === 1 ? "track" : "tracks"}
-          </Link>
-        </div>
-        {running.length > 0 ? (
-          <ul className="grid gap-4 md:grid-cols-2">
-            {running.map((t) => (
-              <li key={t.id}>
-                <Link href={`/tracks/${t.id}?from=exams`} className="card block hover:border-brand">
-                  <span className="block font-semibold">{t.name}</span>
-                  <span className="mb-3 block text-sm text-ink-muted">
-                    {t.status === "paused"
-                      ? w.paused
-                      : `${t.examsTaken} ${t.examsTaken === 1 ? "exam" : "exams"}${t.scores.length ? ` · last score ${t.scores[t.scores.length - 1]} / 10` : ""}`}
-                    {decks.get(t.id)?.due ? ` · ${decks.get(t.id)!.due} ${decks.get(t.id)!.due === 1 ? "flashcard" : "flashcards"} to practise` : ""}
-                  </span>
-                  <TopicStrength topics={t.topics} compact mastery={coverageOf(t) === "all_mastered"} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-ink-muted">Every track has reached its goal.</p>
-        )}
-      </section>
-
-      <Completed tracks={tracks} cards={cards} className="" />
-    </div>
+    <>
+      <TileGroups tracks={tracks} audience={{ kind: "learner" }} {...rest} decks={decks} />
+      <TileKey tracks={tracks} />
+      <p className="mt-3 text-sm text-ink-muted">A track stops when its goal is reached, until your parent adds topics.</p>
+    </>
   );
 }
 

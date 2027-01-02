@@ -62,14 +62,15 @@ describe("end-game papers (rules §4, owner 2026-12-02)", () => {
 
   it("names the paper on the result screen", () => {
     const t = track("strong", "strong", "needs_work");
-    expect(nextExamFocus(9, endGamePlan(t, 9, opts)!, t, true)).toBe("Exam 9 is a short end-game paper: 6 questions, 4 on topic T3 and 2 repeats from your strong topics.");
+    expect(nextExamFocus(9, endGamePlan(t, 9, opts)!, t, true)).toBe("Exam 9 is a short Level up paper: 6 questions, 4 on topic T3 and 2 repeats from your strong topics.");
   });
 
   it("labels the button", () => {
     expect(examButtonLabel({ number: 7, started: false, endGame: false })).toBe("Start exam 7");
     expect(examButtonLabel({ number: 7, started: true, endGame: false })).toBe("Continue exam 7");
     expect(examButtonLabel({ number: 7, started: false, endGame: false, checkpoint: true })).toBe("Start checkpoint");
-    expect(examButtonLabel({ number: 7, started: false, endGame: true })).toBe("Start end-game");
-    expect(examButtonLabel({ number: 7, started: true, endGame: true })).toBe("Continue end-game");
+    expect(examButtonLabel({ number: 7, started: false, endGame: true })).toBe("Start Level up");
+    expect(examButtonLabel({ number: 7, started: true, endGame: true })).toBe("Continue Level up");
+    expect(examButtonLabel({ number: 7, started: false, endGame: false, last: true })).toBe("Start end-game");
   });
 });

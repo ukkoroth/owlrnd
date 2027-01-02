@@ -20,6 +20,7 @@ import type { StudentTrack } from "@/server/exams";
 import type { DeckCount } from "@/server/flashcards";
 import { ExpectedScore } from "./ExpectedScore";
 import { MissedLink } from "./MissedLink";
+import { RestartButton } from "./RestartButton";
 import { QuestionModeForm } from "./QuestionModeForm";
 import { linesOf, TrackProgress } from "./TrackProgress";
 import { TrackTop } from "./TrackPicture";
@@ -278,6 +279,7 @@ export function TrackDetail({ audience, manages, studentId, t, exams, questionMo
             ) : (
               <ArchiveButton trackId={t.id} studentId={studentId} trackName={t.name} question={trackWords(audience).archiveQuestion} examOpen={!!t.exam} />
             )}
+            {!archived && <RestartButton trackId={t.id} studentId={studentId} trackName={t.name} type={t.extras.type} topics={t.topics.filter((x) => !x.revisionOnly).length} sample={t.sample} examOpen={!!t.exam} childName={studentName} />}
             <DeleteTrackButton trackId={t.id} studentId={studentId} trackName={t.name} then={tracksHref(audience)} />
           </div>
         </section>

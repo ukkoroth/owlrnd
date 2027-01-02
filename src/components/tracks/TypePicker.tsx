@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition, type KeyboardEvent } from "react";
 import { askSwitch, switchTrack } from "@/app/_actions/learnFirst";
+import { ExamIcon } from "@/components/ExamIcon";
 import type { SwitchMessage } from "@/domain/trackSwitch";
 import { TRACK_TYPE, TRACK_TYPES, timeOf, type TrackType } from "@/domain/trackType";
 
@@ -170,6 +171,7 @@ export function SwitchToFastButton({ trackId, studentId, trackName, toToday = fa
           })
         }
       >
+        {!pending && <ExamIcon kind="fast" />}
         {pending ? "One moment…" : "Switch to Fast Track"}
       </button>
       {failed && (

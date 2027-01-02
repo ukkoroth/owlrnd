@@ -3,7 +3,7 @@ import { assignTypes } from "./examPlan";
 import type { MixSlot, MixTopic } from "./examMix";
 
 /**
- * End-game papers (owner, 2026-12-02; rules §4). Near the end of a track the 10-question mix gives most of the paper
+ * End-game papers (owner, 2026-12-02; rules §4), called "Level up" on screen and in emails (owner, 2027-01-02). Near the end of a track the 10-question mix gives most of the paper
  * to the last few topics, the score drops below the goal and the run starts again. Instead, when only a few active
  * topics aren't strong (`maxTopicsLeft`) and at least `minStrongTopics` are, the next exam is a short paper:
  * `questionsPerTopicLeft` per topic left (at least `minWeakQuestions`) and `strongQuestions` repeats from strong topics (taken in turn by `rotation`,
@@ -52,13 +52,25 @@ export function endGamePlan(active: MixTopic[], rotation = 0, opts: EndGameOptio
   return slots.sort((a, b) => Number(a.type !== "multiple_choice") - Number(b.type !== "multiple_choice") || rank[a.focus] - rank[b.focus]);
 }
 
+export type ExamKind = "normal" | "easier" | "memory" | "checkpoint" | "level_up" | "end_game";
+
+/** The type of a ready exam, for its button's icon. `learn`: an exam on lessons, after a part or from memory once all is taught. */
+export function examKind(exam: { endGame: boolean; checkpoint?: boolean; last?: boolean; learn?: "easier" | "memory" | null }): ExamKind {
+  if (exam.endGame) return "level_up";
+  if (exam.checkpoint) return "checkpoint";
+  if (exam.learn) return exam.learn;
+  return exam.last ? "end_game" : "normal";
+}
+
 /**
- * The words on the button that opens a ready exam: "Start exam 7", "Start end-game" for an end-game paper, or
- * "Start checkpoint" for a checkpoint (owner, 2026-12-12).
+ * The words on the button that opens a ready exam: "Start exam 7", "Start Level up" for an end-game paper,
+ * "Start checkpoint" for a checkpoint (owner, 2026-12-12), or "Start end-game" for one of the last exams before the goal
+ * (`last`: domain/goals.inEndGame; owner, 2027-01-02).
  */
-export function examButtonLabel(exam: { number: number; started: boolean; endGame: boolean; checkpoint?: boolean }): string {
+export function examButtonLabel(exam: { number: number; started: boolean; endGame: boolean; checkpoint?: boolean; last?: boolean }): string {
   const verb = exam.started ? "Continue" : "Start";
-  if (exam.endGame) return `${verb} end-game`;
+  if (exam.endGame) return `${verb} Level up`;
   if (exam.checkpoint) return `${verb} checkpoint`;
+  if (exam.last) return `${verb} end-game`;
   return `${verb} exam ${exam.number}`;
 }

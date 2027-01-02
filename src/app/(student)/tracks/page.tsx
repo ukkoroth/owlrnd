@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/PageHeader";
+import { redirect } from "next/navigation";
 import { RefreshWhileWaiting } from "@/components/RefreshWhileWaiting";
-import { TileGroups, TracksOverview } from "@/components/tracks/TracksOverview";
-import { TileKey } from "@/components/tracks/TrackTile";
+import { TracksOverview } from "@/components/tracks/TracksOverview";
 import { PRACTISE_STATUSES } from "@/domain/flashcards";
 import { requireShell } from "@/server/auth/current";
 import { archivedTracks, getStudentTracks } from "@/server/exams";
@@ -12,36 +11,20 @@ import { getDraftChat } from "@/server/tracks";
 export const metadata: Metadata = { title: "Your tracks · owlrnd" };
 export const dynamic = "force-dynamic";
 
-// 4.1a. A self-managed learner practises and manages here (sm-4.1a); a child whose parent manages their tracks
-// sees them read-only.
+// sm-4.1a: a self-managed learner practises and manages here. A parent's child has their tracks on Exams, under All
+// tracks (owner, 2027-01-02).
 export default async function YourTracksPage({ searchParams }: { searchParams: Promise<{ created?: string }> }) {
   const { user: { student }, actor } = await requireShell("learner");
+  if (student.type !== "self_managed") redirect("/today?tab=tracks");
   const list = await getStudentTracks(student.id);
   const decks = await deckCounts(list.filter((t) => PRACTISE_STATUSES.includes(t.status)).map((t) => t.id));
   const refresh = list.some((t) => (t.preparing && !t.hold) || (t.testPrepWriting && !t.testPrepWriting.hold) || t.testPrepState?.step === "marking") && <RefreshWhileWaiting />;
-  if (student.type === "self_managed") {
-    const draft = (await getDraftChat(actor, student.id))?.draft;
-    const { created } = await searchParams;
-    return (
-      <>
-        {refresh}
-        <TracksOverview audience={{ kind: "learner" }} studentId={student.id} list={list} archived={await archivedTracks(actor, student.id)} hasDraft={!!draft} created={!!created} timeZone={student.timeZone} decks={decks} />
-      </>
-    );
-  }
+  const draft = (await getDraftChat(actor, student.id))?.draft;
+  const { created } = await searchParams;
   return (
     <>
       {refresh}
-      <PageHeader title="Your tracks" subtitle="Each new exam is built from your last result in that track." />
-      {list.length === 0 ? (
-        <p className="text-ink-muted">Your parent hasn&apos;t set up a track yet.</p>
-      ) : (
-        <>
-          <TileGroups tracks={list} audience={{ kind: "learner" }} selfManaged={false} studentId={student.id} timeZone={student.timeZone} decks={decks} />
-          <TileKey tracks={list} />
-          <p className="mt-3 text-sm text-ink-muted">A track stops when its goal is reached, until your parent adds topics.</p>
-        </>
-      )}
+      <TracksOverview audience={{ kind: "learner" }} studentId={student.id} list={list} archived={await archivedTracks(actor, student.id)} hasDraft={!!draft} created={!!created} timeZone={student.timeZone} decks={decks} />
     </>
   );
 }

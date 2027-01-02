@@ -382,7 +382,7 @@ test("Today keeps the track practised last, with See all tracks when others have
     const section = page.getByRole("region", { name: "Suggested practice exams" });
     await expect(section.getByRole("heading", { level: 3 })).toHaveText(["Chemistry: Carbon", "Maths: Factorisation", "Biology: Cells"]);
     await section.getByRole("link", { name: "See all tracks" }).click();
-    await expect(page).toHaveURL(/\/tracks$/);
+    await expect(page).toHaveURL(/\/today\?tab=tracks$/);
     await expect(page.getByRole("main")).toContainText("Physics: Light");
   } finally {
     await deleteParentByEmail(parent.email);
