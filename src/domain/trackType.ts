@@ -55,21 +55,23 @@ export function quickMinutesLeft(i: { partsLeft: number; topicsLeft: number; goo
   return i.partsLeft * rules.trackTypes.quickMinutesPerPart + Math.max(i.topicsLeft * rules.trackTypes.quickExamMinutesPerTopic, i.goodExamsLeft * 10);
 }
 
-/** How long each type takes for this many topics, for choosing one; null until the topics are known. */
+/** How long each type takes for this many topics, for choosing one; null until the topics are known. On "create" it is shown inside brackets. */
 export function timeOf(type: TrackType, topics: number, where: "create" | "list" = "create"): string | null {
   if (topics < 1) return null;
   if (type === "fast") {
     const [from, to] = rules.trackTypes.fastHoursPerTopic.map((h) => Math.max(1, Math.round(h * topics)));
-    return `${from === to ? `about ${plural(from!, "hour")}` : `${from} to ${to} hours`} nonstop, or ${daysWords(Math.ceil((topics / rules.trackTypes.fastTopicsPerWeek) * 7))}`;
+    return `${from === to ? plural(from!, "hour") : `${from} to ${to} hours`} nonstop`;
   }
   if (type === "fast_learner") {
     const t = quickMinutes(topics);
-    return `about ${hoursWords((t.lessons + t.exams) / 60)}`;
+    return `${hoursWords((t.lessons + t.exams) / 60)} nonstop`;
   }
   const d = learnerDays(topics);
   const [basics, all] = [daysWords(d.basics), daysWords(d.all)];
-  if (where === "create") return `about ${basics} for the basics, ${all} to be ready`;
-  return basics.endsWith("days") || basics === all ? `about ${all}` : `about ${basics.split(" ")[0]} to ${all}`;
+  // The longest days, those with a part (owner, 2027-01-02).
+  const most = `up to ${rules.trackTypes.learnerMinutesPerPart} min/day`;
+  if (where === "create") return `${basics} for the basics, ${all} to be ready, ${most}`;
+  return `${basics.endsWith("days") || basics === all ? all : `${basics.split(" ")[0]} to ${all}`} (${most})`;
 }
 
 /** Who each type is for. `childName`: a parent is choosing for their child. */

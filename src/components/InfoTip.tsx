@@ -34,7 +34,7 @@ export function InfoTip({ label, children }: { label: string; children: ReactNod
         </svg>
       </button>
       {open && (
-        <span id={id} role="tooltip" className="absolute inset-x-0 bottom-full z-20 block rounded bg-ink px-3.5 py-3 text-sm font-normal text-white shadow-lg">
+        <span id={id} role="tooltip" className="absolute inset-x-0 bottom-full z-20 block whitespace-normal rounded bg-ink px-3.5 py-3 text-sm font-normal text-white shadow-lg">
           {children}
         </span>
       )}

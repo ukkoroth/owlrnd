@@ -35,7 +35,7 @@ test("a track not taught in class yet starts with lessons; the exam opens after 
     await expect(page.getByRole("main")).toContainText("Chemistry: Covalent bonds");
     await say(page, "Looks good.");
     await expect(pick(/^Fast Track/)).toBeChecked();
-    await expect(pick(/^Fast Track/)).toHaveAccessibleName(/about 1 hour nonstop, or 3 days/);
+    await expect(pick(/^Fast Track/)).toHaveAccessibleName(/\(1 hour nonstop\)$/);
     await pick(/^Learner Track/).check();
     await expect(page.getByText(/First the basics: 5 \/ 10 on 2 days/)).toBeVisible();
     await shot(page, "1-create", false);
@@ -154,10 +154,21 @@ test("switching: nothing changes until it is confirmed, a round on the weakest t
     await page.reload();
     await expect(picture).toHaveAttribute("data-track-picture", "drawing");
     await shot(page, "19-today-fast", false);
+    // What the expected score means wraps inside its box, on Today and on Tracks (it ran off the card, 2027-01-02).
+    const tipFits = async (name: string) => {
+      await page.getByRole("button", { name: "About the expected score" }).hover();
+      const tip = page.getByRole("tooltip");
+      await expect(tip).toBeVisible();
+      expect(await tip.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+      await shot(page, name, false);
+      await page.mouse.move(0, 0);
+    };
+    await tipFits("19a-today-tip");
     await page.goto("/today?tab=recent");
     await expect(page.locator('[data-track-picture="drawing"]')).toHaveCount(3);
     await shot(page, "19b-past");
     await page.goto("/tracks");
+    await tipFits("20-tracks-tip");
     const picker = page.getByRole("button", { name: /^Track type/ });
     // By keyboard: the menu opens on the track's own type; Escape closes it.
     await picker.press("Enter");

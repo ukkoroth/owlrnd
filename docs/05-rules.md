@@ -329,7 +329,7 @@ Every track has one of three types, chosen when it is created. All three finish 
 | 📖 **Learner Track** | Lessons & exams, a little each day (§9g), then Fast Track exams | Not taught yet, with time before the test |
 | ⚡📖 **Fast + Learner Track** | Lessons & exams in one sitting, then Fast Track exams | Not taught yet, test today or tomorrow |
 
-- **Creating a track.** Fast Track is picked at first; Fast + Learner Track when the test date is today or tomorrow. Each choice says about how long it takes for the track's topics (`rules.trackTypes`, estimates).
+- **Creating a track.** Fast Track is picked at first; Fast + Learner Track when the test date is today or tomorrow. Each choice says about how long it takes for the track's topics; Fast Track and Fast + Learner Track the hours nonstop, a Learner Track also the minutes of its longest days (`rules.trackTypes`, estimates).
 - **Fast + Learner Track.** Parts of up to 3 lessons and answers from memory as in §9g, but the exam after a part has 6 questions, and questions missed earlier open the next part the same day. After the last part's exam, Fast Track exams start by themselves: no "Basics done", bridge exams or gentler start. Setting: `rules.learnFirst.quick`.
 - **The day of the test.** The card says "Exam today" and offers the questions missed so far. The learner can stop when happy with the expected score (§4a).
 - **Switching.** A list on the track's card on Tracks, for the parent and the learner. Choosing a type says what will happen; nothing changes until it is confirmed. Scores, points and lessons done stay. It can't be switched while an exam is started, while lessons or an exam are being prepared, or once the track has reached its goal. Today only shows the type.

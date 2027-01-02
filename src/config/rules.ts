@@ -330,9 +330,8 @@ export const rules = {
    * finished 12-topic tracks took 8 and 10 exams of 5 to 7 minutes.
    */
   trackTypes: {
-    /** Fast Track in one go, hours per topic (from, to), and a week for this many topics. */
+    /** Fast Track in one go, hours per topic (from, to). */
     fastHoursPerTopic: [1 / 6, 1 / 4] as const,
-    fastTopicsPerWeek: 12,
     /** A part on Fast + Learner Track, and the exams after the parts, per topic. */
     quickMinutesPerPart: 30,
     quickExamMinutesPerTopic: 10,

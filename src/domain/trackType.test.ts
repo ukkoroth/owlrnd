@@ -7,17 +7,17 @@ import { daysWords, learnerDays, minutesWords, planComesFirst, suggestedType, ti
 // The three track types (owner, 2027-01-02; rules §9h).
 describe("how long a track takes", () => {
   it("is as agreed for 12 topics", () => {
-    expect(timeOf("fast", 12)).toBe("2 to 3 hours nonstop, or 1 week");
-    expect(timeOf("learner", 12)).toBe("about 1 week for the basics, 2 weeks to be ready");
-    expect(timeOf("fast_learner", 12)).toBe("about 4 hours");
-    expect(timeOf("learner", 12, "list")).toBe("about 1 to 2 weeks");
+    expect(timeOf("fast", 12)).toBe("2 to 3 hours nonstop");
+    expect(timeOf("learner", 12)).toBe("1 week for the basics, 2 weeks to be ready, up to 35 min/day");
+    expect(timeOf("fast_learner", 12)).toBe("4 hours nonstop");
+    expect(timeOf("learner", 12, "list")).toBe("1 to 2 weeks (up to 35 min/day)");
     expect(learnerDays(12)).toEqual({ basics: 6, gentle: [7, 8], weak: [9, 11], good: [12, 14], all: 14 });
   });
   it("follows the number of topics, and isn't given until they are known", () => {
     expect(timeOf("fast", 0)).toBeNull();
-    expect(timeOf("fast", 4)).toBe("about 1 hour nonstop, or 3 days");
-    expect(timeOf("fast_learner", 3)).toBe("about 1 hour");
-    expect(timeOf("fast", 24)).toBe("4 to 6 hours nonstop, or 2 weeks");
+    expect(timeOf("fast", 4)).toBe("1 hour nonstop");
+    expect(timeOf("fast_learner", 3)).toBe("1 hour nonstop");
+    expect(timeOf("fast", 24)).toBe("4 to 6 hours nonstop");
   });
   it("is said in plain words", () => {
     expect([40, 62, 210, 240].map(minutesWords)).toEqual(["40 min", "1 h", "3 h 30 min", "4 h"]);
