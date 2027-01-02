@@ -81,6 +81,8 @@ Small gaps found while building 0.1 (added 2026-11-14). Pick these up first afte
 
 ## Parked
 
+- **Answers pasted from an AI.** *(2027-01-02, owner; parked.)* Notice when a learner copies and pastes AI-written answers into an exam, and tell the parent on the Activity page (rules §10a) and in the daily email. Nothing designed yet.
+
 - **YouTube Shorts playlist per track.** *(Added 2026-12-11, owner; parked.)* A link on each track in progress to an unlisted YouTube playlist of 2–3 short videos per topic, plus a few "curious extras" loosely connected to the track (e.g. a saddle-shaped mirror). **Decided (owner, 2026-12-11):** YouTube stays outside owlrnd: no embedded player (embeds can show ads we can't turn off, and lead on to YouTube's own suggestions); the track only links to the playlist. Playlists are made with the YouTube Data API on an owlrnd-owned channel. Notes from three hand-made samples (2026-12-11):
   - **Search:** limit to short videos, English, and a region other than India (a search from an Indian account returns almost only Indian Class 10 Shorts); also scan known educators' Shorts pages. Shorts have no API flag: use length (3 minutes or less) and check the youtube.com/shorts/ link opens.
   - **Quality is the hard part.** Drop AI-made and assembly-line channels (a few subscribers, numbered "part-N" series, ~10-second clips with no explanation, no real teacher), reposts, and videos whose physics is wrong (one museum Short called a real image virtual). Prefer known educators, universities and museums. An AI check reads titles and descriptions for accuracy and fit, but can't watch the video.

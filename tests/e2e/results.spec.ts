@@ -95,8 +95,8 @@ test("reaching the goal stops the track", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "Goal reached!" })).toBeVisible();
 
     await page.goto("/tracks");
-    await expect(page.getByRole("main")).toContainText("Goal reached. Well done!");
-    await expect(page.getByRole("main")).toContainText("Waiting for new topics from your parent");
+    await expect(page.getByRole("main")).toContainText(/Goal reached on \d+ \w+/);
+    await expect(page.getByRole("main")).toContainText("until your parent adds topics");
     await expect(page.getByRole("link", { name: /Start exam/ })).toHaveCount(0);
   } finally {
     await deleteParentByEmail(parent.email);

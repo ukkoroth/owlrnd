@@ -76,6 +76,15 @@ Every screen in version 0.1, in the order of the design canvas. Screenshots are 
 | 5g | Forgot password | Forgot password. | Username or email; a reset code is sent to the parent. Leads to 5h. | 1a, 5h, 3a | [png](../screens/5g_forgot-password.png) · [html](../mockups/5g_forgot-password.html) |
 | 5h | Reset password | Reset password. | Code, new password twice; Save and sign in. | 1a, 3a | [png](../screens/5h_reset-password.png) · [html](../mockups/5h_reset-password.html) |
 
+## Cards, the track's page and Activity *(owner, 2027-01-02)*
+
+Rules §9j and §10a; where the rows above describe cards with more on them, these win. No mockups.
+
+| Screen | Where | What |
+| --- | --- | --- |
+| Activity | `/activity` | Everything that happened on the students' tracks: filters, a student picker, details on pressing a line, the count in the menu. |
+| A track's page | 2h, and `/tracks/…` for the student | Replaces "exam history": scores, goal, topics, flashcards, history and the controls. Cards (2g, 2i, 3c, 4.1a) are short and lead to it. |
+
 ## Later versions (do not build in 0.1)
 
 | Code | Screen | Purpose | Details | Leads to | Files |

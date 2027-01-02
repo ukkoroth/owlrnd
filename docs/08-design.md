@@ -37,7 +37,7 @@ Never shrink exam text below 16px to fit (rules §5).
 
 Activity grid shades, fewest to most: `#E3ECFB`, `#BBD2FB`, `#7FA9F5`, `#3F7CEB`, `#1E40AF`.
 
-**Track drawings** *(owner, 2027-01-02)*: flat shapes on the track's pale fill, 120px high across the top of a card, 48 × 36px beside a name. Dark = the track's text colour, main = its border colour, soft = a mix of border and fill, plus white and `#FFC94D` for a small accent.
+**Track drawings** *(owner, 2027-01-02)*: flat shapes on the track's pale fill, 104px high across the top of a card, 48 × 36px beside a name. Dark = the track's text colour, main = its border colour, soft = a mix of border and fill, plus white and `#FFC94D` for a small accent.
 
 ## Colour: exam paper
 
@@ -64,7 +64,7 @@ Activity grid shades, fewest to most: `#E3ECFB`, `#BBD2FB`, `#7FA9F5`, `#3F7CEB`
 - **Sidebar** (student and parent): logo, menu items (active item white with blue text), then at the bottom the points box (students only) and the **profile button** (avatar, name, role, chevron) that opens a small menu with Profile and Sign out.
 - **Buttons:** primary (filled blue), outline (dark border), danger (red border), disabled (pale border and text).
 - **Exam option:** a lettered circle (A–D) and the option text. No box around options; a thin outline on hover or keyboard focus; the selected circle fills dark blue.
-- **Track card:** status line, name, score bars per exam (latest highlighted), topic strength strip (strong, needs work, not tested), needs-work topics, goal progress (three segments), actions.
+- **Track card** *(owner, 2027-01-02, rules §9j)*: `TrackTile`, fixed rows: drawing 104px with the score ring (68px, arc in the track's border colour) and the Ready stamp, tags, name, topic strip, Next box, button 46px, links. The same height everywhere; class `tile-rows`.
 - **Charts:** 7-day bar chart and 26-week activity grid (rules §9).
 - **Chat:** parent messages right-aligned in a thin box labelled "You"; AI replies left-aligned as plain text labelled "owlrnd AI"; a message box with Attach file, Take photo and Send; a track preview panel beside the chat.
 

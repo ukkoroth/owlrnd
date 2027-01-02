@@ -11,7 +11,9 @@ import { submitBlock, type RushGuard, type SubmitBlock } from "@/domain/rushGuar
 import { suggestExams } from "@/domain/suggestions";
 import type { ExamHold } from "@/domain/examHold";
 import { todayIn } from "@/domain/tracks";
+import type { Actor } from "@/domain/permissions";
 import { db } from "./db";
+import { authorizeLearner } from "./learners";
 import { enqueue } from "./jobs/queue";
 import { topicStrengths, type TopicWithStrength } from "./progress";
 import { testPrepStates, type TestPrepReady, type TestPrepState } from "./testPrep";
@@ -47,6 +49,12 @@ export type StudentTrack = {
   extras: TrackExtras;
   /** When the goal was reached. */
   goalReachedAt: Date | null;
+  /** When the track's first exam was started, for the card's day count. */
+  firstExamAt: Date | null;
+  /** A sample track: its questions are written in advance, so it takes no topics or material. */
+  sample: boolean;
+  /** The next exam (or its lessons) couldn't be written. */
+  failed: boolean;
   /** The track's colour (domain/trackColors.ts). */
   colorIndex: number;
   /** The track's drawing (domain/trackCover.ts); null: a symbol. */
@@ -87,12 +95,29 @@ export type StudentTrack = {
 const lastActive = (list: { startedAt: Date | null; submittedAt: Date | null }[]): Date | null =>
   list.reduce<Date | null>((at, e) => [e.startedAt, e.submittedAt].reduce<Date | null>((a, d) => (d && (!a || d > a) ? d : a), at), null);
 
-/** Everything the student's dashboard (3c–3g) and Your tracks (4.1a) need. Archived tracks are hidden (rules §2). */
-export async function getStudentTracks(studentId: string): Promise<StudentTrack[]> {
+/** A learner's tracks as cards, for whoever may see their progress; null otherwise. Archived tracks are left out. */
+export async function trackCards(actor: Actor, studentId: string): Promise<StudentTrack[] | null> {
+  return (await authorizeLearner(actor, "viewProgress", studentId)) ? getStudentTracks(studentId) : null;
+}
+
+export type ArchivedTrack = { id: string; name: string; examsTaken: number; sample: boolean };
+/** The archived tracks, listed by name below the cards for whoever controls them. */
+export async function archivedTracks(actor: Actor, studentId: string): Promise<ArchivedTrack[]> {
+  if (!(await authorizeLearner(actor, "manageTracks", studentId))) return [];
+  const taken = sql<number>`(select count(*)::int from ${exams} where ${exams.trackId} = ${tracks.id} and ${exams.status} = 'marked' and ${exams.testPrepId} is null)`;
+  const rows = await db.select({ id: tracks.id, name: tracks.name, sampleKey: tracks.sampleKey, examsTaken: taken }).from(tracks).where(and(eq(tracks.studentId, studentId), eq(tracks.status, "archived"))).orderBy(desc(tracks.activatedAt));
+  return rows.map((t) => ({ id: t.id, name: t.name ?? "", sample: !!t.sampleKey, examsTaken: t.examsTaken }));
+}
+
+/**
+ * Everything the student's dashboard (3c–3g) and Your tracks (4.1a) need. Archived tracks are hidden (rules §2), unless
+ * one track is asked for (its own page).
+ */
+export async function getStudentTracks(studentId: string, trackId?: string): Promise<StudentTrack[]> {
   const rows = await db
     .select()
     .from(tracks)
-    .where(and(eq(tracks.studentId, studentId), ne(tracks.status, "draft"), ne(tracks.status, "archived")))
+    .where(and(eq(tracks.studentId, studentId), ne(tracks.status, "draft"), trackId ? eq(tracks.id, trackId) : ne(tracks.status, "archived")))
     .orderBy(asc(tracks.activatedAt));
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
@@ -159,6 +184,9 @@ export async function getStudentTracks(studentId: string): Promise<StudentTrack[
       learn,
       extras: extras.get(t.id)!,
       goalReachedAt: t.goalReachedAt,
+      firstExamAt: exs.reduce<Date | null>((first, e) => (e.trackId === t.id && !e.testPrepId && e.startedAt && (!first || e.startedAt < first) ? e.startedAt : first), null),
+      sample: !!t.sampleKey,
+      failed: t.status === "active" && t.nextExam === "failed",
       preparing: t.status === "active" && !open && !lessonsFirst && t.nextExam !== "failed",
       hold: t.nextExamHold,
       exam: open

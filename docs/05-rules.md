@@ -331,8 +331,8 @@ Every track has one of three types, chosen when it is created. All three finish 
 
 - **Creating a track.** Fast Track is picked at first; Fast + Learner Track when the test date is today or tomorrow. Each choice says about how long it takes for the track's topics; Fast Track and Fast + Learner Track the hours nonstop, a Learner Track also the minutes of its longest days (`rules.trackTypes`, estimates).
 - **Fast + Learner Track.** Parts of up to 3 lessons and answers from memory as in §9g, but the exam after a part has 6 questions, and questions missed earlier open the next part the same day. After the last part's exam, Fast Track exams start by themselves: no "Basics done", bridge exams or gentler start. Setting: `rules.learnFirst.quick`.
-- **The day of the test.** The card says "Exam today" and offers the questions missed so far. The learner can stop when happy with the expected score (§4a).
-- **Switching.** A list on the track's card on Tracks, for the parent and the learner. Choosing a type says what will happen; nothing changes until it is confirmed. Scores, points and lessons done stay. It can't be switched while an exam is started, while lessons or an exam are being prepared, or once the track has reached its goal. Today only shows the type.
+- **The day of the test.** The card says "Exam today"; the questions missed so far are at the top of Today and on the track's page. The learner can stop when happy with the expected score (§4a).
+- **Switching.** A list at the top of the track's page (§9j), for the parent and the learner. Choosing a type says what will happen; nothing changes until it is confirmed. Scores, points and lessons done stay. It can't be switched while an exam is started, while lessons or an exam are being prepared, or once the track has reached its goal. Cards only show the type.
 - **"Your plan"** is shown once per track, before its first exam or lesson: the steps to the finish. Start opens the exam or lesson; going back leaves the plan to be shown again.
 - **Tracks from before 2027-01-02:** Learner Track if they were in lessons or had the basics done, else Fast Track. Those with an exam or lesson already done don't show the plan.
 
@@ -345,6 +345,18 @@ Every track has one simple drawing of its chapter, so that it is found at a glan
 - It is decoration: hidden from screen readers, and it replaces the coloured chapter tag on these cards. The card's left edge still shows progress.
 - An archived track without one gets it when restored. The sample track's was made by hand. Settings: `rules.covers`; logic: `domain/trackCover.ts`, `domain/coverCheck.ts`.
 
+## §9j Cards and the track's page *(owner, 2027-01-02)*
+
+Wherever a track is a card (a student's Exams and Tracks, a parent's Tracks) it is the same short card. What each row says at every stage: `domain/trackTile.ts`.
+
+- **Every card has the same rows at the same height**, so they line up side by side: the drawing, the tags, the name (two lines at most), the topic strip, one **Next** line, the button, the links. A row with nothing to say stays empty.
+- **The ring** on the drawing is the expected score (§4a) out of 100, in the track's colour. A line below the cards says what it is; there is none before the first marked exam. Once a mock test reaches the goal (§9c) the Ready stamp sits at the left of the drawing and the ring stays at the right.
+- **One tag for the stage:** Preparing, On hold, Not ready, Checkpoint, End-game, Lesson first, ✓ Basics done, ✓ Done for today, Exam today, Test prep, ✓ Ready, ✓ Completed, Paused. In test prep the strip shows the weak topics cleared.
+- **Buttons.** A student's card has the one thing to do next, **Flashcards** at the left and **See details** at the right. A parent's has only See details. Pressing anywhere else on a card opens the track's page too.
+- **Completed tracks** are normal cards under "Completed", with Test prep. Paused tracks have no card on Exams.
+- **The track's page** has the rest: last scores, the goal or the steps, every topic with its strength, flashcards, missed questions, test prep (with "Mark as completed" between rounds), the exam history, the track type list and, for whoever controls the track, adding material, pausing, archiving and deleting. A parent's child sees the page without those.
+- **"Track created"** is a small message in the corner that closes by itself after a few seconds. A reached goal is said on the card and on the Activity page (§10a), not in a box above the cards.
+
 ## §10 Permissions
 
 From 0.2 the full table, with self-managed learners, is editions §2.3, enforced by one policy (`src/domain/permissions.ts`). For a parent and a parent-managed student it matches the table below.
@@ -356,3 +368,15 @@ From 0.2 the full table, with self-managed learners, is editions §2.3, enforced
 | Take exams | No | Yes |
 | See results, marked papers, points, activity | Yes, for their own students | Yes, their own |
 | Change password | Own; sets students' passwords | Through "Forgot password" only |
+
+## §10a Activity *(owner, 2027-01-02)*
+
+A line for each thing that happened on an account's tracks, newest first, by day. Words: `domain/activityLog.ts`; recording and reading: `server/activity.ts`.
+
+- **Who:** a parent sees all their students'; a self-managed learner their own. A parent's child has no such page (permission `viewActivity`).
+- **What is recorded.** Goals: goal reached, weak spot found or cleared (§9b). Exams and marks: each marked exam with its score, a mark checked again and whether it changed (§6a), an exam or lessons that couldn't be written. Track changes: created, topics or material added, type changed, paused, resumed, archived, restored, deleted. Account: a student added, edited or removed; an email or password changed (never the addresses or passwords themselves).
+- **Pressing a line** shows when, what happened, before and after, and where to go from there.
+- **The count in the menu** is of new goals reached, weak spots, marks that changed and exams that couldn't be written. Opening the page clears it; those lines stay marked New for that visit.
+- **Nobody can change or delete a line.** They go when the student or the account is deleted; when only the track is deleted they stay, with its name.
+- Lines from before 2027-01-02 were made from what was saved: tracks and students added, exams, goals, marks checked again and weak spots. Other changes start from that day.
+- It sends nothing: no emails or push messages.

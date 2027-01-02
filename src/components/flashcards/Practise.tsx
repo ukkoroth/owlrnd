@@ -24,11 +24,11 @@ const ago = (d: Date, now: Date, timeZone: string) => {
 };
 
 /** The deck line on a track card (fc-5): "Flashcards · 24 cards · 8 to practise today", and when last practised. */
-export function DeckLine({ deck, timeZone, reached }: { deck: DeckCount | undefined; timeZone: string; reached?: boolean }) {
+export function DeckLine({ deck, timeZone, reached, className = "mt-4" }: { deck: DeckCount | undefined; timeZone: string; reached?: boolean; className?: string }) {
   if (!deck) return null;
   const now = new Date();
   return (
-    <p className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded bg-page px-3.5 py-3 text-sm">
+    <p className={`${className} flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded bg-page px-3.5 py-3 text-sm`}>
       <span>
         <strong>Flashcards</strong> ·{" "}
         {deck.total === 0 ? "being written" : `${deck.total} ${deck.total === 1 ? "card" : "cards"} · ${deck.due ? `${deck.due} to practise today` : "none due today"}`}

@@ -30,14 +30,14 @@ test("M4 done-when: a student starts a suggested exam, answers, gets the blank w
     await expect(p.getByText("First track created.")).toBeVisible(); // navigation done before reloading
     await expect(async () => {
       await p.reload();
-      await expect(p.getByRole("article")).toContainText("first exam is ready", { timeout: 1000 });
+      await expect(p.getByRole("article")).toContainText("exam 1 is ready", { timeout: 1000 });
     }).toPass({ timeout: 20_000 });
     await parentCtx.close();
 
     // The student's first day (3f) suggests Exam 1.
     await signInFully(page, student.username, student.password, parent.email, /\/today$/);
     await expect(page.getByRole("heading", { name: `Welcome, ${student.name}` })).toBeVisible();
-    await expect(page.getByText("Exam 1 in this track")).toBeVisible();
+    await expect(page.getByText("Next: 10 questions, about 10 min")).toBeVisible();
     // The activity charts show from the first day (owner, 2026-11-18), empty until the first exam.
     await expect(page.getByText("0 exams in the last 26 weeks")).toBeVisible();
     await page.getByRole("link", { name: /Start exam 1/ }).click();
@@ -345,11 +345,11 @@ test("Your tracks (4.1a) and the caught-up state (3g)", async ({ page }) => {
     await signInFully(page, student.username, student.password, parent.email, /\/today$/);
 
     await page.goto("/tracks");
-    const cards = page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("heading") });
-    await expect(cards.filter({ hasText: "Current electricity" })).toContainText("Next exam ready · unit test on Fri 20 Nov");
-    await expect(cards.filter({ hasText: "Current electricity" }).getByRole("link", { name: "Start exam 1" })).toBeVisible();
-    await expect(cards.filter({ hasText: "Refraction" })).toContainText("No new exams while paused");
-    await expect(cards.filter({ hasText: "Refraction" }).getByRole("link")).toHaveCount(0);
+    const cards = page.getByRole("article");
+    await expect(cards.filter({ hasText: "Current electricity" })).toContainText("Next: exam 1 is ready");
+    await expect(cards.filter({ hasText: "Current electricity" }).getByRole("link", { name: "Start exam 1: Physics: Current electricity" })).toBeVisible();
+    await expect(cards.filter({ hasText: "Refraction" })).toContainText("nothing while paused");
+    await expect(cards.filter({ hasText: "Refraction" }).getByRole("link")).toHaveText(["See details"]);
   } finally {
     await deleteParentByEmail(parent.email);
   }
@@ -382,7 +382,7 @@ test("all caught up (3g) when every track is paused or has reached its goal", as
     await signInFully(page, student.username, student.password, parent.email, /\/today$/);
     await expect(page.getByRole("heading", { name: "You are all caught up" })).toBeVisible();
     await expect(page.getByRole("main")).toContainText("Paused by your parent");
-    await expect(page.getByRole("main")).toContainText("Goal reached");
+    await expect(page.getByRole("main")).toContainText("✓ Completed");
   } finally {
     await deleteParentByEmail(parent.email);
   }

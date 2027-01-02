@@ -1,5 +1,7 @@
 import "server-only";
+import { record } from "./activity";
 import { and, asc, eq, ne, sql } from "drizzle-orm";
+import { formatClass } from "@/domain/identity";
 import { can, type Actor } from "@/domain/permissions";
 import { hashPassword } from "./auth/passwords";
 import { revokeAllSessions } from "./auth/sessions";
@@ -70,6 +72,7 @@ export async function createStudent(
       })
       .returning();
     await db.insert(parentLinks).values({ parentId, studentId: student!.id, kind: "manages", status: "active", givenAt: new Date() });
+    await record({ kind: "student_added", student: student!, by: actor.kind, data: { className: formatClass(student!.className) } });
     return { ok: true, student: student! };
   } catch (err) {
     if (isUniqueViolation(err)) return { ok: false, reason: "username_taken" };
@@ -82,10 +85,16 @@ export async function updateStudentDetails(
   studentId: string,
   input: StudentDetails,
 ): Promise<{ ok: true } | { ok: false; reason: "not_found" | "username_taken" }> {
-  if (!(await manageable(actor, studentId))) return { ok: false, reason: "not_found" };
+  const before = await manageable(actor, studentId);
+  if (!before) return { ok: false, reason: "not_found" };
   if (await usernameTaken(input.username, studentId)) return { ok: false, reason: "username_taken" };
   try {
     await db.update(students).set(input).where(eq(students.id, studentId));
+    const changes = [
+      ...([["Name", before.name, input.name], ["Class", formatClass(before.className), formatClass(input.className)], ["Username", before.username ?? "", input.username]] as const).filter(([, a, b]) => a !== b).map(([what, from, to]) => ({ what, from, to })),
+      ...(input.dateOfBirth && input.dateOfBirth !== before.dateOfBirth ? [{ what: "Date of birth" }] : []),
+    ];
+    if (changes.length) await record({ kind: "student_edited", student: before, by: actor.kind, data: { changes } });
     return { ok: true };
   } catch (err) {
     if (isUniqueViolation(err)) return { ok: false, reason: "username_taken" };
@@ -95,24 +104,28 @@ export async function updateStudentDetails(
 
 /** Owner decision (M2): a new password set by the parent signs the student out everywhere straight away. */
 export async function setStudentPassword(actor: Actor, studentId: string, password: string) {
-  if (!(await manageable(actor, studentId))) return false;
+  const student = await manageable(actor, studentId);
+  if (!student) return false;
   await db
     .update(students)
     .set({ passwordHash: await hashPassword(password) })
     .where(eq(students.id, studentId));
   await revokeAllSessions({ studentId });
+  await record({ kind: "password_changed", student, by: actor.kind });
   return true;
 }
 
 /** 5e: removes the student's account; codes, sessions (and later tracks, exams, points) go by FK cascade. */
 /** Removes a child and, by cascade, their tracks, exams and attachment rows; their files are queued for deletion. */
 export async function removeStudent(actor: Actor, studentId: string) {
-  if (!(await manageable(actor, studentId))) return false;
+  const student = await manageable(actor, studentId);
+  if (!student) return false;
   return db.transaction(async (tx) => {
     const keys = await fileKeysForStudent(tx, studentId);
     const removed = await tx.delete(students).where(eq(students.id, studentId)).returning({ id: students.id });
     if (!removed.length) return false;
     await discardFiles(keys, tx);
+    await record({ kind: "student_removed", student: null, parentId: student.parentId!, by: actor.kind, data: { student: student.name } }, tx);
     return true;
   });
 }

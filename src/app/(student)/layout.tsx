@@ -1,6 +1,8 @@
 import { AppShell } from "@/components/AppShell";
-import { ExamsIcon, TracksIcon } from "@/components/icons";
+import { ActivityIcon, ExamsIcon, TracksIcon } from "@/components/icons";
 import { levelFor } from "@/domain/levels";
+import { can } from "@/domain/permissions";
+import { activityCount } from "@/server/activity";
 import { allowanceOf } from "@/server/ai/usage";
 import { ConsentBanner } from "@/components/ConsentBanner";
 import { AllowanceBanner } from "@/components/AllowanceBanner";
@@ -9,7 +11,7 @@ import { loadLearner } from "@/server/learners";
 import { pointsTotal } from "@/server/results";
 
 export default async function StudentLayout({ children }: { children: React.ReactNode }) {
-  const { user: { student } } = await requireShell("learner");
+  const { user: { student }, actor } = await requireShell("learner");
   const total = await pointsTotal(student.id);
   // sm-1e: an under-18 learner sees where their parent's consent stands on every page (M10).
   const consent = await getLearnerConsent();
@@ -28,6 +30,8 @@ export default async function StudentLayout({ children }: { children: React.Reac
       nav={[
         { href: "/today", label: "Exams", icon: <ExamsIcon />, match: ["/profile", "/exam", "/points"] },
         { href: "/tracks", label: "Tracks", icon: <TracksIcon />, match: ["/tracks"] },
+        // A parent's child has no Activity page (rules §10a).
+        ...(can(actor, "viewActivity") ? [{ href: "/my-activity", label: "Activity", icon: <ActivityIcon />, count: await activityCount(actor) }] : []),
       ]}
       points={{ total, levelName: levelFor(total).current, href: "/points" }}
       allowance={allowance}

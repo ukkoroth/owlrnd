@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Notice } from "@/components/forms";
 import { PageHeader } from "@/components/PageHeader";
-import { TrackCard } from "@/components/TrackCard";
 import { DeleteTrackButton, RestoreButton } from "@/components/ArchiveButton";
+import { CreatedMessage } from "@/components/tracks/CreatedMessage";
+import { TILE_GRID, TileKey, TrackTile } from "@/components/tracks/TrackTile";
 import { TrySample } from "@/components/tracks/TrySample";
 import { newTrackHref, trackHref, trackWords, type TrackAudience } from "@/domain/trackView";
-import type { TrackSummary } from "@/server/tracks";
+import type { ArchivedTrack, StudentTrack } from "@/server/exams";
 import type { DeckCount } from "@/server/flashcards";
 
 const Plus = () => (
@@ -16,9 +17,11 @@ const Plus = () => (
 
 type Props = {
   audience: TrackAudience;
-  /** The learner whose tracks these are (for a learner's own page; a parent's audience carries it). */
-  studentId?: string;
-  list: TrackSummary[];
+  /** The learner whose tracks these are. */
+  studentId: string;
+  /** Oldest first, as the server lists them; shown newest first. */
+  list: StudentTrack[];
+  archived: ArchivedTrack[];
   /** A track chat is in progress (a draft). */
   hasDraft: boolean;
   /** Just created a track (?created=1). */
@@ -26,26 +29,18 @@ type Props = {
   timeZone: string;
   /** Flashcard decks (0.3, fc-5), for a learner practising here. */
   decks?: Map<string, DeckCount>;
-  /** A child's flashcard practice per track, for the parent's line (fc-7). */
-  cardsActivity?: Map<string, { sessionsWeek: number; known: number; total: number }>;
 };
 
 /**
  * The tracks page: the parent's 2d (none yet) / 2g, and the learner's sm-2c / sm-4.1a "Your tracks: practise and
  * manage". The same cards and actions; links and words follow the audience.
  */
-export function TracksOverview({ audience, studentId: ownId, list, hasDraft, created, timeZone, decks, cardsActivity }: Props) {
+export function TracksOverview({ audience, studentId, list, archived, hasDraft, created, timeZone, decks }: Props) {
   const words = trackWords(audience);
   const learner = audience.kind === "learner";
   const newHref = newTrackHref(audience);
   const subject = audience.kind === "parent" ? audience.studentName : "you";
-  // Archived tracks (roadmap 22) are listed apart; with only archived tracks the page shows the empty state too.
-  const live = list.filter((t) => t.status !== "archived");
-  const running = live.filter((t) => t.status !== "goal_reached");
-  const completed = live.filter((t) => t.status === "goal_reached");
-  const grid = learner ? "md:grid-cols-2 xl:grid-cols-3" : "md:grid-cols-2";
-  const archived = list.filter((t) => t.status === "archived");
-  const studentId = audience.kind === "parent" ? audience.studentId : (ownId ?? list[0]?.studentId);
+  const live = [...list].reverse();
 
   return (
     <>
@@ -107,7 +102,7 @@ export function TracksOverview({ audience, studentId: ownId, list, hasDraft, cre
               <Plus />
               Create the first track
             </Link>
-            {studentId && !archived.some((t) => t.sampleKey) && (
+            {!archived.some((t) => t.sample) && (
               <div className="mt-6 border-t border-line pt-5">
                 <p className="font-semibold">Or try a sample track: The Solar System</p>
                 <p className="mt-1 text-[15px] text-ink-muted">
@@ -146,48 +141,14 @@ export function TracksOverview({ audience, studentId: ownId, list, hasDraft, cre
       ) : (
         <>
           {created && (
-            <div className="mb-5 flex items-center gap-3 rounded border border-line bg-card px-5 py-4" role="status">
-              <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-white">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                  <path d="M5 12.5l4.5 4.5L19 7.5" />
-                </svg>
-              </span>
-              <p>
-                <strong>{live.length === 1 ? "First track created." : "Track created."}</strong> {live[0]?.learn ? words.firstExamWhere.replace("Its first exam is", "Its first lessons are").replace("its first exam", "its first lessons") : words.firstExamWhere}
-              </p>
-            </div>
+            <CreatedMessage title={live.length === 1 ? "First track created." : "Track created."}>{live[0]?.learn ? words.firstExamWhere.replace("Its first exam is", "Its first lessons are").replace("its first exam", "its first lessons") : words.firstExamWhere}</CreatedMessage>
           )}
-          {live
-            .filter((t) => t.status === "goal_reached")
-            .map((t) => (
-              <div key={t.id} className="mb-5 rounded border border-line bg-card px-5 py-4" role="status">
-                <strong>Goal reached on {t.name}.</strong> The track has stopped. Add topics to set a new goal.
-              </div>
-            ))}
-          {/* Tracks still running first; goal-reached tracks move to Completed below them (owner, 2026-11-25). */}
-          {running.length > 0 && (
-            <div className={`grid gap-4 ${grid}`}>
-              {running.map((t, i) => (
-                <TrackCard key={t.id} track={t} highlight={created && i === 0} audience={audience} timeZone={timeZone} deck={decks?.get(t.id)} cardsActivity={cardsActivity?.get(t.id)} />
-              ))}
-            </div>
-          )}
-          {completed.length > 0 && (
-            <section aria-labelledby="completed-h" className={running.length > 0 ? "mt-8" : undefined}>
-              <h2 id="completed-h" className="mb-3 text-xl">
-                Completed
-              </h2>
-              <div className={`grid gap-4 ${grid}`}>
-                {completed.map((t) => (
-                  <TrackCard key={t.id} track={t} audience={audience} timeZone={timeZone} deck={decks?.get(t.id)} cardsActivity={cardsActivity?.get(t.id)} />
-                ))}
-              </div>
-            </section>
-          )}
-          {learner && <p className="mt-6 text-sm text-ink-muted">A track stops when its goal is reached, until you add topics.</p>}
+          <TileGroups tracks={live} audience={audience} selfManaged={learner} studentId={studentId} timeZone={timeZone} decks={decks} />
+          <TileKey tracks={live} />
+          {learner && <p className="mt-3 text-sm text-ink-muted">A track stops when its goal is reached, until you add topics.</p>}
         </>
       )}
-      {archived.length > 0 && studentId && (
+      {archived.length > 0 && (
         <details className="mt-8">
           <summary className="min-h-touch cursor-pointer content-center font-semibold">Archived tracks ({archived.length})</summary>
           <ul className="mt-3 divide-y divide-line rounded border border-line bg-card">
@@ -201,18 +162,43 @@ export function TracksOverview({ audience, studentId: ownId, list, hasDraft, cre
                   </span>
                 </span>
                 <span className="flex flex-wrap items-center gap-x-5">
-                  {t.examsTaken > 0 && (
-                    <Link href={trackHref(audience, t.id)} className="link flex min-h-touch items-center text-sm font-semibold" aria-label={`Exam history of ${t.name}`}>
-                      Exam history
-                    </Link>
-                  )}
-                  <RestoreButton trackId={t.id} studentId={studentId} trackName={t.name ?? ""} />
-                  <DeleteTrackButton trackId={t.id} studentId={studentId} trackName={t.name ?? ""} />
+                  <Link href={trackHref(audience, t.id)} className="link flex min-h-touch items-center text-sm font-semibold" aria-label={`See details: ${t.name}`}>
+                    See details
+                  </Link>
+                  <RestoreButton trackId={t.id} studentId={studentId} trackName={t.name} />
+                  <DeleteTrackButton trackId={t.id} studentId={studentId} trackName={t.name} />
                 </span>
               </li>
             ))}
           </ul>
         </details>
+      )}
+    </>
+  );
+}
+
+/** Tracks still running first; goal-reached tracks under Completed below them (owner, 2026-11-25). Also a parent's child's read-only Tracks. */
+export function TileGroups({ tracks, audience, selfManaged, studentId, timeZone, decks }: { tracks: StudentTrack[]; audience: TrackAudience; selfManaged: boolean; studentId: string; timeZone: string; decks?: Map<string, DeckCount> }) {
+  const parent = audience.kind === "parent";
+  const running = tracks.filter((t) => t.status !== "goal_reached");
+  const completed = tracks.filter((t) => t.status === "goal_reached");
+  const grid = (group: StudentTrack[], heading: "h2" | "h3") => (
+    <div className={TILE_GRID}>
+      {group.map((t) => (
+        <TrackTile key={t.id} t={t} place={parent ? "parent" : "tracks"} selfManaged={selfManaged} studentId={studentId} studentName={parent ? audience.studentName : undefined} timeZone={timeZone} href={trackHref(audience, t.id)} deck={decks?.get(t.id)} heading={heading} />
+      ))}
+    </div>
+  );
+  return (
+    <>
+      {running.length > 0 && grid(running, "h2")}
+      {completed.length > 0 && (
+        <section aria-labelledby="completed-h" className={running.length > 0 ? "mt-8" : undefined}>
+          <h2 id="completed-h" className="mb-3 text-xl">
+            Completed
+          </h2>
+          {grid(completed, "h3")}
+        </section>
       )}
     </>
   );

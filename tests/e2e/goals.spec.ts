@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { closeDb, createFamily, createTrackWithExam, deleteParentByEmail, type FixtureQuestion } from "../fixtures";
-import { signInFully } from "./helpers";
+import { openTrack, signInFully } from "./helpers";
 
 test.afterAll(closeDb);
 
@@ -51,13 +51,13 @@ test("M6 done-when: a track stops at its goal and restarts after topics are adde
     // 2i: the parent sees it stopped.
     await signInFully(page, parent.email, parent.password, parent.email, /\/students$/);
     await page.goto(`/students/${studentId}/tracks`);
-    await expect(page.getByText("Goal reached on Physics: Current electricity.")).toBeVisible();
     const card = page.getByRole("article");
-    await expect(card).toContainText(/Goal reached on \d+ \w+ · stopped/);
-    await expect(card).toContainText("Reached");
+    await expect(card).toContainText(/Goal reached on \d+ \w+/);
+    await expect(card).toContainText("add topics to continue");
+    await openTrack(page, "Physics: Current electricity");
 
     // 2j: add topics, agree, start again.
-    await card.getByRole("link", { name: "Add topics to continue" }).click();
+    await page.getByRole("link", { name: "Add topics to Physics: Current electricity" }).click();
     await expect(page.getByRole("heading", { name: "Add topics: Physics: Current electricity" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Start the track again" })).toBeDisabled();
     await chat(page, "Add chapter 13: magnetic field lines and electromagnets.");
@@ -73,7 +73,8 @@ test("M6 done-when: a track stops at its goal and restarts after topics are adde
     await page.getByRole("link", { name: /Back to .* tracks/ }).click();
     const again = page.getByRole("article");
     await expect(again).toContainText("Active");
-    await expect(again).toContainText("0 of 3");
+    await openTrack(page, "Physics: Current electricity");
+    await expect(page.getByRole("region", { name: "Goal" })).toContainText("0 of 3");
 
     // The student gets the next exam, with about 2 revision questions on the earlier topics.
     await expect(async () => {
@@ -107,6 +108,7 @@ test("Add material on an active track: the AI explains, the parent applies, the 
 
     await signInFully(page, parent.email, parent.password, parent.email, /\/students$/);
     await page.goto(`/students/${studentId}/tracks`);
+    await openTrack(page, "Physics: Current electricity");
     await page.getByRole("link", { name: "Add material to Physics: Current electricity" }).click();
     await expect(page.getByRole("heading", { name: "Add material: Physics: Current electricity" })).toBeVisible();
     await chat(page, "Add chapter 13: electromagnets.");
@@ -118,8 +120,9 @@ test("Add material on an active track: the AI explains, the parent applies, the 
     await expect(page.getByText(/Electromagnets is now part of Physics: Current electricity/)).toBeVisible();
 
     await page.goto(`/students/${studentId}/tracks`);
-    await expect(page.getByRole("article")).toContainText("1 of 3");
     await expect(page.getByRole("article").locator('ul[aria-label*="Electromagnets: not tested yet"]')).toBeVisible();
+    await openTrack(page, "Physics: Current electricity");
+    await expect(page.getByRole("region", { name: "Goal" })).toContainText("1 of 3");
   } finally {
     await deleteParentByEmail(parent.email);
   }
@@ -156,9 +159,7 @@ test("exam history, marked papers for parents, archive, points page and activity
     await signInFully(page, parent.email, parent.password, parent.email, /\/students$/);
     await expect(page.getByText("Last 26 weeks", { exact: true })).toBeVisible();
     await page.goto(`/students/${studentId}/tracks`);
-    // The goal-reached card offers Add topics and Archive; its history page is the track's own page.
-    const updateHref = await page.getByRole("link", { name: "Add topics to continue" }).getAttribute("href");
-    await page.goto(updateHref!.replace(/\/update$/, ""));
+    await openTrack(page, "Maths: Linear equations");
     await expect(page.getByRole("table")).toContainText("Exam 1");
     await expect(page.getByRole("table")).toContainText("10 / 10");
     // "How new exams are made" (owner, 2026-11-18): the bank by default; the parent can switch, and it sticks.
@@ -170,12 +171,16 @@ test("exam history, marked papers for parents, archive, points page and activity
     await expect(page.getByRole("radio", { name: /Freshly written after each exam/ })).toBeChecked();
     await page.getByRole("link", { name: "Marked paper for exam 1" }).click();
     await expect(page.locator('[data-question="0"]')).toContainText("Correct.");
-    await page.getByRole("link", { name: "Back to exam history" }).first().click();
+    await page.getByRole("link", { name: "Back to the track" }).first().click();
     await expect(page.getByRole("table")).toBeVisible();
 
-    await page.goto(`/students/${studentId}/tracks`);
-    await page.getByRole("button", { name: "Archive Maths: Linear equations" }).click();
-    await page.getByRole("group", { name: /Archive/ }).getByRole("button", { name: "Archive" }).click();
+    const archive = async () => {
+      await page.getByRole("button", { name: "Archive Maths: Linear equations" }).click();
+      await page.getByRole("group", { name: /Archive/ }).getByRole("button", { name: "Archive" }).click();
+      await expect(page.getByRole("button", { name: "Restore Maths: Linear equations" })).toBeVisible();
+      await page.goto(`/students/${studentId}/tracks`);
+    };
+    await archive();
     await expect(page.getByText("Archived tracks (1)")).toBeVisible();
     await kid.goto("/tracks");
     await expect(kid.getByRole("main")).not.toContainText("Linear equations");
@@ -183,10 +188,10 @@ test("exam history, marked papers for parents, archive, points page and activity
     // Roadmap 22: restore puts it back as it was; delete removes it for good, and the points stay.
     await page.getByText("Archived tracks (1)").click();
     await page.getByRole("button", { name: "Restore Maths: Linear equations" }).click();
-    await expect(page.getByRole("link", { name: "Add topics to continue" })).toBeVisible();
+    await expect(page.getByRole("article")).toContainText("add topics to continue");
     await expect(page.getByText("Archived tracks (1)")).toHaveCount(0);
-    await page.getByRole("button", { name: "Archive Maths: Linear equations" }).click();
-    await page.getByRole("group", { name: /Archive/ }).getByRole("button", { name: "Archive" }).click();
+    await openTrack(page, "Maths: Linear equations");
+    await archive();
     await page.getByText("Archived tracks (1)").click();
     await page.getByRole("button", { name: "Delete Maths: Linear equations" }).click();
     await expect(page.getByRole("group", { name: /Delete/ })).toContainText("for good");

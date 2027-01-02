@@ -39,10 +39,12 @@ export type Action =
   | "learnFirst"
   /** Ask for a mark to be checked again (owner, 2026-12-31): the learner, or their parent. */
   | "recheckMark"
+  /** The Activity page (owner, 2027-01-02): what happened on the account's tracks. Never a parent's child. */
+  | "viewActivity"
   | "deleteAccount";
 
 /** Actions on the actor's own account rather than on a learner. */
-const ACCOUNT_ACTIONS = new Set<Action>(["changeOwnPassword", "manageChildren", "deleteAccount"]);
+const ACCOUNT_ACTIONS = new Set<Action>(["changeOwnPassword", "manageChildren", "viewActivity", "deleteAccount"]);
 
 /** What each kind of account may do to a learner it is allowed to see. */
 const ON_LEARNER: Record<"parent" | LearnerType, ReadonlySet<Action>> = {
@@ -53,8 +55,8 @@ const ON_LEARNER: Record<"parent" | LearnerType, ReadonlySet<Action>> = {
 
 /** What each kind of account may do to its own account. */
 const ON_ACCOUNT: Record<"parent" | LearnerType, ReadonlySet<Action>> = {
-  parent: new Set(["changeOwnPassword", "manageChildren", "deleteAccount"]),
-  self_managed: new Set(["changeOwnPassword", "deleteAccount"]),
+  parent: new Set(["changeOwnPassword", "manageChildren", "viewActivity", "deleteAccount"]),
+  self_managed: new Set(["changeOwnPassword", "viewActivity", "deleteAccount"]),
   parent_managed: new Set(),
 };
 

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { closeDb, createFamily, createSelfLearner, createTrackWithExam, deleteLearnerByEmail, deleteParentByEmail, deleteSelfLearner, type FixtureQuestion, uid } from "../fixtures";
 import { inboxCount, nextCode } from "../mailpit";
-import { enterCode, signInFully } from "./helpers";
+import { openTrack, enterCode, signInFully } from "./helpers";
 
 // M9 (0.2): a self-managed learner sets up and manages their own tracks, in their own shell. Fake AI.
 test.afterAll(closeDb);
@@ -109,9 +109,10 @@ test("M9 done-when (2): a learner reaches the goal, then adds topics and the tra
 
     await page.goto("/tracks");
     const card = page.getByRole("article");
-    await expect(card).toContainText("Reached");
+    await expect(card).toContainText("✓ Completed");
     await expect(page.getByRole("link", { name: /Start exam/ })).toHaveCount(0);
-    await card.getByRole("link", { name: "Add topics to continue" }).click();
+    await openTrack(page, "JEE Physics: Current electricity");
+    await page.getByRole("link", { name: "Add topics to JEE Physics: Current electricity" }).click();
 
     await expect(page.getByRole("heading", { name: "Add topics: JEE Physics: Current electricity" })).toBeVisible();
     await expect(page.getByText(/You reached the goal/)).toBeVisible();
@@ -123,7 +124,8 @@ test("M9 done-when (2): a learner reaches the goal, then adds topics and the tra
     await page.getByRole("button", { name: "Start the track again" }).click();
     await expect(panel).toContainText("Active again");
     await page.getByRole("link", { name: "Back to your tracks" }).click();
-    await expect(page.getByRole("article")).toContainText("0 of 3");
+    await openTrack(page, "JEE Physics: Current electricity");
+    await expect(page.getByRole("region", { name: "Goal" })).toContainText("0 of 3");
   } finally {
     await deleteSelfLearner(studentId);
   }
@@ -137,19 +139,20 @@ test("a learner pauses, resumes, sees the history and archives a track from Your
     await page.getByRole("complementary").getByRole("link", { name: "Tracks" }).click();
     await expect(page.getByRole("heading", { name: "Your tracks" })).toBeVisible();
 
+    await openTrack(page, "JEE Physics: Ray optics");
     await page.getByRole("button", { name: "Pause JEE Physics: Ray optics" }).click();
     await expect(page.getByRole("button", { name: "Resume JEE Physics: Ray optics" })).toBeVisible();
     await page.goto("/today");
     await expect(page.getByRole("main")).not.toContainText(/parent/i);
     await page.goto("/tracks");
+    await openTrack(page, "JEE Physics: Ray optics");
     await page.getByRole("button", { name: "Resume JEE Physics: Ray optics" }).click();
     await expect(page.getByRole("link", { name: /Start exam 1/ })).toBeVisible();
 
     await page.getByRole("link", { name: /Start exam 1/ }).click();
     await takeAll(page);
     await page.goto("/tracks");
-    await page.getByRole("link", { name: "Exam history of JEE Physics: Ray optics" }).click();
-    await expect(page.getByRole("heading", { name: "JEE Physics: Ray optics" })).toBeVisible();
+    await openTrack(page, "JEE Physics: Ray optics");
     await expect(page.getByRole("link", { name: "Marked paper for exam 1" })).toHaveAttribute("href", /^\/exam\/[0-9a-f-]+\/marked$/);
   } finally {
     await deleteSelfLearner(studentId);
@@ -174,6 +177,13 @@ test("a parent-managed learner can't open the learner's set-up screens, and the 
     await expect(page.getByRole("main")).toContainText("Physics: Ohm's law");
     await expect(page.getByRole("main").getByRole("link", { name: /Add material|Pause|New track|Edit|Archive|Delete/ })).toHaveCount(0);
     await expect(page.getByRole("main").getByRole("button", { name: /Pause|Archive|Delete|Edit/ })).toHaveCount(0);
+    // The same on the track's page; and a parent's child has no Activity page (rules §10a).
+    await openTrack(page, "Physics: Ohm's law");
+    await expect(page.getByRole("main").getByRole("link", { name: /Add material/ })).toHaveCount(0);
+    await expect(page.getByRole("main").getByRole("button", { name: /Pause|Archive|Delete|Save/ })).toHaveCount(0);
+    await expect(page.getByRole("complementary").getByRole("link", { name: /Activity/ })).toHaveCount(0);
+    expect((await page.goto("/my-activity"))?.status()).toBe(404);
+    await page.goto("/tracks");
     if (process.env.PW_SHOTS) await page.screenshot({ path: `${process.env.PW_SHOTS}/child-tracks.png` });
   } finally {
     await deleteParentByEmail(parent.email);
@@ -244,9 +254,12 @@ test("0.2 goal coverage: a full score run with an untested topic keeps the track
 
     await page.goto("/tracks");
     const card = page.getByRole("article");
-    await expect(card).toContainText("1 of 1 exam · 3 of 4 topics strong");
-    await expect(card).toContainText("with every topic strong");
-    await expect(card).not.toContainText("Reached");
+    await expect(card).not.toContainText("Completed");
+    await openTrack(page, "JEE Physics: Current electricity");
+    const goal = page.getByRole("region", { name: "Goal" });
+    await expect(goal).toContainText("1 of 1 exam · 3 of 4 topics strong");
+    await expect(goal).toContainText("with every topic strong");
+    await expect(goal).not.toContainText("Reached");
   } finally {
     await deleteSelfLearner(studentId);
   }

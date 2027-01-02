@@ -32,3 +32,9 @@ export async function signOut(page: Page, name: string) {
   await page.getByRole("complementary").getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/sign-in$/);
 }
+
+/** From a track's card to its own page (owner, 2027-01-02). */
+export async function openTrack(page: Page, name: string) {
+  await page.getByRole("link", { name: `See details: ${name}` }).click();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+}

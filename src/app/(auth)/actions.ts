@@ -18,6 +18,7 @@ import {
   tooManySignInFailures,
   upsertUnverifiedLearner,
   upsertUnverifiedParent,
+  recordPassword,
 } from "@/server/auth/accounts";
 import { issueCode, verifyCode, type CodeOwner, type IssueResult } from "@/server/auth/codes";
 import { clearPending, clientIp, getPending, setPending, startSession } from "@/server/auth/current";
@@ -275,6 +276,7 @@ export async function resetPassword(_prev: FormState, form: FormData): Promise<F
     await revokeAllSessions({ parentId: pending.parentId });
   }
 
+  await recordPassword(pending);
   await clearPending();
   await startSession(sessionOwnerOf(pending));
   redirect(pending.studentId ? "/today" : "/students");

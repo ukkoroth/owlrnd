@@ -1,7 +1,7 @@
 import { sampleCovers } from "../../src/content/covers/samples";
 import { expect, test, type Page } from "@playwright/test";
 import { closeDb, createFamily, createTrackWithExam, deleteParentByEmail, finishBasics, giveDueRecall, giveLessons, giveWrongExams, lessonVisits, setTrack } from "../fixtures";
-import { signInFully, signOut } from "./helpers";
+import { openTrack, signInFully, signOut } from "./helpers";
 
 test.afterAll(closeDb);
 const shots = process.env.PW_SHOTS ? "tmp/screenshots/learn-first" : null;
@@ -45,7 +45,7 @@ test("a track not taught in class yet starts with lessons; the exam opens after 
     await expect(page.getByText("First track created. Scout will see its first lessons")).toBeVisible();
     await expect(async () => {
       await page.reload();
-      await expect(page.getByRole("article")).toContainText("Lessons are ready", { timeout: 1000 });
+      await expect(page.getByRole("article")).toContainText("part 1, lesson 1 of", { timeout: 1000 });
     }).toPass({ timeout: 40_000 });
     await shot(page, "2-parent-track");
     await signOut(page, parent.name);
@@ -121,6 +121,8 @@ test("a track not taught in class yet starts with lessons; the exam opens after 
 
     await page.goto("/tracks");
     await shot(page, "7-tracks");
+    await openTrack(page, "Chemistry: Covalent bonds");
+    await shot(page, "7a-track");
     // An exam is started: finish it first. Cancel changes nothing.
     const picker = page.getByRole("button", { name: /^Track type/ });
     await picker.click();
@@ -135,7 +137,7 @@ test("a track not taught in class yet starts with lessons; the exam opens after 
   }
 });
 
-// The track's type is switched on Tracks (owner, 2027-01-02). After 3 exams, lessons start on the weakest topics.
+// The track's type is switched on its page (owner, 2027-01-02). After 3 exams, lessons start on the weakest topics.
 test("switching: nothing changes until it is confirmed, a round on the weakest topics, and back", async ({ page }) => {
   test.setTimeout(90_000);
   const { parent, student, studentId } = await createFamily({ studentName: "Scout" });
@@ -146,7 +148,7 @@ test("switching: nothing changes until it is confirmed, a round on the weakest t
     // On Today the type is only a tag.
     await expect(page.getByText("Fast Track", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Track type/ })).toHaveCount(0);
-    await expect(page.getByRole("group", { name: "Expected score in Maths: Linear equations" })).toContainText("%");
+    await expect(page.getByRole("img", { name: /^Expected score: \d+ out of 100$/ })).toBeVisible();
     // The track's picture (owner, 2027-01-02): a symbol until it is drawn, then the drawing, and small in past exams.
     const picture = page.locator("[data-track-picture]");
     await expect(picture).toHaveAttribute("data-track-picture", "symbol");
@@ -154,7 +156,7 @@ test("switching: nothing changes until it is confirmed, a round on the weakest t
     await page.reload();
     await expect(picture).toHaveAttribute("data-track-picture", "drawing");
     await shot(page, "19-today-fast", false);
-    // What the expected score means wraps inside its box, on Today and on Tracks (it ran off the card, 2027-01-02).
+    // What the expected score means wraps inside its box, on the track's page (it ran off the card, 2027-01-02).
     const tipFits = async (name: string) => {
       await page.getByRole("button", { name: "About the expected score" }).hover();
       const tip = page.getByRole("tooltip");
@@ -163,12 +165,12 @@ test("switching: nothing changes until it is confirmed, a round on the weakest t
       await shot(page, name, false);
       await page.mouse.move(0, 0);
     };
-    await tipFits("19a-today-tip");
     await page.goto("/today?tab=recent");
     await expect(page.locator('[data-track-picture="drawing"]')).toHaveCount(3);
     await shot(page, "19b-past");
     await page.goto("/tracks");
-    await tipFits("20-tracks-tip");
+    await openTrack(page, "Maths: Linear equations");
+    await tipFits("20-track-tip");
     const picker = page.getByRole("button", { name: /^Track type/ });
     // By keyboard: the menu opens on the track's own type; Escape closes it.
     await picker.press("Enter");
@@ -190,7 +192,7 @@ test("switching: nothing changes until it is confirmed, a round on the weakest t
     await picker.click();
     await page.getByRole("menuitemradio", { name: /^Learner Track/ }).click();
     await page.getByRole("button", { name: "Switch to Learner Track" }).click();
-    await expect(page.getByText("Working on the weakest topics.")).toBeVisible();
+    await expect(page.getByText("Working on the weakest topics.").first()).toBeVisible();
     await expect(async () => {
       await page.reload();
       await expect(page.getByRole("link", { name: "Start weak-topic lessons: Maths: Linear equations" })).toBeVisible({ timeout: 1000 });
@@ -200,7 +202,7 @@ test("switching: nothing changes until it is confirmed, a round on the weakest t
     await page.getByRole("link", { name: /Start weak-topic lessons/ }).first().click();
     await expect(page.getByText("Maths: Linear equations · Your weak topics")).toBeVisible();
     await shot(page, "22-weak-lesson");
-    await page.goto("/tracks");
+    await page.goto(`/tracks/${trackId}`);
     await picker.click();
     await page.getByRole("menuitemradio", { name: /^Fast Track/ }).click();
     await expect(page.getByText("The lessons stop and exams start now, on the whole chapter.")).toBeVisible();
@@ -227,11 +229,13 @@ test("a Fast + Learner Track: its plan, its lessons, the day of the test, and re
     await giveLessons(trackId, [{ lesson }, { lesson }]);
     await setTrack(trackId, { type: "fast_learner", planSeen: false });
     await signInFully(page, student.username, student.password, parent.email, /\/today$/);
-    await expect(page.getByText(/^Part 1 of 1 · about 1 h left$/)).toBeVisible();
-    await expect(page.getByText("2 short lessons, then answers from memory and an exam.")).toBeVisible();
+    await expect(page.getByText("part 1, lesson 1 of 2")).toBeVisible();
     await shot(page, "50-quick-today", false);
     await page.goto("/tracks");
     await shot(page, "51-quick-tracks");
+    await openTrack(page, "Chemistry: Carbon");
+    await expect(page.getByText(/Part 1 of 1 · about 1 h left/)).toBeVisible();
+    await shot(page, "51a-quick-track");
     await page.getByRole("link", { name: /Start part 1 lessons/ }).click();
     await expect(page.getByRole("heading", { name: "Then Fast Track, until you're ready for the exam" })).toBeVisible();
     await shot(page, "52-quick-plan");
@@ -250,13 +254,13 @@ test("a Fast + Learner Track: its plan, its lessons, the day of the test, and re
     await setTrack(trackId, { state: "taught", testToday: true });
     await page.goto("/today");
     await expect(page.getByText("Exam today", { exact: true })).toBeVisible();
-    await expect(page.getByText("Happy with your expected score? Stop here and go over what you missed.")).toBeVisible();
+    await expect(page.getByText(/or stop if you're happy with your score/)).toBeVisible();
     await expect(page.getByRole("link", { name: "Answer 1 missed question: Chemistry: Carbon" })).toBeVisible();
     await shot(page, "53-exam-today", false);
 
     await setTrack(trackId, { status: "goal_reached", progress: 3 });
     await page.reload();
-    await expect(page.getByText("Ready", { exact: true })).toBeVisible();
+    await expect(page.getByText("✓ Ready", { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Completed" })).toHaveCount(0);
     await shot(page, "54-ready", false);
     await page.goto("/tracks");
@@ -264,6 +268,8 @@ test("a Fast + Learner Track: its plan, its lessons, the day of the test, and re
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await shot(page, "55p-ready-tracks-phone");
+    await openTrack(page, "Chemistry: Carbon");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await expect(page.getByRole("link", { name: "Answer 1 missed question: Chemistry: Carbon" })).toBeVisible();
   } finally {
     await deleteParentByEmail(parent.email);
@@ -294,7 +300,7 @@ test("once the basics are done, Fast Track exams start from Today, and the time 
     await shot(page, "30-basics-track");
     await page.goto("/today");
     await expect(page.getByText(/25 min learning today/)).toBeVisible();
-    await expect(page.getByText("Basics done", { exact: true })).toBeVisible();
+    await expect(page.getByText("✓ Basics done", { exact: true })).toBeVisible();
     await shot(page, "31-basics-today", false);
     await page.getByRole("button", { name: "Switch to Fast Track: Chemistry: Carbon" }).click();
     await expect(page.getByRole("button", { name: /Switch to Fast Track/ })).toHaveCount(0);

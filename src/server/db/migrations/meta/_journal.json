@@ -281,6 +281,13 @@
       "when": 1798870664953,
       "tag": "0039_track_cover",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798881663907,
+      "tag": "0040_activity_events",
+      "breakpoints": true
     }
   ]
 }

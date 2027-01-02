@@ -1,19 +1,23 @@
+import { trackColor } from "@/domain/trackColors";
 import type { TestPrepReady } from "@/server/testPrep";
 
 /**
- * "Ready for your test" (owner, 2026-12-10, preview D): once a finished track's latest mock test reaches the goal,
- * its card gets the certificate stripes (`card-ready`), this stamp in the top right corner with the mock test's mark,
- * and the line below.
+ * "Ready for your test" (owner, 2026-12-10, preview D): once a finished track's latest mock test reaches the goal, its card
+ * gets the certificate stripes (`card-ready`) and this stamp with the mock test's mark, at the left of its picture in the
+ * track's own colour (owner, 2027-01-02).
  */
-export function ReadyStamp({ score }: { score: number }) {
+export function ReadyStamp({ score, colorIndex }: { score: number; colorIndex: number }) {
+  const c = trackColor(colorIndex);
   return (
     <span
-      aria-hidden="true"
-      className="pointer-events-none absolute right-4 top-4 flex h-[60px] w-[60px] rotate-[-10deg] flex-col items-center justify-center rounded-full border-2 border-brand bg-card text-center font-bold uppercase leading-[1.05] text-brand"
+      role="img"
+      aria-label={`Ready for the test: mock test ${score} out of 10`}
+      className="absolute left-3.5 top-[18px] flex h-[68px] w-[68px] rotate-[-10deg] flex-col items-center justify-center rounded-full border-2 bg-card text-center font-bold uppercase leading-[1.1]"
+      style={{ borderColor: c.border, color: c.text }}
     >
-      <span className="text-[9px]">Ready</span>
-      <span className="text-[16px] normal-case">{score}/10</span>
-      <span className="text-[8px]">for the test</span>
+      <span className="text-[8px]">Ready for</span>
+      <span className="text-[17px]">{score}/10</span>
+      <span className="text-[8px]">the test</span>
     </span>
   );
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { record } from "./activity";
 import { learningNow } from "@/domain/learnFirst";
 import { and, asc, eq, inArray, isNull, lt, max, sql } from "drizzle-orm";
 import { rules } from "@/config/rules";
@@ -234,6 +235,7 @@ export async function missingPiecesJob(payload: unknown, ctx: JobContext = { att
       .set({ status: "cleared", clearedAt: new Date(), clearedExamNumber: exam.number })
       .where(and(eq(missingPieces.id, open.id), eq(missingPieces.status, "active"), isNull(missingPieces.clearedAt)))
       .returning();
+    if (cleared) await record({ kind: "spot_cleared", student: learner.student, track, examId, data: { exam: exam.number, topic: nameOf(cleared.topicId), mistake: cleared.mistake ?? undefined } });
     if (cleared) await sendCleared(cleared, learner, trackName, nameOf(cleared.topicId));
     open = undefined;
   }
@@ -313,6 +315,7 @@ async function checkTopic(a: { exam: { number: number }; track: typeof tracks.$i
     .values({ ...base, status: "active", mistake: found.mistake, idea: found.idea, askParent: found.askParent, evidence })
     .onConflictDoNothing()
     .returning();
+  if (piece) await record({ kind: "spot_found", student: learner.student, track, data: { exam: exam.number, topic: topic!.name, mistake: found.mistake ?? undefined, idea: found.idea ?? undefined } });
   if (piece) await sendFound(await ensureLesson(piece, learner, trackName, { name: topic!.name, description: topic!.description }, ctx), learner, trackName, topic!.name);
   return { checked: true, found: !!piece, pieceId: piece?.id };
 }

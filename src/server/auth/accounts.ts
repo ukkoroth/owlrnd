@@ -1,4 +1,5 @@
 import "server-only";
+import { record } from "../activity";
 import { and, count, eq, gt, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import type { Identifier } from "@/domain/identity";
 import { rules } from "@/config/rules";
@@ -221,6 +222,7 @@ export async function changeParentEmail(parentId: string, newEmail: string) {
     if (other?.emailVerifiedAt) return false;
     if (other) await tx.delete(parents).where(eq(parents.id, other.id));
     await tx.update(parents).set({ email: newEmail, emailVerifiedAt: new Date() }).where(eq(parents.id, parentId));
+    await record({ kind: "email_changed", student: null, parentId, by: "parent" }, tx);
     return true;
   });
 }
@@ -234,6 +236,7 @@ export async function changeLearnerEmail(studentId: string, newEmail: string) {
     await dropUnverifiedParent(newEmail, tx);
     await dropUnverifiedLearner(newEmail, tx, studentId);
     await tx.update(students).set({ email: newEmail, emailVerifiedAt: new Date() }).where(and(eq(students.id, studentId), eq(students.type, "self_managed")));
+    await record({ kind: "email_changed", student: { id: studentId, parentId: null }, by: "learner" }, tx);
     return true;
   });
 }
@@ -280,6 +283,15 @@ export const changeAccountEmail = (account: OwnAccount, newEmail: string) =>
 export async function setAccountPassword(account: OwnAccount, passwordHash: string) {
   if (account.kind === "parent") await db.update(parents).set({ passwordHash }).where(eq(parents.id, account.id));
   else await db.update(students).set({ passwordHash }).where(eq(students.id, account.id));
+  await recordPassword(account.kind === "parent" ? { parentId: account.id } : { studentId: account.id });
+}
+
+/** The Activity page's line for a new password, chosen on the profile or after "Forgot password?". */
+export async function recordPassword(who: { parentId?: string | null; studentId?: string | null }) {
+  const [student] = who.studentId ? await db.select({ id: students.id, parentId: students.parentId }).from(students).where(eq(students.id, who.studentId)) : [];
+  // A child's reset code goes to the parent's email, so who chose the password isn't known.
+  if (student) await record({ kind: "password_changed", student, by: student.parentId ? null : "learner" });
+  else if (who.parentId) await record({ kind: "password_changed", student: null, parentId: who.parentId, by: "parent" });
 }
 
 /**

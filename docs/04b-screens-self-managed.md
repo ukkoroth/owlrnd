@@ -78,6 +78,15 @@ Screens that say "Same as parent …" behave exactly like the screen with that c
 | 5d | Forgot password | Forgot password. | "Email or username"; the reset code goes to the email that controls the account. | 1a, 5e, 3a | [png](../screens/sm-5d_forgot-password.png) · [html](../mockups/sm-5d_forgot-password.html) |
 | 5e | Reset password | Reset password. | No "ask your parent" line. | 1a, 3a | [png](../screens/sm-5e_reset-password.png) · [html](../mockups/sm-5e_reset-password.html) |
 
+## Cards, the track's page and Activity *(owner, 2027-01-02)*
+
+Rules §9j and §10a; where the rows above describe cards with more on them, these win. No mockups.
+
+| Screen | Where | What |
+| --- | --- | --- |
+| Activity | `/my-activity` | As the parent's, for the learner's own tracks. |
+| A track's page | 2g | Replaces "exam history"; the cards on 3c and 4.1a are short and lead to it. |
+
 ## Later
 
 | Code | Screen | Purpose | Details | Leads to | Files |

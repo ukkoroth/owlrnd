@@ -26,6 +26,9 @@
      The stripes are see-through, so they lie over whatever colour the card has: white, or a track's tint while test prep is going. */
   .card-ready { background-image: repeating-linear-gradient(135deg, transparent 0 14px, rgba(37, 99, 235, 0.06) 14px 28px); }
 
+  /* A track's card (owner, 2027-01-02): tags, name, strip, Next, button, links, each at the same height on every card. */
+  .tile-rows { display: grid; flex: 1; grid-template-rows: 24px 52px 39px 58px minmax(46px, auto) 44px; grid-template-columns: minmax(0, 1fr); row-gap: 12px; padding: 14px 20px 0; }
+
   /* Landing hero: faint ruled lines every 40px, like an exercise page. */
   .landing-hero {
     background-color: #1E40AF;

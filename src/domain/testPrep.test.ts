@@ -7,8 +7,6 @@ import {
   practicePlan,
   rankTopics,
   readiness,
-  testPrepButtonLabel,
-  testPrepGoing,
   testPrepOnToday,
   testPrepPlan,
   testPrepStatus,
@@ -263,8 +261,6 @@ describe("test prep status on a finished track (owner, 2026-12-10)", () => {
     expect(testPrepStatus(at("practice", 3, { closed: true }))).toBe("Test prep · stopped at round 3");
     expect(testPrepStatus(at("practice", 9, { closed: true, ready: { score: 8, at: new Date() } }))).toBe("Test prep · stopped at 8/10");
     expect(testPrepStatus(at("full_marks", 9, { kind: "mock", closed: true }))).toBe("Test prep · completed");
-    expect(testPrepGoing(at("practice", 3, { closed: true }))).toBe(false);
-    expect(testPrepButtonLabel(at("take", 3, { closed: true }))).toBe("Test prep");
     expect(testPrepOnToday(at("take", 3, { closed: true }))).toBe(false);
     expect(testPrepOnToday(at("full_marks", 3, { kind: "mock" }))).toBe(true);
   });
@@ -279,9 +275,5 @@ describe("test prep status on a finished track (owner, 2026-12-10)", () => {
     expect(testPrepStatus(at("mock", 6, { kind: "mock", ready: { score: 9, at: new Date() } }))).toBe("Test prep · mock test again, for full marks");
     expect(testPrepStatus(at("full_marks"))).toBeNull();
     expect(testPrepStatus(null)).toBeNull();
-    expect(testPrepButtonLabel(at("take"))).toBe("Continue test prep");
-    expect(testPrepButtonLabel(at("practice"))).toBe("Continue test prep");
-    expect(testPrepButtonLabel(at("full_marks"))).toBe("Test prep");
-    expect(testPrepButtonLabel(null)).toBe("Test prep");
   });
 });

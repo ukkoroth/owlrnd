@@ -1,4 +1,5 @@
 import "server-only";
+import { writingFailed } from "./activity";
 import { holderRef } from "@/domain/accounts";
 import { loadLearner } from "./learners";
 import { learnerConsent } from "./consent";
@@ -372,7 +373,7 @@ export async function writeExamJob(payload: unknown, ctx: JobContext) {
       if (topUp && !(await poolJobPending(trackId, tx))) await enqueue("write_pool", { trackId }, { tx });
     });
   } catch (err) {
-    if (ctx.isLastAttempt) await db.update(tracks).set({ nextExam: "failed", nextExamHold: null }).where(eq(tracks.id, trackId));
+    if (ctx.isLastAttempt) await writingFailed(trackId);
     throw err;
   }
 }

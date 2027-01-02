@@ -303,9 +303,6 @@ export type TestPrepState = {
  */
 export const testPrepOnToday = (s: TestPrepState | null | undefined): s is TestPrepState => !!s && !s.closed;
 
-/** Test prep under way: anything short of a mock test with full marks, unless marked as completed. */
-export const testPrepGoing = (s: TestPrepState | null | undefined): s is TestPrepState => !!s && !s.closed && s.step !== "full_marks";
-
 /** The line under a finished track's name while test prep is under way; null when there is none or it got full marks. */
 export function testPrepStatus(s: TestPrepState | null | undefined): string | null {
   if (!s) return null;
@@ -329,9 +326,6 @@ export function testPrepStatus(s: TestPrepState | null | undefined): string | nu
       return null;
   }
 }
-
-/** The Test prep button's words: "Continue test prep" while one is under way. */
-export const testPrepButtonLabel = (s: TestPrepState | null | undefined) => (testPrepGoing(s) ? "Continue test prep" : "Test prep");
 
 /** Only a track that reached its goal offers Test prep: a running track already adapts, and has its end-game. */
 export const offersTestPrep = (status: string) => status === "goal_reached";

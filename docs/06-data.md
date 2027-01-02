@@ -40,6 +40,11 @@ The things owlrnd stores and how they relate. Names are descriptive; choose your
 - `parents.daily_email`, `consent_requests.daily_email`: whether the recipient wants the morning email about yesterday's practice (default on).
 - `daily_emails`: recipient (kind `parent` or `consent`, id), the day covered, status (`queued`, `sent`, `skipped_empty`, `failed`), sent at. Unique per recipient and day. See `docs/plan-daily-email.md`.
 
+## Activity (owner, 2027-01-02)
+
+- `activity_events`: one line of the Activity page (rules §10a): `parent_id` (the account; null for a self-managed learner's own), `student_id`, `track_id` and `exam_id` (emptied when those are deleted), `kind`, `done_by` (`parent`, `learner` or null when it happened by itself), `data` (names, scores, before and after, as they were then), `at`, and `seq` for things in the same moment. Only ever added to.
+- `parents.activity_seen_at`, `students.activity_seen_at`: when the page was last opened, for the menu's count.
+
 ## Learn first (owner, 2026-12-30)
 
 - `tracks.learn_state`, `learn_part`, `learn_unlocked_part`; `topics.learn_part`; `exams.learn_part`: where a track is in Learn first (rules §9g).

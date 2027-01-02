@@ -54,8 +54,7 @@ test("a checkpoint: the card says so, written answers take text and photos, and 
     // Today: the card names the checkpoint and its written answers; no explainer.
     const card = page.locator("li", { hasText: "Maths: Factorisation and variation" }).first();
     await expect(card.getByText("Checkpoint", { exact: true })).toBeVisible();
-    await expect(card.getByText("Exam 8 · checkpoint")).toBeVisible();
-    await expect(card.getByText("2 written answers · about 15 minutes", { exact: true })).toBeVisible();
+    await expect(card).toContainText("Next: 2 written answers, about 15 min");
     await expect(page.getByText("What is a checkpoint?")).toHaveCount(0);
     const start = page.getByRole("link", { name: /Start checkpoint/ });
     await expect(start).toBeVisible();

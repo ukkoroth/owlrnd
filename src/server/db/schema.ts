@@ -1,9 +1,10 @@
+import type { ActivityData, ActivityKind } from "@/domain/activityLog";
 import type { RecheckSituation } from "@/domain/recheck";
 import type { FactState, RecallFact } from "@/domain/recall";
 import type { TrackType } from "@/domain/trackType";
 import type { LearnFocus, LearnState, LessonState, TopicLesson } from "@/domain/learnFirst";
 import { sql } from "drizzle-orm";
-import { boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
+import { bigserial, boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 import type { StoredPreview, StoredUpdate } from "@/domain/tracks";
 import type { SubjectStyle } from "@/domain/subjectStyle";
 import type { Cover } from "@/domain/trackCover";
@@ -55,6 +56,8 @@ export const parents = pgTable(
     aiLimitUsd: numeric("ai_limit_usd", { precision: 10, scale: 2, mode: "number" }),
     /** The daily email about yesterday's practice (owner, 2026-12-17): on unless the parent turned it off. */
     dailyEmail: boolean("daily_email").notNull().default(true),
+    /** When the Activity page was last opened (owner, 2027-01-02): what matters since then is counted in the menu. */
+    activitySeenAt: timestamp("activity_seen_at", { withTimezone: true }).notNull().defaultNow(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("parents_email_unique").on(sql`lower(${t.email})`)],
@@ -85,6 +88,8 @@ export const students = pgTable(
     aiLimitUsd: numeric("ai_limit_usd", { precision: 10, scale: 2, mode: "number" }),
     passwordHash: text("password_hash").notNull(),
     timeZone: text("time_zone").notNull().default("UTC"),
+    /** As parents.activity_seen_at, for a self-managed learner. */
+    activitySeenAt: timestamp("activity_seen_at", { withTimezone: true }).notNull().defaultNow(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -1005,4 +1010,35 @@ export const dailyEmails = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("daily_emails_unique").on(t.recipientKind, t.recipientId, t.day)],
+);
+
+// ── The Activity page (owner, 2027-01-02) ──────────────────────────────────
+
+/**
+ * One line of the Activity page (domain/activityLog.ts, rules §10a): written where the thing happens, never changed.
+ * `parent_id` is the account it belongs to, or null for a self-managed learner's own (`student_id` then says whose).
+ * Lines go with the student or the account; when only the track is deleted they stay, with the track's name in `data`.
+ */
+export const activityEvents = pgTable(
+  "activity_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** The order of things recorded in the same moment. */
+    seq: bigserial("seq", { mode: "number" }).notNull(),
+    parentId: uuid("parent_id").references(() => parents.id, { onDelete: "cascade" }),
+    /** Null for what happened to the parent's own account, and for a student who was removed. */
+    studentId: uuid("student_id").references(() => students.id, { onDelete: "cascade" }),
+    trackId: uuid("track_id").references(() => tracks.id, { onDelete: "set null" }),
+    examId: uuid("exam_id").references(() => exams.id, { onDelete: "set null" }),
+    kind: text("kind").$type<ActivityKind>().notNull(),
+    /** Who did it; null when it happened by itself. */
+    doneBy: text("done_by").$type<"parent" | "learner">(),
+    data: jsonb("data").$type<ActivityData>().notNull().default({}),
+    at: timestamp("at", { withTimezone: true, precision: 3 }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("activity_events_parent_idx").on(t.parentId, t.at, t.seq),
+    index("activity_events_student_idx").on(t.studentId, t.at, t.seq),
+    check("activity_events_owner", sql`${t.parentId} is not null or ${t.studentId} is not null`),
+  ],
 );

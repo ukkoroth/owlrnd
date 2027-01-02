@@ -1,4 +1,5 @@
 import "server-only";
+import { record } from "./activity";
 import { learningNow } from "@/domain/learnFirst";
 import { assignLearnParts } from "./learnFirst";
 import { coverageOf } from "@/domain/goals";
@@ -14,7 +15,8 @@ import { markRechecks, attachments, exams, topics, trackMessages, tracks } from 
 import { fileStore } from "./files";
 import { enqueue } from "./jobs/queue";
 import { topicStrengths } from "./progress";
-import { examTopicLines } from "./results";
+import { examWritingTime } from "@/domain/activity";
+import { examSpans, examTopicLines } from "./results";
 import type { Action, Actor } from "@/domain/permissions";
 import { holderRef } from "@/domain/accounts";
 import { authorizeTrack } from "./learners";
@@ -233,6 +235,13 @@ export async function applyTrackUpdate(actor: Actor, trackId: string) {
   const { update } = await loadUpdateChat(trackId);
   if (!update.ready || !canApplyUpdate(mode, update)) return { ok: false as const, error: "Agree the change in the chat first." };
   await updateTrack({ trackId, mode, update, studentName: own.student.type === "self_managed" ? null : own.student.name });
+  await record({
+    kind: "topics_added",
+    student: own.student,
+    by: actor.kind,
+    track: own.track,
+    data: { restart: mode === "restart", topics: update.newTopics.map((t) => t.name), ...(update.goal ? { goal: { ...update.goal, coverage: coverageOf(own.track) } } : {}) },
+  });
   const chat = await loadUpdateChatIncludingApplied(trackId);
   return { ok: true as const, ...chat };
 }
@@ -292,6 +301,7 @@ export async function archiveTrack(actor: Actor, trackId: string) {
       .update(tracks)
       .set({ status: "archived", archivedFrom: own.track.status, archivedAt: new Date(), nextExam: "none", nextExamHold: null })
       .where(eq(tracks.id, trackId));
+    await record({ kind: "track_archived", student: own.student, by: actor.kind, track: own.track }, tx);
   });
   return true;
 }
@@ -307,6 +317,7 @@ export async function restoreTrack(actor: Actor, trackId: string) {
       .set({ status, archivedFrom: null, archivedAt: null, ...(status === "active" ? { nextExam: "writing" as const, nextExamHold: null } : {}) })
       .where(eq(tracks.id, trackId));
     if (status === "active") await enqueue("write_exam", { trackId }, { tx });
+    await record({ kind: "track_restored", student: own.student, by: actor.kind, track: own.track }, tx);
   });
   await queueCover(trackId);
   return true;
@@ -323,6 +334,7 @@ export async function deleteTrack(actor: Actor, trackId: string) {
   await db.transaction(async (tx) => {
     const keys = await fileKeysForTrack(tx, trackId);
     await tx.delete(tracks).where(eq(tracks.id, trackId));
+    await record({ kind: "track_deleted", student: own.student, by: actor.kind, track: own.track }, tx);
     await discardFiles(keys, tx);
   });
   return true;
@@ -351,10 +363,11 @@ export async function examHistory(actor: Actor, trackId: string) {
     .where(and(eq(exams.trackId, trackId), eq(exams.status, "marked")))
     .orderBy(desc(exams.number));
   const lines = await examTopicLines(rows.map((r) => r.id));
+  const times = new Map((await examSpans(own.student.id, rows.map((r) => r.id))).map((s) => [s.id!, examWritingTime(s)]));
   // Marks checked again (rules §6a), so a changed score explains itself.
   const checks = rows.length ? await db.select({ examId: markRechecks.examId, status: markRechecks.status }).from(markRechecks).where(and(inArray(markRechecks.examId, rows.map((r) => r.id)), inArray(markRechecks.status, ["raised", "kept"]))) : [];
   return {
     ...own,
-    exams: rows.map((r) => ({ ...r, score: r.score ?? 0, submittedAt: r.submittedAt!, strong: lines.get(r.id)?.strong ?? [], needsWork: lines.get(r.id)?.needsWork ?? [], checked: checks.filter((c) => c.examId === r.id).length, raised: checks.filter((c) => c.examId === r.id && c.status === "raised").length })),
+    exams: rows.map((r) => ({ ...r, score: r.score ?? 0, submittedAt: r.submittedAt!, ms: times.get(r.id) ?? 0, strong: lines.get(r.id)?.strong ?? [], needsWork: lines.get(r.id)?.needsWork ?? [], checked: checks.filter((c) => c.examId === r.id).length, raised: checks.filter((c) => c.examId === r.id && c.status === "raised").length })),
   };
 }

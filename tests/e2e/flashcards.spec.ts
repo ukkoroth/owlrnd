@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { closeDb, createFamily, createSelfLearner, createTrackWithExam, deleteParentByEmail, deleteSelfLearner, type FixtureQuestion } from "../fixtures";
-import { signInFully } from "./helpers";
+import { openTrack, signInFully } from "./helpers";
 
 test.afterAll(closeDb);
 
@@ -78,7 +78,7 @@ test("F3 done-when: Practise from the dashboard, points for the session, counts 
     await signInFully(page, student.username, student.password, parent.email, /\/today$/);
 
     // fc-1: the starter deck's 10 cards are due.
-    await page.getByRole("link", { name: "Review 10 flashcards: Physics: Current electricity" }).click();
+    await page.getByRole("link", { name: "Flashcards: Physics: Current electricity" }).click();
     await practiseTen(page);
     await expect(page.getByRole("definition").filter({ hasText: "+5" })).toBeVisible();
     await page.getByRole("link", { name: "Back to Exams" }).click();
@@ -86,6 +86,7 @@ test("F3 done-when: Practise from the dashboard, points for the session, counts 
 
     // fc-5 (a child's tracks page): the deck line, then the deck (fc-6).
     await page.goto("/tracks");
+    await openTrack(page, "Physics: Current electricity");
     await expect(page.getByText("10 cards · none due today")).toBeVisible();
     await expect(page.getByText("Last: today")).toBeVisible();
     await page.getByRole("link", { name: "See all flashcards in Physics: Current electricity" }).click();
@@ -101,7 +102,7 @@ test("F3 done-when: Practise from the dashboard, points for the session, counts 
   }
 });
 
-test("F3: a self-managed learner's track card has the deck line, Start, Review and See all flashcards", async ({ page }) => {
+test("F3: a self-managed learner's track has Start and Flashcards on its card, the deck line and See all flashcards on its page", async ({ page }) => {
   const { studentId, learner } = await createSelfLearner({ name: "Rancho" });
   try {
     const { trackId } = await createTrackWithExam(studentId, { name: "JEE Physics: Current electricity", questions: paper, topicNames: ["Ohm's law"], flashcards: 12 });
@@ -110,17 +111,22 @@ test("F3: a self-managed learner's track card has the deck line, Start, Review a
     await page.goto("/tracks");
     // A deck still being written: no Practise yet; the first exam comes first.
     const chem = page.getByRole("article").filter({ hasText: "JEE Chemistry" });
-    await expect(chem.getByText("Flashcards · being written")).toBeVisible();
-    await expect(chem.getByRole("link", { name: /^Review/ })).toHaveCount(0);
+    await expect(chem.getByRole("link", { name: "See details: JEE Chemistry: Equilibrium" })).toBeVisible();
+    await expect(chem.getByRole("link", { name: /^Flashcards/ })).toHaveCount(0);
     const card = page.getByRole("article").filter({ hasText: "JEE Physics" });
-    await expect(card.getByText("12 cards · 12 to practise today")).toBeVisible();
-    await expect(card.getByRole("link", { name: "Start exam 1 in JEE Physics: Current electricity" })).toBeVisible();
-    await card.getByRole("link", { name: "Review 10 flashcards: JEE Physics: Current electricity" }).click();
+    await expect(card.getByRole("link", { name: "Start exam 1: JEE Physics: Current electricity" })).toBeVisible();
+    await card.getByRole("link", { name: "Flashcards: JEE Physics: Current electricity" }).click();
     await practiseTen(page);
     await page.getByRole("link", { name: "Back to your tracks" }).click();
     await expect(page).toHaveURL(/\/tracks$/);
-    await expect(card.getByRole("link", { name: "See all flashcards in JEE Physics: Current electricity" })).toBeVisible();
-    await expect(card.getByRole("link", { name: /^Review \d+ (new )?flashcards/ })).toHaveAttribute("href", `/practise/${trackId}?from=tracks`);
+    await expect(card.getByRole("link", { name: /^Flashcards/ })).toHaveAttribute("href", `/practise/${trackId}?from=tracks`);
+    await openTrack(page, "JEE Chemistry: Equilibrium");
+    await expect(page.getByText("Flashcards · being written")).toBeVisible();
+    await page.goBack();
+    await openTrack(page, "JEE Physics: Current electricity");
+    await expect(page.getByText(/12 cards · \d+ to practise today/)).toBeVisible();
+    await expect(page.getByRole("link", { name: "See all flashcards in JEE Physics: Current electricity" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Review \d+ (new )?flashcards/ })).toHaveAttribute("href", `/practise/${trackId}?from=tracks`);
   } finally {
     await deleteSelfLearner(studentId);
   }
@@ -133,7 +139,7 @@ test("F4 done-when: a parent sees a child's flashcard activity; it doesn't count
     const kidCtx = await browser.newContext();
     const kid = await kidCtx.newPage();
     await signInFully(kid, student.username, student.password, parent.email, /\/today$/);
-    await kid.getByRole("link", { name: /^Review 10 flashcards/ }).click();
+    await kid.getByRole("link", { name: /^Flashcards/ }).click();
     await practiseTen(kid);
     await kid.getByRole("link", { name: "Back to Exams" }).click();
     // Still the first-day dashboard: a flashcard session isn't an exam.
@@ -146,7 +152,9 @@ test("F4 done-when: a parent sees a child's flashcard activity; it doesn't count
     await expect(page.getByText("0 exams · 1 flashcard session")).toBeVisible();
     await expect(page.getByText("No exams taken yet · 1 track.")).toBeVisible();
     await page.goto(`/students/${studentId}/tracks`);
-    await expect(page.getByRole("article").getByText("1 session in the last 7 days · 0 of 10 cards known")).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Flashcards/ })).toHaveCount(0);
+    await openTrack(page, "Physics: Current electricity");
+    await expect(page.getByRole("region", { name: "Flashcards" }).getByText("1 session in the last 7 days · 0 of 10 cards known")).toBeVisible();
     // The parent doesn't practise: no Practise button, no card content.
     await expect(page.getByRole("link", { name: /^Review/ })).toHaveCount(0);
   } finally {
@@ -165,13 +173,13 @@ test("while the first exam is being written: 'being prepared' for the learner an
     await expect(kid.getByText("You are all caught up")).toHaveCount(0);
     await expect(kid.getByRole("link", { name: /^Review/ })).toHaveCount(0);
     await kid.goto("/tracks");
-    await expect(kid.getByText("Your first exam is being prepared…")).toBeVisible();
+    await expect(kid.getByText("exam 1 is being prepared")).toBeVisible();
     await kidCtx.close();
 
     await signInFully(page, parent.email, parent.password, parent.email, /\/students$/);
     await expect(page.getByText("First exam being prepared: Chemistry: Chemical reactions")).toBeVisible();
     await page.goto(`/students/${studentId}/tracks`);
-    await expect(page.getByRole("article").getByText("First exam being prepared…")).toBeVisible();
+    await expect(page.getByRole("article").getByText("exam 1 is being prepared")).toBeVisible();
   } finally {
     await deleteParentByEmail(parent.email);
   }

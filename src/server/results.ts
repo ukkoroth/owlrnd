@@ -112,7 +112,7 @@ export async function getResult(studentId: string, examId: string) {
   return {
     exam: { id: exam.id, number: exam.number, overallNumber: exam.overallNumber, score: exam.score ?? 0, submittedAt: exam.submittedAt!, testPrepRound: exam.testPrepRound, testPrepKind: exam.testPrepKind },
     testPrep: exam.testPrepId ? { id: exam.testPrepId, round: exam.testPrepRound ?? 1, kind: exam.testPrepKind ?? "practice" } : null,
-    track: { id: track.id, name: track.name ?? "", status: track.status, goalThreshold: track.goalThreshold ?? 8, goalRunLength: track.goalRunLength ?? 3, goalProgress: track.goalProgress },
+    track: { id: track.id, name: track.name ?? "", colorIndex: track.colorIndex, status: track.status, goalThreshold: track.goalThreshold ?? 8, goalRunLength: track.goalRunLength ?? 3, goalProgress: track.goalProgress },
     questionCount,
     right,
     points: points.map((p) => ({ label: p.label, points: p.points })),

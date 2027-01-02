@@ -80,7 +80,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         <p className="max-w-[640px] pt-3 text-[18px] leading-relaxed">{summary(r.strengths, r.needsWork)}</p>
       </div>
 
-      <ExpectedScore score={r.expected} trackName={r.track.name} className="card mt-6 max-w-[520px]" />
+      <ExpectedScore score={r.expected} trackName={r.track.name} colorIndex={r.track.colorIndex} className="card mt-6 max-w-[520px]" />
 
       {r.points.length > 0 && (
         <section className="card mt-6 grid gap-6 md:grid-cols-[160px_1fr]" aria-label="Points earned">

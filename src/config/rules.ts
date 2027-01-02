@@ -564,6 +564,10 @@ export const rules = {
      * gap between two moves on their pages (owner, 2027-01-01).
      */
     writingGapMinutes: 15,
+    /** Roughly how long an exam takes, a question: "10 questions, about 10 min" on its card. */
+    minutesPerQuestion: 1,
+    /** Lines on the Activity page at a time; "Show earlier" adds as many. */
+    logPage: 30,
   },
 
   /**

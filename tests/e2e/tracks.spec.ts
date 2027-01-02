@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { attachmentsFor, closeDb, createFamily, deleteParentByEmail } from "../fixtures";
-import { signInFully } from "./helpers";
+import { openTrack, signInFully } from "./helpers";
 
 // Runs against the fake AI (OWLRND_FAKE_AI=1 in playwright.config.ts).
 test.afterAll(closeDb);
@@ -66,17 +66,18 @@ test("M3 done-when: a parent creates a track from a description and photos, agre
 
     await expect(page.getByText("First track created.")).toBeVisible();
     const card = page.getByRole("article");
-    await expect(card).toContainText("New · unit test on Fri 20 Nov");
+    await expect(card).toContainText("New");
     await expect(card).toContainText("Physics: Ohm's law");
     await expect(card).toContainText("0 of 3 topics mastered");
-    await expect(card).toContainText("Goal: 9 / 10 or better in 3 exams in a row");
-    await expect(card).toContainText("0 of 3");
 
     // The background job writes the first exam.
     await expect(async () => {
       await page.reload();
-      await expect(page.getByRole("article")).toContainText("first exam is ready", { timeout: 1000 });
+      await expect(page.getByRole("article")).toContainText("exam 1 is ready", { timeout: 1000 });
     }).toPass({ timeout: 20_000 });
+    await openTrack(page, "Physics: Ohm's law");
+    await expect(page.getByRole("main")).toContainText("unit test on Fri 20 Nov");
+    await expect(page.getByRole("region", { name: "Goal" })).toContainText("9 / 10 or better in 3 exams in a row");
   } finally {
     await deleteParentByEmail(parent.email);
   }
@@ -111,8 +112,13 @@ test("pause and resume a track", async ({ page }) => {
     await page.getByRole("button", { name: "Create track" }).click();
     await page.getByRole("link", { name: /Open .* tracks/ }).click();
 
+    // The corner message closes with its button, and the address is clean after it.
+    await page.getByRole("status").getByRole("button", { name: "Close" }).click();
+    await expect(page.getByText("First track created.")).toHaveCount(0);
+    await expect(page).toHaveURL(/\/tracks$/);
+    await openTrack(page, "Biology: Cells");
     await page.getByRole("button", { name: "Pause Biology: Cells" }).click();
-    await expect(page.getByRole("article")).toContainText("Paused");
+    await expect(page.getByRole("main")).toContainText("Paused");
     await page.getByRole("button", { name: "Resume Biology: Cells" }).click();
     await expect(page.getByRole("button", { name: "Pause Biology: Cells" })).toBeVisible();
   } finally {

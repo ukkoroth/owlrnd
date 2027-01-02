@@ -1,4 +1,5 @@
 import "server-only";
+import { record, writingFailed } from "./activity";
 import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { rules } from "@/config/rules";
 import type { Cover } from "@/domain/trackCover";
@@ -191,7 +192,9 @@ export async function startLearnFirst(actor: Actor, trackId: string, whole = fal
   if (!own) return false;
   return db.transaction(async (tx) => {
     const [t] = await tx.select().from(tracks).where(eq(tracks.id, trackId)).for("update");
-    return !!t && canLearnFirst(t) && startLessons(t, tx, whole, type);
+    if (!t || !canLearnFirst(t) || !(await startLessons(t, tx, whole, type))) return false;
+    await recordType(own.student, t, type, actor.kind, tx);
+    return true;
   });
 }
 async function startLessons(t: Track, tx: Tx, whole: boolean, type: LessonType): Promise<boolean> {
@@ -212,8 +215,13 @@ export async function taughtInClass(actor: Actor, trackId: string): Promise<bool
     const [t] = await tx.select().from(tracks).where(eq(tracks.id, trackId)).for("update");
     if (!t || !learningNow(t.learnState) || (t.status !== "active" && t.status !== "paused")) return false;
     await stopLessons(t, tx);
+    await recordType(own.student, t, "fast", actor.kind, tx);
     return true;
   });
+}
+/** A line on the Activity page when the track's type is another one now. `by` null: it changed by itself. */
+async function recordType(student: { id: string; parentId: string | null }, before: Track, to: TrackType, by: Actor["kind"] | null, tx: Tx) {
+  if (before.trackType !== to) await record({ kind: "type_changed", student, by, track: before, data: { from: before.trackType, to } }, tx);
 }
 async function stopLessons(t: Track, tx: Tx) {
   await tx.delete(exams).where(waitingExam(t.id));
@@ -283,7 +291,13 @@ export async function switchTrackType(actor: Actor, trackId: string, to: TrackTy
   if (!own) return false;
   return db.transaction(async (tx) => {
     const [t] = await tx.select().from(tracks).where(eq(tracks.id, trackId)).for("update");
-    if (!t || !canHaveLessons(t) || t.trackType === to || (await switchBlock(t, tx)) !== null) return false;
+    if (!t || !canHaveLessons(t) || t.trackType === to || (await switchBlock(t, tx)) !== null || !(await switchTo(t, to, whole, tx))) return false;
+    await recordType(own.student, t, to, actor.kind, tx);
+    return true;
+  });
+}
+async function switchTo(t: Track, to: TrackType, whole: boolean, tx: Tx): Promise<boolean> {
+    const trackId = t.id;
     const rename = () => tx.update(tracks).set({ trackType: to }).where(eq(tracks.id, trackId));
     if (to === "fast") {
       if (learningNow(t.learnState)) await stopLessons(t, tx);
@@ -305,7 +319,6 @@ export async function switchTrackType(actor: Actor, trackId: string, to: TrackTy
       await enqueue("write_exam", { trackId }, { tx });
     }
     return true;
-  });
 }
 
 /** Start was pressed on "Your plan": it isn't shown again. */
@@ -502,7 +515,11 @@ export async function advanceLearning(tx: Tx, track: Track, exam: { learnPart: n
   if (info.quick && info.practising) return onToExams(track, "fast_learner", tx);
   if (!info.quick && basicsDone(info)) {
     // A round on weak topics ends by itself: Fast Track exams again. Nothing was stopped by hand, so there is nothing to go on with.
-    if (info.weak) return onToExams(track, "fast", tx);
+    if (info.weak) {
+      const [student] = await tx.select({ id: students.id, parentId: students.parentId }).from(students).where(eq(students.id, track.studentId));
+      await recordType(student!, track, "fast", null, tx);
+      return onToExams(track, "fast", tx);
+    }
     await tx.update(tracks).set({ learnState: "basics_done", nextExam: "none", nextExamHold: null }).where(eq(tracks.id, track.id));
     return;
   }
@@ -620,7 +637,7 @@ export async function writeLessonsJob(payload: unknown, ctx: JobContext) {
       console.error(`[owlrnd learn] lessons ahead for track ${trackId} part ${part} not written; they are written when needed`, err);
       return;
     }
-    if (ctx.isLastAttempt) await db.update(tracks).set({ nextExam: "failed", nextExamHold: null }).where(eq(tracks.id, trackId));
+    if (ctx.isLastAttempt) await writingFailed(trackId, true);
     throw err;
   }
 }

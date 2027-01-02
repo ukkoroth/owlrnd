@@ -9,8 +9,8 @@ import { TRACK_TYPE, TRACK_TYPES, timeOf, type TrackType } from "@/domain/trackT
 type Props = { trackId: string; studentId: string; trackName: string };
 
 /**
- * The track's type on Tracks (owner, 2027-01-02), below the card's button: its own type is selected, and picking another
- * says under it what will happen. Nothing changes until "Switch to …" is pressed.
+ * The track's type at the top of its page (owner, 2027-01-02): its own type is selected, and picking another
+ * says what will happen. Nothing changes until "Switch to …" is pressed.
  */
 export function TypePicker({ trackId, studentId, trackName, type, topics, childName }: Props & { type: TrackType; /** How many topics, for the times. */ topics: number; childName?: string }) {
   const id = useId();
@@ -58,7 +58,7 @@ export function TypePicker({ trackId, studentId, trackName, type, topics, childN
   };
   const ready = typeof message === "object" ? message : null;
   return (
-    <div onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
+    <div className="relative" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
       <button
         ref={button}
         type="button"
@@ -81,7 +81,7 @@ export function TypePicker({ trackId, studentId, trackName, type, topics, childN
         </svg>
       </button>
       {open && (
-        <div ref={menu} id={`${id}-menu`} role="menu" aria-label="Track type" onKeyDown={keys} className="mt-1 divide-y divide-line overflow-hidden rounded border border-line-input bg-card shadow-lg">
+        <div ref={menu} id={`${id}-menu`} role="menu" aria-label="Track type" onKeyDown={keys} className="absolute left-0 top-full z-20 mt-1 w-[330px] max-w-[calc(100vw-2rem)] divide-y divide-line overflow-hidden rounded border border-line-input bg-card shadow-lg">
           {TRACK_TYPES.map((t) => {
             const time = timeOf(t, topics, "list");
             return (
@@ -110,7 +110,7 @@ export function TypePicker({ trackId, studentId, trackName, type, topics, childN
       )}
       <div aria-live="polite">
         {message && (
-          <div role="group" aria-label={`Switch to ${shown.name}`} className="mt-2 rounded border border-line bg-page p-3.5 text-[15px]">
+          <div role="group" aria-label={`Switch to ${shown.name}`} className="absolute left-0 top-full z-20 mt-1 w-[330px] max-w-[calc(100vw-2rem)] rounded border border-line-input bg-card p-3.5 text-[15px] shadow-lg">
             {message === "loading" && <p className="text-ink-muted">Looking at the track…</p>}
             {message === "failed" && <p className="text-sm font-semibold text-danger-text">That didn&apos;t work. Reload the page and try again.</p>}
             {ready && (

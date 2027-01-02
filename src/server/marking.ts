@@ -1,4 +1,5 @@
 import "server-only";
+import { record } from "./activity";
 import { holderRef } from "@/domain/accounts";
 import { loadLearner } from "./learners";
 import { and, asc, desc, eq, gt, isNotNull, isNull, lt, ne, sql } from "drizzle-orm";
@@ -232,6 +233,7 @@ export async function markExamJob(payload: unknown) {
     }
 
     await tx.update(exams).set({ status: "marked", score, markedAt: new Date() }).where(eq(exams.id, examId));
+    await record({ kind: "exam_marked", student: student!, track: track!, examId, data: { exam: exam.number, round: exam.testPrepRound, prepKind: exam.testPrepKind, score } }, tx);
     // Test prep never changes the goal, asks for no next exam and looks for no missing piece (owner, 2026-12-10).
     if (testPrep) return;
     // Learn first (owner, 2026-12-30): its own low goal and its own next step; the normal goal doesn't move.
@@ -262,6 +264,7 @@ export async function markExamJob(payload: unknown) {
         nextExamHold: null,
       })
       .where(eq(tracks.id, exam.trackId));
+    if (reached && track!.status === "active") await record(goalLine(student!, track!, exam, scores), tx);
     // Queued in the same transaction: a restart right after marking can't leave the track "writing" with no job.
     if (writeNext) await enqueue("write_exam", { trackId: exam.trackId }, { tx });
     // The missing piece (owner, 2026-12-02): look for a repeated mistake, or clear an open one, and email the parent.
@@ -272,6 +275,18 @@ export async function markExamJob(payload: unknown) {
   if (markedNow) await enqueue("write_flashcards", { trackId: exam.trackId, reason: "missed", examId });
   // Facts from history (owner, 2026-12-11): written once per track, after its first marked exam.
   if (markedNow) await queueFacts(exam.trackId);
+}
+
+/** The Activity page's line for a goal reached, with the run of scores that did it. Shared with a raised mark (recheck.ts). */
+export function goalLine(student: { id: string; parentId: string | null }, track: typeof tracks.$inferSelect, exam: { id: string; number: number }, scores: { score: number | null }[]): Parameters<typeof record>[0] {
+  const runLength = track.goalRunLength ?? 3;
+  return {
+    kind: "goal_reached",
+    student,
+    track,
+    examId: exam.id,
+    data: { exam: exam.number, goal: { threshold: track.goalThreshold ?? 8, runLength, coverage: coverageOf(track) }, scores: scores.slice(-runLength).map((s) => s.score ?? 0), sample: !!track.sampleKey },
+  };
 }
 
 /** For 4.1d: is the exam still being marked? */

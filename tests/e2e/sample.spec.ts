@@ -39,8 +39,10 @@ test("a new self-managed learner tries the sample track, sits its first exam at 
     // On Your tracks it's marked Sample and takes no material.
     await page.goto("/tracks");
     const card = page.getByRole("article", { name: "The Solar System" });
-    await expect(card.getByText("Sample", { exact: true })).toBeVisible();
-    await expect(card.getByRole("link", { name: /Add material/ })).toHaveCount(0);
+    await expect(card.getByText(/^Sample · /)).toBeVisible();
+    await card.getByRole("link", { name: "See details: The Solar System" }).click();
+    await expect(page.getByRole("region", { name: "Exam history" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Add material/ })).toHaveCount(0);
   } finally {
     await deleteSelfLearner(studentId);
   }
@@ -55,7 +57,7 @@ test("a parent adds the sample track for their child from the empty tracks page"
     await page.getByRole("button", { name: "Try a sample track" }).click();
     await expect(page).toHaveURL(new RegExp(`/students/${studentId}/tracks\\?created=1$`));
     const card = page.getByRole("article", { name: "The Solar System" });
-    await expect(card).toContainText("first exam is ready");
+    await expect(card).toContainText("exam 1 is ready");
   } finally {
     await deleteParentByEmail(parent.email);
   }

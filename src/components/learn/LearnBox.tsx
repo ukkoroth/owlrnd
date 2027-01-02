@@ -9,7 +9,7 @@ const Book = () => (
 );
 
 /** "Part 2 of 4" and what it is about, for a card. */
-export const partLine = (l: LearnInfo) => (l.weak ? `${l.practising ? "Taught, now practising" : "Weakest topics"}: ${l.topics.map((t) => t.name).join(" · ")}` : l.practising ? "Every part taught · practising the basics" : `Part ${l.part} of ${l.parts}: ${l.topics.map((t) => t.name).join(" · ")}`);
+const partLine = (l: LearnInfo) => (l.weak ? `${l.practising ? "Taught, now practising" : "Weakest topics"}: ${l.topics.map((t) => t.name).join(" · ")}` : l.practising ? "Every part taught · practising the basics" : `Part ${l.part} of ${l.parts}: ${l.topics.map((t) => t.name).join(" · ")}`);
 
 /** Opens the part's lessons; it takes the place of Start exam while they wait. `planFirst`: "Your plan" comes before them. */
 export function LearnLink({ trackId, trackName, learn, primary = true, from, planFirst = false, className = "" }: { trackId: string; trackName: string; learn: LearnInfo; primary?: boolean; from?: "tracks"; planFirst?: boolean; className?: string }) {

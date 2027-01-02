@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-export type NavItem = { href: string; label: string; icon: ReactNode; /** Path prefixes that also mark this item active. */ match?: string[] };
+export type NavItem = { href: string; label: string; icon: ReactNode; /** Path prefixes that also mark this item active. */ match?: string[]; /** New things to see there. */ count?: number };
 
 export function NavLinks({ items }: { items: NavItem[] }) {
   const path = usePathname();
@@ -24,6 +24,12 @@ export function NavLinks({ items }: { items: NavItem[] }) {
           >
             {item.icon}
             {item.label}
+            {!!item.count && (
+              <span className={`ml-auto min-w-6 rounded-full px-1.5 text-center text-[13px] leading-6 ${active ? "bg-brand text-white" : "bg-white text-sidebar"}`}>
+                {item.count > 99 ? "99+" : item.count}
+                <span className="sr-only"> new</span>
+              </span>
+            )}
           </Link>
         );
       })}

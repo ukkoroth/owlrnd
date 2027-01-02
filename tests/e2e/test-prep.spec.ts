@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { closeDb, createFamily, createTrackWithExam, type FixtureQuestion } from "../fixtures";
-import { signInFully } from "./helpers";
+import { openTrack, signInFully } from "./helpers";
 
 test.afterAll(closeDb);
 
@@ -80,7 +80,7 @@ test("test prep: starts only from the button, practises until topics are cleared
   await page.goto("/today?tab=recent");
   await expect(page.getByText("· Test prep · round 1")).toBeVisible();
   await page.goto("/tracks");
-  await expect(page.getByText("Goal reached. Well done!")).toBeVisible();
+  await expect(page.getByText(/Goal reached on \d+ \w+/)).toBeVisible();
 
   // Round 2 all right clears every topic; then the mock test, and full marks makes the learner ready, with the mark.
   await page.goto("/today");
@@ -105,6 +105,7 @@ test("test prep: starts only from the button, practises until topics are cleared
   await expect(page.getByRole("region", { name: "Suggested practice exams" })).toHaveCount(0);
 
   await page.goto("/tracks");
+  await openTrack(page, trackName);
   await expect(page.getByText(/Ready for your test\. Mock test 10 \/ 10 today: full marks\./)).toBeVisible();
 
   // A new test prep can be marked as completed at any stage, e.g. once the real test is over (owner, 2026-12-11).
@@ -113,9 +114,11 @@ test("test prep: starts only from the button, practises until topics are cleared
   await expect(page).toHaveURL(/\/test-prep$/);
   await page.goto("/today");
   await expect(page.getByRole("link", { name: `Start test prep round 1: ${trackName}` })).toBeVisible({ timeout: 30_000 });
+  await openTrack(page, trackName);
   await page.getByRole("button", { name: `Mark test prep as completed: ${trackName}` }).click();
+  await expect(page.getByText("Test prep · stopped at round 1")).toBeVisible();
+  await page.goto("/today");
   const done = page.getByRole("region", { name: "Completed" });
-  await expect(done.getByText("Test prep · stopped at round 1")).toBeVisible();
   // Test prep opens it again, to continue where it was left off (owner, 2026-12-11).
   await done.getByRole("button", { name: `Test prep: ${trackName}` }).click();
   await expect(page).toHaveURL(/\/test-prep$/);

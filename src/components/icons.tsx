@@ -28,6 +28,16 @@ export function ExamsIcon() {
   );
 }
 
+/** A bell: the Activity page (owner, 2027-01-02). */
+export function ActivityIcon() {
+  return (
+    <svg {...base}>
+      <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 8h-17C3.5 16 6 15 6 9Z" />
+      <path d="M10 20.5a2.2 2.2 0 0 0 4 0" />
+    </svg>
+  );
+}
+
 /** Stacked layers: "Tracks" in a self-managed learner's sidebar (sm-3c). */
 export function TracksIcon() {
   return (

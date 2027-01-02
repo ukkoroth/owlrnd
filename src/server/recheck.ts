@@ -1,4 +1,6 @@
 import "server-only";
+import { record } from "./activity";
+import { goalLine } from "./marking";
 import { and, asc, count, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, ne } from "drizzle-orm";
 import { rules } from "@/config/rules";
 import { holderRef } from "@/domain/accounts";
@@ -146,6 +148,10 @@ async function applyRecheck(examId: string, questionId: string, verdict: Recheck
     const [asked] = await tx.select().from(markRechecks).where(which).for("update");
     if (!track || !exam || asked?.status !== "checking") return;
 
+    const [student] = await tx.select({ id: students.id, parentId: students.parentId, timeZone: students.timeZone }).from(students).where(eq(students.id, exam.studentId));
+    const [place] = await tx.select({ n: examQuestions.position }).from(examQuestions).where(and(eq(examQuestions.examId, examId), eq(examQuestions.questionId, questionId)));
+    const log = (raised: boolean, score: number) =>
+      record({ kind: "mark_checked", student: student!, by: asked.askedBy, track, examId, data: { exam: exam.number, round: exam.testPrepRound, prepKind: exam.testPrepKind, question: place?.n, raised, before: exam.score ?? 0, score } }, tx);
     const paper = await tx.select({ m: marks, q: questions }).from(marks).innerJoin(questions, eq(questions.id, marks.questionId)).where(eq(marks.examId, examId));
     const { m, q } = paper.find((r) => r.q.id === questionId)!;
     const [{ n: papers } = { n: 0 }] = await tx.select({ n: count() }).from(examQuestions).where(eq(examQuestions.questionId, questionId));
@@ -154,6 +160,7 @@ async function applyRecheck(examId: string, questionId: string, verdict: Recheck
     const done = { situation: verdict.situation, message: verdict.message.trim() || null, doneAt: new Date(), awardedAfter: out.awarded, marksAfter: out.marks };
     if (!out.raised) {
       await tx.update(markRechecks).set({ ...done, status: "kept", scoreAfter: before }).where(which);
+      await log(false, before);
       return;
     }
 
@@ -177,9 +184,9 @@ async function applyRecheck(examId: string, questionId: string, verdict: Recheck
     );
     await tx.update(exams).set({ score }).where(eq(exams.id, examId));
     await tx.update(markRechecks).set({ ...done, status: "raised", scoreAfter: score }).where(which);
+    await log(true, score);
 
     // Points (rules §8): only what the raised mark adds.
-    const [student] = await tx.select({ timeZone: students.timeZone }).from(students).where(eq(students.id, exam.studentId));
     const tz = student!.timeZone;
     const submittedAt = exam.submittedAt ?? new Date();
     const day = todayIn(tz, submittedAt);
@@ -221,5 +228,6 @@ async function applyRecheck(examId: string, questionId: string, verdict: Recheck
       .update(tracks)
       .set({ goalProgress: progress, ...(reached ? { status: "goal_reached" as const, goalReachedAt: new Date(), nextExam: "none" as const, nextExamHold: null } : {}) })
       .where(eq(tracks.id, track.id));
+    if (reached) await record(goalLine(student!, track, exam, scores), tx);
   });
 }

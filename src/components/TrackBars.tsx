@@ -8,7 +8,7 @@ type T = { name: string; strength: Strength; mastered?: boolean; done?: Set<Angl
 const label: Record<Strength, string> = { strong: "strong", needs_work: "needs work", not_tested: "not tested yet" };
 
 /** A topic's state in words; on a mastery track a strong topic also says what it still lacks (owner, 2026-12-11). */
-function stateWords(t: T, mastery: boolean): string {
+export function stateWords(t: T, mastery: boolean): string {
   if (t.strength === "needs_work" && t.toStrong) return `needs work, ${t.toStrong} right ${t.toStrong === 1 ? "answer" : "answers"} in a row to strong`;
   if (!mastery || t.strength !== "strong") return label[t.strength];
   if (t.mastered) return "mastered";
@@ -66,17 +66,6 @@ export function TopicStrength({ topics, compact = false, mastery = false }: { to
   );
 }
 
-export function NeedsWork({ topics }: { topics: T[] }) {
-  const weak = topics.filter((t) => t.strength === "needs_work").map((t) => t.name);
-  const tested = topics.some((t) => t.strength !== "not_tested");
-  if (!tested) return null;
-  return (
-    <p className="text-[15px] text-ink-muted">
-      Needs work: <span className="text-ink">{weak.length ? weak.join(", ") : "nothing"}</span>
-    </p>
-  );
-}
-
 /** Small bars of the latest scores out of 10, the latest highlighted (4.1a, 2g). */
 export function ScoreBars({ scores }: { scores: number[] }) {
   if (!scores.length) return null;
@@ -108,6 +97,9 @@ export function StrengthLegend({ mastery = false }: { mastery?: boolean }) {
           <span className="absolute inset-y-0 left-0 w-1/2 bg-brand" />
         </span>{" "}
         Needs work (the blue part: how close it is to strong)
+      </li>
+      <li className="flex items-center gap-1.5">
+        <span className="h-2.5 w-4 rounded bg-pale-2" /> Not tested yet
       </li>
     </ul>
   );

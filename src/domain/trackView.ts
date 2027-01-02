@@ -53,8 +53,6 @@ export function learnerWords(selfManaged: boolean) {
         noTracks: "You set up what you practise. Your first exam will appear here as soon as you create a track.",
         caughtUp: "Add new topics to start them again, or create a new track.",
         noTracksYet: "You haven't set up a track yet.",
-        waitingForTopics: "Waiting for you to add topics",
-        trackStops: "A track stops when its goal is reached, until you add topics.",
         untilTopics: "until you add new topics",
         firstTrackReady: "Your first track is ready.",
       }
@@ -63,8 +61,6 @@ export function learnerWords(selfManaged: boolean) {
         noTracks: "Your parent sets up what you practise. Your first exam will appear here as soon as they do.",
         caughtUp: "Your parent can add new topics or resume a track to start it again.",
         noTracksYet: "Your parent hasn't set up a track yet.",
-        waitingForTopics: "Waiting for new topics from your parent",
-        trackStops: "A track stops when its goal is reached, until your parent adds topics.",
         untilTopics: "until your parent adds new topics",
         firstTrackReady: "Your parent has set up your first track.",
       };

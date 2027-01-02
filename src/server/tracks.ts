@@ -1,4 +1,5 @@
 import "server-only";
+import { record } from "./activity";
 import { pieceGatesFor } from "./missingPieces";
 import { beginLearning, learnInfoFor, type LearnInfo } from "./learnFirst";
 import { trackExtras, type TrackExtras } from "./trackExtras";
@@ -289,7 +290,8 @@ export async function createSampleTrack(actor: Actor, studentId: string, key: st
         colorIndex: pickTrackColor(used.map((u) => u.c)),
         activatedAt: new Date(),
       })
-      .returning({ id: tracks.id });
+      .returning();
+    await record({ kind: "track_created", student: own.student, by: actor.kind, track: t!, data: { sample: true } }, tx);
     const tps = await tx
       .insert(topics)
       .values(sample.topics.map((tp, i) => ({ trackId: t!.id, name: tp.name, description: tp.description, position: i })))
@@ -321,6 +323,8 @@ export async function createTrackFromDraft(actor: Actor, studentId: string, opts
     .from(tracks)
     .where(and(eq(tracks.studentId, studentId), ne(tracks.status, "draft")));
   await createTrack({ trackId: draft.id, studentName: student.type === "self_managed" ? null : student.name, isFirst: n === 0, preview, trackType: opts.trackType });
+  const [made] = await db.select().from(tracks).where(eq(tracks.id, draft.id));
+  await record({ kind: "track_created", student, by: actor.kind, track: made!, data: { to: made!.trackType } });
   return { ok: true as const, trackId: draft.id };
 }
 
@@ -405,12 +409,14 @@ async function ownTrack(actor: Actor, trackId: string) {
 
 /** Rules §2: pause and resume are for whoever controls the track; paused tracks keep their history and produce no new exams. */
 export async function setTrackPaused(actor: Actor, trackId: string, paused: boolean) {
-  const t = await ownTrack(actor, trackId);
+  const own = await authorizeTrack(actor, "manageTracks", trackId);
+  const t = own?.track;
   if (!t || !(paused ? t.status === "active" : t.status === "paused")) return null;
   await db
     .update(tracks)
     .set({ status: paused ? "paused" : "active" })
     .where(eq(tracks.id, trackId));
+  await record({ kind: paused ? "track_paused" : "track_resumed", student: own.student, by: actor.kind, track: t });
   if (!paused && t.nextExam === "none") {
     // Paused before its next exam was written: write it now (write_exam skips if one is already open).
     await db.update(tracks).set({ nextExam: "writing", nextExamHold: null }).where(eq(tracks.id, trackId));
